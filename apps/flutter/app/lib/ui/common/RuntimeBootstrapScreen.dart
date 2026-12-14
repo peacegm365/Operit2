@@ -3,6 +3,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import '../../core/application/OperitBuildIdentity.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
 import 'OperitLogoMark.dart';
@@ -38,7 +40,8 @@ class _RuntimeBootstrapScreenState extends State<RuntimeBootstrapScreen>
     _progressController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 2200),
-    )..repeat();
+    );
+    if (!operitMiuix) _progressController.repeat();
   }
 
   /// Releases the runtime bootstrap animation controller.
@@ -52,6 +55,45 @@ class _RuntimeBootstrapScreenState extends State<RuntimeBootstrapScreen>
   /// Builds the shared runtime bootstrap visual.
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      final theme = MiuixTheme.of(context);
+      return Material(
+        color: theme.colors.background,
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 360),
+                child: FadeTransition(
+                  opacity: _entranceController,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      OperitLogoMark(size: 88, color: theme.colors.primary),
+                      const SizedBox(height: 18),
+                      MiuixText(operitAppDisplayName, style: theme.textStyles.title2),
+                      const SizedBox(height: 32),
+                      if (widget.errorText case final String error)
+                        MiuixCard(
+                          insideMargin: const EdgeInsets.all(16),
+                          child: SelectableText(error, style: theme.textStyles.body2.copyWith(color: theme.colors.error)),
+                        )
+                      else ...[
+                        const MiuixLinearProgressIndicator(),
+                        const SizedBox(height: 14),
+                        MiuixText(widget.message, textAlign: TextAlign.center,
+                          style: theme.textStyles.body2, color: theme.colors.onSurfaceVariantSummary),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return Material(

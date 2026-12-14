@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import '../../core/application/OperitBuildIdentity.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -147,14 +149,14 @@ class _AppToastHostState extends State<AppToastHost> {
       children: <Widget>[
         Positioned(
           top: media.padding.top + 12,
-          right: media.padding.right + 12,
+          right: operitMiuix ? (media.size.width - width) / 2 : media.padding.right + 12,
           width: width,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: _stackHeight(media)),
             child: ListView(
               shrinkWrap: true,
               primary: false,
-              padding: const EdgeInsets.fromLTRB(16, 0, 0, 16),
+              padding: operitMiuix ? EdgeInsets.zero : const EdgeInsets.fromLTRB(16, 0, 0, 16),
               clipBehavior: Clip.none,
               children: <Widget>[
                 for (final entry in _entries)
@@ -300,6 +302,38 @@ class _MacNoticeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    if (operitMiuix) {
+      final miuix = MiuixTheme.of(context);
+      return MiuixCard(
+        cornerRadius: 22,
+        insideMargin: const EdgeInsets.fromLTRB(16, 12, 8, 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: _NoticeBody(
+                notice: notice,
+                style: miuix.textStyles.body2.copyWith(color: miuix.colors.onSurface),
+                expanded: expanded,
+                onExpandedChanged: onExpandedChanged,
+              ),
+            ),
+            if (notice.actionLabel case final String label)
+              MiuixTextButton(
+                label,
+                onPressed: () {
+                  notice.onAction?.call();
+                  onDismiss();
+                },
+              ),
+            MiuixGlassIconButton(
+              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              onPressed: onDismiss,
+              child: MiuixIcon(vector: MiuixIcons.os4.close, size: 16),
+            ),
+          ],
+        ),
+      );
+    }
     final brightness = theme.brightness;
     final onSurface = theme.colorScheme.onSurface;
     final fill = brightness == Brightness.dark

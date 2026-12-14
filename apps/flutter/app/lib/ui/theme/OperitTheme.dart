@@ -33,6 +33,28 @@ import 'ThemeCircularRevealHost.dart';
 import 'ThemeColorPresets.dart';
 import 'ThemeVideoAssetLoader.dart';
 
+// The bootstrap navigator and the notice overlay live outside the main route.
+Widget _editionTheme(BuildContext context, Widget child) {
+  if (!operitMiuix) return child;
+  final scheme = Theme.of(context).colorScheme;
+  final base = MiuixThemeData.of(
+    scheme.brightness,
+    fontWeightAdjustment: MediaQuery.boldTextOf(context) ? 100 : 0,
+  );
+  final data = base.copyWith(
+    colors: base.colors.copy(
+      primary: scheme.primary,
+      onPrimary: scheme.onPrimary,
+      primaryContainer: scheme.primaryContainer,
+      onPrimaryContainer: scheme.onPrimaryContainer,
+    ),
+  );
+  return MiuixTheme(
+    data: data,
+    child: MiuixContentColor(color: data.colors.onBackground, child: child),
+  );
+}
+
 class OperitTheme extends StatefulWidget {
   /// Creates one themed Flutter application root.
   const OperitTheme({
@@ -431,7 +453,7 @@ class _OperitThemeState extends State<OperitTheme> {
                       value: operitSystemUiOverlayStyle(
                         Theme.of(context).colorScheme,
                       ),
-                      child: DesktopWindowFrame(child: child!),
+                      child: _editionTheme(context, DesktopWindowFrame(child: child!)),
                     ),
                 home: runtimeReady && _controller.themeLoadError != null
                     ? ThemeAppearanceErrorScreen(
@@ -504,7 +526,7 @@ class _OperitMaterialApp extends StatelessWidget {
           ? Duration.zero
           : kThemeAnimationDuration,
       builder: (context, materialChild) {
-        Widget appContent = ThemeCircularRevealHost(
+        final appContent = ThemeCircularRevealHost(
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: operitSystemUiOverlayStyle(Theme.of(context).colorScheme),
             child: OperitThemeBackground(
@@ -527,27 +549,7 @@ class _OperitMaterialApp extends StatelessWidget {
             ),
           ),
         );
-        if (operitMiuix) {
-          final scheme = Theme.of(context).colorScheme;
-          final base = MiuixThemeData.of(
-            scheme.brightness,
-            fontWeightAdjustment: MediaQuery.boldTextOf(context) ? 100 : 0,
-          );
-          final data = base.copyWith(colors: base.colors.copy(
-            primary: scheme.primary,
-            onPrimary: scheme.onPrimary,
-            primaryContainer: scheme.primaryContainer,
-            onPrimaryContainer: scheme.onPrimaryContainer,
-          ));
-          appContent = MiuixTheme(
-            data: data,
-            child: MiuixContentColor(
-              color: data.colors.onBackground,
-              child: appContent,
-            ),
-          );
-        }
-        return ApplicationZoomHost(
+        return _editionTheme(context, ApplicationZoomHost(
           zoom: zoom,
           shortcutsEnabled: zoomShortcutsEnabled,
           onZoomChanged: onZoomChanged,
@@ -557,7 +559,7 @@ class _OperitMaterialApp extends StatelessWidget {
               child: MacNoticeScaffoldMessenger(child: appContent),
             ),
           ),
-        );
+        ));
       },
       home: UnhandledErrorHost(
         child: Stack(
