@@ -84,6 +84,7 @@ def android_release_store_file(signing: dict[str, str], signing_properties: Path
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build the Operit2 Android Flutter app.")
+    parser.add_argument("--miuix", action="store_true", help="Build the independent Android Miuix edition")
     parser.add_argument("--build-name")
     parser.add_argument("--build-number")
     parser.add_argument("--enforce-lockfile", action="store_true")
@@ -150,8 +151,9 @@ def verify_android_release_signatures(apk_path: Path, expected_signer: str) -> N
             )
             if result.returncode:
                 raise RuntimeError(f"Invalid Android APK signature in {apk.name}: {result.stderr.strip()}")
+            # Build Tools 37 also reports a signer by scheme (V3.0 Signer:).
             certificates = re.findall(
-                r"^Signer #\d+ certificate SHA-256 digest: ([a-f0-9]{64})$", result.stdout, re.M,
+                r"^(?:Signer #\d+|V\d+(?:\.\d+)? Signer(?: #\d+)?:) certificate SHA-256 digest: ([a-f0-9]{64})$", result.stdout, re.M,
             )
             if certificates != [expected_signer]:
                 raise RuntimeError(f"Android APK signing certificate does not match the configured release key: {apk.name}")
@@ -159,7 +161,8 @@ def verify_android_release_signatures(apk_path: Path, expected_signer: str) -> N
 
 # Publishes the APK with the shared full release version in its filename.
 def publish_android_apk(apk_path: Path, dist_dir: Path) -> Path:
-    destination = dist_dir / release_asset_name("app", "android", "arm64-v8a", "apk")
+    product = "app-miuix" if apk_path.name.endswith("-miuix-release.apk") else "app"
+    destination = dist_dir / release_asset_name(product, "android", "arm64-v8a", "apk")
     copy_required_file(apk_path, destination)
     print(f"Android APK: {destination}", flush=True)
     return destination
@@ -181,11 +184,13 @@ def main() -> int:
     # for release mode, dropping dev-only plugins (integration_test) that
     # `flutter pub get` leaves in. Gradle excludes dev-dependency modules from release
     # builds, so a registrant written by pub get alone cannot resolve those classes.
+    edition = "miuix" if args.miuix else "standard"
     command = [
         flutter,
         "build",
         "apk",
         "--release",
+        "--flavor", edition,
         "--split-per-abi",
         "--target-platform",
         "android-arm64",
@@ -204,7 +209,7 @@ def main() -> int:
     run(command, cwd=FLUTTER_APP_DIR, env=build_env)
 
     apk_dir = FLUTTER_APP_DIR / "build" / "app" / "outputs" / "flutter-apk"
-    apk_path = apk_dir / "app-arm64-v8a-release.apk"
+    apk_path = apk_dir / f"app-arm64-v8a-{edition}-release.apk"
     verify_android_runtime_assets(apk_path, "arm64-v8a")
     verify_apk(apk_path)
     if expected_signer is not None:

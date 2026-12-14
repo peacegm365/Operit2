@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import '../../../../core/application/OperitBuildIdentity.dart';
 import 'package:flutter/services.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -1952,6 +1954,17 @@ class _EnableToggle extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final motion = ExtensionMotion.of(context);
+    if (operitMiuix) {
+      return Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (busy) const MiuixInfiniteProgressIndicator(size: 16),
+          Text(label, style: theme.textTheme.labelLarge),
+          const SizedBox(width: 8),
+          MiuixSwitch(value: value, enabled: !busy, onChanged: busy ? null : onChanged),
+        ],
+      );
+    }
     return AnimatedContainer(
       duration: motion.standard,
       curve: ExtensionMotion.enter,

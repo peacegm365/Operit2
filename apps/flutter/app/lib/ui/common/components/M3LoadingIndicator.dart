@@ -3,6 +3,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import 'package:operit2/core/application/OperitBuildIdentity.dart';
 
 class M3LoadingIndicator extends StatefulWidget {
   const M3LoadingIndicator({super.key, this.size = 36, this.color});
@@ -23,7 +25,7 @@ class _M3LoadingIndicatorState extends State<M3LoadingIndicator>
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (!operitMiuix) _controller.dispose();
     super.dispose();
   }
 
@@ -31,6 +33,9 @@ class _M3LoadingIndicatorState extends State<M3LoadingIndicator>
   Widget build(BuildContext context) {
     final color = widget.color ?? Theme.of(context).colorScheme.primary;
     final size = widget.size;
+    if (operitMiuix) {
+      return MiuixInfiniteProgressIndicator(size: size, color: color);
+    }
     return SizedBox.square(
       dimension: size,
       child: AnimatedBuilder(

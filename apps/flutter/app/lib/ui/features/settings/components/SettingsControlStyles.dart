@@ -1,6 +1,8 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/core/application/OperitBuildIdentity.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -130,6 +132,17 @@ class SettingsSetActiveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      return SizedBox.fromSize(
+        size: SettingsControlStyles.activePillSize,
+        child: MiuixButton(
+          onPressed: onPressed,
+          minHeight: 28,
+          insideMargin: const EdgeInsets.symmetric(horizontal: 6),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+        ),
+      );
+    }
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return SizedBox(
@@ -177,6 +190,17 @@ class SettingsEntityIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      return Tooltip(
+        message: tooltip,
+        child: MiuixIconButton(
+          minHeight: SettingsControlStyles.entityIconButtonSize.height,
+          minWidth: SettingsControlStyles.entityIconButtonSize.width,
+          onPressed: onPressed,
+          child: MiuixIcon(icon: icon, size: 20),
+        ),
+      );
+    }
     return IconButton(
       tooltip: tooltip,
       onPressed: onPressed,
@@ -239,6 +263,24 @@ class SettingsSectionAddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      return Tooltip(
+        message: tooltip,
+        child: MiuixButton(
+          minHeight: 30,
+          insideMargin: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          onPressed: onPressed,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MiuixIcon(icon: icon, size: 16),
+              const SizedBox(width: 4),
+              Text(label ?? context.l10n.settingsSectionAdd, style: const TextStyle(fontSize: 12)),
+            ],
+          ),
+        ),
+      );
+    }
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -331,6 +373,19 @@ class SettingsSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      return MiuixSwitchPreference(
+        title: title,
+        summary: subtitle,
+        startAction: icon == null ? null : Padding(
+          padding: const EdgeInsetsDirectional.only(end: 10),
+          child: MiuixIcon(icon: icon, size: 20),
+        ),
+        value: value,
+        onChanged: onChanged,
+        insideMargin: EdgeInsets.symmetric(horizontal: 4, vertical: dense ? 6 : 12),
+      );
+    }
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return InkWell(
@@ -381,7 +436,7 @@ class SettingsSwitchRow extends StatelessWidget {
   }
 }
 
-class SettingsSliderRow extends StatelessWidget {
+class SettingsSliderRow extends StatefulWidget {
   const SettingsSliderRow({
     super.key,
     required this.label,
@@ -410,7 +465,24 @@ class SettingsSliderRow extends StatelessWidget {
   final Color? activeColor;
 
   @override
+  State<SettingsSliderRow> createState() => _SettingsSliderRowState();
+}
+
+class _SettingsSliderRowState extends State<SettingsSliderRow> {
+  // The Miuix finish callback carries no value and can follow a parent rebuild.
+  double? _pendingValue;
+
+  @override
   Widget build(BuildContext context) {
+    final label = widget.label;
+    final value = widget.value;
+    final min = widget.min;
+    final max = widget.max;
+    final divisions = widget.divisions;
+    final valueText = widget.valueText;
+    final icon = widget.icon;
+    final compact = widget.compact;
+    final activeColor = widget.activeColor;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -439,25 +511,42 @@ class SettingsSliderRow extends StatelessWidget {
               SettingsInfoBadge(label: valueText),
             ],
           ),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(
-              trackHeight: 3.5,
-              thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-              overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
-              activeTrackColor: activeColor ?? colorScheme.primary,
-              thumbColor: activeColor ?? colorScheme.primary,
-              inactiveTrackColor: colorScheme.surfaceContainerHighest
-                  .withValues(alpha: 0.6),
-            ),
-            child: Slider(
+          if (operitMiuix && min < max && divisions != 1)
+            MiuixSlider(
               value: value.clamp(min, max),
               min: min,
               max: max,
-              divisions: divisions,
-              onChanged: onChanged,
-              onChangeEnd: onChangeEnd,
+              steps: divisions == null ? 0 : divisions - 1,
+              onValueChanged: (next) {
+                _pendingValue = next;
+                widget.onChanged(next);
+              },
+              onValueChangeFinished: () {
+                final lastValue = _pendingValue ?? widget.value;
+                _pendingValue = null;
+                widget.onChangeEnd?.call(lastValue);
+              },
+            )
+          else
+            SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                trackHeight: 3.5,
+                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
+                activeTrackColor: activeColor ?? colorScheme.primary,
+                thumbColor: activeColor ?? colorScheme.primary,
+                inactiveTrackColor: colorScheme.surfaceContainerHighest
+                    .withValues(alpha: 0.6),
+              ),
+              child: Slider(
+                value: value.clamp(min, max),
+                min: min,
+                max: max,
+                divisions: divisions,
+                onChanged: widget.onChanged,
+                onChangeEnd: widget.onChangeEnd,
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -482,6 +571,31 @@ class SettingsToggleChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      final button = MiuixButton(
+        colors: selected ? MiuixButtonDefaults.buttonColorsPrimary(context) : null,
+        minWidth: 0,
+        minHeight: 32,
+        insideMargin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        onPressed: () => onSelected(!selected),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (selected || icon != null) ...[
+              MiuixIcon(icon: selected ? Icons.check : icon, size: 16),
+              const SizedBox(width: 4),
+            ],
+            Text(label, style: const TextStyle(fontSize: 13)),
+          ],
+        ),
+      );
+      return Semantics(
+        selected: selected,
+        child: tooltip == null || tooltip!.isEmpty
+            ? button
+            : Tooltip(message: tooltip!, child: button),
+      );
+    }
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -565,6 +679,27 @@ class SettingsSegmentedSelector<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix && hasSelection && segments.length > 1) {
+      final selectedIndex = segments.indexWhere((item) => item.value == value);
+      final labels = [
+        for (final segment in segments)
+          if (segment.enabled && segment.label is Text)
+            if ((segment.label as Text).data case final String label) label,
+      ];
+      if (selectedIndex >= 0 && labels.length == segments.length) {
+        return LayoutBuilder(
+          builder: (context, constraints) => SizedBox(
+            width: constraints.hasBoundedWidth ? constraints.maxWidth : 96.0 * labels.length,
+            child: MiuixGlassSegmentedTabRow(
+              tabs: labels,
+              selectedIndex: selectedIndex,
+              onSelect: (index) => onChanged(segments[index].value),
+              height: 36,
+            ),
+          ),
+        );
+      }
+    }
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 

@@ -2,6 +2,8 @@ import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import '../../../../core/application/OperitBuildIdentity.dart';
 import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -447,6 +449,26 @@ class StoreGroupedList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final content = Column(
+      children: <Widget>[
+        for (var index = 0; index < children.length; index += 1) ...<Widget>[
+          if (showDividers && index > 0)
+            Divider(
+              height: 1,
+              thickness: 1,
+              indent: 14,
+              endIndent: 14,
+              color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+            ),
+          children[index],
+        ],
+      ],
+    );
+    if (operitMiuix) {
+      return MiuixCard(
+        child: Material(type: MaterialType.transparency, child: content),
+      );
+    }
     return OperitGlassSurface(
       color: storeCardColor(colorScheme),
       layer: OperitGlassSurfaceLayer.card,
@@ -454,21 +476,7 @@ class StoreGroupedList extends StatelessWidget {
       border: Border.all(color: storeCardBorderColor(colorScheme)),
       material: true,
       enableBackdropFilter: false,
-      child: Column(
-        children: <Widget>[
-          for (var index = 0; index < children.length; index += 1) ...<Widget>[
-            if (showDividers && index > 0)
-              Divider(
-                height: 1,
-                thickness: 1,
-                indent: 14,
-                endIndent: 14,
-                color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-              ),
-            children[index],
-          ],
-        ],
-      ),
+      child: content,
     );
   }
 }
@@ -522,6 +530,29 @@ class StoreListRow extends StatelessWidget {
     final theme = Theme.of(context);
     final subtitle = this.subtitle;
     final footer = this.footer;
+    if (operitMiuix) {
+      return MiuixBasicComponent(
+        onClick: onTap,
+        startAction: leading == null
+            ? null
+            : Padding(
+                padding: const EdgeInsetsDirectional.only(end: 12),
+                child: leading,
+              ),
+        endActions: [?trailing],
+        content: [
+          Text(title, style: theme.textTheme.titleSmall?.copyWith(
+            fontFamily: monospaceTitle ? operitCodeFontFamilyOf(context) : null,
+            fontFamilyFallback: monospaceTitle ? operitCodeFontFamilyFallbackOf(context) : null,
+          )),
+          if (subtitle != null && subtitle.isNotEmpty)
+            Text(subtitle, style: theme.textTheme.bodySmall?.copyWith(
+              color: MiuixTheme.of(context).colors.onSurfaceVariantSummary,
+            )),
+          ?footer,
+        ],
+      );
+    }
     return InkWell(
       onTap: onTap,
       child: Padding(

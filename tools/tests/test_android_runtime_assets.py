@@ -18,7 +18,7 @@ class AndroidRuntimeAssetsTests(unittest.TestCase):
 
     # Creates an APK fixture containing exactly the requested asset entries.
     def make_apk(self, directory, names):
-        apk = Path(directory) / "app-arm64-v8a-release.apk"
+        apk = Path(directory) / "app-arm64-v8a-standard-release.apk"
         with zipfile.ZipFile(apk, "w") as archive:
             for name in names:
                 archive.writestr(name, b"fixture")
@@ -102,6 +102,7 @@ class AndroidRuntimeAssetsTests(unittest.TestCase):
             with (
                 patch.object(sys, "argv", ["build_flutter_android.py", "--skip-signing"]),
                 patch.object(android_build, "FLUTTER_APP_DIR", app),
+                patch.object(android_build, "prepare_plugin_assets"),
                 patch.object(android_build, "flutter_command", return_value="flutter-test"),
                 patch.object(android_build, "configure_android_flutter_sdk"),
                 patch.object(android_build, "flutter_pub_get"),
@@ -126,6 +127,7 @@ class AndroidRuntimeAssetsTests(unittest.TestCase):
             with (
                 patch.object(sys, "argv", ["build_flutter_android.py", "--skip-signing"]),
                 patch.object(android_build, "FLUTTER_APP_DIR", app),
+                patch.object(android_build, "prepare_plugin_assets"),
                 patch.object(android_build, "flutter_command", return_value="flutter-test"),
                 patch.object(android_build, "configure_android_flutter_sdk"),
                 patch.object(android_build, "flutter_pub_get"),
@@ -136,7 +138,17 @@ class AndroidRuntimeAssetsTests(unittest.TestCase):
             ):
                 self.assertEqual(android_build.main(), 0)
                 self.assertEqual(publish.call_args.args[0], apk)
-                self.assertIn("--android-project-arg=operitRuntime=app", run.call_args.args[0])
+                command = run.call_args.args[0]
+                self.assertIn("--android-project-arg=operitRuntime=app", command)
+                self.assertEqual(command[command.index("--flavor") + 1], "standard")
+
+                sys.argv.append("--miuix")
+                miuix_apk = output / "app-arm64-v8a-miuix-release.apk"
+                apk.rename(miuix_apk)
+                self.assertEqual(android_build.main(), 0)
+                command = run.call_args.args[0]
+                self.assertEqual(command[command.index("--flavor") + 1], "miuix")
+                self.assertEqual(publish.call_args.args[0], miuix_apk)
 
     # Publishes only the versioned APK and never creates a checksum sidecar.
     def test_publishes_full_release_version_without_checksum(self):
@@ -158,6 +170,11 @@ class AndroidRuntimeAssetsTests(unittest.TestCase):
                     )
                     self.assertEqual(target.read_bytes(), apk.read_bytes())
                     self.assertFalse(list(target.parent.glob("*.sha256")))
+                    miuix_apk = root / "app-arm64-v8a-miuix-release.apk"
+                    miuix_apk.write_bytes(apk.read_bytes())
+                    with patch.object(release_artifacts, "REPO_ROOT", root):
+                        edition = android_build.publish_android_apk(miuix_apk, root / "dist")
+                    self.assertEqual(edition.name, f"operit2-app-miuix-android-arm64-v8a-{version}.apk")
 
     # Rejects a missing version source before copying or publishing any package.
     def test_rejects_missing_release_version(self):

@@ -11,6 +11,7 @@ $items = @(
     @{
         Name = "busybox-1.38.0"
         Url = "https://busybox.net/downloads/busybox-1.38.0.tar.bz2"
+        Mirror = "https://sources.buildroot.net/busybox/busybox-1.38.0.tar.bz2"
         Archive = "busybox-1.38.0.tar.bz2"
         Sha256 = "34F9EA6FF8636F2C9241153B9114EEFA9E65674A45318AE1EF95BB5F31C53BB2"
         Extracted = "busybox-1.38.0"
@@ -41,7 +42,13 @@ $items = @(
 foreach ($item in $items) {
     $archivePath = Join-Path $downloadsDir $item.Archive
     Write-Host "Downloading $($item.Name)"
-    Invoke-WebRequest -Uri $item.Url -OutFile $archivePath
+    try {
+        Invoke-WebRequest -Uri $item.Url -OutFile $archivePath -ConnectionTimeoutSeconds 30
+    } catch {
+        if (-not $item.Mirror) { throw }
+        Write-Warning "Primary download failed for $($item.Name). Trying the Buildroot mirror."
+        Invoke-WebRequest -Uri $item.Mirror -OutFile $archivePath
+    }
 
     $actualSha256 = (Get-FileHash -Algorithm SHA256 -Path $archivePath).Hash.ToUpperInvariant()
     if ($actualSha256 -ne $item.Sha256) {

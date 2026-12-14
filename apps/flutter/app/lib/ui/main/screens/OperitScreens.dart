@@ -4,9 +4,12 @@ import 'package:operit2/l10n/AppLocalization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/bridge/ProxyCoreRuntimeBridge.dart';
+import '../../../core/application/OperitBuildIdentity.dart';
+import '../layout/NavigationLayoutMetrics.dart';
 import '../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../features/chat/screens/AIChatScreen.dart';
+import '../../miuix/MiuixHome.dart';
 import '../../features/packages/components/PackageTab.dart';
 import '../../features/packages/market/MarketStatsSupport.dart';
 import '../../features/packages/screens/ExtensionDetailScreen.dart';
@@ -43,6 +46,7 @@ abstract class OperitScreen {
     'MarketEntryDetail' => AppLocalizationContext.current.uiOperitScreensTitle2,
     'OfficialExtensions' => AppLocalizationContext.current.uiMarketPaneTitle,
     'MarketCreator' => AppLocalizationContext.current.uiMarketPaneTooltip,
+    'ConversationIndex' => AppLocalizationContext.current.conversationListTitle,
     'Settings' => AppLocalizationContext.current.settings,
     _ => _title,
   };
@@ -75,11 +79,31 @@ abstract class OperitScreen {
   Widget build(BuildContext context);
 }
 
+class ConversationIndexScreenRoute extends OperitScreen {
+  const ConversationIndexScreenRoute()
+    : super(routeTypeName: 'ConversationIndex', keepAlive: true);
+
+  @override
+  String stableScreenKey() => routeTypeName;
+
+  @override
+  bool ownsTopBar(double availableWidth) => true;
+
+  @override
+  Widget build(BuildContext context) {
+    final index = MiuixHomeIndex.of(context).index;
+    return useTabletLayoutForContext(context)
+        ? index
+        : MiuixHome(tab: 0, child: index);
+  }
+}
+
 class AiChatScreenRoute extends OperitScreen {
   /// Lets the chat composer own the navigation-bar inset inside its surface.
   const AiChatScreenRoute()
     : super(
         routeTypeName: 'AiChat',
+        keepAlive: operitMiuix,
         title: 'AI Chat',
         handlesBottomSafeArea: true,
       );
@@ -113,7 +137,11 @@ class PackageManagerScreenRoute extends OperitScreen {
 
   @override
   Widget build(BuildContext context) {
-    return PackageManagerScreen(initialTab: initialTab);
+    final page = PackageManagerScreen(initialTab: initialTab);
+    if (operitMiuix && !useTabletLayoutForContext(context)) {
+      return MiuixHome(tab: 1, child: page);
+    }
+    return page;
   }
 }
 
@@ -129,7 +157,8 @@ class MarketScreenRoute extends OperitScreen {
 
   @override
   Widget build(BuildContext context) {
-    return const PackageManagerScreen(initialTab: PackageTab.market);
+    return const PackageManagerScreenRoute(initialTab: PackageTab.market)
+        .build(context);
   }
 }
 
@@ -270,7 +299,11 @@ class SettingsScreenRoute extends OperitScreen {
 
   @override
   Widget build(BuildContext context) {
-    return SettingsScreen(initialCategory: category);
+    final page = SettingsScreen(initialCategory: category);
+    if (operitMiuix && category == null && !useTabletLayoutForContext(context)) {
+      return MiuixHome(tab: 2, child: page);
+    }
+    return page;
   }
 }
 

@@ -33,6 +33,7 @@ import 'DrawerContentDialogs.dart';
 import 'NavigationDrawerAppearance.dart';
 import 'SidebarMoreMenu.dart';
 import 'SidebarChatCreation.dart';
+import '../../miuix/MiuixConversationList.dart';
 
 part 'DrawerContentGroups.dart';
 part 'DrawerContentDesktop.dart';
@@ -56,6 +57,8 @@ class DrawerContent extends StatefulWidget {
     required this.onNavigationEntrySelected,
     required this.onConversationActivated,
     this.onCollapseSidebar,
+    this.onOpenSidebar,
+    this.onReload,
     this.onPluginDockDragChanged,
     this.conversationsOnly = false,
     this.bridge = const ProxyCoreRuntimeBridge(),
@@ -73,6 +76,8 @@ class DrawerContent extends StatefulWidget {
   final ValueChanged<NavigationEntrySpec> onNavigationEntrySelected;
   final VoidCallback onConversationActivated;
   final VoidCallback? onCollapseSidebar;
+  final VoidCallback? onOpenSidebar;
+  final VoidCallback? onReload;
   final ValueChanged<bool>? onPluginDockDragChanged;
   final OperitRuntimeBridge bridge;
 
@@ -210,7 +215,8 @@ class _DrawerContentState extends State<DrawerContent> {
 
   /// Rebuilds the native workspace projection when the search query changes.
   void _onSearchChanged() {
-    if (widget.conversationsOnly && _historyScrollController.hasClients) {
+    if ((widget.onOpenSidebar != null || widget.conversationsOnly) &&
+        _historyScrollController.hasClients) {
       _historyScrollController.jumpTo(0);
     }
     setState(() {});
@@ -1156,6 +1162,25 @@ class _DrawerContentState extends State<DrawerContent> {
   /// Keeps global navigation outside plugin content while embedding the real tab host.
   @override
   Widget build(BuildContext context) {
+    final openSidebar = widget.onOpenSidebar;
+    if (openSidebar != null) {
+      return MiuixConversationList(
+        histories: widget.histories,
+        streaming: widget.activeStreamingChatIds,
+        search: _searchController,
+        scroll: _historyScrollController,
+        loading: widget.loading,
+        error: _errorMessage ?? widget.errorMessage,
+        onReload: () {
+          setState(() => _errorMessage = null);
+          widget.onReload?.call();
+        },
+        onMenu: openSidebar,
+        onNew: () => _createConversation(inheritWorkspace: true),
+        onOpen: _switchConversation,
+        onActions: _showConversationActionDialog,
+      );
+    }
     final theme = OperitTheme.of(context);
     return Column(
       children: <Widget>[

@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import '../../../core/application/OperitBuildIdentity.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
 import '../../../core/bridge/ProxyCoreRuntimeBridge.dart';
@@ -334,21 +336,28 @@ class _ActivitySurface extends StatelessWidget {
   const _ActivitySurface({required this.child});
   final Widget child;
   @override
-  Widget build(BuildContext context) => Material(
-    elevation: 3,
-    shadowColor: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.18),
-    color: Theme.of(context).colorScheme.surfaceContainerHigh,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
-      side: BorderSide(
-        color: Theme.of(
-          context,
-        ).colorScheme.outlineVariant.withValues(alpha: 0.6),
+  Widget build(BuildContext context) {
+    if (operitMiuix) {
+      return MiuixCard(
+        child: Material(type: MaterialType.transparency, child: child),
+      );
+    }
+    return Material(
+      elevation: 3,
+      shadowColor: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.18),
+      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: Theme.of(
+            context,
+          ).colorScheme.outlineVariant.withValues(alpha: 0.6),
+        ),
       ),
-    ),
-    clipBehavior: Clip.antiAlias,
-    child: child,
-  );
+      clipBehavior: Clip.antiAlias,
+      child: child,
+    );
+  }
 }
 
 class _ActivityProgress extends StatelessWidget {
@@ -389,15 +398,20 @@ class _SmoothProgress extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (value == null) return LinearProgressIndicator(minHeight: minHeight);
+    if (value == null) {
+      return operitMiuix
+          ? MiuixLinearProgressIndicator(height: minHeight)
+          : LinearProgressIndicator(minHeight: minHeight);
+    }
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: value, end: value),
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
-      builder: (context, value, child) =>
-          LinearProgressIndicator(value: value, minHeight: minHeight),
+      builder: (context, value, child) => operitMiuix
+          ? MiuixLinearProgressIndicator(progress: value, height: minHeight)
+          : LinearProgressIndicator(value: value, minHeight: minHeight),
     );
   }
 }

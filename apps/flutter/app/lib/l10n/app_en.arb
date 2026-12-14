@@ -96,6 +96,16 @@
   "workspaceUnsavedChangesMessage": "Save your changes before closing this file?",
   "workspaceDiscardChanges": "Discard changes",
   "askOperitHint": "Ask Operit",
+  "conversationListTitle": "Chats",
+  "conversationListNewChat": "New chat",
+  "conversationListMessageCount": "{count} messages",
+  "@conversationListMessageCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "aiChat": "AI Chat",
   "fullscreenInput": "Fullscreen input",
   "noticeExpand": "Expand",
@@ -3929,6 +3939,7 @@
   "extensionsReload": "Reload catalog",
   "extensionsSearchInstalled": "Search installed extensions",
   "extensionsSearchMarket": "Search the market and official extensions",
+  "extensionsInstalledTab": "Installed",
   "extensionsTab": "Extensions",
   "extensionsDrop": "Drop to import extensions",
   "extensionsDropTypes": "Supports .toolpkg and .js files",

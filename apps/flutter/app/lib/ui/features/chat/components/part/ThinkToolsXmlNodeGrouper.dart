@@ -2,6 +2,8 @@
 
 import 'dart:async';
 
+import 'package:operit2/core/application/OperitBuildIdentity.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 import 'package:flutter/rendering.dart' show ScrollDirection;
@@ -354,6 +356,60 @@ class _ThinkToolsXmlGroupState extends State<_ThinkToolsXmlGroup> {
     _wasExecutionActive = isExecutionActive;
     _scheduleFollowLatest();
 
+    void toggle() {
+      setState(() {
+        _expanded = !_expanded;
+        _userOverride = _expanded;
+      });
+    }
+
+    final header = Row(
+      children: <Widget>[
+        if (operitMiuix && isExecutionActive) ...[
+          MiuixInfiniteProgressIndicator(
+            size: 14,
+            color: MiuixTheme.of(context).colors.primary,
+          ),
+          const SizedBox(width: 8),
+        ],
+        Flexible(
+          child: ValueListenableBuilder<int>(
+            valueListenable: _elapsedSeconds,
+            builder: (context, _, _) => Text(
+              buildDynamicTitle(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(
+                    color: isExecutionActive
+                        ? Theme.of(
+                            context,
+                          ).colorScheme.primary
+                        : widget.textColor.withValues(
+                            alpha: 0.7,
+                          ),
+                    fontWeight: OperitFontWeight.medium,
+                  ),
+            ),
+          ),
+        ),
+        const SizedBox(width: 4),
+        AnimatedRotation(
+          turns: _expanded ? 0.25 : 0,
+          duration: widget.forceExpandGroups
+              ? _instantDuration
+              : _arrowRotationDuration,
+          child: Icon(
+            Icons.keyboard_arrow_right,
+            size: 18,
+            color: isExecutionActive
+                ? Theme.of(context).colorScheme.primary
+                : widget.textColor.withValues(alpha: 0.7),
+          ),
+        ),
+      ],
+    );
+
     return AnimatedOpacity(
       opacity: widget.forceExpandGroups || widget.isVisible ? 1 : 0,
       duration: widget.forceExpandGroups
@@ -367,58 +423,21 @@ class _ThinkToolsXmlGroupState extends State<_ThinkToolsXmlGroup> {
             children: <Widget>[
               SelectionContainer.disabled(
                 child: MessagePressShieldRegion(
-                  child: InkWell(
-                    onTap: () {
-                      setState(() {
-                        final nextExpanded = !_expanded;
-                        _expanded = nextExpanded;
-                        _userOverride = nextExpanded;
-                      });
-                    },
-                    borderRadius: BorderRadius.circular(6),
-                    child: Padding(
-                      padding: ChatActivityRowStyle.headerPadding,
-                      child: Row(
-                        children: <Widget>[
-                          Flexible(
-                            child: ValueListenableBuilder<int>(
-                              valueListenable: _elapsedSeconds,
-                              builder: (context, _, _) => Text(
-                                buildDynamicTitle(),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(
-                                      color: isExecutionActive
-                                          ? Theme.of(
-                                              context,
-                                            ).colorScheme.primary
-                                          : widget.textColor.withValues(
-                                              alpha: 0.7,
-                                            ),
-                                      fontWeight: OperitFontWeight.medium,
-                                    ),
-                              ),
-                            ),
+                  child: operitMiuix
+                      ? MiuixCard(
+                          onPressed: toggle,
+                          cornerRadius: 15,
+                          insideMargin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          child: header,
+                        )
+                      : InkWell(
+                          onTap: toggle,
+                          borderRadius: BorderRadius.circular(6),
+                          child: Padding(
+                            padding: ChatActivityRowStyle.headerPadding,
+                            child: header,
                           ),
-                          const SizedBox(width: 4),
-                          AnimatedRotation(
-                            turns: _expanded ? 0.25 : 0,
-                            duration: widget.forceExpandGroups
-                                ? _instantDuration
-                                : _arrowRotationDuration,
-                            child: Icon(
-                              Icons.keyboard_arrow_right,
-                              size: 18,
-                              color: isExecutionActive
-                                  ? Theme.of(context).colorScheme.primary
-                                  : widget.textColor.withValues(alpha: 0.7),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                        ),
                 ),
               ),
               _ThinkToolsContentVisibility(

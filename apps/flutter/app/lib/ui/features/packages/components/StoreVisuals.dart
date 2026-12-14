@@ -6,6 +6,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import 'package:operit2/core/application/OperitBuildIdentity.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
@@ -216,6 +218,22 @@ class _StorePressableState extends State<StorePressable> {
     final motion = ExtensionMotion.of(context);
     final dark = theme.brightness == Brightness.dark;
     final interactive = widget.onTap != null;
+    if (operitMiuix && widget.borderRadius == storeCardRadius) {
+      final colors = MiuixTheme.of(context).colors;
+      return GestureDetector(
+        onSecondaryTapUp: widget.onSecondaryTapUp,
+        child: MiuixCard(
+          insideMargin: widget.padding,
+          onPressed: widget.onTap,
+          onLongPress: widget.onLongPress,
+          colors: MiuixCardColors(
+            color: widget.highlight ? colors.primaryContainer : widget.color ?? colors.surface,
+            contentColor: colors.onSurface,
+          ),
+          child: Material(type: MaterialType.transparency, child: widget.child),
+        ),
+      );
+    }
     final fill = widget.color ?? storeCardColor(colorScheme);
     return AnimatedScale(
       scale: _pressed ? 0.98 : 1,
@@ -349,6 +367,27 @@ class StoreGetButton extends StatelessWidget {
       );
     }
     final enabled = onPressed != null && !busy && !done;
+    if (operitMiuix) {
+      final colors = MiuixTheme.of(context).colors;
+      return MiuixButton(
+        enabled: enabled,
+        onPressed: enabled ? onPressed : null,
+        colors: MiuixButtonColors(
+          color: prominent ? colors.primary : colors.primaryContainer,
+          contentColor: foreground,
+          disabledColor: colors.secondaryContainer,
+          disabledContentColor: colors.onSecondaryContainer,
+        ),
+        minHeight: large ? 44 : 32,
+        insideMargin: EdgeInsets.symmetric(horizontal: large ? 18 : 12, vertical: 6),
+        child: busy
+            ? MiuixInfiniteProgressIndicator(size: glyphSize, color: colors.primary)
+            : FittedBox(fit: BoxFit.scaleDown, child: DefaultTextStyle.merge(
+                style: TextStyle(color: enabled ? foreground : colors.onSecondaryContainer),
+                child: content,
+              )),
+      );
+    }
     return AnimatedContainer(
       duration: motion.standard,
       curve: ExtensionMotion.enter,

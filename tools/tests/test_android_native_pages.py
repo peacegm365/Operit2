@@ -151,7 +151,7 @@ class AndroidNativePagesTests(unittest.TestCase):
             app = Path(temporary)
             output = app / "build/app/outputs/flutter-apk"
             output.mkdir(parents=True)
-            apk = output / "app-arm64-v8a-release.apk"
+            apk = output / "app-arm64-v8a-standard-release.apk"
             with zipfile.ZipFile(apk, "w", zipfile.ZIP_DEFLATED) as archive:
                 for asset in ("rootfs.tar.gz.bin", "rootfs.tar.gz.bin.sha256"):
                     archive.writestr("assets/android-runtime/arm64-v8a/" + asset, b"fixture")

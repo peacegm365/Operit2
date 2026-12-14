@@ -1,6 +1,8 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import 'package:operit2/core/application/OperitBuildIdentity.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
 class OperitDialogScaffold extends StatelessWidget {
@@ -44,10 +46,13 @@ class OperitDialogScaffold extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final dialogTheme = DialogTheme.of(context);
-    final shape =
-        dialogTheme.shape ??
+    final shape = operitMiuix
+        ? const MiuixGlassShape(cornerRadius: 30)
+        : dialogTheme.shape ??
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(20));
     return Dialog(
+      shape: shape,
+      backgroundColor: operitMiuix ? MiuixTheme.of(context).colors.surface : null,
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -80,14 +85,24 @@ class OperitDialogScaffold extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style:
-                            dialogTheme.titleTextStyle ??
+                            operitMiuix ? MiuixTheme.of(context).textStyles.title3.copyWith(
+                              color: MiuixTheme.of(context).colors.onSurface,
+                            ) : dialogTheme.titleTextStyle ??
                             theme.textTheme.titleLarge?.copyWith(
                               fontWeight: OperitFontWeight.bold,
                             ),
                       ),
                     ),
                     for (final action in titleActions) action,
-                    if (showCloseButton)
+                    if (showCloseButton && operitMiuix)
+                      MiuixGlassIconButton(
+                        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                        onPressed: closeButtonEnabled
+                            ? onClose ?? () => Navigator.of(context).maybePop()
+                            : null,
+                        child: MiuixIcon(vector: MiuixIcons.os4.close),
+                      )
+                    else if (showCloseButton)
                       IconButton(
                         tooltip: MaterialLocalizations.of(
                           context,

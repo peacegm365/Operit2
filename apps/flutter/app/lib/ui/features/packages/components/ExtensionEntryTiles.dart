@@ -5,8 +5,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
+import '../../../../core/application/OperitBuildIdentity.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../model/ExtensionCatalogController.dart';
 import 'ExtensionActions.dart';
@@ -286,19 +288,26 @@ class ExtensionEnableSwitch extends StatelessWidget {
     final enabled =
         controller.pendingEnabled(key) ??
         ExtensionCatalogController.isEnabled(entry);
-    final toggle = Transform.scale(
-      scale: 0.82,
-      child: Switch(
-        value: enabled,
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        onChanged: controller.isBusy(key)
-            ? null
-            : (value) {
-                unawaited(HapticFeedback.selectionClick());
-                unawaited(_toggle(context, value));
-              },
-      ),
-    );
+    final busy = controller.isBusy(key);
+    void change(bool value) {
+      if (!operitMiuix) unawaited(HapticFeedback.selectionClick());
+      unawaited(_toggle(context, value));
+    }
+
+    final toggle = operitMiuix
+        ? MiuixSwitch(
+            value: enabled,
+            enabled: !busy,
+            onChanged: busy ? null : change,
+          )
+        : Transform.scale(
+            scale: 0.82,
+            child: Switch(
+              value: enabled,
+              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              onChanged: busy ? null : change,
+            ),
+          );
     if (entry.scope != 'space') {
       return toggle;
     }
@@ -391,6 +400,126 @@ class ExtensionListRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The installed list shows one module per card, with the switch separate
+/// from the actions that open the detail page and its confirmation flows.
+class MiuixExtensionCard extends StatelessWidget {
+  const MiuixExtensionCard({
+    super.key,
+    required this.controller,
+    required this.entry,
+    required this.onUpdate,
+  });
+
+  final ExtensionCatalogController controller;
+  final core_proxy.ExtensionCatalogEntry entry;
+  final VoidCallback onUpdate;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = MiuixTheme.of(context);
+    final l10n = context.l10n;
+    final key = ExtensionCatalogController.entryKey(entry);
+    final busy = controller.isBusy(key);
+    final description = entry.description.trim();
+    final authors = entry.authors.where((name) => name.trim().isNotEmpty);
+    final muted = theme.colors.onSurfaceVariantSummary;
+    void open() => openExtensionDetail(kind: entry.kind, id: entry.id);
+    void more() => unawaited(showExtensionQuickActions(
+      context,
+      controller: controller,
+      entry: entry,
+    ));
+
+    return StorePressable(
+      highlight: controller.isRecentlyChanged(key),
+      onTap: open,
+      onLongPress: busy ? null : more,
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: ExtensionEntrySummary(
+                  controller: controller,
+                  entry: entry,
+                  showScope: false,
+                  showEnabledState: false,
+                ),
+              ),
+              const SizedBox(width: 10),
+              ExtensionEnableSwitch(controller: controller, entry: entry),
+            ],
+          ),
+          if (authors.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(
+              authors.join(', '),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: muted, fontSize: 13),
+            ),
+          ],
+          if (description.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              description,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: theme.colors.onSurface, height: 1.4),
+            ),
+          ],
+          const SizedBox(height: 10),
+          Divider(height: 1, color: muted.withValues(alpha: .15)),
+          const SizedBox(height: 6),
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            runSpacing: 4,
+            spacing: 8,
+            children: [
+              Text(
+                storeScopeLabel(entry.scope),
+                style: TextStyle(fontSize: 12, color: muted),
+              ),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  if (controller.hasUpdate(entry))
+                    StoreGetButton(
+                      label: l10n.extensionQuickUpdate,
+                      onPressed: busy ? null : onUpdate,
+                    ),
+                  MiuixTextButton(
+                    l10n.extensionQuickOpen,
+                    onPressed: open,
+                    minHeight: 34,
+                    minWidth: 0,
+                    insideMargin: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                  ),
+                  Tooltip(
+                    message: l10n.extensionsMore,
+                    child: MiuixIconButton(
+                      onPressed: busy ? null : more,
+                      child: MiuixIcon(icon: Icons.more_horiz_rounded),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

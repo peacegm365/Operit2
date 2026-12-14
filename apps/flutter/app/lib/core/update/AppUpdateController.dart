@@ -24,7 +24,8 @@ class AppUpdateController extends ChangeNotifier {
 
   static final instance = AppUpdateController(
     backend: CoreAppUpdateBackend(),
-    enabled: !operitDebugVariant,
+    // The upstream installer only publishes APKs for the standard package.
+    enabled: !operitDebugVariant && !operitMiuix,
   );
   final bool enabled;
   final AppUpdateBackend _backend;

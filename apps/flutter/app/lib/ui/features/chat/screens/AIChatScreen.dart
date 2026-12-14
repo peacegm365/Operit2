@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:operit2/core/application/OperitBuildIdentity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -3262,7 +3263,12 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
 
     final String primaryText;
     final String secondaryText;
-    if (workspaceName != null && workspaceName.isNotEmpty) {
+    if (operitMiuix) {
+      primaryText = chatTitle.isEmpty || chatTitle == 'New Chat'
+          ? context.l10n.conversationListNewChat
+          : chatTitle;
+      secondaryText = workspaceName ?? '';
+    } else if (workspaceName != null && workspaceName.isNotEmpty) {
       primaryText = workspaceName;
       secondaryText = chatTitle;
     } else {

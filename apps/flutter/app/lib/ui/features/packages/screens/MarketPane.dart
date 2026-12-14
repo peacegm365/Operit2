@@ -6,6 +6,9 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/application/OperitBuildIdentity.dart';
+import '../../../main/layout/NavigationLayoutMetrics.dart';
+import '../../../miuix/MiuixHome.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../settings/components/SettingsControlStyles.dart';
@@ -39,6 +42,14 @@ class MarketPane extends StatefulWidget {
 }
 
 class _MarketPaneState extends State<MarketPane> {
+  Widget _bottomSpace(BuildContext context) => SliverToBoxAdapter(
+    child: SizedBox(
+      height: operitMiuix && !useTabletLayoutForContext(context)
+          ? MiuixHome.bottomClearance
+          : 48,
+    ),
+  );
+
   static const double _rowHeight = 80;
   static const double _cardHeight = 224;
 
@@ -446,7 +457,7 @@ class _MarketPaneState extends State<MarketPane> {
                     ),
                   ),
               ],
-              const SliverToBoxAdapter(child: SizedBox(height: 48)),
+              _bottomSpace(context),
             ],
           );
         },
@@ -645,7 +656,7 @@ class _MarketPaneState extends State<MarketPane> {
                   ),
                 ),
               ),
-            const SliverToBoxAdapter(child: SizedBox(height: 48)),
+            _bottomSpace(context),
           ],
         );
       },

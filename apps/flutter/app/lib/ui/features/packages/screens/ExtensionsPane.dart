@@ -4,6 +4,9 @@ import 'package:operit2/l10n/AppLocalization.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
+import '../../../../core/application/OperitBuildIdentity.dart';
+import '../../../main/layout/NavigationLayoutMetrics.dart';
+import '../../../miuix/MiuixHome.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import '../../settings/components/SettingsControlStyles.dart';
 import '../components/ExtensionEntryTiles.dart';
@@ -235,6 +238,7 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
     final enabledCount = snapshot.installed
         .where(ExtensionCatalogController.isEnabled)
         .length;
+    final modules = operitMiuix && !useTabletLayoutForContext(context);
     final groups = _groups(visible);
     final showAttention =
         query.isEmpty &&
@@ -337,7 +341,26 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
                       ),
                     ),
                   ),
-                  if (grid)
+                  if (modules)
+                    SliverPadding(
+                      padding: padding,
+                      sliver: SliverList.builder(
+                        itemCount: group.entries.length,
+                        itemBuilder: (context, index) {
+                          final entry = group.entries[index];
+                          return Padding(
+                            key: ValueKey(ExtensionCatalogController.entryKey(entry)),
+                            padding: const EdgeInsets.only(top: 10),
+                            child: MiuixExtensionCard(
+                              controller: _controller,
+                              entry: entry,
+                              onUpdate: () => _run(() => _controller.update(entry)),
+                            ),
+                          );
+                        },
+                      ),
+                    )
+                  else if (grid)
                     SliverPadding(
                       padding: padding,
                       sliver: SliverGrid(
@@ -383,7 +406,9 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
                         ),
                     ]),
                 ],
-              const SliverToBoxAdapter(child: SizedBox(height: 56)),
+              SliverToBoxAdapter(
+                child: SizedBox(height: modules ? MiuixHome.bottomClearance : 56),
+              ),
             ],
           );
         },

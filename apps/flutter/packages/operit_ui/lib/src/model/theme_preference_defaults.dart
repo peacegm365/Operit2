@@ -1,11 +1,14 @@
 // ignore_for_file: constant_identifier_names
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show appFlavor;
 
 import 'theme_preference_snapshot.dart';
 
 /// Internal effective-state constants; not the public theme package contract.
 class ThemePreferenceDefaults {
+  static const bool _miuix = appFlavor == 'miuix';
+
   static const String MEDIA_TYPE_IMAGE = 'image';
   static const String MEDIA_TYPE_VIDEO = 'video';
   static const String CHAT_STYLE_CURSOR = 'cursor';
@@ -39,7 +42,7 @@ class ThemePreferenceDefaults {
     useBackgroundBlur: false,
     backgroundBlurRadius: 12,
     transparentSurfaceEnabled: false,
-    chatInputFloating: false,
+    chatInputFloating: _miuix,
     inputStyle: INPUT_STYLE_AGENT,
     inputBackgroundColor: null,
     inputRoundedCornersEnabled: true,
@@ -67,7 +70,7 @@ class ThemePreferenceDefaults {
     inputStopAssetSize: 26,
     userChatStyle: CHAT_STYLE_BUBBLE,
     aiChatStyle: CHAT_STYLE_CURSOR,
-    bubbleShowAvatar: true,
+    bubbleShowAvatar: !_miuix,
     bubbleWideLayoutEnabled: false,
     cursorUserBubbleColor: null,
     bubbleUserBubbleColor: null,
@@ -100,8 +103,8 @@ class ThemePreferenceDefaults {
     bubbleAiImageScale: 1,
     bubbleUserRoundedCornersEnabled: true,
     bubbleAiRoundedCornersEnabled: true,
-    bubbleUserContentPaddingLeft: 8,
-    bubbleUserContentPaddingRight: 8,
+    bubbleUserContentPaddingLeft: _miuix ? 16 : 8,
+    bubbleUserContentPaddingRight: _miuix ? 16 : 8,
     bubbleAiContentPaddingLeft: 8,
     bubbleAiContentPaddingRight: 8,
   // 聊天正文两侧留白。16 是历史默认值；调到 0 让正文贴边，
@@ -126,8 +129,8 @@ class ThemePreferenceDefaults {
     showThinkingProcess: true,
     showModelProvider: false,
     showModelName: false,
-    showRoleName: true,
-    showUserName: true,
+    showRoleName: !_miuix,
+    showUserName: !_miuix,
     showMessageTokenStats: false,
     showMessageTimingStats: false,
     showMessageTimestamp: false,

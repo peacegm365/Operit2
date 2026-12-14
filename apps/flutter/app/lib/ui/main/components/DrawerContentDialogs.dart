@@ -1,6 +1,8 @@
 // ignore_for_file: file_names
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import 'package:operit2/core/application/OperitBuildIdentity.dart';
 
 import '../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -46,6 +48,29 @@ class _RenameConversationDialogState extends State<RenameConversationDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (operitMiuix) {
+      return OperitDialogScaffold(
+        title: l10n.renameConversationTitle,
+        actions: [
+          MiuixGlassDialogButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.cancel),
+          ),
+          MiuixGlassDialogButton(
+            role: MiuixGlassDialogButtonRole.primary,
+            onPressed: () => Navigator.of(context).pop(_controller.text),
+            child: Text(l10n.save),
+          ),
+        ],
+        child: MiuixTextField(
+          controller: _controller,
+          singleLine: true,
+          label: l10n.newTitleLabel,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (value) => Navigator.of(context).pop(value),
+        ),
+      );
+    }
     return AlertDialog(
       title: Text(l10n.renameConversationTitle),
       content: TextField(
@@ -77,6 +102,23 @@ class DeleteConversationDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (operitMiuix) {
+      return OperitDialogScaffold(
+        title: l10n.deleteConversationTitle,
+        actions: [
+          MiuixGlassDialogButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          MiuixGlassDialogButton(
+            role: MiuixGlassDialogButtonRole.destructive,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.delete),
+          ),
+        ],
+        child: Text(l10n.deleteConversationMessage(history.title)),
+      );
+    }
     return AlertDialog(
       title: Text(l10n.deleteConversationTitle),
       content: Text(l10n.deleteConversationMessage(history.title)),
@@ -293,6 +335,23 @@ class _ConversationActionTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      final colors = MiuixTheme.of(context).colors;
+      return MiuixBasicComponent(
+        title: label,
+        enabled: onTap != null,
+        startAction: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 12),
+          child: MiuixIcon(
+            icon: icon,
+            size: 20,
+            tint: danger ? colors.error : colors.onSurfaceSecondary,
+          ),
+        ),
+        insideMargin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        onClick: onTap,
+      );
+    }
     final color = danger
         ? Theme.of(context).colorScheme.error
         : Theme.of(context).colorScheme.primary;

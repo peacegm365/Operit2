@@ -1,11 +1,14 @@
 // ignore_for_file: file_names
 
+import 'package:flutter_miuix/miuix.dart';
+import 'package:operit2/core/application/OperitBuildIdentity.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
 import '../../../theme/OperitGlassSurface.dart';
 import '../models/SettingsModels.dart';
+import '../../../miuix/MiuixHome.dart';
 
 class SettingsCategoryList extends StatelessWidget {
   const SettingsCategoryList({
@@ -52,6 +55,45 @@ class SettingsCategoryList extends StatelessWidget {
         ],
       ),
     ];
+    if (operitMiuix) {
+      final colors = MiuixTheme.of(context).colors;
+      Widget preference(SettingsCategory category) {
+        final spec = SettingsCategorySpec.of(category, l10n);
+        return MiuixArrowPreference(
+          title: spec.title,
+          summary: spec.subtitle,
+          startAction: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 12),
+            child: MiuixIcon(icon: spec.icon, tint: colors.primary, size: 24),
+          ),
+          holdDownState: category == selectedCategory,
+          onClick: () => onCategorySelected(category),
+        );
+      }
+
+      return ColoredBox(
+        color: colors.background,
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            16, 8, 16, selectedCategory == null ? MiuixHome.bottomClearance : 16,
+          ),
+          children: [
+            MiuixCard(child: preference(SettingsCategory.accessLinks)),
+            for (final group in groups) ...[
+              MiuixSmallTitle(
+                group.title,
+                insideMargin: const EdgeInsets.fromLTRB(12, 18, 12, 6),
+              ),
+              MiuixCard(
+                child: Column(
+                  children: [for (final category in group.categories) preference(category)],
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
     final theme = Theme.of(context);
     return ThemeGlassSurfaceGroup(
       child: ListView(

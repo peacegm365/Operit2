@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
+import '../../../core/application/OperitBuildIdentity.dart';
 import '../../features/packages/components/PackageTab.dart';
 import '../../features/packages/market/MarketStatsSupport.dart';
 import '../../features/settings/models/SettingsModels.dart';
@@ -41,6 +42,8 @@ class ScreenRouteRegistry {
   static final List<_HostScreenDefinition> _hostEntryDefinitions =
       <_HostScreenDefinition>[
         const _HostScreenDefinition(screen: aiChat),
+        if (operitMiuix)
+          const _HostScreenDefinition(screen: ConversationIndexScreenRoute()),
         _HostScreenDefinition(
           screen: packageManager,
           factory: _buildPackageManagerScreen,

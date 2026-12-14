@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/core/application/OperitBuildIdentity.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../data/preferences/UserPreferencesManager.dart';
@@ -135,13 +136,13 @@ ChatMessageThemeColors resolveChatMessageThemeColors(
   return (
     userMessageColor:
         _optionalColor(snapshot.bubbleUserBubbleColor) ??
-        colorScheme.primaryContainer,
+        (operitMiuix ? colorScheme.surfaceContainerHighest : colorScheme.primaryContainer),
     aiMessageColor:
         _optionalColor(snapshot.bubbleAiBubbleColor) ??
         colorScheme.surfaceContainerHighest,
     userTextColor:
         _optionalColor(snapshot.bubbleUserTextColor) ??
-        colorScheme.onPrimaryContainer,
+        (operitMiuix ? colorScheme.onSurface : colorScheme.onPrimaryContainer),
     aiTextColor:
         _optionalColor(snapshot.bubbleAiTextColor) ?? colorScheme.onSurface,
     systemMessageColor: colorScheme.surfaceContainerHighest,

@@ -5,6 +5,8 @@ import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import '../../../core/application/OperitBuildIdentity.dart';
 import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
 import 'package:flutter/services.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -27,6 +29,7 @@ import '../../common/RuntimeBootstrapScreen.dart';
 import '../../common/ChatBackupDirectoryPanel.dart';
 import '../../common/ChatBackupRestorePanel.dart';
 import '../../common/components/CommonNetworkErrorView.dart';
+import '../../common/components/OperitDialog.dart';
 import '../../main/navigation/StartupRouteStrategy.dart';
 import '../../theme/OperitFormStyles.dart';
 import 'OnboardingAgreement.dart';
@@ -357,7 +360,8 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
     _introAnimationController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 3000),
-    )..forward();
+    );
+    if (!operitMiuix) _introAnimationController.forward();
     _introExitController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 760),
@@ -817,6 +821,10 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
   }
 
   Future<void> _advanceFromIntro() async {
+    if (operitMiuix) {
+      await _animateToPage(_introPageIndex + 1);
+      return;
+    }
     if (_introExitController.isAnimating) {
       return;
     }
@@ -835,6 +843,10 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
   }
 
   Future<void> _returnToIntro() async {
+    if (operitMiuix) {
+      await _animateToPage(_introPageIndex);
+      return;
+    }
     if (_introExitController.isAnimating) {
       return;
     }
@@ -1090,6 +1102,239 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
                 !ChatBackupService.instance.needsDirectory)) &&
         deviceSpaceReady;
     final introActive = _currentPage == _introPageIndex;
+    final canSkip =
+        !_chatRestoreBusy &&
+        _agreementAccepted &&
+        _storageConfirmed &&
+        ((ChatBackupService.instance.directory != null &&
+                !ChatBackupService.instance.needsDirectory) ||
+            ChatBackupService.instance.promptDeferred);
+    final pages = PageView.builder(
+      controller: _pageController,
+      physics: const NeverScrollableScrollPhysics(),
+      onPageChanged: (index) {
+        setState(() {
+          _currentPage = index;
+        });
+        if (index == _agreementPageIndex) {
+          _startAgreementCountdown();
+        }
+      },
+      itemCount: _pageCount,
+      itemBuilder: (context, index) {
+        switch (_pages[index]) {
+          case _AiSetupPage.intro:
+            if (operitMiuix) return const _MiuixWelcomePage();
+            return _AiSetupIntroPage(
+              animation: _introAnimationController,
+              exitAnimation: _introExitController,
+            );
+          case _AiSetupPage.agreement:
+            return OnboardingAgreementPage(
+              waitSeconds: _agreementWaitSeconds,
+            );
+          case _AiSetupPage.permission:
+            return _AiSetupPermissionPage(
+              requirements: _requirements,
+              requesting: _requestingPermission,
+              onRefresh: _refreshPermissionSnapshot,
+              onRequest: _requestPermission,
+              errorText: _setupError,
+            );
+          case _AiSetupPage.storage:
+            return _AiSetupStoragePage(
+              runtimeRootController:
+                  _runtimeRootController,
+              workspaceRootController:
+                  _workspaceRootController,
+              loading: _loadingStoragePaths,
+              saving: _savingStorage,
+              onChooseRuntimeRoot: _selectRuntimeRoot,
+              onChooseWorkspaceRoot: _selectWorkspaceRoot,
+              onPathChanged: _handleStoragePathChanged,
+              errorText: _setupError,
+            );
+          case _AiSetupPage.backup:
+            return Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: ChatBackupDirectoryPanel(
+                  onDeferred: _advanceAfterBackup,
+                  onSelected: () {
+                    if (mounted) setState(() {});
+                  },
+                ),
+              ),
+            );
+          case _AiSetupPage.mode:
+            return _AiSetupModePage(
+              selectedMode: _selectedStartMode,
+              onModeChanged: (value) {
+                setState(() {
+                  _selectedStartMode = value;
+                  _setupError = null;
+                });
+              },
+            );
+          case _AiSetupPage.restore:
+            return SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: ChatBackupRestorePanel(
+                onRestored: () {
+                  if (mounted) {
+                    setState(
+                      () => _chatBackupRestored = true,
+                    );
+                  }
+                },
+                onBusyChanged: (busy) {
+                  if (mounted) {
+                    setState(
+                      () => _chatRestoreBusy = busy,
+                    );
+                  }
+                },
+              ),
+            );
+          case _AiSetupPage.model:
+            return _AiSetupModelPage(
+              formKey: _modelFormKey,
+              catalogEntries: _catalogEntries,
+              selectedProviderTypeId:
+                  _selectedProviderTypeId,
+              providerConfirmed: _providerConfirmed,
+              endpointController: _endpointController,
+              apiKeyController: _apiKeyController,
+              availableModels: _availableModels,
+              selectedModelId: _selectedModelId,
+              loadingModels: _loadingModels,
+              onProviderChanged: _selectProviderType,
+              onProviderConfirmed: () {
+                setState(() {
+                  _providerConfirmed = true;
+                  _setupError = null;
+                });
+              },
+              onLoadModels: _loadAvailableModels,
+              onModelChanged: (value) {
+                setState(() {
+                  _selectedModelId = value;
+                });
+              },
+              errorText: _setupError,
+            );
+          case _AiSetupPage.import:
+            return Operit1SnapshotImportFlow(
+              key: _operit1Key,
+              clients: widget.clients,
+              onStateChanged: (busy, ready) {
+                if (mounted) {
+                  setState(() {
+                    _operit1Busy = busy;
+                    _operit1Ready = ready;
+                  });
+                }
+              },
+              onImported: widget.onComplete,
+            );
+          case _AiSetupPage.deviceSpace:
+            return _AiSetupDeviceSpacePage(
+              clients: widget.clients,
+              enabled: !_deviceSpaceDiscoveryBusy,
+              onJoined: _handleJoinedDeviceSpace,
+              onBusyChanged:
+                  _handleDeviceSpaceDiscoveryBusyChanged,
+            );
+        }
+      },
+    );
+    if (operitMiuix) {
+      final l10n = context.l10n;
+      final theme = MiuixTheme.of(context);
+      return MiuixScaffold(
+        containerColor: theme.colors.background,
+        contentWindowInsets: EdgeInsets.zero,
+        content: (padding) => SafeArea(
+          minimum: const EdgeInsets.symmetric(vertical: 12),
+          child: Padding(
+            padding: padding,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 680),
+                child: Column(
+                  children: [
+                    if (!introActive)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+                        child: Row(
+                          children: [
+                            MiuixGlassIconButton(
+                              onPressed: _chatRestoreBusy || _operit1Busy
+                                  ? null
+                                  : _goToPreviousPage,
+                              tooltip: l10n.onboardingPreviousPage,
+                              child: MiuixIcon(vector: MiuixIcons.os4.back),
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    '$_progressLabel  $_currentPage / ${_pageCount - 1}',
+                                    style: theme.textStyles.footnote1.copyWith(
+                                      color: theme.colors.onBackgroundVariant,
+                                    ),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  MiuixLinearProgressIndicator(
+                                    progress: _currentPage / (_pageCount - 1),
+                                    height: 4,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (canSkip) ...[
+                              const SizedBox(width: 12),
+                              MiuixTextButton(
+                                l10n.onboardingSkip,
+                                onPressed: widget.onSkip,
+                                minHeight: 38,
+                                insideMargin: const EdgeInsets.symmetric(horizontal: 14),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: pages,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: MiuixTextButton(
+                          introActive ? l10n.onboardingStart : _primaryActionLabel,
+                          onPressed: canGoForward ? _primaryAction : null,
+                          colors: MiuixButtonDefaults.buttonColorsPrimary(context),
+                          minHeight: 54,
+                          cornerRadius: 27,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final showChrome = !introActive;
 
     return Material(
@@ -1114,144 +1359,7 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
                         SizedBox(height: 46 * chromeReserved),
                         if (chromeReserved > 0) const SizedBox(height: 18),
                         Expanded(
-                          child: PageView.builder(
-                            controller: _pageController,
-                            physics: const NeverScrollableScrollPhysics(),
-                            onPageChanged: (index) {
-                              setState(() {
-                                _currentPage = index;
-                              });
-                              if (index == _agreementPageIndex) {
-                                _startAgreementCountdown();
-                              }
-                            },
-                            itemCount: _pageCount,
-                            itemBuilder: (context, index) {
-                              switch (_pages[index]) {
-                                case _AiSetupPage.intro:
-                                  return _AiSetupIntroPage(
-                                    animation: _introAnimationController,
-                                    exitAnimation: _introExitController,
-                                  );
-                                case _AiSetupPage.agreement:
-                                  return OnboardingAgreementPage(
-                                    waitSeconds: _agreementWaitSeconds,
-                                  );
-                                case _AiSetupPage.permission:
-                                  return _AiSetupPermissionPage(
-                                    requirements: _requirements,
-                                    requesting: _requestingPermission,
-                                    onRefresh: _refreshPermissionSnapshot,
-                                    onRequest: _requestPermission,
-                                    errorText: _setupError,
-                                  );
-                                case _AiSetupPage.storage:
-                                  return _AiSetupStoragePage(
-                                    runtimeRootController:
-                                        _runtimeRootController,
-                                    workspaceRootController:
-                                        _workspaceRootController,
-                                    loading: _loadingStoragePaths,
-                                    saving: _savingStorage,
-                                    onChooseRuntimeRoot: _selectRuntimeRoot,
-                                    onChooseWorkspaceRoot: _selectWorkspaceRoot,
-                                    onPathChanged: _handleStoragePathChanged,
-                                    errorText: _setupError,
-                                  );
-                                case _AiSetupPage.backup:
-                                  return Center(
-                                    child: SingleChildScrollView(
-                                      padding: const EdgeInsets.all(16),
-                                      child: ChatBackupDirectoryPanel(
-                                        onDeferred: _advanceAfterBackup,
-                                        onSelected: () {
-                                          if (mounted) setState(() {});
-                                        },
-                                      ),
-                                    ),
-                                  );
-                                case _AiSetupPage.mode:
-                                  return _AiSetupModePage(
-                                    selectedMode: _selectedStartMode,
-                                    onModeChanged: (value) {
-                                      setState(() {
-                                        _selectedStartMode = value;
-                                        _setupError = null;
-                                      });
-                                    },
-                                  );
-                                case _AiSetupPage.restore:
-                                  return SingleChildScrollView(
-                                    padding: const EdgeInsets.all(16),
-                                    child: ChatBackupRestorePanel(
-                                      onRestored: () {
-                                        if (mounted) {
-                                          setState(
-                                            () => _chatBackupRestored = true,
-                                          );
-                                        }
-                                      },
-                                      onBusyChanged: (busy) {
-                                        if (mounted) {
-                                          setState(
-                                            () => _chatRestoreBusy = busy,
-                                          );
-                                        }
-                                      },
-                                    ),
-                                  );
-                                case _AiSetupPage.model:
-                                  return _AiSetupModelPage(
-                                    formKey: _modelFormKey,
-                                    catalogEntries: _catalogEntries,
-                                    selectedProviderTypeId:
-                                        _selectedProviderTypeId,
-                                    providerConfirmed: _providerConfirmed,
-                                    endpointController: _endpointController,
-                                    apiKeyController: _apiKeyController,
-                                    availableModels: _availableModels,
-                                    selectedModelId: _selectedModelId,
-                                    loadingModels: _loadingModels,
-                                    onProviderChanged: _selectProviderType,
-                                    onProviderConfirmed: () {
-                                      setState(() {
-                                        _providerConfirmed = true;
-                                        _setupError = null;
-                                      });
-                                    },
-                                    onLoadModels: _loadAvailableModels,
-                                    onModelChanged: (value) {
-                                      setState(() {
-                                        _selectedModelId = value;
-                                      });
-                                    },
-                                    errorText: _setupError,
-                                  );
-                                case _AiSetupPage.import:
-                                  return Operit1SnapshotImportFlow(
-                                    key: _operit1Key,
-                                    clients: widget.clients,
-                                    onStateChanged: (busy, ready) {
-                                      if (mounted) {
-                                        setState(() {
-                                          _operit1Busy = busy;
-                                          _operit1Ready = ready;
-                                        });
-                                      }
-                                    },
-                                    onImported: widget.onComplete,
-                                  );
-                                case _AiSetupPage.deviceSpace:
-                                  return _AiSetupDeviceSpacePage(
-                                    clients: widget.clients,
-                                    enabled: !_deviceSpaceDiscoveryBusy,
-                                    onJoined: _handleJoinedDeviceSpace,
-                                    onBusyChanged:
-                                        _handleDeviceSpaceDiscoveryBusyChanged,
-                                  );
-                              }
-                            },
-                          ),
+                          child: pages,
                         ),
                         SizedBox(height: 56 * chromeReserved),
                       ],
@@ -1266,13 +1374,7 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
                       pageCount: _pageCount,
                       progressLabel: _progressLabel,
                       primaryActionLabel: _primaryActionLabel,
-                      canSkip:
-                          !_chatRestoreBusy &&
-                          _agreementAccepted &&
-                          _storageConfirmed &&
-                          ((ChatBackupService.instance.directory != null &&
-                                  !ChatBackupService.instance.needsDirectory) ||
-                              ChatBackupService.instance.promptDeferred),
+                      canSkip: canSkip,
                       isAgreementPage: _isAgreementPage,
                       isPermissionPage: _isPermissionPage,
                       onBack: _goToPreviousPage,
@@ -1775,6 +1877,48 @@ class _AiSetupSharedChrome extends StatelessWidget {
   }
 }
 
+class _MiuixWelcomePage extends StatelessWidget {
+  const _MiuixWelcomePage();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = MiuixTheme.of(context);
+    final l10n = context.l10n;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            MiuixCard(
+              cornerRadius: 36,
+              insideMargin: const EdgeInsets.all(22),
+              child: OperitLogoMark(size: 84, color: theme.colors.primary),
+            ),
+            const SizedBox(height: 32),
+            Text(
+              l10n.onboardingWelcome,
+              style: theme.textStyles.body1.copyWith(color: theme.colors.primary),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              operitAppDisplayName,
+              textAlign: TextAlign.center,
+              style: theme.textStyles.title1.copyWith(color: theme.colors.onBackground),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              l10n.onboardingTagline,
+              textAlign: TextAlign.center,
+              style: theme.textStyles.body1.copyWith(color: theme.colors.onBackgroundVariant),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _AiSetupIntroPage extends StatelessWidget {
   const _AiSetupIntroPage({
     required this.animation,
@@ -1882,6 +2026,25 @@ class _SetupSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    if (operitMiuix) {
+      final theme = MiuixTheme.of(context);
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(4, 12, 4, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            MiuixIcon(icon: icon, tint: theme.colors.primary, size: 36),
+            const SizedBox(height: 14),
+            Text(title, style: theme.textStyles.title2.copyWith(color: theme.colors.onBackground)),
+            const SizedBox(height: 8),
+            Text(description, style: theme.textStyles.body2.copyWith(
+              color: theme.colors.onBackgroundVariant,
+              height: 1.45,
+            )),
+          ],
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
       child: Column(
@@ -2081,6 +2244,34 @@ class OnboardingAgreementPage extends StatelessWidget {
     final l10n = context.l10n;
     final paragraphs = OnboardingAgreement.paragraphs[l10n.localeName]!;
 
+    final agreement = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < paragraphs.length; i++) ...[
+          if (i == 6)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 22),
+              child: Divider(),
+            )
+          else if (i > 0)
+            SizedBox(
+              height: i == 1
+                  ? 10
+                  : i <= 7
+                  ? 12
+                  : 14,
+            ),
+          Text(
+            paragraphs[i],
+            style: i == 0 || i == 6
+                ? headingStyle
+                : i == 2
+                ? boldBodyStyle
+                : bodyStyle,
+          ),
+        ],
+      ],
+    );
     return Align(
       alignment: Alignment.topCenter,
       child: SingleChildScrollView(
@@ -2116,43 +2307,19 @@ class OnboardingAgreementPage extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(height: 20),
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: colorScheme.surfaceContainerLow,
-                    border: Border.all(
-                      color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                if (operitMiuix)
+                  MiuixCard(insideMargin: const EdgeInsets.all(20), child: agreement)
+                else
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerLow,
+                      border: Border.all(
+                        color: colorScheme.outlineVariant.withValues(alpha: 0.6),
+                      ),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (var i = 0; i < paragraphs.length; i++) ...[
-                        if (i == 6)
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 22),
-                            child: Divider(),
-                          )
-                        else if (i > 0)
-                          SizedBox(
-                            height: i == 1
-                                ? 10
-                                : i <= 7
-                                ? 12
-                                : 14,
-                          ),
-                        Text(
-                          paragraphs[i],
-                          style: i == 0 || i == 6
-                              ? headingStyle
-                              : i == 2
-                              ? boldBodyStyle
-                              : bodyStyle,
-                        ),
-                      ],
-                    ],
-                  ),
+                    child: agreement,
                 ),
               ],
             ),
@@ -2229,7 +2396,9 @@ class _AiSetupStoragePage extends StatelessWidget {
                   children: <Widget>[
                     const SizedBox.square(
                       dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: operitMiuix
+                          ? MiuixInfiniteProgressIndicator(size: 18)
+                          : CircularProgressIndicator(strokeWidth: 2),
                     ),
                     const SizedBox(width: 12),
                     Text(
@@ -2292,6 +2461,30 @@ class _StoragePathField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (operitMiuix) {
+      return MiuixTextField(
+        controller: controller,
+        enabled: enabled,
+        label: label,
+        singleLine: true,
+        onChanged: onChanged,
+        keyboardType: TextInputType.text,
+        textInputAction: TextInputAction.done,
+        leadingIcon: MiuixIcon(icon: icon, size: 20),
+        textStyle: TextStyle(
+          fontFamily: operitCodeFontFamilyOf(context),
+          fontFamilyFallback: operitCodeFontFamilyFallbackOf(context),
+          fontSize: 13,
+        ),
+        trailingIcon: Tooltip(
+          message: l10n.onboardingChooseDirectory(label),
+          child: MiuixIconButton(
+            onPressed: enabled ? onBrowse : null,
+            child: MiuixIcon(icon: Icons.folder_open_rounded),
+          ),
+        ),
+      );
+    }
     return TextField(
       controller: controller,
       enabled: enabled,
@@ -2339,6 +2532,20 @@ class _SetupModeTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    if (operitMiuix) {
+      return MiuixCard(
+        child: MiuixRadioButtonPreference(
+          title: title,
+          summary: subtitle,
+          selected: selected,
+          onClick: onTap,
+          startAction: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 12),
+            child: MiuixIcon(icon: icon, size: 24),
+          ),
+        ),
+      );
+    }
     return Material(
       color: selected
           ? colorScheme.primaryContainer.withValues(alpha: 0.46)
@@ -2455,6 +2662,27 @@ class _AiSetupModelPage extends StatelessWidget {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) {
+        if (operitMiuix) {
+          return OperitDialogScaffold(
+            title: l10n.onboardingEndpoint,
+            showCloseButton: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final option in options)
+                  MiuixRadioButtonPreference(
+                    selected: option.endpoint == selectedEndpoint,
+                    title: option.endpoint,
+                    summary: option.label == option.endpoint ? null : option.label,
+                    onClick: () {
+                      endpointController.text = option.endpoint;
+                      Navigator.of(dialogContext).pop();
+                    },
+                  ),
+              ],
+            ),
+          );
+        }
         return AlertDialog(
           title: Text(l10n.onboardingEndpoint),
           content: ConstrainedBox(
@@ -2540,95 +2768,126 @@ class _AiSetupModelPage extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: 14),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 260),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
-                  child: providerConfirmed
-                      ? const SizedBox.shrink(key: ValueKey<String>('ready'))
-                      : Align(
-                          key: const ValueKey<String>('confirm-provider'),
-                          alignment: Alignment.centerLeft,
-                          child: FilledButton.tonalIcon(
-                            onPressed: selectedProviderTypeId == null
-                                ? null
-                                : onProviderConfirmed,
-                            icon: const Icon(
-                              Icons.arrow_forward_rounded,
-                              size: 18,
+                if (operitMiuix) ...[
+                  if (!providerConfirmed)
+                    MiuixTextButton(
+                      l10n.onboardingContinueModel,
+                      onPressed: selectedProviderTypeId == null ? null : onProviderConfirmed,
+                    )
+                  else ...[
+                    _MiuixSetupField(
+                      controller: endpointController,
+                      label: l10n.onboardingEndpoint,
+                      trailing: endpointOptions.isEmpty
+                          ? null
+                          : MiuixIconButton(
+                              onPressed: () => _showEndpointOptionsDialog(context, endpointOptions),
+                              child: MiuixIcon(icon: Icons.arrow_drop_down_rounded),
                             ),
-                            label: Text(l10n.onboardingContinueModel),
+                    ),
+                    const SizedBox(height: 12),
+                    _MiuixSetupField(
+                      controller: apiKeyController,
+                      label: 'API Key',
+                      obscure: true,
+                    ),
+                    const SizedBox(height: 16),
+                    MiuixTextButton(
+                      loadingModels ? l10n.onboardingFetchingModels : l10n.onboardingFetchModels,
+                      onPressed: loadingModels ? null : onLoadModels,
+                    ),
+                  ],
+                ] else ...[
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 260),
+                    switchInCurve: Curves.easeOutCubic,
+                    switchOutCurve: Curves.easeInCubic,
+                    child: providerConfirmed
+                        ? const SizedBox.shrink(key: ValueKey<String>('ready'))
+                        : Align(
+                            key: const ValueKey<String>('confirm-provider'),
+                            alignment: Alignment.centerLeft,
+                            child: FilledButton.tonalIcon(
+                              onPressed: selectedProviderTypeId == null
+                                  ? null
+                                  : onProviderConfirmed,
+                              icon: const Icon(
+                                Icons.arrow_forward_rounded,
+                                size: 18,
+                              ),
+                              label: Text(l10n.onboardingContinueModel),
+                            ),
                           ),
-                        ),
-                ),
-                AnimatedSize(
-                  duration: const Duration(milliseconds: 320),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: providerConfirmed
-                      ? Column(
-                          key: const ValueKey<String>('model-credentials'),
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: <Widget>[
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              controller: endpointController,
-                              decoration: InputDecoration(
-                                labelText: l10n.onboardingEndpoint,
-                                suffixIcon: endpointOptions.isEmpty
-                                    ? null
-                                    : IconButton(
-                                        tooltip: l10n.onboardingEndpoint,
-                                        icon: const Icon(
-                                          Icons.arrow_drop_down_rounded,
+                  ),
+                  AnimatedSize(
+                    duration: const Duration(milliseconds: 320),
+                    curve: Curves.easeOutCubic,
+                    alignment: Alignment.topCenter,
+                    child: providerConfirmed
+                        ? Column(
+                            key: const ValueKey<String>('model-credentials'),
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: <Widget>[
+                              const SizedBox(height: 12),
+                              TextFormField(
+                                controller: endpointController,
+                                decoration: InputDecoration(
+                                  labelText: l10n.onboardingEndpoint,
+                                  suffixIcon: endpointOptions.isEmpty
+                                      ? null
+                                      : IconButton(
+                                          tooltip: l10n.onboardingEndpoint,
+                                          icon: const Icon(
+                                            Icons.arrow_drop_down_rounded,
+                                          ),
+                                          onPressed: () =>
+                                              _showEndpointOptionsDialog(
+                                                context,
+                                                endpointOptions,
+                                              ),
                                         ),
-                                        onPressed: () =>
-                                            _showEndpointOptionsDialog(
-                                              context,
-                                              endpointOptions,
-                                            ),
-                                      ),
+                                ),
+                                keyboardType: TextInputType.url,
+                                inputFormatters: <TextInputFormatter>[
+                                  FilteringTextInputFormatter.deny(RegExp(r'\s')),
+                                ],
+                                validator: (value) => _requiredField(value, l10n),
                               ),
-                              keyboardType: TextInputType.url,
-                              inputFormatters: <TextInputFormatter>[
-                                FilteringTextInputFormatter.deny(RegExp(r'\s')),
-                              ],
-                              validator: (value) => _requiredField(value, l10n),
-                            ),
-                            const SizedBox(height: 12),
-                            TextFormField(
-                              controller: apiKeyController,
-                              decoration: const InputDecoration(
-                                labelText: 'API Key',
+                              const SizedBox(height: 12),
+                              TextFormField(
+                                controller: apiKeyController,
+                                decoration: const InputDecoration(
+                                  labelText: 'API Key',
+                                ),
+                                validator: (value) => _requiredField(value, l10n),
                               ),
-                              validator: (value) => _requiredField(value, l10n),
-                            ),
-                            const SizedBox(height: 16),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: FilledButton.tonalIcon(
-                                onPressed: loadingModels ? null : onLoadModels,
-                                icon: loadingModels
-                                    ? const SizedBox.square(
-                                        dimension: 18,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                        ),
-                                      )
-                                    : const Icon(Icons.sync_rounded, size: 18),
-                                label: Text(
-                                  loadingModels
-                                      ? l10n.onboardingFetchingModels
-                                      : l10n.onboardingFetchModels,
+                              const SizedBox(height: 16),
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: FilledButton.tonalIcon(
+                                  onPressed: loadingModels ? null : onLoadModels,
+                                  icon: loadingModels
+                                      ? const SizedBox.square(
+                                          dimension: 18,
+                                          child: CircularProgressIndicator(
+                                            strokeWidth: 2,
+                                          ),
+                                        )
+                                      : const Icon(Icons.sync_rounded, size: 18),
+                                  label: Text(
+                                    loadingModels
+                                        ? l10n.onboardingFetchingModels
+                                        : l10n.onboardingFetchModels,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        )
-                      : const SizedBox.shrink(
-                          key: ValueKey<String>('model-credentials-empty'),
-                        ),
-                ),
+                            ],
+                          )
+                        : const SizedBox.shrink(
+                            key: ValueKey<String>('model-credentials-empty'),
+                          ),
+                  ),
+                ],
                 if (availableModels.isNotEmpty) ...<Widget>[
                   const SizedBox(height: 16),
                   _OnboardingAvailableModelPicker(
@@ -2645,6 +2904,47 @@ class _AiSetupModelPage extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MiuixSetupField extends StatelessWidget {
+  const _MiuixSetupField({
+    required this.controller,
+    required this.label,
+    this.trailing,
+    this.obscure = false,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final Widget? trailing;
+  final bool obscure;
+
+  @override
+  Widget build(BuildContext context) {
+    return FormField<String>(
+      initialValue: controller.text,
+      validator: (_) => _requiredField(controller.text, context.l10n),
+      builder: (field) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MiuixTextField(
+            controller: controller,
+            label: label,
+            singleLine: true,
+            obscureText: obscure,
+            keyboardType: obscure ? TextInputType.text : TextInputType.url,
+            trailingIcon: trailing,
+            inputFormatters: obscure ? null : [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+            autocorrect: false,
+            enableSuggestions: false,
+            onChanged: field.didChange,
+          ),
+          if (field.errorText != null)
+            Text(field.errorText!, style: TextStyle(color: MiuixTheme.of(context).colors.error)),
+        ],
       ),
     );
   }
@@ -2694,25 +2994,32 @@ class _OnboardingAvailableModelPickerState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        SegmentedButton<bool>(
-          showSelectedIcon: false,
-          segments: <ButtonSegment<bool>>[
-            ButtonSegment<bool>(
-              value: false,
-              label: Text(l10n.settingsModelAvailableFetchedOnly),
-            ),
-            ButtonSegment<bool>(
-              value: true,
-              label: Text(l10n.settingsModelAvailableIncludeHistory),
-            ),
-          ],
-          selected: <bool>{_includeHistory},
-          onSelectionChanged: (selection) {
-            setState(() {
-              _includeHistory = selection.single;
-            });
-          },
-        ),
+        if (operitMiuix)
+          MiuixGlassSegmentedTabRow(
+            tabs: [l10n.settingsModelAvailableFetchedOnly, l10n.settingsModelAvailableIncludeHistory],
+            selectedIndex: _includeHistory ? 1 : 0,
+            onSelect: (index) => setState(() => _includeHistory = index == 1),
+          )
+        else
+          SegmentedButton<bool>(
+            showSelectedIcon: false,
+            segments: <ButtonSegment<bool>>[
+              ButtonSegment<bool>(
+                value: false,
+                label: Text(l10n.settingsModelAvailableFetchedOnly),
+              ),
+              ButtonSegment<bool>(
+                value: true,
+                label: Text(l10n.settingsModelAvailableIncludeHistory),
+              ),
+            ],
+            selected: <bool>{_includeHistory},
+            onSelectionChanged: (selection) {
+              setState(() {
+                _includeHistory = selection.single;
+              });
+            },
+          ),
         if (visibleModels.isEmpty) ...<Widget>[
           const SizedBox(height: 12),
           Text(l10n.settingsModelAvailableEmptyFetched),
@@ -2791,7 +3098,14 @@ class _AiSetupPermissionPage extends StatelessWidget {
                 description: l10n.onboardingGrantPermissionsHelp,
               ),
               const SizedBox(height: 22),
-              if (requirements.isEmpty)
+              if (requirements.isEmpty && operitMiuix)
+                MiuixCard(
+                  child: MiuixBasicComponent(
+                    title: l10n.onboardingNoPermissions,
+                    summary: l10n.onboardingNoPermissionsHelp,
+                  ),
+                )
+              else if (requirements.isEmpty)
                 Card(
                   elevation: 0,
                   color: colorScheme.surfaceContainerHighest,
@@ -2807,11 +3121,17 @@ class _AiSetupPermissionPage extends StatelessWidget {
                   requesting: requesting,
                   onTap: () => onRequest(requirement.id),
                 ),
-              TextButton.icon(
-                onPressed: requesting ? null : onRefresh,
-                icon: const Icon(Icons.refresh_rounded),
-                label: Text(l10n.onboardingRefreshPermissions),
-              ),
+              if (operitMiuix)
+                MiuixTextButton(
+                  l10n.onboardingRefreshPermissions,
+                  onPressed: requesting ? null : onRefresh,
+                )
+              else
+                TextButton.icon(
+                  onPressed: requesting ? null : onRefresh,
+                  icon: const Icon(Icons.refresh_rounded),
+                  label: Text(l10n.onboardingRefreshPermissions),
+                ),
               if (errorText != null)
                 Text(
                   errorText!,
@@ -2848,6 +3168,40 @@ class _PermissionTile extends StatelessWidget {
         (requirement.action == 'RuntimePermission' ||
             requirement.action == 'OpenSystemSettings' ||
             requirement.action == 'HostManaged');
+    final request = requesting ||
+            !canRequest ||
+            (granted && requirement.action != 'OpenSystemSettings')
+        ? null
+        : onTap;
+    if (operitMiuix) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 10),
+        child: MiuixCard(
+          child: MiuixBasicComponent(
+            title: requirement.isRequired
+                ? requirement.title
+                : '${requirement.title} · ${l10n.onboardingOptional}',
+            summary: requirement.description,
+            startAction: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: MiuixIcon(
+                icon: granted ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                tint: granted ? colorScheme.primary : colorScheme.onSurfaceVariant,
+              ),
+            ),
+            bottomAction: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: MiuixTextButton(
+                _requirementButtonLabel(requirement, l10n),
+                onPressed: request,
+                minHeight: 36,
+                insideMargin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Card(
       elevation: 0,
       color: granted
@@ -2875,12 +3229,7 @@ class _PermissionTile extends StatelessWidget {
         ),
         subtitle: Text(requirement.description),
         trailing: TextButton(
-          onPressed:
-              requesting ||
-                  !canRequest ||
-                  (granted && requirement.action != 'OpenSystemSettings')
-              ? null
-              : onTap,
+          onPressed: request,
           child: Text(_requirementButtonLabel(requirement, l10n)),
         ),
       ),

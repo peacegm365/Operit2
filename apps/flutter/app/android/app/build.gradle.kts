@@ -149,9 +149,21 @@ android {
     namespace = "app.operit"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
-    buildFeatures { buildConfig = true; aidl = true }
+    buildFeatures { buildConfig = true; aidl = true; resValues = true }
     sourceSets.getByName("main").aidl.srcDir("../../../../../tools/apps/builtin/android-accessibility/contract/src/main/aidl")
     sourceSets.getByName("main").aidl.srcDir("../../../../../tools/apps/builtin/android-ui-server/contract/src/main/aidl")
+
+    // The external runtime has its own identity and build scripts.
+    if (!operitExternalRuntime) {
+        flavorDimensions += "edition"
+        productFlavors {
+            create("standard") { dimension = "edition" }
+            create("miuix") {
+                dimension = "edition"
+                applicationIdSuffix = ".miuix"
+            }
+        }
+    }
 
     signingConfigs {
         create("release") {
@@ -246,6 +258,15 @@ android {
 
 androidComponents {
     onVariants(selector().all()) { variant ->
+        if (variant.flavorName == "miuix") {
+            val debug = variant.buildType == "debug"
+            variant.manifestPlaceholders.put("operitAppLabel", if (debug) "Operit2 Miuix Debug" else "Operit2 Miuix")
+            variant.manifestPlaceholders.put("operitShortcuts", "@xml/miuix_shortcuts")
+            variant.resValues.put(
+                variant.makeResValueKey("string", "miuix_shortcut_target"),
+                variant.applicationId.map { com.android.build.api.variant.ResValue(it, null) },
+            )
+        }
         val stagedAssets = tasks.register<StageOperitAndroidAssets>(
             "stageOperitAndroidAssets" + variant.name.replaceFirstChar { it.uppercase() },
         ) {

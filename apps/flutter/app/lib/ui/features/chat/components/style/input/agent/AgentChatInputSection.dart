@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:desktop_drop/desktop_drop.dart';
+import 'package:operit2/core/application/OperitBuildIdentity.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart';
 
@@ -719,6 +721,41 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
     super.dispose();
   }
 
+  Widget _composerSurface(ThemePreferenceSnapshot snapshot, Widget child) {
+    final image = buildThemeInputImageStyle(snapshot);
+    final background = snapshot.inputBackgroundColor;
+    if (operitMiuix && snapshot.chatInputFloating && image == null &&
+        snapshot.surfaceStyleFor(ThemeSurfaceRegion.input) == ThemeSurfaceStyle.normal) {
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 10),
+          child: MiuixGlassPanel(
+            shape: MiuixGlassShape(
+              cornerRadius: snapshot.inputRoundedCornersEnabled ? 28 : 0,
+            ),
+            fill: background == null
+                ? MiuixTheme.of(context).colors.surface
+                : Color(background),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Padding(padding: themeAgentComposerInsets, child: child),
+            ),
+          ),
+        ),
+      );
+    }
+    return ThemeComposerCard(
+      inputStyle: ThemePreferenceDefaults.INPUT_STYLE_AGENT,
+      floating: snapshot.chatInputFloating,
+      surfaceStyle: snapshot.surfaceStyleFor(ThemeSurfaceRegion.input),
+      backgroundColor: background == null ? null : Color(background),
+      roundedCorners: snapshot.inputRoundedCornersEnabled,
+      imageStyle: image,
+      child: child,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final themePreferenceSnapshot = OperitTheme.of(
@@ -767,22 +804,9 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
               ChatMentionSuggestionPopup(
                 panel: widget.mentionSuggestionPanel,
                 dismissBehavior: HitTestBehavior.translucent,
-                child: ThemeComposerCard(
-                  inputStyle: ThemePreferenceDefaults.INPUT_STYLE_AGENT,
-                  floating: themePreferenceSnapshot.chatInputFloating,
-                  surfaceStyle: themePreferenceSnapshot.surfaceStyleFor(
-                    ThemeSurfaceRegion.input,
-                  ),
-                  backgroundColor:
-                      themePreferenceSnapshot.inputBackgroundColor != null
-                      ? Color(themePreferenceSnapshot.inputBackgroundColor!)
-                      : null,
-                  roundedCorners:
-                      themePreferenceSnapshot.inputRoundedCornersEnabled,
-                  imageStyle: buildThemeInputImageStyle(
-                    themePreferenceSnapshot,
-                  ),
-                  child: ChatVoiceInputSwitcher(
+                child: _composerSurface(
+                  themePreferenceSnapshot,
+                  ChatVoiceInputSwitcher(
                     session: widget.voiceInput,
                     textStyle: voiceTextStyle,
                     textOrigin: themeAgentComposerTextOrigin,
@@ -1490,6 +1514,22 @@ class _IconTapTarget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix && (imageAsset == null || imageAsset!.isEmpty)) {
+      return Tooltip(
+        message: tooltip,
+        child: MiuixIconButton(
+          minWidth: targetSize,
+          minHeight: targetSize,
+          onPressed: onTap,
+          holdDownState: active,
+          child: AnimatedRotation(
+            turns: active ? activeTurns : 0,
+            duration: const Duration(milliseconds: 180),
+            child: iconWidget ?? MiuixIcon(icon: icon, size: size, tint: color),
+          ),
+        ),
+      );
+    }
     return ThemeComposerIconTarget(
       icon: icon,
       color: color,
@@ -1532,6 +1572,16 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix && !processing && (imageAsset == null || imageAsset!.isEmpty)) {
+      final colors = MiuixTheme.of(context).colors;
+      return MiuixGlassIconButton(
+        onPressed: onPressed,
+        tooltip: tooltip.isEmpty ? null : tooltip,
+        size: 34,
+        fill: colors.onSurface,
+        child: MiuixIcon(icon: icon, size: 21, tint: colors.surface),
+      );
+    }
     return ThemeComposerActionButton(
       processing: processing,
       progress: progress,

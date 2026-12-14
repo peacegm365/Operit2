@@ -4,6 +4,9 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import '../../../core/application/OperitBuildIdentity.dart';
+import '../../miuix/MiuixHome.dart';
 import 'package:operit_ui/operit_ui.dart';
 
 import '../../common/components/RetainedPage.dart';
@@ -250,6 +253,8 @@ class _AppContentState extends State<AppContent> {
     final transparentSurface = themeSnapshot.hasCustomSurfaces;
     final contentColor = backgroundVisible || transparentSurface
         ? Colors.transparent
+        : operitMiuix && widget.currentScreen is AiChatScreenRoute
+        ? MiuixTheme.of(context).colors.surface
         : theme.colorScheme.surface;
     final appBarContentColor = theme.colorScheme.onSurface;
     final topPadding = MediaQuery.paddingOf(context).top;
@@ -293,6 +298,33 @@ class _AppContentState extends State<AppContent> {
                     builder: (context, _) {
                       final titleContent = widget.topBarController.titleContent;
                       final actions = widget.topBarController.actions;
+                      if (operitMiuix && !widget.useTabletLayout) {
+                        final theme = MiuixTheme.of(context);
+                        return MiuixPageHeader(
+                          showBack: widget.canGoBack,
+                          conversation: widget.currentScreen is AiChatScreenRoute,
+                          onLeading: widget.canGoBack
+                              ? widget.onGoBack
+                              : widget.onNavigationButtonPressed,
+                          title: titleContent?.content(context) ?? Text(
+                            widget.currentRouteTitle,
+                            style: theme.textStyles.title2.copyWith(
+                              color: theme.colors.onBackground,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          actions: [
+                            if (actions != null) ...actions(context),
+                            for (final entry in widget.appBarEntries)
+                              MiuixGlassIconButton(
+                                tooltip: entry.title,
+                                onPressed: () => widget.onAppBarEntrySelected(entry),
+                                child: MiuixIcon(icon: entry.icon),
+                              ),
+                          ],
+                        );
+                      }
                       final navigationIcon = widget.canGoBack
                           ? Icons.arrow_back
                           : widget.useTabletLayout

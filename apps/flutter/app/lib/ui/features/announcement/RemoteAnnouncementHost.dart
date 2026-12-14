@@ -3,8 +3,11 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
+import '../../../core/application/OperitBuildIdentity.dart';
 
 import '../../../core/bridge/ProxyCoreRuntimeBridge.dart';
+import '../../common/components/OperitDialog.dart';
 import '../../../core/logging/ClientLogger.dart';
 import '../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../core/proxy/generated/CoreProxyModels.g.dart';
@@ -152,36 +155,44 @@ class _RemoteAnnouncementDialogState extends State<RemoteAnnouncementDialog> {
   @override
   Widget build(BuildContext context) {
     final announcement = widget.announcement;
-    return PopScope(
-      canPop: false,
-      child: AlertDialog(
-        title: Text(announcement.title),
-        scrollable: true,
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SelectableText(announcement.body),
-            if (_error case final error?) ...[
-              const SizedBox(height: 16),
-              Text(
-                error,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: _remainingSeconds == 0 && !_saving ? _acknowledge : null,
-            child: Text(
-              _remainingSeconds == 0
-                  ? announcement.acknowledgeText
-                  : '${announcement.acknowledgeText} (${_remainingSeconds}s)',
-            ),
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SelectableText(announcement.body),
+        if (_error case final error?) ...[
+          const SizedBox(height: 16),
+          Text(
+            error,
+            style: TextStyle(color: Theme.of(context).colorScheme.error),
           ),
         ],
-      ),
+      ],
+    );
+    final confirm = _remainingSeconds == 0 && !_saving ? _acknowledge : null;
+    final label = _remainingSeconds == 0
+        ? announcement.acknowledgeText
+        : '${announcement.acknowledgeText} (${_remainingSeconds}s)';
+    return PopScope(
+      canPop: false,
+      child: operitMiuix
+          ? OperitDialogScaffold(
+              title: announcement.title,
+              actions: [
+                MiuixGlassDialogButton(
+                  role: MiuixGlassDialogButtonRole.primary,
+                  onPressed: confirm,
+                  child: Text(label),
+                ),
+              ],
+              child: content,
+            )
+          : AlertDialog(
+              title: Text(announcement.title),
+              scrollable: true,
+              content: content,
+              actions: [TextButton(onPressed: confirm, child: Text(label))],
+            ),
     );
   }
 }

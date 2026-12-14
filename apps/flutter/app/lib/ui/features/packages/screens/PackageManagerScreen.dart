@@ -6,8 +6,10 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
+import '../../../../core/application/OperitBuildIdentity.dart';
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../../../core/host/AppToastController.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
@@ -243,19 +245,38 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
       ),
       actions: (context) {
         // Phones keep the title wide enough for the section switcher.
-        final narrow = MediaQuery.sizeOf(context).width < 600;
+        final narrow = !operitMiuix && MediaQuery.sizeOf(context).width < 600;
         return <Widget>[
           ValueListenableBuilder<bool>(
             valueListenable: _searchOpen,
-            builder: (context, open, child) => IconButton(
-              tooltip: open
-                  ? l10n.extensionsCloseSearch
-                  : l10n.extensionsSearchShortcut,
-              onPressed: open ? _closeSearch : _openSearch,
-              icon: Icon(open ? Icons.close_rounded : Icons.search_rounded),
-            ),
+            builder: (context, open, child) => operitMiuix
+                ? MiuixGlassIconButton(
+                    size: 38,
+                    tooltip: open
+                        ? l10n.extensionsCloseSearch
+                        : MaterialLocalizations.of(context).searchFieldLabel,
+                    onPressed: open ? _closeSearch : _openSearch,
+                    child: MiuixIcon(
+                      vector: open ? MiuixIcons.os4.close : MiuixIcons.os4.search,
+                      size: 21,
+                    ),
+                  )
+                : IconButton(
+                    tooltip: open
+                        ? l10n.extensionsCloseSearch
+                        : l10n.extensionsSearchShortcut,
+                    onPressed: open ? _closeSearch : _openSearch,
+                    icon: Icon(open ? Icons.close_rounded : Icons.search_rounded),
+                  ),
           ),
-          if (!narrow)
+          if (operitMiuix)
+            MiuixGlassIconButton(
+              size: 38,
+              tooltip: l10n.extensionsAdd,
+              onPressed: _showAddSheet,
+              child: MiuixIcon(vector: MiuixIcons.os4.add, size: 22),
+            )
+          else if (!narrow)
             IconButton(
               tooltip: l10n.extensionsAdd,
               onPressed: _showAddSheet,
@@ -263,6 +284,7 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
             ),
           PopupMenuButton<_MoreAction>(
             tooltip: l10n.extensionsMore,
+            padding: operitMiuix ? EdgeInsets.zero : const EdgeInsets.all(8),
             icon: const Icon(Icons.more_vert_rounded),
             onSelected: _onMoreSelected,
             itemBuilder: (context) => <PopupMenuEntry<_MoreAction>>[
@@ -423,7 +445,10 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
       showDragHandle: true,
       isScrollControlled: true,
       constraints: const BoxConstraints(maxWidth: 680),
-      builder: (context) => const _AddExtensionSheet(),
+      backgroundColor: operitMiuix ? MiuixTheme.of(context).colors.background : null,
+      builder: (context) => operitMiuix
+          ? const SingleChildScrollView(child: _AddExtensionSheet())
+          : const _AddExtensionSheet(),
     );
     if (action == null || !mounted) return;
     switch (action) {
@@ -551,6 +576,13 @@ class _TopBarTitle extends StatelessWidget {
               PackageTab.extensions => l10n.extensionsSearchInstalled,
               PackageTab.market => l10n.extensionsSearchMarket,
             },
+          );
+        } else if (operitMiuix) {
+          content = MiuixGlassSegmentedTabRow(
+            key: const ValueKey<String>('tabs'),
+            tabs: [l10n.extensionsInstalledTab, l10n.market],
+            selectedIndex: tab.value.index,
+            onSelect: (index) => onSelect(PackageTab.values[index]),
           );
         } else {
           final snapshot = controller.snapshot;
@@ -688,6 +720,19 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      return MiuixTextField(
+        controller: controller,
+        focusNode: focusNode,
+        autofocus: true,
+        singleLine: true,
+        label: hintText,
+        useLabelAsPlaceholder: true,
+        textInputAction: TextInputAction.search,
+        insideMargin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        cornerRadius: 20,
+      );
+    }
     final theme = Theme.of(context);
     final contentColor = theme.colorScheme.onSurface;
     return TextField(
@@ -808,6 +853,50 @@ class _AddExtensionSheet extends StatelessWidget {
         action: _AddAction.a2a,
       ),
     ];
+    if (operitMiuix) {
+      final colors = MiuixTheme.of(context).colors;
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              MiuixSmallTitle(l10n.extensionsAdd),
+              MiuixCard(
+                child: Column(
+                  children: [
+                    for (final option in options)
+                      MiuixArrowPreference(
+                        title: option.title,
+                        summary: option.subtitle,
+                        startAction: Padding(
+                          padding: const EdgeInsetsDirectional.only(end: 12),
+                          child: MiuixIcon(icon: option.kind.icon, tint: colors.primary),
+                        ),
+                        onClick: () => Navigator.of(context).pop(option.action),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              MiuixCard(
+                child: MiuixArrowPreference(
+                  title: l10n.extensionsAiCreate,
+                  summary: l10n.extensionsAiCreateHelp,
+                  startAction: Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 12),
+                    child: MiuixIcon(icon: Icons.auto_awesome_rounded, tint: colors.primary),
+                  ),
+                  onClick: () => Navigator.of(context).pop(_AddAction.create),
+                ),
+              ),
+              MiuixSmallTitle(l10n.extensionsAddHelp),
+            ],
+          ),
+        ),
+      );
+    }
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),

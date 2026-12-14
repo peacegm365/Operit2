@@ -4,6 +4,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_miuix/miuix.dart';
+import '../../../../core/application/OperitBuildIdentity.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
@@ -79,7 +81,36 @@ Future<void> showExtensionQuickActions(
       context: context,
       showDragHandle: true,
       constraints: const BoxConstraints(maxWidth: 560),
-      builder: (context) => SafeArea(
+      backgroundColor: operitMiuix ? MiuixTheme.of(context).colors.background : null,
+      builder: (context) => operitMiuix
+          ? SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    MiuixSmallTitle(entry.displayName),
+                    MiuixCard(
+                      child: Column(
+                        children: [
+                          for (final (value, icon, label) in items)
+                            MiuixBasicComponent(
+                              title: label,
+                              startAction: Padding(
+                                padding: const EdgeInsetsDirectional.only(end: 12),
+                                child: MiuixIcon(icon: icon, size: 22),
+                              ),
+                              onClick: () => Navigator.of(context).pop(value),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[

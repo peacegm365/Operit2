@@ -8,6 +8,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:desktop_widgets/desktop_widgets.dart';
 
+import '../../../core/application/OperitBuildIdentity.dart';
+import '../../miuix/MiuixHome.dart';
+import '../components/DrawerContent.dart';
+import '../components/NavigationDrawerAppearance.dart';
 import '../../window/DesktopWindowChrome.dart';
 import '../design/SoftwareDesignCatalog.dart';
 
@@ -94,6 +98,9 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
   final NavigationSidebarState _navigationSidebarState =
       NavigationSidebarState();
   bool _isNavigatingBack = false;
+  bool _initializedMiuixHome = false;
+
+  bool get _miuixPhone => operitMiuix && !useTabletLayoutForContext(context);
   bool _requestedInitialToolPkgNavigationRefresh = false;
   StreamSubscription<void>? _toolPkgCatalogChangeSubscription;
   StreamSubscription<int>? _coreCatalogRevisionSubscription;
@@ -305,6 +312,10 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
       toolPkgUiRoutes: _toolPkgUiRoutes,
       toolPkgNavigationEntries: _toolPkgNavigationEntries,
     );
+    if (operitMiuix && !_initializedMiuixHome) {
+      _initializedMiuixHome = true;
+      if (_miuixPhone) _showConversationIndex();
+    }
     AppRouteDiscoveryGateway.install(() => _navigationModel.routes);
     _softwareDesignCatalog.install();
     _synchronizeSidebarDock();
@@ -702,6 +713,48 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
     _moveRouter(_routerState.pop);
   }
 
+  void _showConversationIndex() {
+    _drawerOpenState.value = false;
+    _moveRouter(() => _routerState.resetTo(
+      AppRouteCatalog.toEntry(screen: const ConversationIndexScreenRoute()),
+    ));
+  }
+
+  void _selectMiuixTab(int index) {
+    _isNavigatingBack = false;
+    if (index == 0) {
+      _showConversationIndex();
+    } else {
+      final id = index == 1 ? 'main.package_manager' : 'main.settings';
+      _navigateToNavigationEntry(_navigationModel.navigationEntriesById[id]!);
+    }
+  }
+
+  Widget _conversationIndex() => ValueListenableBuilder<DrawerConversationState>(
+    valueListenable: _drawerConversationState,
+    builder: (context, state, _) => DrawerContent(
+      navigationEntries: _navigationModel.navigationEntries,
+      pluginEntries: _sidebarDockController.primaryEntries,
+      selectedRouteId: _routerState.currentEntry.routeId,
+      appearance: navigationDrawerAppearanceOf(context),
+      histories: state.histories,
+      activeStreamingChatIds: state.activeStreamingChatIds,
+      currentChatId: state.currentChatId,
+      errorMessage: state.errorMessage,
+      loading: state.loading,
+      onNavigationEntrySelected: _navigateToNavigationEntry,
+      onConversationActivated: _activateConversationRoute,
+      onOpenSidebar: () {
+        if (useTabletLayoutForContext(context)) {
+          setState(() => _isTabletSidebarExpanded = !_isTabletSidebarExpanded);
+        } else {
+          _drawerOpenState.value = true;
+        }
+      },
+      onReload: _loadDrawerConversations,
+    ),
+  );
+
   void _resetToConversationFromBack() {
     final entry = _navigationModel.navigationEntriesById['main.ai_chat'];
     if (entry == null) {
@@ -755,6 +808,15 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
       _goBack();
       return;
     }
+    if (currentScreen is ConversationIndexScreenRoute) {
+      _handleExitBackPress();
+      return;
+    }
+    if (_miuixPhone) {
+      _isNavigatingBack = true;
+      _showConversationIndex();
+      return;
+    }
     if (currentScreen is! AiChatScreenRoute) {
       _resetToConversationFromBack();
       return;
@@ -785,7 +847,12 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
             '';
         final screenSize = MediaQuery.sizeOf(context);
         final useTabletLayout = useTabletLayoutForWidth(screenSize.width);
-        final content = Stack(
+        final miuixPhone = operitMiuix && !useTabletLayout;
+        final isHome = currentScreen is ConversationIndexScreenRoute ||
+            currentScreen is PackageManagerScreenRoute ||
+            currentScreen is MarketScreenRoute ||
+            (currentScreen is SettingsScreenRoute && currentScreen.category == null);
+        Widget content = Stack(
           children: <Widget>[
             AppContent(
               routerState: _routerState,
@@ -794,12 +861,12 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
               currentRouteTitle: currentRouteTitle,
               useTabletLayout: useTabletLayout,
               isTabletSidebarExpanded: _isTabletSidebarExpanded,
-              canGoBack: _routerState.canPop,
+              canGoBack: _routerState.canPop || (miuixPhone && !isHome),
               enableNavigationAnimation: true,
               isNavigatingBack: _isNavigatingBack,
               topBarController: _topBarController,
               appBarEntries: appBarEntries,
-              onGoBack: _goBack,
+              onGoBack: miuixPhone ? () => _handleSystemBack(currentScreen) : _goBack,
               onNavigationButtonPressed: () {
                 if (useTabletLayout) {
                   setState(() {
@@ -813,6 +880,14 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
             ),
           ],
         );
+
+        if (operitMiuix) {
+          content = MiuixHomeIndex(
+            index: _conversationIndex(),
+            onSelect: _selectMiuixTab,
+            child: content,
+          );
+        }
 
         return ChatSidebarPreparationScope(
           preparation: _sidebarPreparation,

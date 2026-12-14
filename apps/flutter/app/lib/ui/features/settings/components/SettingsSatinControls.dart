@@ -1,9 +1,11 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/core/application/OperitBuildIdentity.dart';
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
 import '../../../theme/OperitGlassSurface.dart';
@@ -82,6 +84,38 @@ class SatinSectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      final theme = MiuixTheme.of(context);
+      return Padding(
+        key: cardKey,
+        padding: margin,
+        child: MiuixCard(
+          colors: highlighted ? MiuixCardColors(
+            color: theme.colors.primaryContainer,
+            contentColor: theme.colors.onPrimaryContainer,
+          ) : null,
+          insideMargin: const EdgeInsets.fromLTRB(16, 14, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(children: [
+                if (icon != null) ...[
+                  MiuixIcon(icon: icon, size: 20, tint: theme.colors.primary),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(child: Text(title, style: theme.textStyles.subtitle.copyWith(
+                  color: theme.colors.onSurface,
+                ))),
+                if (action != null) action!,
+              ]),
+              const SizedBox(height: 10),
+              ...children,
+            ],
+          ),
+        ),
+      );
+    }
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final radius = BorderRadius.circular(14);
@@ -191,6 +225,15 @@ class SatinSegmentedControl<T> extends StatelessWidget {
     final pad = compact ? 2.0 : 3.0;
     final gap = compact ? 2.0 : 3.0;
     final selectedIndex = items.indexWhere((item) => item.value == value);
+    if (operitMiuix && selectedIndex >= 0 && leadingBuilder == null &&
+        items.every((item) => item.label.isNotEmpty)) {
+      return MiuixGlassSegmentedTabRow(
+        tabs: [for (final item in items) item.label],
+        selectedIndex: selectedIndex,
+        onSelect: (index) => onChanged(items[index].value),
+        height: compact ? 34 : 40,
+      );
+    }
 
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -380,6 +423,9 @@ class SatinMiniSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      return MiuixSwitch(value: value, onChanged: onChanged);
+    }
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     return MouseRegion(
@@ -469,6 +515,23 @@ class _SatinSwitchTileState extends State<SatinSwitchTile> {
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      return ConstrainedBox(
+        key: widget.tileKey,
+        constraints: BoxConstraints(minHeight: widget.minHeight ?? 0),
+        child: MiuixSwitchPreference(
+          title: widget.title,
+          summary: widget.subtitle,
+          value: widget.value,
+          onChanged: widget.onChanged,
+          insideMargin: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          startAction: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 10),
+            child: widget.leading ?? MiuixIcon(icon: widget.icon, size: 20),
+          ),
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final satin = SettingsSatinPalette.of(theme);
@@ -953,6 +1016,55 @@ class _SatinCollapsibleSectionCardState
 
   @override
   Widget build(BuildContext context) {
+    if (operitMiuix) {
+      final leading = widget.leadingBuilder?.call(context, _expanded, _hovered) ??
+          (widget.icon == null ? null : MiuixIcon(icon: widget.icon, size: 22));
+      return Padding(
+        key: widget.cardKey,
+        padding: widget.margin,
+        child: MiuixCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MiuixBasicComponent(
+                title: widget.title,
+                summary: widget.summaryChip,
+                onClick: () => setState(() => _expanded = !_expanded),
+                startAction: leading == null
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 12),
+                        child: leading,
+                      ),
+                endActions: [
+                  ?widget.action,
+                  AnimatedRotation(
+                    turns: _expanded ? .5 : 0,
+                    duration: const Duration(milliseconds: 180),
+                    child: MiuixIcon(icon: Icons.expand_more_rounded),
+                  ),
+                ],
+              ),
+              AnimatedSize(
+                alignment: Alignment.topCenter,
+                duration: const Duration(milliseconds: 180),
+                child: _expanded
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: widget.children,
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;

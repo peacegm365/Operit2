@@ -449,6 +449,13 @@ packages:
       relative: true
     source: path
     version: "0.7.4"
+  flutter_miuix:
+    dependency: "direct main"
+    description:
+      path: "../thirdparty/flutter_miuix"
+      relative: true
+    source: path
+    version: "1.4.0"
   flutter_plugin_android_lifecycle:
     dependency: transitive
     description:

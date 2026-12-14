@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter/services.dart';
 import 'package:operit_ui/operit_ui.dart';
 import 'package:fvp/fvp.dart' show FvpCreateCancelledException;
@@ -503,7 +504,7 @@ class _OperitMaterialApp extends StatelessWidget {
           ? Duration.zero
           : kThemeAnimationDuration,
       builder: (context, materialChild) {
-        final appContent = ThemeCircularRevealHost(
+        Widget appContent = ThemeCircularRevealHost(
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: operitSystemUiOverlayStyle(Theme.of(context).colorScheme),
             child: OperitThemeBackground(
@@ -526,6 +527,26 @@ class _OperitMaterialApp extends StatelessWidget {
             ),
           ),
         );
+        if (operitMiuix) {
+          final scheme = Theme.of(context).colorScheme;
+          final base = MiuixThemeData.of(
+            scheme.brightness,
+            fontWeightAdjustment: MediaQuery.boldTextOf(context) ? 100 : 0,
+          );
+          final data = base.copyWith(colors: base.colors.copy(
+            primary: scheme.primary,
+            onPrimary: scheme.onPrimary,
+            primaryContainer: scheme.primaryContainer,
+            onPrimaryContainer: scheme.onPrimaryContainer,
+          ));
+          appContent = MiuixTheme(
+            data: data,
+            child: MiuixContentColor(
+              color: data.colors.onBackground,
+              child: appContent,
+            ),
+          );
+        }
         return ApplicationZoomHost(
           zoom: zoom,
           shortcutsEnabled: zoomShortcutsEnabled,
@@ -2037,7 +2058,8 @@ ColorScheme operitColorScheme(
           themePreferenceSnapshot.customPrimaryColor != null
       ? Color(themePreferenceSnapshot.customPrimaryColor!)
       : null;
-  final seedColor = customPrimary ?? _brandSeedColor;
+  final miuixColors = operitMiuix ? MiuixThemeData.of(brightness).colors : null;
+  final seedColor = customPrimary ?? miuixColors?.primary ?? _brandSeedColor;
   final customSecondary =
       themePreferenceSnapshot.useCustomColors &&
           themePreferenceSnapshot.customSecondaryColor != null
@@ -2086,6 +2108,26 @@ ColorScheme operitColorScheme(
       secondaryFixedDim: secondaryScheme.primaryFixedDim,
       onSecondaryFixed: secondaryScheme.onPrimaryFixed,
       onSecondaryFixedVariant: secondaryScheme.onPrimaryFixedVariant,
+    );
+  }
+
+  if (miuixColors != null && customPrimary == null && customSecondary == null) {
+    return scheme.copyWith(
+      primary: miuixColors.primary,
+      onPrimary: miuixColors.onPrimary,
+      primaryContainer: miuixColors.primaryContainer,
+      onPrimaryContainer: miuixColors.onPrimaryContainer,
+      surface: miuixColors.background,
+      surfaceContainerLowest: miuixColors.surface,
+      surfaceContainer: miuixColors.surface,
+      surfaceContainerHigh: miuixColors.surfaceContainerHigh,
+      surfaceContainerHighest: miuixColors.surfaceContainerHighest,
+      onSurface: miuixColors.onSurface,
+      onSurfaceVariant: miuixColors.onSurfaceVariantSummary,
+      outline: miuixColors.outline,
+      outlineVariant: miuixColors.dividerLine,
+      error: miuixColors.error,
+      onError: miuixColors.onError,
     );
   }
 
