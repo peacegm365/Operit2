@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -163,7 +165,13 @@ class ExtensionAvatar extends StatelessWidget {
     final radius = BorderRadius.circular(size * 0.3);
     final logo = this.logo;
     final Widget face;
-    if (logo == null) {
+    if (usesMiuixControls) {
+      face = SizedBox.square(dimension: size, child: Center(child: MiuixIcon(
+        vector: editionVector(this.kind?.icon ?? Icons.extension_rounded),
+        size: size * 0.72, tint: MiuixTheme.of(context).colors.primary,
+        contentDescription: label,
+      )));
+    } else if (logo == null) {
       final monogram = extensionMonogram(label);
       final pair = monogram.characters.length > 1;
       face = DecoratedBox(
@@ -275,7 +283,7 @@ class ExtensionAvatar extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Icon(
+                child: EditionIcon(
                   kind.icon,
                   size: kindBadge * 0.62,
                   color: palette.accent,
@@ -525,7 +533,7 @@ class CatalogEntryAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resourceKey = entry.logoResourceKey;
-    if (resourceKey == null) {
+    if (usesMiuixControls || resourceKey == null) {
       return _avatar(null);
     }
     return FutureBuilder<core_proxy.ToolPkgLogoBytes?>(
@@ -545,7 +553,7 @@ class CatalogEntryAvatar extends StatelessWidget {
             debugPrint('Failed to read logo of ${entry.id}: ${snapshot.error}');
           }
           return _avatar(
-            Icon(
+            EditionIcon(
               Icons.broken_image_outlined,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),

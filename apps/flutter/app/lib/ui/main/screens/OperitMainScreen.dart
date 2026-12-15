@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -198,7 +199,7 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
       if (!mounted) rethrow;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(error.toString())));
+      ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
     }
   }
 
@@ -227,7 +228,7 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
       }
       rethrow;
     }
@@ -782,7 +783,7 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
       final messenger = ScaffoldMessenger.of(context);
       messenger.hideCurrentSnackBar();
       messenger.showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(context.l10n.uiOperitMainScreenContent),
           duration: Duration(milliseconds: _backPressedIntervalMs),
           behavior: SnackBarBehavior.floating,
@@ -902,7 +903,7 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
                     _drawerOpenState,
                     _mainLayoutController,
                   ]),
-                  child: Scaffold(
+                  child: EditionScaffold(
                     body: useTabletLayout
                         ? TabletLayout(
                             sidebarState: _navigationSidebarState,

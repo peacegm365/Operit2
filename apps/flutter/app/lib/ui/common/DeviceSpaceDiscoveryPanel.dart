@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -100,14 +101,14 @@ class _DeviceSpaceDiscoveryPanelState extends State<DeviceSpaceDiscoveryPanel> {
     if (action == _DeviceSpaceAction.requests) {
       await showDialog<void>(
         context: context,
-        builder: (dialogContext) => AlertDialog(
+        builder: (dialogContext) => EditionAlertDialog(
           title: Text(l10n.spaceJoinRequests),
           content: SpaceJoinRequestsPanel(
             clients: widget.clients,
             onJoined: widget.onJoined,
           ),
           actions: [
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.pop(dialogContext),
               child: Text(l10n.ok),
             ),
@@ -132,27 +133,27 @@ class _DeviceSpaceDiscoveryPanelState extends State<DeviceSpaceDiscoveryPanel> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        FilledButton.icon(
+        EditionFilledButton.icon(
           onPressed: widget.enabled ? _addDevice : null,
-          icon: const Icon(Icons.add_rounded, size: 20),
+          icon: const EditionIcon(Icons.add_rounded, size: 20),
           label: Text(l10n.deviceSpaceAddDevice),
         ),
         const SizedBox(width: 4),
-        PopupMenuButton<_DeviceSpaceAction>(
+        EditionPopupMenuButton<_DeviceSpaceAction>(
           enabled: widget.enabled,
           tooltip: l10n.deviceSpaceMore,
           onSelected: _secondary,
-          icon: Badge(
+          icon: EditionBadge(
             isLabelVisible: _pending > 0,
             label: Text('$_pending'),
-            child: const Icon(Icons.more_horiz_rounded),
+            child: const EditionIcon(Icons.more_horiz_rounded),
           ),
           itemBuilder: (_) => [
             PopupMenuItem(
               value: _DeviceSpaceAction.requests,
               child: Row(
                 children: [
-                  const Icon(Icons.pending_actions_outlined, size: 20),
+                  const EditionIcon(Icons.pending_actions_outlined, size: 20),
                   const SizedBox(width: 12),
                   Expanded(child: Text(l10n.spaceJoinRequests)),
                   if (_pending > 0)
@@ -167,7 +168,7 @@ class _DeviceSpaceDiscoveryPanelState extends State<DeviceSpaceDiscoveryPanel> {
               value: _DeviceSpaceAction.settings,
               child: Row(
                 children: [
-                  const Icon(Icons.tune_rounded, size: 20),
+                  const EditionIcon(Icons.tune_rounded, size: 20),
                   const SizedBox(width: 12),
                   Text(l10n.deviceSpaceConnectionSettings),
                 ],
@@ -329,7 +330,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
         if (await _isSpaceMember(result.peer.nodeId)) {
           if (!mounted) return;
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
+            EditionSnackBar(
               content: Text(
                 l10n.deviceSpaceDirectLinkEstablished(result.peer.displayName),
               ),
@@ -411,7 +412,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
                     child: Material(
                       color: colors.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(16),
-                      child: InkWell(
+                      child: EditionInkWell(
                         onTap: _busy ? null : () => _openQr(mode),
                         borderRadius: BorderRadius.circular(16),
                         child: Padding(
@@ -421,7 +422,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
                           ),
                           child: Row(
                             children: [
-                              Icon(icon, color: colors.primary, size: 24),
+                              EditionIcon(icon, color: colors.primary, size: 24),
                               const SizedBox(width: 12),
                               Expanded(
                                 child: Text(
@@ -493,7 +494,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
         side: BorderSide(color: colors.outlineVariant.withValues(alpha: .6)),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: _busy ? null : () => _pair(peer),
         child: Padding(
           padding: const EdgeInsets.all(14),
@@ -506,7 +507,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
                   color: colors.primaryContainer,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(
+                child: EditionIcon(
                   Icons.devices_rounded,
                   color: colors.onPrimaryContainer,
                   size: 24,
@@ -541,7 +542,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(
+              EditionIcon(
                 Icons.chevron_right_rounded,
                 size: 20,
                 color: colors.onSurfaceVariant,
@@ -571,7 +572,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
                 color: colors.surfaceContainerLow,
                 shape: BoxShape.circle,
               ),
-              child: Icon(
+              child: EditionIcon(
                 Icons.devices_rounded,
                 size: 30,
                 color: colors.onSurfaceVariant,
@@ -606,7 +607,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.error_outline_rounded, color: colors.onErrorContainer),
+              EditionIcon(Icons.error_outline_rounded, color: colors.onErrorContainer),
               const SizedBox(width: 10),
               Expanded(
                 child: PairingErrorText(
@@ -636,20 +637,20 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
       contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
       actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       titleActions: [
-        IconButton(
+        EditionIconButton(
           tooltip: l10n.refresh,
           onPressed: _busy || _scanning ? null : _scan,
-          icon: const Icon(Icons.refresh_rounded),
+          icon: const EditionIcon(Icons.refresh_rounded),
         ),
       ],
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.cancel),
         ),
-        OutlinedButton.icon(
+        EditionOutlinedButton.icon(
           onPressed: _busy ? null : () => _pair(),
-          icon: const Icon(Icons.link_rounded, size: 18),
+          icon: const EditionIcon(Icons.link_rounded, size: 18),
           label: Text(l10n.devicePickerManual),
         ),
       ],
@@ -678,7 +679,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
                     const SizedBox(
                       width: 18,
                       height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: EditionCircularProgressIndicator(strokeWidth: 2),
                     ),
                     const SizedBox(width: 12),
                     Expanded(child: Text(l10n.backgroundWorkConnecting)),
@@ -749,15 +750,15 @@ Future<generated.CoreSpace?> confirmAndJoinPairedDeviceSpace({
   final l10n = context.l10n;
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => EditionAlertDialog(
       title: Text(l10n.settingsRuntimeJoinSpaceTitle(deviceName)),
       content: Text(l10n.settingsRuntimeJoinSpaceDescription),
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.pop(context, false),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.pop(context, true),
           child: Text(l10n.settingsRuntimeJoinSpace),
         ),
@@ -887,14 +888,14 @@ class _RemotePairDialogState extends State<_RemotePairDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final pairing = _pairing;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.settingsRuntimePairRemote),
       content: SizedBox(
         width: 460,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            TextField(
+            EditionTextField(
               controller: _baseUrlController,
               enabled: pairing == null,
               decoration: InputDecoration(
@@ -918,7 +919,7 @@ class _RemotePairDialogState extends State<_RemotePairDialog> {
             ],
             if (pairing != null) ...<Widget>[
               const SizedBox(height: 10),
-              TextField(
+              EditionTextField(
                 controller: _codeController,
                 keyboardType: TextInputType.number,
                 inputFormatters: [
@@ -946,11 +947,11 @@ class _RemotePairDialogState extends State<_RemotePairDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _busy ? null : (pairing == null ? _start : _finish),
           child: Text(
             pairing == null
@@ -1037,14 +1038,14 @@ class _RemotePairCodeDialogState extends State<_RemotePairCodeDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.settingsRuntimePairRemote),
       content: SizedBox(
         width: 420,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            TextField(
+            EditionTextField(
               controller: _codeController,
               keyboardType: TextInputType.number,
               inputFormatters: [
@@ -1073,11 +1074,11 @@ class _RemotePairCodeDialogState extends State<_RemotePairCodeDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _busy ? null : _finish,
           child: Text(l10n.settingsRuntimeFinishPairing),
         ),

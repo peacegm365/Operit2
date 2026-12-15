@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -277,7 +278,7 @@ class WorkspaceTabContent extends StatelessWidget {
             presentation: presentation,
             workspacePath: workspacePath,
             unavailable: Center(
-              child: TextButton(
+              child: EditionTextButton(
                 onPressed: onChooseFileOpener,
                 child: Text(context.l10n.workspaceOpenWith),
               ),
@@ -347,7 +348,7 @@ class _WorkspaceSyncedFolderNotice extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
           children: [
-            Icon(Icons.sync, size: 18, color: colors.onSecondaryContainer),
+            EditionIcon(Icons.sync, size: 18, color: colors.onSecondaryContainer),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -395,7 +396,7 @@ class _WorkspaceSimplePane extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(icon, size: 42, color: theme.colorScheme.primary),
+                EditionIcon(icon, size: 42, color: theme.colorScheme.primary),
                 const SizedBox(height: 12),
                 Text(
                   title,

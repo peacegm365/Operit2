@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -772,7 +773,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
                 ),
               ),
               child: DropdownButtonHideUnderline(
-                child: DropdownButton<String>(
+                child: EditionDropdownButton<String>(
                   key: const ValueKey('usage-timeline-currency'),
                   value: currency,
                   isDense: true,
@@ -974,7 +975,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Icon(
+                                    EditionIcon(
                                       Icons.show_chart_rounded,
                                       size: 16,
                                       color: colors.onSurfaceVariant,
@@ -1134,7 +1135,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
                   ),
                 ),
                 child: DropdownButtonHideUnderline(
-                  child: DropdownButton<UsageTimelineMetric>(
+                  child: EditionDropdownButton<UsageTimelineMetric>(
                     key: const ValueKey('usage-timeline-metric'),
                     value: _metric,
                     isDense: true,
@@ -1226,29 +1227,29 @@ class _UsageTimelineState extends State<UsageTimeline> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      IconButton(
+                      EditionIconButton(
                         tooltip: l10n.settingsDataTimelineEarlier,
                         onPressed: _start <= _lower ? null : () => _pan(-1),
-                        icon: const Icon(Icons.chevron_left, size: 16),
+                        icon: const EditionIcon(Icons.chevron_left, size: 16),
                       ),
-                      IconButton(
+                      EditionIconButton(
                         tooltip: l10n.zoomIn,
                         onPressed: _end - _start <= 5 * _minuteMs
                             ? null
                             : () => _zoom(0.5),
-                        icon: const Icon(Icons.zoom_in, size: 16),
+                        icon: const EditionIcon(Icons.zoom_in, size: 16),
                       ),
-                      IconButton(
+                      EditionIconButton(
                         tooltip: l10n.zoomOut,
                         onPressed: _end - _start >= _upper - _lower
                             ? null
                             : () => _zoom(2),
-                        icon: const Icon(Icons.zoom_out, size: 16),
+                        icon: const EditionIcon(Icons.zoom_out, size: 16),
                       ),
-                      IconButton(
+                      EditionIconButton(
                         tooltip: l10n.settingsDataTimelineLater,
                         onPressed: _end >= _upper ? null : () => _pan(1),
-                        icon: const Icon(Icons.chevron_right, size: 16),
+                        icon: const EditionIcon(Icons.chevron_right, size: 16),
                       ),
                     ],
                   ),
@@ -1267,7 +1268,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
           ),
           Semantics(
             label: l10n.settingsDataTimelineRange,
-            child: RangeSlider(
+            child: EditionRangeSlider(
               values: RangeValues(
                 ((_start - _lower) / (_upper - _lower)).clamp(0, 1),
                 ((_end - _lower) / (_upper - _lower)).clamp(0, 1),
@@ -1375,7 +1376,7 @@ class _UsageTimelineState extends State<UsageTimeline> {
     final text = Theme.of(context).textTheme;
     final selected = !_hidden.contains(series.key);
     final color = _colorFor(series, colors);
-    return FilterChip(
+    return EditionFilterChip(
       visualDensity: VisualDensity.compact,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),

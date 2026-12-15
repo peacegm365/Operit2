@@ -351,7 +351,7 @@ extension _ComposeRendererSlots on _ComposeProgramExecutorState {
       );
     } else {
       final iconName = _string(props['name'] ?? props['icon'] ?? 'info');
-      child = Icon(
+      child = EditionIcon(
         _iconData(iconName),
         color: _color(context, props['tint']),
         size: _number(props['size']),

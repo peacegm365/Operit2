@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -280,7 +281,7 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
                   left: 0,
                   right: 0,
                   top: neckHeight,
-                  child: Divider(
+                  child: EditionDivider(
                     color: bottleColors.dividerLine,
                     thickness: 0.8,
                     height: 1,
@@ -325,7 +326,7 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
                               height: headerHeight,
                               child: Material(
                                 color: Colors.transparent,
-                                child: InkWell(
+                                child: EditionInkWell(
                                   key: const ValueKey('summary-toggle'),
                                   onTap: _handleManualToggle,
                                   child: ClipRect(
@@ -351,7 +352,7 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
                                           const SizedBox(width: 4),
                                           Transform.rotate(
                                             angle: math.pi * expandValue,
-                                            child: Icon(
+                                            child: EditionIcon(
                                               Icons.keyboard_arrow_down,
                                               size: 14,
                                               color:
@@ -510,7 +511,7 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
     TextStyle baseTextStyle,
     ColorScheme colorScheme,
   ) {
-    return Scrollbar(
+    return EditionScrollbar(
       controller: _scrollController,
       thumbVisibility: true,
       child: SingleChildScrollView(
@@ -572,15 +573,15 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
   void _showDeleteConfirmation(BuildContext context, AppLocalizations l10n) {
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => EditionAlertDialog(
         title: Text(l10n.confirmDeleteSummary),
         content: Text(l10n.confirmDeleteSummaryMessage),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () {
               Navigator.of(dialogContext).pop();
               widget.onDelete?.call();
@@ -609,17 +610,17 @@ class _SummaryActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Tooltip(
+    return EditionTooltip(
       message: tooltip,
       waitDuration: const Duration(milliseconds: 300),
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: onPressed,
           borderRadius: BorderRadius.circular(4),
           child: Padding(
             padding: const EdgeInsets.all(4),
-            child: Icon(
+            child: EditionIcon(
               icon,
               size: 15,
               color: iconColor ?? theme.colorScheme.onSurfaceVariant,

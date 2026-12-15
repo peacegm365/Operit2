@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import '../components/ExtensionScopeControls.dart';
@@ -49,8 +50,8 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    return AlertDialog(
-      icon: const Icon(Icons.build_outlined),
+    return EditionAlertDialog(
+      icon: const EditionIcon(Icons.build_outlined),
       title: Text(l10n.skillImportTitle),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
@@ -61,21 +62,21 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                SegmentedButton<_SkillImportMode>(
+                EditionSegmentedButton<_SkillImportMode>(
                   segments: <ButtonSegment<_SkillImportMode>>[
                     ButtonSegment<_SkillImportMode>(
                       value: _SkillImportMode.github,
-                      icon: Icon(Icons.code),
+                      icon: EditionIcon(Icons.code),
                       label: Text('GitHub'),
                     ),
                     ButtonSegment<_SkillImportMode>(
                       value: _SkillImportMode.zip,
-                      icon: Icon(Icons.archive_outlined),
+                      icon: EditionIcon(Icons.archive_outlined),
                       label: Text('ZIP'),
                     ),
                     ButtonSegment<_SkillImportMode>(
                       value: _SkillImportMode.direct,
-                      icon: Icon(Icons.edit_note),
+                      icon: EditionIcon(Icons.edit_note),
                       label: Text(l10n.skillImportDirect),
                     ),
                   ],
@@ -92,7 +93,7 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 160),
                   child: switch (_mode) {
-                    _SkillImportMode.github => TextFormField(
+                    _SkillImportMode.github => EditionTextFormField(
                       key: const ValueKey<_SkillImportMode>(
                         _SkillImportMode.github,
                       ),
@@ -101,7 +102,7 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
                       decoration: InputDecoration(
                         labelText: l10n.skillImportRepository,
                         hintText: 'https://github.com/username/repo',
-                        prefixIcon: Icon(Icons.link),
+                        prefixIcon: EditionIcon(Icons.link),
                       ),
                       validator: _required,
                     ),
@@ -119,27 +120,27 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
                       ),
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        TextFormField(
+                        EditionTextFormField(
                           controller: _skillIdController,
                           enabled: !_busy,
                           decoration: InputDecoration(
                             labelText: l10n.skillImportId,
                             hintText: 'my-skill',
-                            prefixIcon: Icon(Icons.tag),
+                            prefixIcon: EditionIcon(Icons.tag),
                           ),
                           validator: _required,
                         ),
                         const SizedBox(height: 12),
-                        TextFormField(
+                        EditionTextFormField(
                           controller: _descriptionController,
                           enabled: !_busy,
                           decoration: InputDecoration(
                             labelText: l10n.skillImportDescription,
-                            prefixIcon: Icon(Icons.notes),
+                            prefixIcon: EditionIcon(Icons.notes),
                           ),
                         ),
                         const SizedBox(height: 12),
-                        TextFormField(
+                        EditionTextFormField(
                           controller: _contentController,
                           enabled: !_busy,
                           minLines: 7,
@@ -165,9 +166,9 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
                                     ),
                               ),
                             ),
-                            TextButton.icon(
+                            EditionTextButton.icon(
                               onPressed: _busy ? null : _pickAttachments,
-                              icon: const Icon(Icons.attach_file, size: 18),
+                              icon: const EditionIcon(Icons.attach_file, size: 18),
                               label: Text(l10n.addAttachment),
                             ),
                           ],
@@ -180,7 +181,7 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
                               itemCount: _attachments.length,
                               itemBuilder: (context, index) {
                                 final file = _attachments[index];
-                                return ListTile(
+                                return EditionListTile(
                                   dense: true,
                                   contentPadding: EdgeInsets.zero,
                                   title: Text(
@@ -188,7 +189,7 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
-                                  trailing: IconButton(
+                                  trailing: EditionIconButton(
                                     onPressed: _busy
                                         ? null
                                         : () {
@@ -199,7 +200,7 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
                                               ];
                                             });
                                           },
-                                    icon: const Icon(Icons.close, size: 18),
+                                    icon: const EditionIcon(Icons.close, size: 18),
                                   ),
                                 );
                               },
@@ -211,7 +212,7 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
                 ),
                 if (_busy) ...<Widget>[
                   const SizedBox(height: 16),
-                  LinearProgressIndicator(
+                  EditionLinearProgressIndicator(
                     minHeight: 2,
                     color: colorScheme.primary,
                   ),
@@ -222,11 +223,11 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _busy ? null : _import,
           child: Text(l10n.localModelsHubImport),
         ),
@@ -262,7 +263,7 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
     }
     if (_mode == _SkillImportMode.zip && _zipFile == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(l10n.skillImportChooseZip),
           behavior: SnackBarBehavior.floating,
         ),
@@ -339,7 +340,7 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
         _busy = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(error is StateError ? error.message : error.toString()),
           behavior: SnackBarBehavior.floating,
         ),
@@ -368,9 +369,9 @@ class _ZipPickerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    return OutlinedButton.icon(
+    return EditionOutlinedButton.icon(
       onPressed: enabled ? onPick : null,
-      icon: const Icon(Icons.folder_zip_outlined),
+      icon: const EditionIcon(Icons.folder_zip_outlined),
       label: Align(
         alignment: Alignment.centerLeft,
         child: Text(

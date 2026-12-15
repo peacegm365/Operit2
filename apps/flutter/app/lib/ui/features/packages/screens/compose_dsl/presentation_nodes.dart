@@ -35,7 +35,7 @@ extension _ComposePresentationNodes on _ComposeProgramExecutorState {
               : TextOverflow.clip,
         );
       case 'Tooltip':
-        return Tooltip(
+        return EditionTooltip(
           message: _string(props['message']),
           waitDuration: Duration(milliseconds: _int(props['waitMillis']) ?? 0),
           child: _decoratorChild(),
@@ -87,7 +87,7 @@ extension _ComposePresentationNodes on _ComposeProgramExecutorState {
       case 'MenuAnchor':
         final entries = node.slots['content'] ?? node.children;
         final metadata = props['items'] as List?;
-        return PopupMenuButton<int>(
+        return EditionPopupMenuButton<int>(
           tooltip: _string(props['tooltip']),
           padding: EdgeInsets.zero,
           onSelected: (index) => _invokeAction(props['onSelect'], index),
@@ -124,7 +124,7 @@ extension _ComposePresentationNodes on _ComposeProgramExecutorState {
       case 'InkWell':
         return Material(
           color: Colors.transparent,
-          child: InkWell(
+          child: EditionInkWell(
             onTap: props['onClick'] == null
                 ? null
                 : () => _invokeAction(props['onClick']),
@@ -235,7 +235,7 @@ class _ComposeScrollAreaState extends State<_ComposeScrollArea> {
 
   /// Uses native scrolling and scrollbar hit testing on every platform.
   @override
-  Widget build(BuildContext context) => Scrollbar(
+  Widget build(BuildContext context) => EditionScrollbar(
     controller: _controller,
     thumbVisibility: widget.thumbVisibility,
     trackVisibility: widget.trackVisibility,

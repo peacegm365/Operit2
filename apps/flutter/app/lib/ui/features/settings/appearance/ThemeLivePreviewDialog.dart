@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart';
 
@@ -86,7 +87,7 @@ class _ThemeLivePreviewDialogState extends State<ThemeLivePreviewDialog> {
       titleActions: widget.isActive
           ? const <Widget>[]
           : <Widget>[
-              FilledButton(
+              EditionFilledButton(
                 key: const ValueKey('theme-preview-dialog-apply'),
                 style: FilledButton.styleFrom(
                   padding: const EdgeInsets.symmetric(
@@ -344,14 +345,14 @@ class _ShowcaseSegmentPill extends StatelessWidget {
         side: BorderSide(color: border, width: 0.8),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              EditionIcon(
                 icon,
                 size: 14,
                 color: selected ? scheme.primary : scheme.onSurfaceVariant,
@@ -662,7 +663,7 @@ class _MiniDesktopSidebar extends StatelessWidget {
                 const Spacer(),
                 Row(
                   children: [
-                    Icon(
+                    EditionIcon(
                       Icons.settings_outlined,
                       size: 16,
                       color: scheme.onSurfaceVariant,

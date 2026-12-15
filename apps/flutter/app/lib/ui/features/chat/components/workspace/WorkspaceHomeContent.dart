@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -100,7 +101,7 @@ class _WorkspaceHomeContentState extends State<WorkspaceHomeContent> {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       children: <Widget>[
         if (hasBoundWorkspace)
-          Card.filled(
+          EditionCard.filled(
             margin: EdgeInsets.zero,
             color: Colors.transparent,
             shape: RoundedRectangleBorder(
@@ -215,7 +216,7 @@ class _WorkspaceUnboundContent extends StatelessWidget {
             spacing: 8,
             runSpacing: 4,
             children: <Widget>[
-              FilledButton.tonalIcon(
+              EditionFilledButton.tonalIcon(
                 onPressed: onCreateWorkspace,
                 style: FilledButton.styleFrom(
                   minimumSize: const Size(0, 40),
@@ -224,10 +225,10 @@ class _WorkspaceUnboundContent extends StatelessWidget {
                     vertical: 8,
                   ),
                 ),
-                icon: const Icon(Icons.add_rounded, size: 18),
+                icon: const EditionIcon(Icons.add_rounded, size: 18),
                 label: Text(context.l10n.workspaceCreateTitle),
               ),
-              TextButton.icon(
+              EditionTextButton.icon(
                 onPressed: onChooseExistingWorkspace,
                 style: TextButton.styleFrom(
                   foregroundColor: colors.onSurfaceVariant,
@@ -237,7 +238,7 @@ class _WorkspaceUnboundContent extends StatelessWidget {
                     vertical: 8,
                   ),
                 ),
-                icon: const Icon(Icons.folder_open_outlined, size: 18),
+                icon: const EditionIcon(Icons.folder_open_outlined, size: 18),
                 label: const Text('选择现有工作区'),
               ),
             ],
@@ -361,7 +362,7 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Card.filled(
+    return EditionCard.filled(
       margin: EdgeInsets.zero,
       color: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -372,7 +373,7 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
+                EditionIcon(
                   Icons.desktop_windows_outlined,
                   size: 16,
                   color: colors.onSurfaceVariant,
@@ -389,19 +390,19 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconButton(
+                EditionIconButton(
                   onPressed: onOpen,
                   tooltip: context.l10n.uiWorkspaceHomeContentTooltip,
                   visualDensity: VisualDensity.compact,
                   color: colors.onSurfaceVariant,
-                  icon: const Icon(Icons.add_rounded, size: 18),
+                  icon: const EditionIcon(Icons.add_rounded, size: 18),
                 ),
-                IconButton(
+                EditionIconButton(
                   onPressed: onChoose,
                   tooltip: context.l10n.uiWorkspaceHomeContentTooltip2,
                   visualDensity: VisualDensity.compact,
                   color: colors.onSurfaceVariant,
-                  icon: const Icon(Icons.arrow_drop_down_rounded, size: 18),
+                  icon: const EditionIcon(Icons.arrow_drop_down_rounded, size: 18),
                 ),
               ],
             ),
@@ -463,7 +464,7 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        InkWell(
+                        EditionInkWell(
                           onTap: () => onSelect?.call(surface),
                           borderRadius: BorderRadius.circular(4),
                           child: Padding(
@@ -482,12 +483,12 @@ class _DeviceSurfaceWorkstationCard extends StatelessWidget {
                           ),
                         ),
                         if (onClose != null)
-                          InkWell(
+                          EditionInkWell(
                             onTap: () => onClose?.call(surface),
                             borderRadius: BorderRadius.circular(4),
                             child: const Padding(
                               padding: EdgeInsets.all(2),
-                              child: Icon(Icons.close_rounded, size: 13),
+                              child: EditionIcon(Icons.close_rounded, size: 13),
                             ),
                           ),
                       ],
@@ -527,7 +528,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Card.filled(
+    return EditionCard.filled(
       margin: EdgeInsets.zero,
       color: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -538,7 +539,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   Icons.terminal_rounded,
                   size: 16,
                   color: colorScheme.onSurfaceVariant,
@@ -555,19 +556,19 @@ class _TerminalWorkstationCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconButton(
+                EditionIconButton(
                   onPressed: onOpenTerminal,
                   tooltip: context.l10n.uiWorkspaceDeviceSessionPickerLabel,
                   visualDensity: VisualDensity.compact,
                   color: colorScheme.onSurfaceVariant,
-                  icon: const Icon(Icons.add_rounded, size: 18),
+                  icon: const EditionIcon(Icons.add_rounded, size: 18),
                 ),
-                IconButton(
+                EditionIconButton(
                   onPressed: onChooseTerminal,
                   tooltip: context.l10n.uiWorkspaceHomeContentTooltip3,
                   visualDensity: VisualDensity.compact,
                   color: colorScheme.onSurfaceVariant,
-                  icon: const Icon(Icons.arrow_drop_down_rounded, size: 18),
+                  icon: const EditionIcon(Icons.arrow_drop_down_rounded, size: 18),
                 ),
               ],
             ),
@@ -610,7 +611,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          child: InkWell(
+                          child: EditionInkWell(
                             onTap: () => onSelectSession?.call(session),
                             borderRadius: BorderRadius.circular(6),
                             child: Padding(
@@ -656,13 +657,13 @@ class _TerminalWorkstationCard extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 6),
                                   if (onCloseSession != null)
-                                    InkWell(
+                                    EditionInkWell(
                                       onTap: () =>
                                           onCloseSession?.call(session),
                                       borderRadius: BorderRadius.circular(4),
                                       child: const Padding(
                                         padding: EdgeInsets.all(2),
-                                        child: Icon(
+                                        child: EditionIcon(
                                           Icons.close_rounded,
                                           size: 13,
                                         ),
@@ -678,7 +679,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
                         terminalCountListenable.value > sessions.length)
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
-                        child: TextButton(
+                        child: EditionTextButton(
                           onPressed: onOpenTerminalSessions,
                           style: TextButton.styleFrom(
                             minimumSize: const Size(0, 28),
@@ -726,7 +727,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final browserStore = WorkspaceBrowserViewStore.instance;
 
-    return Card.filled(
+    return EditionCard.filled(
       margin: EdgeInsets.zero,
       color: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -737,7 +738,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   Icons.public_rounded,
                   size: 16,
                   color: colorScheme.onSurfaceVariant,
@@ -754,19 +755,19 @@ class _BrowserWorkstationCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                IconButton(
+                EditionIconButton(
                   onPressed: onOpenBrowser,
                   tooltip: context.l10n.uiWorkspaceHomeContentTooltip4,
                   visualDensity: VisualDensity.compact,
                   color: colorScheme.onSurfaceVariant,
-                  icon: const Icon(Icons.add_rounded, size: 18),
+                  icon: const EditionIcon(Icons.add_rounded, size: 18),
                 ),
-                IconButton(
+                EditionIconButton(
                   onPressed: onOpenBrowserSessions,
                   tooltip: context.l10n.uiWorkspaceHomeContentTooltip5,
                   visualDensity: VisualDensity.compact,
                   color: colorScheme.onSurfaceVariant,
-                  icon: const Icon(Icons.arrow_drop_down_rounded, size: 18),
+                  icon: const EditionIcon(Icons.arrow_drop_down_rounded, size: 18),
                 ),
               ],
             ),
@@ -808,7 +809,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          child: InkWell(
+                          child: EditionInkWell(
                             onTap: () => onSelectBrowserTab?.call(tab),
                             borderRadius: BorderRadius.circular(6),
                             child: Padding(
@@ -854,13 +855,13 @@ class _BrowserWorkstationCard extends StatelessWidget {
                                   ),
                                   const SizedBox(width: 6),
                                   if (onCloseBrowserSession != null)
-                                    InkWell(
+                                    EditionInkWell(
                                       onTap: () =>
                                           onCloseBrowserSession?.call(tab),
                                       borderRadius: BorderRadius.circular(4),
                                       child: const Padding(
                                         padding: EdgeInsets.all(2),
-                                        child: Icon(
+                                        child: EditionIcon(
                                           Icons.close_rounded,
                                           size: 13,
                                         ),
@@ -876,7 +877,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
                         browserCountListenable.value > tabs.length)
                       Align(
                         alignment: AlignmentDirectional.centerEnd,
-                        child: TextButton(
+                        child: EditionTextButton(
                           onPressed: onOpenBrowserSessions,
                           style: TextButton.styleFrom(
                             minimumSize: const Size(0, 28),
@@ -922,7 +923,7 @@ class _WorkspaceFoldersCard extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final l10n = context.l10n;
 
-    return Card.filled(
+    return EditionCard.filled(
       margin: EdgeInsets.zero,
       color: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -933,7 +934,7 @@ class _WorkspaceFoldersCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   Icons.folder_outlined,
                   size: 16,
                   color: colorScheme.onSurfaceVariant,
@@ -976,7 +977,7 @@ class _WorkspaceFoldersCard extends StatelessWidget {
                               )),
                     ),
                   ],
-                  child: Icon(
+                  child: EditionIcon(
                     Icons.add_rounded,
                     size: 18,
                     color: colorScheme.onSurfaceVariant,
@@ -1092,14 +1093,14 @@ class _WorkspaceFolderTile extends StatelessWidget {
     final colorScheme = theme.colorScheme;
     final path = folder.path.trim();
 
-    return InkWell(
+    return EditionInkWell(
       borderRadius: BorderRadius.circular(6),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Row(
           children: <Widget>[
-            Icon(
+            EditionIcon(
               Icons.folder_outlined,
               size: 14,
               color: colorScheme.onSurfaceVariant,
@@ -1147,7 +1148,7 @@ class _WorkspaceFolderTile extends StatelessWidget {
                     ],
                   ),
                   if (path.isNotEmpty)
-                    Tooltip(
+                    EditionTooltip(
                       message: path,
                       waitDuration: const Duration(milliseconds: 400),
                       child: Text(
@@ -1195,7 +1196,7 @@ class _WorkspaceMenuAnchorState extends State<_WorkspaceMenuAnchor> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return MenuAnchor(
+    return EditionMenuAnchor(
       alignmentOffset: const Offset(0, 4),
       onOpen: () => setState(() => _isOpen = true),
       onClose: () => setState(() => _isOpen = false),
@@ -1224,7 +1225,7 @@ class _WorkspaceMenuAnchorState extends State<_WorkspaceMenuAnchor> {
       menuChildren: <Widget>[
         MenuItemButton(
           onPressed: widget.onUnbindWorkspace,
-          leadingIcon: const Icon(Icons.link_off_rounded, size: 18),
+          leadingIcon: const EditionIcon(Icons.link_off_rounded, size: 18),
           style: MenuItemButton.styleFrom(
             foregroundColor: colorScheme.error,
             minimumSize: const Size(180, 44),
@@ -1259,7 +1260,7 @@ class _WorkspaceToolCapsule extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return TextButton(
+    return EditionTextButton(
       style: TextButton.styleFrom(
         foregroundColor: colorScheme.onSurface,
         backgroundColor: isExpanded
@@ -1276,14 +1277,14 @@ class _WorkspaceToolCapsule extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon, size: 14, color: accentColor),
+          EditionIcon(icon, size: 14, color: accentColor),
           const SizedBox(width: 5),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 150),
             child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
           const SizedBox(width: 3),
-          Icon(
+          EditionIcon(
             isExpanded
                 ? Icons.keyboard_arrow_up_rounded
                 : Icons.keyboard_arrow_down_rounded,
@@ -1390,7 +1391,7 @@ class _WorkspaceContributionAvatarState
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(
             context.l10n.uiWorkspaceHomeContentContent((error).toString()),
           ),
@@ -1412,7 +1413,7 @@ class _WorkspaceContributionAvatarState
       (usage.title).toString(),
       (usage.conversationCount).toString(),
     );
-    return Tooltip(
+    return EditionTooltip(
       message: label,
       waitDuration: const Duration(milliseconds: 450),
       child: Semantics(
@@ -1428,7 +1429,7 @@ class _WorkspaceContributionAvatarState
           ),
           color: colors.primaryContainer,
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: EditionInkWell(
             customBorder: const CircleBorder(),
             onTap: _presenting ? null : () => unawaited(_presentPreview()),
             child: SizedBox.square(
@@ -1467,10 +1468,10 @@ class _WorkspaceInlineState extends StatelessWidget {
         if (progress)
           SizedBox.square(
             dimension: 14,
-            child: CircularProgressIndicator(strokeWidth: 1.8, color: color),
+            child: EditionCircularProgressIndicator(strokeWidth: 1.8, color: color),
           )
         else
-          Icon(icon, size: 15, color: color),
+          EditionIcon(icon, size: 15, color: color),
         const SizedBox(width: 7),
         Expanded(
           child: Text(

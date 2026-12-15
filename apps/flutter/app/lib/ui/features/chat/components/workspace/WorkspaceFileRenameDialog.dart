@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -52,9 +53,9 @@ class _WorkspaceFileRenameDialogState extends State<WorkspaceFileRenameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.workspaceFileRename),
-      content: TextField(
+      content: EditionTextField(
         controller: _controller,
         autofocus: true,
         decoration: InputDecoration(
@@ -64,11 +65,11 @@ class _WorkspaceFileRenameDialogState extends State<WorkspaceFileRenameDialog> {
         onSubmitted: (_) => _submit(),
       ),
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.cancel),
         ),
-        FilledButton(onPressed: _submit, child: Text(l10n.workspaceFileRename)),
+        EditionFilledButton(onPressed: _submit, child: Text(l10n.workspaceFileRename)),
       ],
     );
   }

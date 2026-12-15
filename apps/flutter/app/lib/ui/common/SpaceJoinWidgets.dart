@@ -1,4 +1,5 @@
 // ignore_for_file: file_names
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -258,8 +259,8 @@ class _SpaceJoinProgressDialogState extends State<SpaceJoinProgressDialog> {
     final colors = Theme.of(context).colorScheme;
     final waiting = request != null && spaceJoinIsActive(request.status);
     final progressing = waiting || (request == null && _busy);
-    return AlertDialog(
-      icon: Icon(
+    return EditionAlertDialog(
+      icon: EditionIcon(
         progressing ? Icons.hourglass_top_rounded : Icons.fact_check_outlined,
       ),
       title: Text(l10n.spaceJoinProgressTitle),
@@ -288,7 +289,7 @@ class _SpaceJoinProgressDialogState extends State<SpaceJoinProgressDialog> {
                   if (request?.reviewerDeviceId != null) ...[
                     Row(
                       children: [
-                        const Icon(Icons.person_outline, size: 20),
+                        const EditionIcon(Icons.person_outline, size: 20),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
@@ -304,7 +305,7 @@ class _SpaceJoinProgressDialogState extends State<SpaceJoinProgressDialog> {
                   ],
                   Row(
                     children: [
-                      Icon(
+                      EditionIcon(
                         progressing ? Icons.schedule : Icons.info_outline,
                         size: 20,
                         color: colors.primary,
@@ -351,13 +352,13 @@ class _SpaceJoinProgressDialogState extends State<SpaceJoinProgressDialog> {
       ),
       actions: [
         if (request == null && !_busy)
-          FilledButton(onPressed: _submit, child: Text(l10n.spaceJoinSubmit)),
+          EditionFilledButton(onPressed: _submit, child: Text(l10n.spaceJoinSubmit)),
         if (request != null && spaceJoinIsActive(request.status))
-          TextButton(
+          EditionTextButton(
             onPressed: _cancelling ? null : _cancelRequest,
             child: Text(l10n.spaceJoinCancel),
           ),
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(waiting ? l10n.spaceJoinKeepWaiting : l10n.ok),
         ),
@@ -458,7 +459,7 @@ class _SpaceJoinApprovalDialogState extends State<SpaceJoinApprovalDialog> {
     final l10n = context.l10n;
     final request = widget.request;
     final claimed = request.status == generated.SpaceJoinStatus.approving;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.spaceJoinApprovalTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -484,11 +485,11 @@ class _SpaceJoinApprovalDialogState extends State<SpaceJoinApprovalDialog> {
         ],
       ),
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: _busy ? null : () => Navigator.pop(context),
           child: Text(l10n.cancel),
         ),
-        TextButton(
+        EditionTextButton(
           onPressed:
               _busy ||
                   !request.canApprove ||
@@ -497,7 +498,7 @@ class _SpaceJoinApprovalDialogState extends State<SpaceJoinApprovalDialog> {
               : () => _decide(false),
           child: Text(l10n.spaceJoinReject),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed:
               _busy ||
                   !request.canApprove ||
@@ -613,15 +614,15 @@ class _SpaceJoinRequestsPanelState extends State<SpaceJoinRequestsPanel> {
     }
     return ListView.separated(
       itemCount: requests.length,
-      separatorBuilder: (_, _) => const Divider(height: 1),
+      separatorBuilder: (_, _) => const EditionDivider(height: 1),
       itemBuilder: (context, index) {
         final request = requests[index];
-        return ListTile(
+        return EditionListTile(
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 4,
             vertical: 4,
           ),
-          leading: Icon(
+          leading: EditionIcon(
             incoming ? Icons.fact_check_outlined : Icons.schedule_rounded,
           ),
           title: Text(incoming ? request.applicantName : request.spaceName),
@@ -636,8 +637,8 @@ class _SpaceJoinRequestsPanelState extends State<SpaceJoinRequestsPanel> {
             ].join('\n'),
           ),
           trailing: request.status == generated.SpaceJoinStatus.joined
-              ? const Icon(Icons.check_circle_outline)
-              : const Icon(Icons.chevron_right_rounded),
+              ? const EditionIcon(Icons.check_circle_outline)
+              : const EditionIcon(Icons.chevron_right_rounded),
           onTap: request.status == generated.SpaceJoinStatus.joined
               ? null
               : () => _open(request, incoming),
@@ -656,7 +657,7 @@ class _SpaceJoinRequestsPanelState extends State<SpaceJoinRequestsPanel> {
         length: 2,
         child: Column(
           children: [
-            TabBar(
+            EditionTabBar(
               tabs: [
                 Tab(text: l10n.deviceSpaceMyRequests),
                 Tab(text: l10n.deviceSpaceMyReviews),
@@ -668,7 +669,7 @@ class _SpaceJoinRequestsPanelState extends State<SpaceJoinRequestsPanel> {
                 child: Row(
                   children: [
                     Expanded(child: Text(l10n.spaceJoinRefreshingFailed)),
-                    TextButton(onPressed: _load, child: Text(l10n.retry)),
+                    EditionTextButton(onPressed: _load, child: Text(l10n.retry)),
                   ],
                 ),
               ),

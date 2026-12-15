@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -75,40 +76,40 @@ class _WorkspaceUserscriptSheetState extends State<WorkspaceUserscriptSheet> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const Spacer(),
-                TextButton.icon(
+                EditionTextButton.icon(
                   onPressed: () => setState(() => _showInstall = !_showInstall),
-                  icon: const Icon(Icons.add),
+                  icon: const EditionIcon(Icons.add),
                   label: Text(context.l10n.localModelsInstall),
                 ),
               ],
             ),
             if (_showInstall) ...<Widget>[
               const SizedBox(height: 8),
-              TextField(
+              EditionTextField(
                 controller: _urlController,
                 decoration: InputDecoration(
                   hintText: 'https://example.com/script.user.js',
                   border: const OutlineInputBorder(),
-                  suffixIcon: IconButton(
+                  suffixIcon: EditionIconButton(
                     tooltip: context.l10n.uiWorkspaceUserscriptSheetTooltip,
                     onPressed: _installingFromUrl ? null : _installFromUrl,
                     icon: _installingFromUrl
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: EditionCircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.download_outlined),
+                        : const EditionIcon(Icons.download_outlined),
                   ),
                 ),
               ),
               const SizedBox(height: 8),
-              TextField(
+              EditionTextField(
                 controller: _workspacePathController,
                 decoration: InputDecoration(
                   hintText: 'scripts/example.user.js',
                   border: const OutlineInputBorder(),
-                  suffixIcon: IconButton(
+                  suffixIcon: EditionIconButton(
                     tooltip: context.l10n.uiWorkspaceUserscriptSheetTooltip2,
                     onPressed: _installingFromWorkspace
                         ? null
@@ -117,14 +118,14 @@ class _WorkspaceUserscriptSheetState extends State<WorkspaceUserscriptSheet> {
                         ? const SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: EditionCircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.file_open_outlined),
+                        : const EditionIcon(Icons.file_open_outlined),
                   ),
                 ),
               ),
               const SizedBox(height: 8),
-              TextField(
+              EditionTextField(
                 controller: _sourceController,
                 minLines: 4,
                 maxLines: 8,
@@ -136,7 +137,7 @@ class _WorkspaceUserscriptSheetState extends State<WorkspaceUserscriptSheet> {
               const SizedBox(height: 8),
               Align(
                 alignment: Alignment.centerRight,
-                child: FilledButton(
+                child: EditionFilledButton(
                   onPressed: _installFromSource,
                   child: Text(context.l10n.uiWorkspaceUserscriptSheetChild),
                 ),
@@ -165,7 +166,7 @@ class _WorkspaceUserscriptSheetState extends State<WorkspaceUserscriptSheet> {
                     )
                   else
                     for (final script in scripts)
-                      SwitchListTile(
+                      EditionSwitchListTile(
                         value: script.enabled,
                         onChanged: (value) {
                           widget.store.setEnabled(script.id, value);
@@ -201,7 +202,7 @@ class _WorkspaceUserscriptSheetState extends State<WorkspaceUserscriptSheet> {
                         ),
                       ),
                   if (logs.isNotEmpty) ...<Widget>[
-                    const Divider(),
+                    const EditionDivider(),
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Text(
@@ -210,9 +211,9 @@ class _WorkspaceUserscriptSheetState extends State<WorkspaceUserscriptSheet> {
                       ),
                     ),
                     for (final log in logs.take(20))
-                      ListTile(
+                      EditionListTile(
                         dense: true,
-                        leading: const Icon(Icons.notes, size: 18),
+                        leading: const EditionIcon(Icons.notes, size: 18),
                         title: Text(log.scriptName),
                         subtitle: Text(log.message),
                       ),
@@ -340,24 +341,24 @@ class _UserscriptItemActions extends StatelessWidget {
       width: 74,
       child: Row(
         children: <Widget>[
-          IconButton(
+          EditionIconButton(
             tooltip: context.l10n.extensionsCheckUpdates,
             onPressed: canCheckUpdate && !checkingUpdate ? onCheckUpdate : null,
             icon: checkingUpdate
                 ? const SizedBox(
                     width: 16,
                     height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: EditionCircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.system_update_alt, size: 18),
+                : const EditionIcon(Icons.system_update_alt, size: 18),
             visualDensity: VisualDensity.compact,
             constraints: const BoxConstraints.tightFor(width: 34, height: 34),
             padding: EdgeInsets.zero,
           ),
-          IconButton(
+          EditionIconButton(
             tooltip: context.l10n.delete,
             onPressed: onRemove,
-            icon: const Icon(Icons.delete_outline, size: 18),
+            icon: const EditionIcon(Icons.delete_outline, size: 18),
             visualDensity: VisualDensity.compact,
             constraints: const BoxConstraints.tightFor(width: 34, height: 34),
             padding: EdgeInsets.zero,
@@ -402,10 +403,10 @@ class _UserscriptPageRunSection extends StatelessWidget {
                 )
               else
                 for (final run in pageRuns.take(8))
-                  ListTile(
+                  EditionListTile(
                     dense: true,
                     contentPadding: EdgeInsets.zero,
-                    leading: Icon(
+                    leading: EditionIcon(
                       run.status == 'error'
                           ? Icons.error_outline
                           : Icons.check_circle_outline,
@@ -460,10 +461,10 @@ class _UserscriptMenuCommandSection extends StatelessWidget {
                     style: theme.textTheme.labelLarge,
                   ),
                   const Spacer(),
-                  IconButton(
+                  EditionIconButton(
                     tooltip: context.l10n.uiWorkspaceUserscriptSheetTooltip3,
                     onPressed: onRefresh,
-                    icon: const Icon(Icons.refresh, size: 18),
+                    icon: const EditionIcon(Icons.refresh, size: 18),
                     visualDensity: VisualDensity.compact,
                     constraints: const BoxConstraints.tightFor(
                       width: 32,
@@ -478,7 +479,7 @@ class _UserscriptMenuCommandSection extends StatelessWidget {
                   if (snapshot.connectionState != ConnectionState.done) {
                     return const Padding(
                       padding: EdgeInsets.only(bottom: 6),
-                      child: LinearProgressIndicator(),
+                      child: EditionLinearProgressIndicator(),
                     );
                   }
                   if (snapshot.hasError) {
@@ -509,10 +510,10 @@ class _UserscriptMenuCommandSection extends StatelessWidget {
                   return Column(
                     children: <Widget>[
                       for (final command in commands)
-                        ListTile(
+                        EditionListTile(
                           dense: true,
                           contentPadding: EdgeInsets.zero,
-                          leading: const Icon(
+                          leading: const EditionIcon(
                             Icons.play_arrow_outlined,
                             size: 20,
                           ),
@@ -541,7 +542,7 @@ class _UserscriptInstallPreviewDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final metadata = preview.metadata;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(context.l10n.uiWorkspaceUserscriptSheetChild),
       content: SizedBox(
         width: 420,
@@ -640,11 +641,11 @@ class _UserscriptInstallPreviewDialog extends StatelessWidget {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(context.l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(context.l10n.localModelsInstall),
         ),
@@ -696,7 +697,7 @@ class _PreviewChips extends StatelessWidget {
             runSpacing: 6,
             children: <Widget>[
               for (final value in values)
-                Chip(label: Text(value), visualDensity: VisualDensity.compact),
+                EditionChip(label: Text(value), visualDensity: VisualDensity.compact),
             ],
           ),
         ],

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart';
 
@@ -59,7 +60,7 @@ class WorkspaceTabStrip extends StatelessWidget {
             start: 0,
             end: 0,
             bottom: 0,
-            child: Divider(height: 1, thickness: 1, color: dividerColor),
+            child: EditionDivider(height: 1, thickness: 1, color: dividerColor),
           ),
           Align(
             alignment: AlignmentDirectional.centerStart,
@@ -99,7 +100,7 @@ class WorkspaceTabStrip extends StatelessWidget {
   }
 
   Widget _wrapTab(BuildContext context, WorkspaceTab tab, Widget child) {
-    return Tooltip(
+    return EditionTooltip(
       message:
           '${_tabTitle(context.l10n, tab)}${tab.owner == null ? '' : '\n${tab.owner!.label}'}',
       triggerMode: _openWithAction(tab) != null
@@ -147,7 +148,7 @@ class WorkspaceTabStrip extends StatelessWidget {
     final overlay =
         Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
     final localPosition = overlay.globalToLocal(position);
-    final action = await showMenu<int>(
+    final action = await showEditionMenu<int>(
       context: context,
       position: RelativeRect.fromSize(
         Rect.fromLTWH(localPosition.dx, localPosition.dy, 0, 0),
@@ -392,7 +393,7 @@ class _TermuxWorkspaceTabButton extends StatelessWidget {
     return Material(
       color: selected ? selectedBackgroundColor : backgroundColor,
       borderRadius: BorderRadius.circular(12),
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: ConstrainedBox(
@@ -431,14 +432,14 @@ class _TermuxWorkspaceTabButton extends StatelessWidget {
                     const SizedBox(width: 4),
                     SizedBox.square(
                       dimension: 28,
-                      child: IconButton(
+                      child: EditionIconButton(
                         padding: EdgeInsets.zero,
                         iconSize: 17,
                         tooltip: MaterialLocalizations.of(
                           context,
                         ).closeButtonTooltip,
                         onPressed: onClose,
-                        icon: Icon(Icons.close, color: textColor),
+                        icon: EditionIcon(Icons.close, color: textColor),
                       ),
                     ),
                   ],
@@ -493,7 +494,7 @@ class _WorkspaceTabButton extends StatelessWidget {
     return Material(
       color: backgroundColor,
       borderRadius: BorderRadius.circular(5),
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(5),
         onTap: onTap,
         child: Container(
@@ -510,7 +511,7 @@ class _WorkspaceTabButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(tab.icon, size: 14, color: contentColor),
+              EditionIcon(tab.icon, size: 14, color: contentColor),
               const SizedBox(width: 5),
               Flexible(
                 child: Text(
@@ -532,14 +533,14 @@ class _WorkspaceTabButton extends StatelessWidget {
                 const SizedBox(width: 3),
                 SizedBox.square(
                   dimension: 18,
-                  child: IconButton(
+                  child: EditionIconButton(
                     padding: EdgeInsets.zero,
                     iconSize: 12,
                     tooltip: MaterialLocalizations.of(
                       context,
                     ).closeButtonTooltip,
                     onPressed: onClose,
-                    icon: Icon(Icons.close, color: contentColor),
+                    icon: EditionIcon(Icons.close, color: contentColor),
                   ),
                 ),
               ],
@@ -575,7 +576,7 @@ class _OpenWithButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
-    child: IconButton(
+    child: EditionIconButton(
       padding: EdgeInsets.zero,
       constraints: BoxConstraints.tightFor(width: size, height: size),
       style: IconButton.styleFrom(
@@ -584,7 +585,7 @@ class _OpenWithButton extends StatelessWidget {
       ),
       tooltip: context.l10n.workspaceOpenWith,
       iconSize: iconSize,
-      icon: Icon(Icons.more_vert, color: color),
+      icon: EditionIcon(Icons.more_vert, color: color),
       onPressed: () {
         final box = context.findRenderObject()! as RenderBox;
         onPressed(box.localToGlobal(Offset(0, box.size.height + 4)));

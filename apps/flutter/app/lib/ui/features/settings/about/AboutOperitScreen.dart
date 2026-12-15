@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -589,7 +591,7 @@ class _MaintainerOrbitalNode extends StatelessWidget {
         ? scheme.primary.withValues(alpha: isDark ? 0.50 : 0.42)
         : scheme.outlineVariant.withValues(alpha: isDark ? 0.58 : 0.72);
 
-    return Tooltip(
+    return EditionTooltip(
       message: '@${maintainer.login}',
       excludeFromSemantics: true,
       waitDuration: const Duration(milliseconds: 350),
@@ -986,12 +988,12 @@ class _MaintainerFloatingBadge extends StatelessWidget {
                       ),
                       if (pinned && onClearPin != null) ...<Widget>[
                         const SizedBox(width: 3),
-                        InkWell(
+                        EditionInkWell(
                           onTap: onClearPin,
                           borderRadius: BorderRadius.circular(999),
                           child: Padding(
                             padding: const EdgeInsets.all(3),
-                            child: Icon(
+                            child: EditionIcon(
                               Icons.close_rounded,
                               size: 13,
                               color: scheme.onSurfaceVariant,
@@ -1076,7 +1078,7 @@ class _SpotlightActionPill extends StatelessWidget {
 
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(999),
         child: Container(
@@ -1098,7 +1100,7 @@ class _SpotlightActionPill extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 2.5),
-              Icon(Icons.north_east_rounded, size: 11, color: scheme.primary),
+              EditionIcon(Icons.north_east_rounded, size: 11, color: scheme.primary),
             ],
           ),
         ),
@@ -1219,7 +1221,7 @@ class _AboutUpdateAction extends StatelessWidget {
     } else if (controller.error == null) {
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(l10n.aboutUpToDate)));
+      ).showSnackBar(EditionSnackBar(content: Text(l10n.aboutUpToDate)));
     }
   }
 
@@ -1250,7 +1252,7 @@ class _AboutUpdateAction extends StatelessWidget {
 
         return Material(
           color: Colors.transparent,
-          child: InkWell(
+          child: EditionInkWell(
             onTap: checking ? null : () => _openUpdates(context, controller),
             borderRadius: BorderRadius.circular(11),
             child: AnimatedContainer(
@@ -1275,7 +1277,7 @@ class _AboutUpdateAction extends StatelessWidget {
                       ),
                       borderRadius: BorderRadius.circular(9),
                     ),
-                    child: Icon(
+                    child: EditionIcon(
                       Icons.system_update_alt_rounded,
                       size: 17,
                       color: scheme.primary,
@@ -1311,9 +1313,9 @@ class _AboutUpdateAction extends StatelessWidget {
                   checking
                       ? const SizedBox.square(
                           dimension: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: EditionCircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Icon(
+                      : EditionIcon(
                           Icons.chevron_right_rounded,
                           size: 18,
                           color: highlighted
@@ -1446,7 +1448,7 @@ class _SatinExternalTileState extends State<_SatinExternalTile> {
       onExit: (_) => setState(() => _hovered = false),
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: widget.onTap,
           borderRadius: BorderRadius.circular(11),
           child: AnimatedContainer(
@@ -1486,7 +1488,7 @@ class _SatinExternalTileState extends State<_SatinExternalTile> {
                   child: Center(
                     child:
                         widget.leading ??
-                        Icon(widget.icon, size: 16, color: scheme.primary),
+                        EditionIcon(widget.icon, size: 16, color: scheme.primary),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -1526,7 +1528,7 @@ class _SatinExternalTileState extends State<_SatinExternalTile> {
                   duration: const Duration(milliseconds: 170),
                   curve: Curves.easeOutCubic,
                   offset: _hovered ? const Offset(0.12, -0.12) : Offset.zero,
-                  child: Icon(
+                  child: EditionIcon(
                     Icons.north_east_rounded,
                     size: 15,
                     color: _hovered ? scheme.primary : scheme.onSurfaceVariant,
@@ -1590,7 +1592,7 @@ class _MergedSourceLicenseBarState extends State<_MergedSourceLicenseBar> {
               onExit: (_) => setState(() => _sourceHovered = false),
               child: Material(
                 color: Colors.transparent,
-                child: InkWell(
+                child: EditionInkWell(
                   onTap: widget.onOpenSource,
                   borderRadius: BorderRadius.circular(8),
                   child: AnimatedContainer(
@@ -1663,7 +1665,7 @@ class _MergedSourceLicenseBarState extends State<_MergedSourceLicenseBar> {
                           offset: _sourceHovered
                               ? const Offset(0.12, -0.12)
                               : Offset.zero,
-                          child: Icon(
+                          child: EditionIcon(
                             Icons.north_east_rounded,
                             size: 14.5,
                             color: _sourceHovered
@@ -1690,7 +1692,7 @@ class _MergedSourceLicenseBarState extends State<_MergedSourceLicenseBar> {
             onExit: (_) => setState(() => _licenseHovered = false),
             child: Material(
               color: Colors.transparent,
-              child: InkWell(
+              child: EditionInkWell(
                 onTap: widget.onOpenLicenses,
                 borderRadius: BorderRadius.circular(8),
                 child: AnimatedContainer(
@@ -1714,7 +1716,7 @@ class _MergedSourceLicenseBarState extends State<_MergedSourceLicenseBar> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(
+                      EditionIcon(
                         Icons.verified_user_outlined,
                         size: 15,
                         color: scheme.primary,
@@ -1765,6 +1767,7 @@ class _GitHubGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) return MiuixIcon(vector: MiuixIcons.os4.convertFile, size: size, tint: color);
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(painter: _GitHubGlyphPainter(color)),
@@ -1835,7 +1838,7 @@ class _SupportSection extends StatelessWidget {
     await Clipboard.setData(const ClipboardData(text: _qqChannelId));
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.aboutChannelIdCopied(_qqChannelId))),
+        EditionSnackBar(content: Text(l10n.aboutChannelIdCopied(_qqChannelId))),
       );
     }
   }
@@ -1862,11 +1865,11 @@ class _SupportSection extends StatelessWidget {
       title: l10n.aboutQqChannel,
       subtitle: _qqChannelId,
       onTap: () => _launchExternalUri(context, _qqChannelUri),
-      trailingAction: Tooltip(
+      trailingAction: EditionTooltip(
         message: l10n.aboutCopyChannelId,
         child: Material(
           color: Colors.transparent,
-          child: InkWell(
+          child: EditionInkWell(
             onTap: () => _copyQqChannel(context),
             borderRadius: BorderRadius.circular(6),
             child: Container(
@@ -1876,7 +1879,7 @@ class _SupportSection extends StatelessWidget {
                 borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: satin.secondaryBorder, width: 0.75),
               ),
-              child: Icon(
+              child: EditionIcon(
                 Icons.copy_rounded,
                 size: 12.5,
                 color: scheme.onSurfaceVariant,
@@ -1891,7 +1894,7 @@ class _SupportSection extends StatelessWidget {
         title: 'Bilibili',
         detail: 'UID 399922717',
         url: 'https://space.bilibili.com/399922717',
-        icon: Icon(Icons.smart_display_outlined, size: 16, color: scheme.primary),
+        icon: EditionIcon(Icons.smart_display_outlined, size: 16, color: scheme.primary),
       ),
       (
         title: 'X',
@@ -1903,7 +1906,7 @@ class _SupportSection extends StatelessWidget {
         title: 'Discord',
         detail: 'discord.gg/sWWErVxpD7',
         url: 'https://discord.gg/sWWErVxpD7',
-        icon: Icon(Icons.discord_rounded, size: 16, color: scheme.primary),
+        icon: EditionIcon(Icons.discord_rounded, size: 16, color: scheme.primary),
       ),
     ];
 
@@ -1921,9 +1924,9 @@ class _SupportSection extends StatelessWidget {
           runSpacing: 4,
           children: <Widget>[
             for (final link in socialLinks)
-              Tooltip(
+              EditionTooltip(
                 message: link.detail,
-                child: OutlinedButton.icon(
+                child: EditionOutlinedButton.icon(
                   onPressed: () =>
                       _launchExternalUri(context, Uri.parse(link.url)),
                   icon: link.icon,
@@ -1945,6 +1948,7 @@ class _XBrandGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) return MiuixIcon(vector: MiuixIcons.os4.worldClock, size: size, tint: color);
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(painter: _XBrandGlyphPainter(color)),
@@ -2006,6 +2010,7 @@ class _QqChannelGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) return MiuixIcon(vector: MiuixIcons.os4.community, size: size, tint: color);
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(painter: _QqChannelGlyphPainter(color)),
@@ -2155,7 +2160,7 @@ Future<void> _launchExternalUri(BuildContext context, Uri uri) async {
     await Clipboard.setData(ClipboardData(text: uri.toString()));
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.aboutLinkCopied(uri.toString()))),
+        EditionSnackBar(content: Text(l10n.aboutLinkCopied(uri.toString()))),
       );
     }
   }
@@ -2171,10 +2176,10 @@ Future<void> _showOpenSourceLicenses(BuildContext context) {
       final scheme = theme.colorScheme;
       final satin = SettingsSatinPalette.of(theme);
 
-      return AlertDialog(
+      return EditionAlertDialog(
         title: Row(
           children: <Widget>[
-            Icon(Icons.verified_user_outlined, size: 20, color: scheme.primary),
+            EditionIcon(Icons.verified_user_outlined, size: 20, color: scheme.primary),
             const SizedBox(width: 8),
             Expanded(child: Text(l10n.aboutLicenses)),
           ],
@@ -2249,7 +2254,7 @@ Future<void> _showOpenSourceLicenses(BuildContext context) {
           ),
         ),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(l10n.close),
           ),

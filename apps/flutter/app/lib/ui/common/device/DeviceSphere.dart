@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -249,7 +250,7 @@ class DeviceRaisedGlyph extends StatelessWidget {
         children: <Widget>[
           Transform.translate(
             offset: Offset(thickness * 1.2, thickness * 1.9),
-            child: Icon(
+            child: EditionIcon(
               icon,
               size: size,
               color: shadow.withValues(alpha: palette.glyphShadow),
@@ -265,7 +266,7 @@ class DeviceRaisedGlyph extends StatelessWidget {
           for (var layer = 3; layer > 0; layer--)
             Transform.translate(
               offset: Offset(thickness * layer * 0.23, thickness * layer / 3),
-              child: Icon(
+              child: EditionIcon(
                 icon,
                 size: size,
                 color: Color.lerp(edgeColor, accent, (3 - layer) * 0.16),
@@ -273,7 +274,7 @@ class DeviceRaisedGlyph extends StatelessWidget {
             ),
           Transform.translate(
             offset: const Offset(-0.45, -0.65),
-            child: Icon(
+            child: EditionIcon(
               icon,
               size: size,
               color: Color.lerp(color, Colors.white, palette.glyphHighlight),
@@ -291,7 +292,7 @@ class DeviceRaisedGlyph extends StatelessWidget {
               ],
               stops: const <double>[0, 0.5, 1],
             ).createShader(bounds),
-            child: Icon(icon, size: size, color: Colors.white),
+            child: EditionIcon(icon, size: size, color: Colors.white),
           ),
         ],
       ),

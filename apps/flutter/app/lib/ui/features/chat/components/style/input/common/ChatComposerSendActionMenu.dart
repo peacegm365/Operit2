@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -25,7 +26,7 @@ class ChatComposerSendActionMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    return PopupMenuButton<ChatComposerSendAction>(
+    return EditionPopupMenuButton<ChatComposerSendAction>(
       key: const ValueKey<String>('chat.send-options'),
       tooltip: l10n.chatSendOptions,
       padding: EdgeInsets.zero,
@@ -60,7 +61,7 @@ class ChatComposerSendActionMenu extends StatelessWidget {
       child: SizedBox(
         width: targetSize,
         height: targetSize,
-        child: Icon(
+        child: EditionIcon(
           Icons.expand_more,
           size: iconSize,
           color: colorScheme.onSurfaceVariant,
@@ -86,7 +87,7 @@ class _SendActionMenuItem extends PopupMenuItem<ChatComposerSendAction> {
            children: <Widget>[
              Padding(
                padding: const EdgeInsets.only(top: 2),
-               child: Icon(icon, size: 20, color: color),
+               child: EditionIcon(icon, size: 20, color: color),
              ),
              const SizedBox(width: 12),
              Expanded(

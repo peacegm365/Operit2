@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -30,7 +31,7 @@ class MarketSortMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     Future<void> open() async {
-      final selected = await showModalBottomSheet<MarketFilters>(
+      final selected = await showEditionModalBottomSheet<MarketFilters>(
         context: context,
         isScrollControlled: true,
         useSafeArea: true,
@@ -50,14 +51,14 @@ class MarketSortMenu extends StatelessWidget {
       marketTimeRangeLabel(filters.timeRange, l10n),
     );
     return compact
-        ? IconButton(
+        ? EditionIconButton(
             tooltip: label,
             onPressed: open,
-            icon: const Icon(Icons.sort_rounded, size: 20),
+            icon: const EditionIcon(Icons.sort_rounded, size: 20),
           )
-        : Tooltip(
+        : EditionTooltip(
             message: label,
-            child: InkWell(
+            child: EditionInkWell(
               onTap: open,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -67,7 +68,7 @@ class MarketSortMenu extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.sort_rounded, size: 20),
+                    const EditionIcon(Icons.sort_rounded, size: 20),
                     const SizedBox(width: 6),
                     Text(marketSortLabel(filters.sort, l10n)),
                   ],
@@ -155,7 +156,7 @@ class _MarketFilterPanelState extends State<MarketFilterPanel> {
       ),
     );
     Widget choice(String label, bool selected, VoidCallback onTap) =>
-        ChoiceChip(
+        EditionChoiceChip(
           label: Text(label),
           selected: selected,
           onSelected: (_) => onTap(),
@@ -176,7 +177,7 @@ class _MarketFilterPanelState extends State<MarketFilterPanel> {
               padding: const EdgeInsets.fromLTRB(24, 0, 12, 16),
               child: Row(
                 children: [
-                  Icon(Icons.tune_rounded, color: colors.primary, size: 22),
+                  EditionIcon(Icons.tune_rounded, color: colors.primary, size: 22),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -186,10 +187,10 @@ class _MarketFilterPanelState extends State<MarketFilterPanel> {
                       ),
                     ),
                   ),
-                  IconButton(
+                  EditionIconButton(
                     tooltip: l10n.close,
                     onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close_rounded),
+                    icon: const EditionIcon(Icons.close_rounded),
                   ),
                 ],
               ),
@@ -229,7 +230,7 @@ class _MarketFilterPanelState extends State<MarketFilterPanel> {
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
+                            EditionIcon(
                               Icons.info_outline_rounded,
                               size: 16,
                               color: colors.onSurfaceVariant,
@@ -274,9 +275,9 @@ class _MarketFilterPanelState extends State<MarketFilterPanel> {
                               false))
                         choice(_draft.categoryId!, true, () {}),
                       if (_categoryError)
-                        TextButton.icon(
+                        EditionTextButton.icon(
                           onPressed: _loadCategories,
-                          icon: const Icon(Icons.refresh_rounded, size: 18),
+                          icon: const EditionIcon(Icons.refresh_rounded, size: 18),
                           label: Text(l10n.marketFilterCategoryRetry),
                         )
                       else if (categories == null)
@@ -285,7 +286,7 @@ class _MarketFilterPanelState extends State<MarketFilterPanel> {
                           child: SizedBox(
                             width: 18,
                             height: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: EditionCircularProgressIndicator(strokeWidth: 2),
                           ),
                         ),
                     ]),
@@ -293,12 +294,12 @@ class _MarketFilterPanelState extends State<MarketFilterPanel> {
                 ),
               ),
             ),
-            const Divider(height: 1),
+            const EditionDivider(height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 20),
               child: Row(
                 children: [
-                  TextButton(
+                  EditionTextButton(
                     onPressed: () => setState(
                       () => _draft = MarketFilters.forSort(
                         widget.initialFilters.sort,
@@ -308,7 +309,7 @@ class _MarketFilterPanelState extends State<MarketFilterPanel> {
                   ),
                   const SizedBox(width: 20),
                   Expanded(
-                    child: FilledButton(
+                    child: EditionFilledButton(
                       onPressed: () => Navigator.pop(context, _draft),
                       style: FilledButton.styleFrom(
                         minimumSize: const Size(0, 48),

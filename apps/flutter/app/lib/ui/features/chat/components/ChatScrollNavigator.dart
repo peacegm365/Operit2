@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -188,11 +189,11 @@ class _ChatScrollNavigatorState extends State<ChatScrollNavigator> {
                 left: widget.onLeft ? 0 : null,
                 right: widget.onLeft ? null : 0,
                 top: 16,
-                child: IconButton(
+                child: EditionIconButton(
                   key: const ValueKey('chat-message-index-retry'),
                   tooltip: context.l10n.messageLocatorLoadFailed,
                   onPressed: _loadLocatorEntries,
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const EditionIcon(Icons.refresh_rounded),
                 ),
               ),
             if (geometry != null)
@@ -861,7 +862,7 @@ class _CodexHoverTooltipCard extends StatelessWidget {
           children: <Widget>[
             Row(
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   isUser ? Icons.person_rounded : Icons.auto_awesome_rounded,
                   size: 11,
                   color: isUser
@@ -885,7 +886,7 @@ class _CodexHoverTooltipCard extends StatelessWidget {
                 ),
                 if (entry.isFavorite) ...[
                   const SizedBox(width: 4),
-                  const Icon(Icons.star, size: 11, color: Colors.amber),
+                  const EditionIcon(Icons.star, size: 11, color: Colors.amber),
                 ],
               ],
             ),
@@ -916,9 +917,9 @@ class _ScrollToBottomCircleButton extends StatelessWidget {
     final theme = Theme.of(context);
     return Material(
       color: Colors.transparent,
-      child: Tooltip(
+      child: EditionTooltip(
         message: context.l10n.chatScrollToBottom,
-        child: InkWell(
+        child: EditionInkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
           child: Container(
@@ -940,7 +941,7 @@ class _ScrollToBottomCircleButton extends StatelessWidget {
                 ),
               ],
             ),
-            child: Icon(
+            child: EditionIcon(
               Icons.keyboard_arrow_down_rounded,
               size: 16,
               color: theme.colorScheme.primary,

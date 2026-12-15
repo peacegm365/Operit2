@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -224,7 +225,7 @@ class _MediaStageState extends State<MediaStage> {
                     if (preview != null)
                       Positioned.fromRect(
                         rect: inset,
-                        child: Tooltip(
+                        child: EditionTooltip(
                           message: swapLabel,
                           excludeFromSemantics: true,
                           child: Semantics(
@@ -237,7 +238,7 @@ class _MediaStageState extends State<MediaStage> {
                               ),
                               clipBehavior: Clip.antiAlias,
                               color: Colors.transparent,
-                              child: InkWell(
+                              child: EditionInkWell(
                                 key: const ValueKey('media-swap-views'),
                                 onTap: () => setState(
                                   () => _avatarIsMain = !_avatarIsMain,
@@ -460,11 +461,11 @@ class _MediaStageState extends State<MediaStage> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        IconButton.filledTonal(
+        EditionIconButton.filledTonal(
           tooltip: label,
           isSelected: camera.enabled,
-          icon: const Icon(Icons.videocam_off_outlined),
-          selectedIcon: const Icon(Icons.videocam_outlined),
+          icon: const EditionIcon(Icons.videocam_off_outlined),
+          selectedIcon: const EditionIcon(Icons.videocam_outlined),
           onPressed: camera.enabled ? camera.stop : camera.start,
         ),
         if (message != null)

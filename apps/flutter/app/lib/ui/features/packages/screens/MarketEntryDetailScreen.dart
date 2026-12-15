@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -218,11 +219,11 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
         return StatefulBuilder(
           builder: (context, setDialogState) {
             final canSave = editController.text.trim().isNotEmpty && !saving;
-            return AlertDialog(
+            return EditionAlertDialog(
               title: Text(context.l10n.uiStoreDetailKitChild2),
               content: SizedBox(
                 width: 480,
-                child: TextField(
+                child: EditionTextField(
                   controller: editController,
                   enabled: !saving,
                   minLines: 4,
@@ -235,13 +236,13 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
                 ),
               ),
               actions: <Widget>[
-                TextButton(
+                EditionTextButton(
                   onPressed: saving
                       ? null
                       : () => Navigator.of(dialogContext).pop(),
                   child: Text(context.l10n.cancel),
                 ),
-                FilledButton(
+                EditionFilledButton(
                   onPressed: canSave
                       ? () async {
                           setDialogState(() => saving = true);
@@ -268,7 +269,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
                   child: saving
                       ? const SizedBox.square(
                           dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: EditionCircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(context.l10n.save),
                 ),
@@ -417,7 +418,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
   void _showError(Object error) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+      EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -452,7 +453,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
               tone: StoreNoticeTone.error,
               title: context.l10n.uiMarketEntryDetailScreenTitle,
               message: error,
-              action: TextButton(
+              action: EditionTextButton(
                 onPressed: _loadEntry,
                 child: Text(context.l10n.retry),
               ),
@@ -532,20 +533,20 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
             onPressed: installed ? null : () => _install(entry),
           ),
           if (_hasVersionChoice(entry))
-            OutlinedButton.icon(
+            EditionOutlinedButton.icon(
               onPressed: _installing ? null : () => _installOtherVersion(entry),
-              icon: const Icon(Icons.history_rounded, size: 18),
+              icon: const EditionIcon(Icons.history_rounded, size: 18),
               label: Text(context.l10n.uiMarketEntryDetailScreenLabel2),
             ),
           if (_canPublishVersion(entry))
-            OutlinedButton.icon(
+            EditionOutlinedButton.icon(
               onPressed: _openingPublish ? null : () => _publishVersion(entry),
               icon: _openingPublish
                   ? const SizedBox.square(
                       dimension: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: EditionCircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.publish_rounded, size: 18),
+                  : const EditionIcon(Icons.publish_rounded, size: 18),
               label: Text(context.l10n.creatorPublishVersion),
             ),
         ],
@@ -646,7 +647,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
         tone: StoreNoticeTone.error,
         title: context.l10n.uiMarketEntryDetailScreenTitle5,
         message: _communityError,
-        action: TextButton(
+        action: EditionTextButton(
           onPressed: () => _loadCommunity(refresh: true),
           child: Text(context.l10n.retry),
         ),
@@ -658,7 +659,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
             child: Row(
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   Icons.forum_outlined,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -705,7 +706,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
             busy: _reacting,
             onPressed: _react,
           ),
-          FilledButton.tonalIcon(
+          EditionFilledButton.tonalIcon(
             onPressed: _composerOpen
                 ? null
                 : () => setState(() {
@@ -713,7 +714,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
                     _replyTo = null;
                   }),
             style: SettingsControlStyles.sectionFilledButton(),
-            icon: const Icon(Icons.rate_review_outlined, size: 18),
+            icon: const EditionIcon(Icons.rate_review_outlined, size: 18),
             label: Text(context.l10n.uiMarketEntryDetailScreenLabel5),
           ),
         ],
@@ -752,12 +753,12 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                TextButton.icon(
+                                EditionTextButton.icon(
                                   onPressed: _commentPage > 1
                                       ? () =>
                                             _changeCommentPage(_commentPage - 1)
                                       : null,
-                                  icon: const Icon(
+                                  icon: const EditionIcon(
                                     Icons.chevron_left_rounded,
                                     size: 18,
                                   ),
@@ -769,7 +770,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
                                   '$_commentPage / $_commentPageCount',
                                   style: theme.textTheme.labelLarge,
                                 ),
-                                TextButton(
+                                EditionTextButton(
                                   onPressed: _commentPage < _commentPageCount
                                       ? () =>
                                             _changeCommentPage(_commentPage + 1)
@@ -782,7 +783,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
                                             .l10n
                                             .uiMarketEntryDetailScreenChildren,
                                       ),
-                                      Icon(
+                                      EditionIcon(
                                         Icons.chevron_right_rounded,
                                         size: 18,
                                       ),
@@ -791,9 +792,9 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
                                 ),
                               ],
                             ),
-                          TextButton.icon(
+                          EditionTextButton.icon(
                             onPressed: _collapseComments,
-                            icon: const Icon(
+                            icon: const EditionIcon(
                               Icons.keyboard_arrow_up_rounded,
                               size: 18,
                             ),
@@ -803,10 +804,10 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
                           ),
                         ],
                       )
-                    : TextButton.icon(
+                    : EditionTextButton.icon(
                         onPressed: () =>
                             setState(() => _commentsExpanded = true),
-                        icon: const Icon(Icons.unfold_more_rounded, size: 18),
+                        icon: const EditionIcon(Icons.unfold_more_rounded, size: 18),
                         label: Text(
                           context.l10n.uiMarketEntryDetailScreenLabel7(
                             (_commentTotal).toString(),
@@ -1012,10 +1013,10 @@ class _CommentComposer extends StatelessWidget {
                         ),
                       ),
                     ),
-                    IconButton(
+                    EditionIconButton(
                       tooltip: context.l10n.uiMarketEntryDetailScreenTooltip,
                       onPressed: posting ? null : onCancelReply,
-                      icon: const Icon(Icons.close_rounded, size: 18),
+                      icon: const EditionIcon(Icons.close_rounded, size: 18),
                     ),
                   ],
                 ),
@@ -1027,7 +1028,7 @@ class _CommentComposer extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
               ],
-              TextField(
+              EditionTextField(
                 controller: controller,
                 enabled: !posting,
                 minLines: 3,
@@ -1045,13 +1046,13 @@ class _CommentComposer extends StatelessWidget {
                 builder: (context, value, child) => Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: <Widget>[
-                    TextButton(
+                    EditionTextButton(
                       onPressed: posting ? null : onCancel,
                       style: SettingsControlStyles.sectionTextButton(),
                       child: Text(context.l10n.cancel),
                     ),
                     const SizedBox(width: 6),
-                    FilledButton(
+                    EditionFilledButton(
                       onPressed: posting || value.text.trim().isEmpty
                           ? null
                           : onPost,
@@ -1059,7 +1060,7 @@ class _CommentComposer extends StatelessWidget {
                       child: posting
                           ? const SizedBox.square(
                               dimension: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                              child: EditionCircularProgressIndicator(strokeWidth: 2),
                             )
                           : Text(context.l10n.uiMarketEntryDetailScreenChild3),
                     ),
@@ -1167,7 +1168,7 @@ class _LikeButton extends StatelessWidget {
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: EditionInkWell(
           customBorder: const StadiumBorder(),
           onTap: busy ? null : onPressed,
           child: Padding(
@@ -1178,7 +1179,7 @@ class _LikeButton extends StatelessWidget {
                 AnimatedScale(
                   scale: busy ? 0.8 : 1,
                   duration: motion.fast,
-                  child: Icon(
+                  child: EditionIcon(
                     liked
                         ? Icons.favorite_rounded
                         : Icons.favorite_border_rounded,

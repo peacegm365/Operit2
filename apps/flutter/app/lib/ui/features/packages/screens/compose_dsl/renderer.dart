@@ -421,7 +421,7 @@ class _ComposeProgramExecutorState extends State<_ComposeProgramExecutor> {
         final items = (props['items'] as List<Object?>? ?? [])
             .map(_stringMap)
             .toList();
-        return PopupMenuButton<int>(
+        return EditionPopupMenuButton<int>(
           tooltip: _string(props['tooltip']),
           enabled: props['enabled'] != false,
           padding: EdgeInsets.zero,
@@ -462,7 +462,7 @@ class _ComposeProgramExecutorState extends State<_ComposeProgramExecutor> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    EditionIcon(
                       _iconData(_string(items[index]['icon'])),
                       size: 14.5,
                       color: items[index]['danger'] == true
@@ -644,7 +644,7 @@ class _ComposeProgramExecutorState extends State<_ComposeProgramExecutor> {
           children: _slotChildren('content', useChildren: true),
         );
       case 'InputDecorator':
-        return InputDecorator(
+        return EditionInputDecorator(
           decoration: InputDecoration(
             labelText: _string(props['label']),
             enabled: _enabled(),
@@ -676,7 +676,7 @@ class _ComposeProgramExecutorState extends State<_ComposeProgramExecutor> {
       case 'MaterialTheme':
         return _slotOrChildren('content');
       case 'Icon':
-        final icon = Icon(
+        final icon = EditionIcon(
           _iconData(_string(props['name'])),
           size: _number(props['size']),
           color: _color(context, props['tint']),
@@ -692,7 +692,7 @@ class _ComposeProgramExecutorState extends State<_ComposeProgramExecutor> {
         );
       case 'LinearProgressIndicator':
         final progress = _number(props['progress']);
-        return LinearProgressIndicator(
+        return EditionLinearProgressIndicator(
           value: progress?.clamp(0, 1).toDouble(),
           color: _color(context, props['color']),
           backgroundColor: _color(context, props['trackColor']),
@@ -703,7 +703,7 @@ class _ComposeProgramExecutorState extends State<_ComposeProgramExecutor> {
           color: _color(context, props['color']),
         );
       case 'CircularProgressIndicator':
-        return CircularProgressIndicator(
+        return EditionCircularProgressIndicator(
           value: _number(props['progress'])?.clamp(0, 1).toDouble(),
           strokeWidth: _number(props['strokeWidth']) ?? 4,
           color: _color(context, props['color']),
@@ -711,13 +711,13 @@ class _ComposeProgramExecutorState extends State<_ComposeProgramExecutor> {
         );
       case 'Divider':
       case 'HorizontalDivider':
-        return Divider(
+        return EditionDivider(
           height: _number(props['height']),
           thickness: _number(props['thickness']),
           color: _color(context, props['color']),
         );
       case 'VerticalDivider':
-        return VerticalDivider(
+        return EditionVerticalDivider(
           width: _number(props['width']),
           thickness: _number(props['thickness']),
           color: _color(context, props['color']),

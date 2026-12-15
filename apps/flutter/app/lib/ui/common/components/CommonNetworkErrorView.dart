@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -40,7 +41,7 @@ class CommonNetworkErrorView extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(summary.icon, size: 20, color: colorScheme.error),
+              EditionIcon(summary.icon, size: 20, color: colorScheme.error),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(

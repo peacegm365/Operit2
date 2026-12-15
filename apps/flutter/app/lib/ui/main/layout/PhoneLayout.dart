@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -522,7 +523,7 @@ class _PhoneWorkspaceDropTarget extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Icon(
+                    EditionIcon(
                       Icons.drive_folder_upload_outlined,
                       color: colors.primary,
                     ),

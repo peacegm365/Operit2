@@ -125,7 +125,7 @@ class _ComposeGestureRegionState extends State<_ComposeGestureRegion> {
           type: MaterialType.transparency,
           borderRadius: widget.borderRadius,
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: EditionInkWell(
             borderRadius: widget.borderRadius,
             onTap: _has('onClick') ? () => _emit('onClick') : null,
             onDoubleTap: _has('onDoubleClick')

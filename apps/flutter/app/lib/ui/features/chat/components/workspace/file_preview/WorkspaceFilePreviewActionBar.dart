@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/foundation.dart' show AsyncCallback;
 import 'package:flutter/material.dart';
 
@@ -45,7 +46,7 @@ class WorkspaceFilePreviewActionBar extends StatelessWidget {
             if (canOpenWorkspaceFile)
               WorkspaceExternalOpenAction(
                 identity: workspaceFileIdentity ?? 'workspace-open',
-                builder: (context, opening, run) => IconButton(
+                builder: (context, opening, run) => EditionIconButton(
                   tooltip: opening ? l10n.workspaceFileOpening : l10n.openFile,
                   onPressed: opening || onOpenWorkspaceFile == null
                       ? null
@@ -53,9 +54,9 @@ class WorkspaceFilePreviewActionBar extends StatelessWidget {
                   icon: opening
                       ? const SizedBox.square(
                           dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: EditionCircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.open_in_new, size: 18),
+                      : const EditionIcon(Icons.open_in_new, size: 18),
                   visualDensity: VisualDensity.compact,
                   style: const ButtonStyle(
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -67,10 +68,10 @@ class WorkspaceFilePreviewActionBar extends StatelessWidget {
                   ),
                 ),
               ),
-            IconButton(
+            EditionIconButton(
               tooltip: openInBrowserTooltip ?? l10n.openInBrowser,
               onPressed: canOpenInBrowser ? onOpenInBrowser : null,
-              icon: const Icon(Icons.open_in_browser, size: 18),
+              icon: const EditionIcon(Icons.open_in_browser, size: 18),
               visualDensity: VisualDensity.compact,
               style: const ButtonStyle(
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,

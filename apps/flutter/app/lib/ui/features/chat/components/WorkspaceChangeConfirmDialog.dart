@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 import 'package:operit2/core/logging/ClientLogger.dart';
@@ -78,7 +79,7 @@ class _WorkspaceChangeConfirmDialogState
 
     return PopScope(
       canPop: !_submitting,
-      child: AlertDialog(
+      child: EditionAlertDialog(
         title: Text(title),
         content: ConstrainedBox(
           // A tight width keeps AlertDialog's intrinsic sizing out of the lazy list.
@@ -110,13 +111,13 @@ class _WorkspaceChangeConfirmDialogState
                     shrinkWrap: true,
                     itemCount: widget.changes.length,
                     separatorBuilder: (context, index) =>
-                        const Divider(height: 1),
+                        const EditionDivider(height: 1),
                     itemBuilder: (context, index) {
                       final change = widget.changes[index];
-                      return ListTile(
+                      return EditionListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        leading: Icon(
+                        leading: EditionIcon(
                           _iconForChange(change.changeType),
                           size: 18,
                           color: colorScheme.primary,
@@ -140,11 +141,11 @@ class _WorkspaceChangeConfirmDialogState
           ),
         ),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: _submitting ? null : () => Navigator.of(context).pop(),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: _submitting ? null : _confirm,
             child: Text(confirmText),
           ),

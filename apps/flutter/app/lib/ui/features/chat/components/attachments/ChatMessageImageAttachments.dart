@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -254,7 +255,7 @@ class _ChatMessageAttachmentsState extends State<ChatMessageAttachments> {
     const stackWidth = _cardSize + 16.0;
     const stackHeight = _cardSize + 8.0;
 
-    return Tooltip(
+    return EditionTooltip(
       message: l10n.attachmentExpandCount(count),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -296,7 +297,7 @@ class _ChatMessageAttachmentsState extends State<ChatMessageAttachments> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      const Icon(
+                      const EditionIcon(
                         Icons.style_outlined,
                         size: 11,
                         color: Colors.white,
@@ -382,7 +383,7 @@ class _ChatMessageAttachmentsState extends State<ChatMessageAttachments> {
       children: <Widget>[
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: InkWell(
+          child: EditionInkWell(
             borderRadius: BorderRadius.circular(12),
             onTap: () => setState(() => _isExpanded = false),
             child: Container(
@@ -401,7 +402,7 @@ class _ChatMessageAttachmentsState extends State<ChatMessageAttachments> {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Icon(
+                  EditionIcon(
                     Icons.unfold_less_rounded,
                     size: 13,
                     color: theme.colorScheme.onSurfaceVariant,
@@ -479,7 +480,7 @@ class _AttachmentThumbnailCard extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            Icon(icon, size: 26, color: colorScheme.primary),
+            EditionIcon(icon, size: 26, color: colorScheme.primary),
             const SizedBox(height: 4),
             Text(
               label,
@@ -498,7 +499,7 @@ class _AttachmentThumbnailCard extends StatelessWidget {
       );
     }
 
-    return Tooltip(
+    return EditionTooltip(
       message: attachment.filename,
       child: Container(
         width: size,
@@ -529,7 +530,7 @@ class _AttachmentThumbnailCard extends StatelessWidget {
               if (interactive && onTap != null)
                 Material(
                   color: Colors.transparent,
-                  child: InkWell(borderRadius: borderRadius, onTap: onTap),
+                  child: EditionInkWell(borderRadius: borderRadius, onTap: onTap),
                 ),
             ],
           ),
@@ -616,7 +617,7 @@ class ChatMessageContextMetadata extends StatelessWidget {
     final theme = Theme.of(context);
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(3),
         onTap: enableDialogs ? () => _showDetails(context, contexts) : null,
         child: Padding(
@@ -655,9 +656,9 @@ class ChatMessageContextMetadata extends StatelessWidget {
         expandContent: false,
         showCloseButton: true,
         actions: <Widget>[
-          TextButton.icon(
+          EditionTextButton.icon(
             onPressed: () => Clipboard.setData(ClipboardData(text: content)),
-            icon: const Icon(Icons.copy_outlined, size: 16),
+            icon: const EditionIcon(Icons.copy_outlined, size: 16),
             label: Text(
               MaterialLocalizations.of(dialogContext).copyButtonLabel,
             ),
@@ -675,7 +676,7 @@ class ChatMessageContextMetadata extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
                     for (final entry in contexts)
-                      ExpansionTile(
+                      EditionExpansionTile(
                         tilePadding: EdgeInsets.zero,
                         title: Text(
                           _contextLabel(entry, l10n),

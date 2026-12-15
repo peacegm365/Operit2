@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -154,10 +155,10 @@ class UnhandledErrorDialog extends StatelessWidget {
   /// Builds a scrollable dialog with an explicit continue action.
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return EditionAlertDialog(
       constraints: const BoxConstraints(maxWidth: 840),
       scrollable: true,
-      icon: Icon(
+      icon: EditionIcon(
         Icons.error_outline,
         color: Theme.of(context).colorScheme.error,
       ),
@@ -181,12 +182,12 @@ class UnhandledErrorDialog extends StatelessWidget {
         ),
       ),
       actions: <Widget>[
-        TextButton.icon(
+        EditionTextButton.icon(
           onPressed: _copyDetails,
-          icon: const Icon(Icons.copy),
+          icon: const EditionIcon(Icons.copy),
           label: const Text('Copy details'),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.of(context).pop(),
           child: const Text('Continue using app'),
         ),
@@ -206,7 +207,7 @@ class StartupErrorApplication extends StatelessWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'Operit2',
-      home: Scaffold(
+      home: EditionScaffold(
         body: SafeArea(
           child: ValueListenableBuilder<UnhandledErrorReport?>(
             valueListenable: UnhandledErrorReporter.pendingError,
@@ -230,11 +231,11 @@ class StartupErrorApplication extends StatelessWidget {
                     const SizedBox(height: 16),
                     Expanded(child: _ErrorDetails(report: report)),
                     const SizedBox(height: 16),
-                    TextButton.icon(
+                    EditionTextButton.icon(
                       onPressed: () => Clipboard.setData(
                         ClipboardData(text: report.details),
                       ),
-                      icon: const Icon(Icons.copy),
+                      icon: const EditionIcon(Icons.copy),
                       label: const Text('Copy details'),
                     ),
                   ],

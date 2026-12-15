@@ -7,6 +7,8 @@ import 'package:flutter/material.dart';
 
 import '../foundation/miuix_pressable.dart';
 import '../foundation/miuix_squircle.dart';
+import '../foundation/miuix_vector_icon.dart';
+import '../icon/miuix_basic_icons.dart';
 import '../theme/miuix_motion.dart';
 import '../theme/miuix_theme.dart';
 import 'miuix_card.dart';
@@ -325,7 +327,7 @@ class _MiuixDatePickerState extends State<MiuixDatePicker> {
       child: Row(
         children: [
           _buildNavButton(
-            icon: Icons.chevron_left,
+            icon: MiuixIcons.os4.chevronBackward,
             colors: colors,
             onTap: _prevMonth,
           ),
@@ -367,7 +369,7 @@ class _MiuixDatePickerState extends State<MiuixDatePicker> {
                         textWidget,
                         const SizedBox(width: 4),
                         MiuixIcon(
-                          icon: Icons.arrow_drop_down,
+                          vector: MiuixIcons.os4.expandMore,
                           size: 20,
                           tint: colors.headerColor,
                         ),
@@ -379,7 +381,7 @@ class _MiuixDatePickerState extends State<MiuixDatePicker> {
             ),
           ),
           _buildNavButton(
-            icon: Icons.chevron_right,
+            icon: MiuixIcons.os4.chevronForward,
             colors: colors,
             onTap: _nextMonth,
           ),
@@ -389,7 +391,7 @@ class _MiuixDatePickerState extends State<MiuixDatePicker> {
   }
 
   Widget _buildNavButton({
-    required IconData icon,
+    required MiuixVectorIcon icon,
     required MiuixDatePickerColors colors,
     required VoidCallback onTap,
   }) {
@@ -398,7 +400,7 @@ class _MiuixDatePickerState extends State<MiuixDatePicker> {
       height: MiuixDatePickerDefaults.navButtonSize,
       child: MiuixIconButton(
         onPressed: onTap,
-        child: Icon(icon, size: 22, color: colors.navigationIconColor),
+        child: MiuixIcon(vector: icon, size: 22, tint: colors.navigationIconColor),
       ),
     );
   }

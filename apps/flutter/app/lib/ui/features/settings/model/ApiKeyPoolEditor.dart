@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -94,7 +95,7 @@ class _ApiKeyPoolEditorState extends State<ApiKeyPoolEditor> {
     final form = GlobalKey<FormState>();
     final route = DialogRoute<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(
           entry == null
               ? l10n.settingsModelAddApiKey
@@ -108,7 +109,7 @@ class _ApiKeyPoolEditorState extends State<ApiKeyPoolEditor> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (entry != null) ...[
-                  TextField(
+                  EditionTextField(
                     controller: name,
                     decoration: InputDecoration(
                       labelText: l10n.settingsModelApiKeyName,
@@ -145,15 +146,15 @@ class _ApiKeyPoolEditorState extends State<ApiKeyPoolEditor> {
         scrollable: true,
         actions: [
           if (entry != null)
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text(l10n.delete),
             ),
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () {
               if (form.currentState!.validate()) Navigator.pop(context, true);
             },
@@ -223,7 +224,7 @@ class _ApiKeyPoolEditorState extends State<ApiKeyPoolEditor> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
       }
     } finally {
       if (mounted) {
@@ -246,7 +247,7 @@ class _ApiKeyPoolEditorState extends State<ApiKeyPoolEditor> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -270,7 +271,7 @@ class _ApiKeyPoolEditorState extends State<ApiKeyPoolEditor> {
   }
 
   /// Keeps the account summary on one line with an independent trailing toggle.
-  Widget _row(AppLocalizations l10n, core.ApiKeyInfo entry) => ListTile(
+  Widget _row(AppLocalizations l10n, core.ApiKeyInfo entry) => EditionListTile(
     key: ValueKey('account-row-${entry.id}'),
     dense: true,
     contentPadding: EdgeInsets.zero,
@@ -374,7 +375,7 @@ class _ApiKeyPoolEditorState extends State<ApiKeyPoolEditor> {
                 ),
               ],
             ),
-            if (widget.entries.isNotEmpty) const Divider(height: 8),
+            if (widget.entries.isNotEmpty) const EditionDivider(height: 8),
             for (final entry in widget.entries) _row(l10n, entry),
             if (field.errorText case final error?)
               Text(
@@ -384,7 +385,7 @@ class _ApiKeyPoolEditorState extends State<ApiKeyPoolEditor> {
                 ),
               ),
             if (_testing) ...[
-              const LinearProgressIndicator(),
+              const EditionLinearProgressIndicator(),
               Text(l10n.settingsModelTestProgress(_tested, _total)),
             ],
             if (widget.onTestEntry == null && widget.entries.isNotEmpty)

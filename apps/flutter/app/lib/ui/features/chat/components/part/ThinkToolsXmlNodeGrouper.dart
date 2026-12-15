@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:operit2/core/application/OperitBuildIdentity.dart';
@@ -399,7 +400,7 @@ class _ThinkToolsXmlGroupState extends State<_ThinkToolsXmlGroup> {
           duration: widget.forceExpandGroups
               ? _instantDuration
               : _arrowRotationDuration,
-          child: Icon(
+          child: EditionIcon(
             Icons.keyboard_arrow_right,
             size: 18,
             color: isExecutionActive
@@ -430,7 +431,7 @@ class _ThinkToolsXmlGroupState extends State<_ThinkToolsXmlGroup> {
                           insideMargin: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           child: header,
                         )
-                      : InkWell(
+                      : EditionInkWell(
                           onTap: toggle,
                           borderRadius: BorderRadius.circular(6),
                           child: Padding(
@@ -466,7 +467,7 @@ class _ThinkToolsXmlGroupState extends State<_ThinkToolsXmlGroup> {
                           onPointerCancel: _handleBodyPointerEnd,
                           onPointerPanZoomStart: _handleBodyPointerStart,
                           onPointerPanZoomEnd: _handleBodyPointerEnd,
-                          child: Scrollbar(
+                          child: EditionScrollbar(
                             controller: _bodyScrollController,
                             child: ListView(
                               controller: _bodyScrollController,

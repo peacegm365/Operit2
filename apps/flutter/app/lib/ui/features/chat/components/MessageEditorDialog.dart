@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -126,7 +127,7 @@ class _MessageEditorDialogState extends State<MessageEditorDialog> {
       maxWidth: 520,
       contentPadding: EdgeInsets.zero,
       titleActions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _submitting ? null : () => _setRawMode(!_rawEditMode),
           child: Text(
             _rawEditMode ? l10n.chatEditorVisual : l10n.chatPlainText,
@@ -137,22 +138,22 @@ class _MessageEditorDialogState extends State<MessageEditorDialog> {
       closeButtonEnabled: !_submitting,
       onClose: () => Navigator.of(context).pop(),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _submitting ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
         if (widget.showResendButton) ...<Widget>[
-          OutlinedButton(
+          EditionOutlinedButton(
             onPressed: _submitting ? null : () => _submit(widget.onSave),
             child: Text(l10n.save),
           ),
-          FilledButton.icon(
+          EditionFilledButton.icon(
             onPressed: _submitting ? null : () => _submit(widget.onResend),
-            icon: const Icon(Icons.send, size: 14),
+            icon: const EditionIcon(Icons.send, size: 14),
             label: Text(l10n.chatSaveResend),
           ),
         ] else
-          FilledButton(
+          EditionFilledButton(
             onPressed: _submitting ? null : () => _submit(widget.onSave),
             child: Text(l10n.chatUpdateMemory),
           ),
@@ -217,7 +218,7 @@ class _RawEditorState extends State<_RawEditor> {
     final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: TextField(
+      child: EditionTextField(
         controller: _controller,
         enabled: widget.enabled,
         minLines: 6,
@@ -293,7 +294,7 @@ class _VisualEditor extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            OutlinedButton.icon(
+            EditionOutlinedButton.icon(
               onPressed: enabled
                   ? () => onChanged(<_ParsedMessagePart>[
                       ...parts,
@@ -303,11 +304,11 @@ class _VisualEditor extends StatelessWidget {
                       ),
                     ])
                   : null,
-              icon: const Icon(Icons.add, size: 16),
+              icon: const EditionIcon(Icons.add, size: 16),
               label: Text(l10n.chatEditorAddText),
             ),
             const SizedBox(width: 8),
-            OutlinedButton.icon(
+            EditionOutlinedButton.icon(
               onPressed: enabled
                   ? () => _editXml(
                       context,
@@ -320,7 +321,7 @@ class _VisualEditor extends StatelessWidget {
                       ),
                     )
                   : null,
-              icon: const Icon(Icons.tag_outlined, size: 16),
+              icon: const EditionIcon(Icons.tag_outlined, size: 16),
               label: Text(l10n.chatEditorAddTag),
             ),
           ],
@@ -402,7 +403,7 @@ class _TextPartEditorState extends State<_TextPartEditor> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return TextField(
+    return EditionTextField(
       controller: _controller,
       enabled: widget.enabled,
       minLines: 1,
@@ -418,9 +419,9 @@ class _TextPartEditorState extends State<_TextPartEditor> {
           width: 40,
           height: 40,
         ),
-        suffixIcon: IconButton(
+        suffixIcon: EditionIconButton(
           onPressed: widget.enabled ? widget.onDelete : null,
-          icon: const Icon(Icons.delete, size: 16),
+          icon: const EditionIcon(Icons.delete, size: 16),
           tooltip: l10n.delete,
           visualDensity: VisualDensity.compact,
           padding: EdgeInsets.zero,
@@ -457,20 +458,20 @@ class _XmlTagItemState extends State<_XmlTagItem> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return Card(
+    return EditionCard(
       color: colorScheme.primary.withValues(alpha: 0.08),
       elevation: 0,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Column(
         children: <Widget>[
-          InkWell(
+          EditionInkWell(
             borderRadius: BorderRadius.circular(12),
             onTap: () => setState(() => _expanded = !_expanded),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: <Widget>[
-                  Icon(Icons.code, size: 18, color: colorScheme.primary),
+                  EditionIcon(Icons.code, size: 18, color: colorScheme.primary),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Column(
@@ -497,17 +498,17 @@ class _XmlTagItemState extends State<_XmlTagItem> {
                       ],
                     ),
                   ),
-                  IconButton(
+                  EditionIconButton(
                     onPressed: widget.enabled ? widget.onEdit : null,
-                    icon: const Icon(Icons.edit, size: 16),
+                    icon: const EditionIcon(Icons.edit, size: 16),
                     tooltip: l10n.edit,
                   ),
-                  IconButton(
+                  EditionIconButton(
                     onPressed: widget.enabled ? widget.onDelete : null,
-                    icon: const Icon(Icons.delete, size: 16),
+                    icon: const EditionIcon(Icons.delete, size: 16),
                     tooltip: l10n.delete,
                   ),
-                  Icon(
+                  EditionIcon(
                     _expanded
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
@@ -572,14 +573,14 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
     final l10n = context.l10n;
     return OperitDialogScaffold(
       title: l10n.chatEditorEditTag,
-      icon: const Icon(Icons.tag_outlined, size: 20),
+      icon: const EditionIcon(Icons.tag_outlined, size: 20),
       maxWidth: 520,
       actions: <Widget>[
-        OutlinedButton(
+        EditionOutlinedButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _tagController.text.trim().isEmpty
               ? null
               : () {
@@ -598,7 +599,7 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          TextField(
+          EditionTextField(
             controller: _tagController,
             decoration: InputDecoration(
               labelText: l10n.chatEditorTagName,
@@ -607,7 +608,7 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
-          TextField(
+          EditionTextField(
             controller: _attributesController,
             decoration: InputDecoration(
               labelText: l10n.chatEditorAttributes,
@@ -615,7 +616,7 @@ class _TagEditorDialogState extends State<_TagEditorDialog> {
             ),
           ),
           const SizedBox(height: 12),
-          TextField(
+          EditionTextField(
             controller: _contentController,
             minLines: 4,
             maxLines: 6,

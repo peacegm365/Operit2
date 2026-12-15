@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -36,7 +37,7 @@ Future<void> launchWorkspaceTerminal({
                     children: [
                       SizedBox.square(
                         dimension: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: EditionCircularProgressIndicator(strokeWidth: 2),
                       ),
                       SizedBox(width: 12),
                       Flexible(
@@ -75,14 +76,14 @@ Future<void> launchWorkspaceTerminal({
     }
     await showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(
           AppLocalizationContext.current.uiWorkspaceTerminalContentChildren,
         ),
         scrollable: true,
         content: SelectableText('$terminal / $terminalType\n\n$error'),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(AppLocalizationContext.current.close),
           ),

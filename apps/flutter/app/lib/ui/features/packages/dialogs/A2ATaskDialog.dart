@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
@@ -62,7 +63,7 @@ class _A2ATaskDialogState extends State<A2ATaskDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.a2aTaskTitle),
       content: SizedBox(
         width: 600,
@@ -71,19 +72,19 @@ class _A2ATaskDialogState extends State<A2ATaskDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextField(
+              EditionTextField(
                 controller: _message,
                 enabled: !_busy,
                 minLines: 3,
                 maxLines: 6,
                 decoration: InputDecoration(labelText: l10n.a2aTaskMessage),
               ),
-              TextField(
+              EditionTextField(
                 controller: _task,
                 enabled: !_busy,
                 decoration: InputDecoration(labelText: l10n.a2aTaskIdOptional),
               ),
-              TextField(
+              EditionTextField(
                 controller: _context,
                 enabled: !_busy,
                 decoration: InputDecoration(
@@ -95,15 +96,15 @@ class _A2ATaskDialogState extends State<A2ATaskDialog> {
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  FilledButton(
+                  EditionFilledButton(
                     onPressed: _busy ? null : () => _invoke('send_message'),
                     child: Text(l10n.send),
                   ),
-                  OutlinedButton(
+                  EditionOutlinedButton(
                     onPressed: _busy ? null : () => _invoke('get_task'),
                     child: Text(l10n.a2aQueryTask),
                   ),
-                  OutlinedButton(
+                  EditionOutlinedButton(
                     onPressed: _busy ? null : () => _invoke('cancel_task'),
                     child: Text(l10n.a2aRequestCancel),
                   ),
@@ -112,7 +113,7 @@ class _A2ATaskDialogState extends State<A2ATaskDialog> {
               if (_busy)
                 const Padding(
                   padding: EdgeInsets.only(top: 12),
-                  child: LinearProgressIndicator(),
+                  child: EditionLinearProgressIndicator(),
                 ),
               if (_result.isNotEmpty)
                 Padding(
@@ -124,7 +125,7 @@ class _A2ATaskDialogState extends State<A2ATaskDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.close),
         ),

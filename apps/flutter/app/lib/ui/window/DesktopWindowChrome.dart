@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -459,7 +460,7 @@ class _DesktopWindowCaption extends StatelessWidget {
             SizedBox(
               width: 46,
               height: double.infinity,
-              child: IconButton(
+              child: EditionIconButton(
                 key: ValueKey('window-caption-${action.method}'),
                 padding: EdgeInsets.zero,
                 iconSize: 16,
@@ -471,7 +472,7 @@ class _DesktopWindowCaption extends StatelessWidget {
                       : foreground.withValues(alpha: 0.12),
                 ),
                 onPressed: () => unawaited(_act(action.method)),
-                icon: Icon(action.icon, semanticLabel: action.label),
+                icon: EditionIcon(action.icon, semanticLabel: action.label),
               ),
             ),
         ],

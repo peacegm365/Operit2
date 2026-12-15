@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -41,7 +42,7 @@ class ArtifactPublishLogoPreview extends StatelessWidget {
 
   /// Shows declared logos, read errors and instructions for packages without logos.
   @override
-  Widget build(BuildContext context) => InputDecorator(
+  Widget build(BuildContext context) => EditionInputDecorator(
     decoration: InputDecoration(
       labelText: context.l10n.uiArtifactPublishLogoLabelText,
       border: OutlineInputBorder(),
@@ -53,7 +54,7 @@ class ArtifactPublishLogoPreview extends StatelessWidget {
         if (snapshot.connectionState != ConnectionState.done) {
           return const SizedBox(
             height: 48,
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: EditionCircularProgressIndicator()),
           );
         }
         if (snapshot.hasError) {

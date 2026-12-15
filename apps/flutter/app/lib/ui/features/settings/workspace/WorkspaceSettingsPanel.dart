@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -62,7 +64,7 @@ class _WorkspaceSettingsPanelState extends State<WorkspaceSettingsPanel> {
       context: context,
       builder: (context) {
         final l10n = context.l10n;
-        return AlertDialog(
+        return EditionAlertDialog(
           title: Text(l10n.settingsWorkspaceConfirmDeleteTitle),
           content: Text(
             l10n.settingsWorkspaceDeleteConfirmation(
@@ -70,13 +72,13 @@ class _WorkspaceSettingsPanelState extends State<WorkspaceSettingsPanel> {
             ),
           ),
           actions: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: _deleteInProgress
                   ? null
                   : () => Navigator.of(context).pop(false),
               child: Text(l10n.cancel),
             ),
-            TextButton(
+            EditionTextButton(
               onPressed: _deleteInProgress
                   ? null
                   : () => Navigator.of(context).pop(true),
@@ -115,7 +117,7 @@ class _WorkspaceSettingsPanelState extends State<WorkspaceSettingsPanel> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.settingsWorkspaceDeleteFailed('$error'))),
+        EditionSnackBar(content: Text(l10n.settingsWorkspaceDeleteFailed('$error'))),
       );
     } finally {
       if (mounted) {
@@ -464,7 +466,7 @@ class _CopyPathButtonState extends State<_CopyPathButton> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return IconButton(
+    return EditionIconButton(
       style: IconButton.styleFrom(
         minimumSize: const Size(30, 30),
         fixedSize: const Size(30, 30),
@@ -480,7 +482,7 @@ class _CopyPathButtonState extends State<_CopyPathButton> {
         duration: const Duration(milliseconds: 160),
         transitionBuilder: (child, animation) =>
             FadeTransition(opacity: animation, child: child),
-        child: Icon(
+        child: EditionIcon(
           _copied ? Icons.check_rounded : Icons.copy_rounded,
           key: ValueKey<bool>(_copied),
         ),
@@ -607,7 +609,7 @@ class _UnboundWorkspaceCard extends StatelessWidget {
                   ),
                 ),
               ),
-              TextButton(
+              EditionTextButton(
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 30),
                   padding: const EdgeInsets.symmetric(
@@ -622,7 +624,7 @@ class _UnboundWorkspaceCard extends StatelessWidget {
                 onPressed: deleteInProgress ? null : onSelectAll,
                 child: Text(l10n.settingsWorkspaceSelectAllCurrentList),
               ),
-              TextButton(
+              EditionTextButton(
                 style: TextButton.styleFrom(
                   minimumSize: const Size(0, 30),
                   padding: const EdgeInsets.symmetric(
@@ -658,7 +660,7 @@ class _UnboundWorkspaceCard extends StatelessWidget {
                 child: ListView.separated(
                   shrinkWrap: true,
                   itemCount: workspaces.length,
-                  separatorBuilder: (context, index) => Divider(
+                  separatorBuilder: (context, index) => EditionDivider(
                     height: 0.8,
                     thickness: 0.8,
                     color: colorScheme.outlineVariant.withValues(alpha: 0.14),
@@ -680,7 +682,7 @@ class _UnboundWorkspaceCard extends StatelessWidget {
           const SizedBox(height: 12),
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: FilledButton.icon(
+            child: EditionFilledButton.icon(
               onPressed: selectedWorkspaceNames.isEmpty || deleteInProgress
                   ? null
                   : onDeleteSelected,
@@ -701,12 +703,12 @@ class _UnboundWorkspaceCard extends StatelessWidget {
                   ? SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(
+                      child: EditionCircularProgressIndicator(
                         strokeWidth: 2,
                         color: colorScheme.onError,
                       ),
                     )
-                  : const Icon(Icons.delete_outline, size: 17),
+                  : const EditionIcon(Icons.delete_outline, size: 17),
               label: Text(
                 l10n.settingsWorkspaceDeleteSelected(
                   selectedWorkspaceNames.length,
@@ -743,13 +745,13 @@ class _UnboundWorkspaceRow extends StatelessWidget {
       color: selected
           ? colorScheme.primary.withValues(alpha: isDark ? 0.08 : 0.06)
           : Colors.transparent,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: deleteInProgress ? null : () => onSelectionChange(!selected),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           child: Row(
             children: <Widget>[
-              Checkbox(
+              EditionCheckbox(
                 value: selected,
                 onChanged: deleteInProgress
                     ? null
@@ -796,7 +798,7 @@ class _UnboundWorkspaceRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Icon(
+              EditionIcon(
                 Icons.folder_outlined,
                 size: 18,
                 color: selected
@@ -822,6 +824,10 @@ class _WorkspaceGlyphBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      return MiuixIcon(vector: painter is _WorkspaceBoundGlyphPainter ? MiuixIcons.os4.folder : MiuixIcons.os4.clear,
+        tint: MiuixTheme.of(context).colors.primary, size: 26);
+    }
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;

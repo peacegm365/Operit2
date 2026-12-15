@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_all/webview_all.dart';
 
@@ -15,11 +16,11 @@ Future<void> showWorkspaceBrowserAlertDialog(
     dismissed: dismissed,
     builder: (context) {
       final l10n = context.l10n;
-      return AlertDialog(
+      return EditionAlertDialog(
         title: Text(_hostLabel(l10n, request.url)),
         content: Text(request.message),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l10n.ok),
           ),
@@ -39,15 +40,15 @@ Future<bool> showWorkspaceBrowserConfirmDialog(
     dismissed: dismissed,
     builder: (context) {
       final l10n = context.l10n;
-      return AlertDialog(
+      return EditionAlertDialog(
         title: Text(_hostLabel(l10n, request.url)),
         content: Text(request.message),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(l10n.ok),
           ),
@@ -69,7 +70,7 @@ Future<String?> showWorkspaceBrowserPromptDialog(
     dismissed: dismissed,
     builder: (context) {
       final l10n = context.l10n;
-      return AlertDialog(
+      return EditionAlertDialog(
         title: Text(_hostLabel(l10n, request.url)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -79,7 +80,7 @@ Future<String?> showWorkspaceBrowserPromptDialog(
               child: Text(request.message),
             ),
             const SizedBox(height: 12),
-            TextField(
+            EditionTextField(
               controller: controller,
               autofocus: true,
               decoration: const InputDecoration(
@@ -91,11 +92,11 @@ Future<String?> showWorkspaceBrowserPromptDialog(
           ],
         ),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () => Navigator.of(context).pop(controller.text),
             child: Text(l10n.ok),
           ),

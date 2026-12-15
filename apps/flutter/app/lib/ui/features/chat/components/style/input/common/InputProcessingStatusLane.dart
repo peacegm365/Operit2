@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
@@ -48,7 +49,7 @@ class InputProcessingStatusLane extends StatelessWidget {
                           key: ValueKey('summary-processing-indicator'),
                           width: 14,
                           height: 14,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: EditionCircularProgressIndicator(strokeWidth: 2),
                         ),
                         const SizedBox(width: 8),
                       ],

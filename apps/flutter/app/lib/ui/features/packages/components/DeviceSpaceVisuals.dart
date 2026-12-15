@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -40,7 +41,7 @@ class DeviceSphereStack extends StatelessWidget {
               for (var index = shown.length - 1; index >= 0; index -= 1)
                 Positioned(
                   left: step * index,
-                  child: Tooltip(
+                  child: EditionTooltip(
                     message: _deviceTooltip(shown[index], currentDeviceId),
                     child: DeviceSphere.still(
                       diameter: diameter,

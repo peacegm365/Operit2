@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -406,7 +407,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Icon(Icons.hub_outlined, size: 14),
+                  EditionIcon(Icons.hub_outlined, size: 14),
                   SizedBox(width: 6),
                   Flexible(
                     child: Text(context.l10n.uiExtensionDetailScreenChild2),
@@ -639,12 +640,12 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
               segments: <ButtonSegment<String>>[
                 ButtonSegment<String>(
                   value: 'device',
-                  icon: Icon(storeScopeIcon('device'), size: 16),
+                  icon: EditionIcon(storeScopeIcon('device'), size: 16),
                   label: Text(storeScopeLabel('device')),
                 ),
                 ButtonSegment<String>(
                   value: 'space',
-                  icon: Icon(storeScopeIcon('space'), size: 16),
+                  icon: EditionIcon(storeScopeIcon('space'), size: 16),
                   label: Text(storeScopeLabel('space')),
                 ),
               ],
@@ -691,7 +692,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
               tone: StoreNoticeTone.error,
               title: context.l10n.uiExtensionDetailScreenTitle5,
               message: '$error',
-              action: TextButton(
+              action: EditionTextButton(
                 onPressed: _loadDetails,
                 child: Text(context.l10n.retry),
               ),
@@ -742,17 +743,17 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
               spacing: 8,
               runSpacing: 8,
               children: <Widget>[
-                OutlinedButton.icon(
+                EditionOutlinedButton.icon(
                   onPressed: () => _editA2A(data),
-                  icon: const Icon(Icons.edit_outlined),
+                  icon: const EditionIcon(Icons.edit_outlined),
                   label: Text(context.l10n.uiExtensionDetailScreenLabel4),
                 ),
-                OutlinedButton.icon(
+                EditionOutlinedButton.icon(
                   onPressed: () => _refreshA2A(data),
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const EditionIcon(Icons.refresh_rounded),
                   label: Text(context.l10n.uiExtensionDetailScreenLabel5),
                 ),
-                FilledButton.icon(
+                EditionFilledButton.icon(
                   onPressed: enabled
                       ? () => showDialog<void>(
                           context: context,
@@ -760,7 +761,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
                               A2ATaskDialog(clients: _clients, id: widget.id),
                         )
                       : null,
-                  icon: const Icon(Icons.play_arrow_rounded),
+                  icon: const EditionIcon(Icons.play_arrow_rounded),
                   label: Text(context.l10n.uiExtensionDetailScreenLabel6),
                 ),
               ],
@@ -932,7 +933,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
                 subtitle: enabled
                     ? context.l10n.uiExtensionDetailScreenSubtitle2
                     : context.l10n.uiExtensionDetailScreenSubtitle3,
-                trailing: const Icon(Icons.chevron_right_rounded),
+                trailing: const EditionIcon(Icons.chevron_right_rounded),
                 onTap: enabled ? () => _openDesktopWidgets(runtime) : null,
               ),
             ],
@@ -981,10 +982,10 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
     if (_togglingSubpackages.contains(subpackage.packageName)) {
       return const SizedBox.square(
         dimension: 22,
-        child: CircularProgressIndicator(strokeWidth: 2),
+        child: EditionCircularProgressIndicator(strokeWidth: 2),
       );
     }
-    return Switch(
+    return EditionSwitch(
       value: subpackage.enabled,
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       onChanged: containerEnabled
@@ -1034,11 +1035,11 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
     }
     final selected = await showDialog<String>(
       context: context,
-      builder: (context) => SimpleDialog(
+      builder: (context) => EditionSimpleDialog(
         title: Text(context.l10n.uiExtensionDetailScreenTitle11),
         children: [
           for (final route in routes)
-            SimpleDialogOption(
+            EditionSimpleDialogOption(
               onPressed: () => Navigator.of(context).pop(route.routeId),
               child: Text(
                 localizedText(route.title).trim().isEmpty
@@ -1260,12 +1261,12 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
               trailing: _mcpBusy
                   ? const SizedBox.square(
                       dimension: 22,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: EditionCircularProgressIndicator(strokeWidth: 2),
                     )
                   : Wrap(
                       spacing: 4,
                       children: <Widget>[
-                        TextButton.icon(
+                        EditionTextButton.icon(
                           style: SettingsControlStyles.sectionTextButton(),
                           onPressed: !enabled || server == null
                               ? null
@@ -1280,7 +1281,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
                                           serverId: entry.id,
                                         ),
                                 ),
-                          icon: Icon(
+                          icon: EditionIcon(
                             running
                                 ? Icons.restart_alt_rounded
                                 : Icons.play_arrow_rounded,
@@ -1293,7 +1294,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
                           ),
                         ),
                         if (running)
-                          TextButton.icon(
+                          EditionTextButton.icon(
                             style: SettingsControlStyles.sectionTextButton(),
                             onPressed: () => _runMcpLifecycle(
                               () => killMcpServer(
@@ -1301,7 +1302,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
                                 serverId: entry.id,
                               ),
                             ),
-                            icon: const Icon(Icons.stop_rounded, size: 18),
+                            icon: const EditionIcon(Icons.stop_rounded, size: 18),
                             label: Text(context.l10n.stop),
                           ),
                       ],
@@ -1312,12 +1313,12 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
       ),
       StoreDetailSection(
         title: context.l10n.uiMCPImportDialogOptions,
-        trailing: TextButton.icon(
+        trailing: EditionTextButton.icon(
           style: SettingsControlStyles.sectionTextButton(),
           onPressed: server == null || _mcpBusy
               ? null
               : () => _editMcpConfig(server),
-          icon: const Icon(Icons.edit_outlined, size: 18),
+          icon: const EditionIcon(Icons.edit_outlined, size: 18),
           label: Text(context.l10n.edit),
         ),
         child: configItems.every((item) => item.value.trim().isEmpty)
@@ -1395,12 +1396,12 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        IconButton(
+        EditionIconButton(
           tooltip: context.l10n.uiExtensionDetailScreenTooltip,
           onPressed: _mcpBusy ? null : () => _editMcpMetadata(entry, details),
-          icon: const Icon(Icons.edit_note_outlined),
+          icon: const EditionIcon(Icons.edit_note_outlined),
         ),
-        IconButton(
+        EditionIconButton(
           tooltip: context.l10n.uiExtensionDetailScreenTooltip2,
           onPressed: _mcpBusy
               ? null
@@ -1408,9 +1409,9 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
           icon: _describing
               ? const SizedBox.square(
                   dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: EditionCircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.auto_fix_high_outlined),
+              : const EditionIcon(Icons.auto_fix_high_outlined),
         ),
       ],
     );
@@ -1627,7 +1628,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
             subtitle: customized
                 ? context.l10n.uiExtensionDetailScreenSubtitle10
                 : context.l10n.uiExtensionDetailScreenSubtitle11,
-            trailing: TextButton(
+            trailing: EditionTextButton(
               onPressed: busy ? null : requestConfirm,
               style: SettingsControlStyles.sectionTextButton().copyWith(
                 foregroundColor: WidgetStatePropertyAll<Color>(
@@ -1655,15 +1656,15 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
   }
 
   Widget _overflowMenu(core_proxy.ExtensionCatalogEntry entry) {
-    return PopupMenuButton<String>(
+    return EditionPopupMenuButton<String>(
       tooltip: context.l10n.extensionsMore,
-      icon: const Icon(Icons.more_vert_rounded),
+      icon: const EditionIcon(Icons.more_vert_rounded),
       onSelected: (value) {
         switch (value) {
           case 'copy-id':
             unawaited(Clipboard.setData(ClipboardData(text: entry.id)));
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
+              EditionSnackBar(
                 content: Text(context.l10n.extensionQuickIdCopied),
                 behavior: SnackBarBehavior.floating,
               ),
@@ -1675,15 +1676,15 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
       itemBuilder: (context) => <PopupMenuEntry<String>>[
         PopupMenuItem<String>(
           value: 'copy-id',
-          child: ListTile(
-            leading: Icon(Icons.copy_rounded),
+          child: EditionListTile(
+            leading: EditionIcon(Icons.copy_rounded),
             title: Text(context.l10n.extensionQuickCopyId),
           ),
         ),
         PopupMenuItem<String>(
           value: 'reload',
-          child: ListTile(
-            leading: Icon(Icons.refresh_rounded),
+          child: EditionListTile(
+            leading: EditionIcon(Icons.refresh_rounded),
             title: Text(context.l10n.uiExtensionDetailScreenTitle13),
           ),
         ),
@@ -1748,7 +1749,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
                 for (final option in const <String>['device', 'space'])
                   ButtonSegment<String>(
                     value: option,
-                    icon: Icon(storeScopeIcon(option), size: 16),
+                    icon: EditionIcon(storeScopeIcon(option), size: 16),
                     label: Text(storeScopeLabel(option)),
                   ),
               ],
@@ -1850,7 +1851,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+      EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
     );
   }
 }
@@ -1992,7 +1993,7 @@ class _EnableToggle extends StatelessWidget {
                     padding: EdgeInsets.only(right: 8),
                     child: SizedBox.square(
                       dimension: 14,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: EditionCircularProgressIndicator(strokeWidth: 2),
                     ),
                   )
                 : const SizedBox.shrink(),
@@ -2011,7 +2012,7 @@ class _EnableToggle extends StatelessWidget {
           SizedBox(
             width: 52,
             child: Center(
-              child: Switch(
+              child: EditionSwitch(
                 value: value,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 onChanged: busy ? null : onChanged,
@@ -2143,7 +2144,7 @@ class _CollapsibleCodeState extends State<_CollapsibleCode> {
           ),
         ),
         if (long)
-          TextButton(
+          EditionTextButton(
             onPressed: () => setState(() => _expanded = !_expanded),
             style: SettingsControlStyles.sectionTextButton(),
             child: Text(

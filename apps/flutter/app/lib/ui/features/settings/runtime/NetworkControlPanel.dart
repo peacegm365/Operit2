@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -104,13 +105,13 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
                 )
               else
                 const Spacer(),
-              IconButton(
+              EditionIconButton(
                 tooltip: MaterialLocalizations.of(
                   context,
                 ).refreshIndicatorSemanticLabel,
                 style: SettingsControlStyles.entityIconButton(),
                 onPressed: _reloadSettings,
-                icon: const Icon(Icons.refresh_outlined),
+                icon: const EditionIcon(Icons.refresh_outlined),
               ),
             ],
           )
@@ -147,10 +148,10 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
         _CollapsibleSection(
           title: l10n.settingsRuntimeControlIdentityDefinitions,
           summary: l10n.settingsRuntimeControlIdentityCount(state.roles.length),
-          action: TextButton.icon(
+          action: EditionTextButton.icon(
             style: SettingsControlStyles.sectionTextButton(),
             onPressed: () => _defineIdentity(l10n),
-            icon: const Icon(Icons.add_outlined, size: 16),
+            icon: const EditionIcon(Icons.add_outlined, size: 16),
             label: Text(l10n.settingsRuntimeControlAddRole),
           ),
           child: _FlatList(
@@ -193,7 +194,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
                 spacing: 8,
                 runSpacing: 4,
                 children: <Widget>[
-                  Icon(
+                  EditionIcon(
                     Icons.verified_user_outlined,
                     size: 18,
                     color: theme.colorScheme.primary,
@@ -220,14 +221,14 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
               ),
             ),
             const SizedBox(width: 8),
-            IconButton(
+            EditionIconButton(
               key: const ValueKey('space-identity-refresh'),
               tooltip: MaterialLocalizations.of(
                 context,
               ).refreshIndicatorSemanticLabel,
               style: SettingsControlStyles.entityIconButton(),
               onPressed: _reloadSettings,
-              icon: const Icon(Icons.refresh_outlined),
+              icon: const EditionIcon(Icons.refresh_outlined),
             ),
           ],
         ),
@@ -254,16 +255,16 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
         ? Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              IconButton(
+              EditionIconButton(
                 tooltip: l10n.settingsRuntimeControlEditRole,
                 style: SettingsControlStyles.entityIconButton(),
-                icon: const Icon(Icons.edit_outlined, size: 20),
+                icon: const EditionIcon(Icons.edit_outlined, size: 20),
                 onPressed: () => _editIdentity(role, l10n),
               ),
-              IconButton(
+              EditionIconButton(
                 tooltip: l10n.settingsRuntimeControlDeleteRole,
                 style: SettingsControlStyles.entityIconButton(),
-                icon: const Icon(Icons.delete_outline, size: 20),
+                icon: const EditionIcon(Icons.delete_outline, size: 20),
                 onPressed: () => _deleteIdentity(role, l10n),
               ),
             ],
@@ -357,7 +358,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
   ) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => EditionAlertDialog(
         title: Text(
           l10n.settingsRuntimeControlDeleteRoleTitle(
             spaceIdentityDisplayName(role.displayName, l10n),
@@ -365,13 +366,13 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
         ),
         content: Text(l10n.settingsRuntimeControlDeleteRoleMessage),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(
               MaterialLocalizations.of(dialogContext).cancelButtonLabel,
             ),
           ),
-          FilledButton(
+          EditionFilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(dialogContext).colorScheme.error,
             ),
@@ -412,7 +413,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
         padding: const EdgeInsets.symmetric(vertical: 14),
         child: Row(
           children: <Widget>[
-            Icon(
+            EditionIcon(
               Icons.history_outlined,
               size: 18,
               color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -472,7 +473,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
         ? theme.colorScheme.primary
         : theme.colorScheme.error;
     final time = _auditTime(record.recordedAt);
-    return InkWell(
+    return EditionInkWell(
       key: ValueKey('space-audit-${record.commandId}'),
       onTap: () => _showAuditDetails(l10n, record, topology),
       child: Padding(
@@ -482,7 +483,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
           children: <Widget>[
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Icon(
+              child: EditionIcon(
                 record.accepted
                     ? Icons.check_circle_outline
                     : Icons.block_outlined,
@@ -535,7 +536,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
                 ],
               ),
             ),
-            Icon(
+            EditionIcon(
               Icons.chevron_right,
               size: 18,
               color: theme.colorScheme.onSurfaceVariant,
@@ -568,7 +569,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
 
     await showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(summary.action),
         content: SizedBox(
           width: 420,
@@ -588,7 +589,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
                 Text(
                   '${l10n.settingsRuntimeControlAuditIssuer}: ${deviceLabel(record.issuerNodeId)}',
                 ),
-                const Divider(height: 24),
+                const EditionDivider(height: 24),
                 Text(
                   l10n.settingsRuntimeControlAuditDetails,
                   style: Theme.of(context).textTheme.labelMedium,
@@ -602,7 +603,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
           ),
         ),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(MaterialLocalizations.of(context).closeButtonLabel),
           ),
@@ -669,7 +670,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
   void _showFeedback(String message, {bool failed = false}) {
     final scheme = Theme.of(context).colorScheme;
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(
+      EditionSnackBar(
         content: Text(
           message,
           style: failed ? TextStyle(color: scheme.onErrorContainer) : null,
@@ -705,7 +706,7 @@ class _CollapsibleSection extends StatelessWidget {
           _listDivider(context),
           Theme(
             data: theme.copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
+            child: EditionExpansionTile(
               tilePadding: EdgeInsets.zero,
               childrenPadding: const EdgeInsets.only(bottom: 4),
               shape: const Border(),
@@ -813,7 +814,7 @@ BoxDecoration _listDecoration(BuildContext context) => BoxDecoration(
   borderRadius: BorderRadius.circular(8),
 );
 
-Widget _listDivider(BuildContext context) => Divider(
+Widget _listDivider(BuildContext context) => EditionDivider(
   height: 1,
   thickness: 1,
   color: Theme.of(context).colorScheme.outlineVariant.withValues(alpha: 0.35),
@@ -907,7 +908,7 @@ class _IdentityEditorState extends State<_IdentityEditor> {
   /// Builds the identity editor dialog.
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(widget.title),
       content: SizedBox(
         width: 420,
@@ -915,7 +916,7 @@ class _IdentityEditorState extends State<_IdentityEditor> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              TextField(
+              EditionTextField(
                 controller: _name,
                 autofocus: true,
                 decoration: InputDecoration(
@@ -925,7 +926,7 @@ class _IdentityEditorState extends State<_IdentityEditor> {
               ),
               const SizedBox(height: 12),
               for (final choice in widget.choices)
-                CheckboxListTile(
+                EditionCheckboxListTile(
                   dense: true,
                   value: _selected.contains(choice.value),
                   title: Text(choice.label),
@@ -950,11 +951,11 @@ class _IdentityEditorState extends State<_IdentityEditor> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _submit,
           child: Text(MaterialLocalizations.of(context).okButtonLabel),
         ),

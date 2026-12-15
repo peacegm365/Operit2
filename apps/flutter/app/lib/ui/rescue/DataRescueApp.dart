@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 import 'package:operit2/data/preferences/UserPreferencesManager.dart';
 // ignore_for_file: file_names
@@ -456,15 +457,15 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
   Future<void> _restore() async {
     final accepted = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(AppLocalizationContext.current.uiDataRescueAppTitle2),
         content: Text(AppLocalizationContext.current.uiDataRescueAppContent),
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.pop(context, false),
             child: Text(AppLocalizationContext.current.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               AppLocalizationContext.current.settingsDataImportAction,
@@ -525,8 +526,8 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
     final files = _manifest?['files'] as List<Object?>?;
     return PopScope(
       canPop: !_busy,
-      child: Scaffold(
-        appBar: AppBar(
+      child: EditionScaffold(
+        appBar: EditionAppBar(
           title: Text(context.l10n.uiDataRescueAppTitle),
           automaticallyImplyLeading: false,
         ),
@@ -552,26 +553,26 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
                   spacing: 12,
                   runSpacing: 12,
                   children: [
-                    FilledButton.icon(
+                    EditionFilledButton.icon(
                       onPressed: ready && !pending ? _export : null,
-                      icon: const Icon(Icons.save_alt),
+                      icon: const EditionIcon(Icons.save_alt),
                       label: Text(context.l10n.uiDataRescueAppLabel),
                     ),
-                    OutlinedButton.icon(
+                    EditionOutlinedButton.icon(
                       onPressed: ready && !pending ? _inspect : null,
-                      icon: const Icon(Icons.fact_check_outlined),
+                      icon: const EditionIcon(Icons.fact_check_outlined),
                       label: Text(context.l10n.uiDataRescueAppLabel2),
                     ),
                     if (widget.canManageFiles)
-                      OutlinedButton.icon(
+                      EditionOutlinedButton.icon(
                         onPressed: _busy ? null : _manageFiles,
-                        icon: const Icon(Icons.folder_open),
+                        icon: const EditionIcon(Icons.folder_open),
                         label: Text(context.l10n.uiDataRescueAppLabel3),
                       ),
                     if (files != null)
-                      FilledButton.icon(
+                      EditionFilledButton.icon(
                         onPressed: ready ? _restore : null,
-                        icon: const Icon(Icons.restore),
+                        icon: const EditionIcon(Icons.restore),
                         label: Text(
                           context.l10n.uiDataRescueAppLabel4(
                             (files.length).toString(),
@@ -579,7 +580,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
                         ),
                       ),
                     if (pending)
-                      FilledButton(
+                      EditionFilledButton(
                         onPressed: ready ? _resume : null,
                         child: Text(context.l10n.uiDataRescueAppChild),
                       ),
@@ -587,7 +588,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
                 ),
                 const SizedBox(height: 20),
                 if (_busy) ...[
-                  LinearProgressIndicator(
+                  EditionLinearProgressIndicator(
                     value: _progress,
                     semanticsLabel: context.l10n.uiDataRescueAppSemanticsLabel,
                   ),
@@ -616,19 +617,19 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
                     spacing: 12,
                     runSpacing: 12,
                     children: [
-                      OutlinedButton(
+                      EditionOutlinedButton(
                         onPressed: _open,
                         child: Text(context.l10n.uiDataRescueAppChild2),
                       ),
                       if (widget.canStopNormalProcess)
-                        OutlinedButton(
+                        EditionOutlinedButton(
                           onPressed: _stopNormalProcess,
                           child: Text(context.l10n.uiDataRescueAppChild3),
                         ),
                     ],
                   ),
                 if (!_closed && _startup != null)
-                  TextButton(
+                  EditionTextButton(
                     onPressed: _busy ? null : _close,
                     child: Text(context.l10n.uiDataRescueAppChild4),
                   ),

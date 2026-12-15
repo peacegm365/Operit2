@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import '../../../core/runtime/RuntimeFileBytes.dart';
@@ -388,7 +389,7 @@ class _MarkdownImageStatus extends StatelessWidget {
         child: Center(
           child: SizedBox.square(
             dimension: 18,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: EditionCircularProgressIndicator(strokeWidth: 2),
           ),
         ),
       );
@@ -397,7 +398,7 @@ class _MarkdownImageStatus extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
       child: Row(
         children: <Widget>[
-          Icon(icon, size: 18, color: color),
+          EditionIcon(icon, size: 18, color: color),
           const SizedBox(width: 8),
           Expanded(
             child: Text(

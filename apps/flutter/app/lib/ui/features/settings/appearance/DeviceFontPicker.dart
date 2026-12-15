@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -103,11 +104,11 @@ class _DeviceFontPickerState extends State<DeviceFontPicker> {
       maxWidth: 580,
       showCloseButton: true,
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _selected == null
               ? null
               : () => Navigator.of(context).pop(_selected),
@@ -118,10 +119,10 @@ class _DeviceFontPickerState extends State<DeviceFontPicker> {
         height: MediaQuery.sizeOf(context).height * .58,
         child: Column(
           children: [
-            TextField(
+            EditionTextField(
               controller: _search,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const EditionIcon(Icons.search),
                 hintText: l10n.search,
               ),
               onChanged: (value) =>
@@ -141,7 +142,7 @@ class _DeviceFontPickerState extends State<DeviceFontPicker> {
                             '${snapshot.error}',
                           ),
                         ),
-                        TextButton(
+                        EditionTextButton(
                           onPressed: _reloadCatalog,
                           child: Text(l10n.retry),
                         ),
@@ -149,7 +150,7 @@ class _DeviceFontPickerState extends State<DeviceFontPicker> {
                     );
                   }
                   if (!snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const Center(child: EditionCircularProgressIndicator());
                   }
                   final names = snapshot.data!
                       .where((name) => name.toLowerCase().contains(_query))
@@ -163,7 +164,7 @@ class _DeviceFontPickerState extends State<DeviceFontPicker> {
                     itemCount: names.length,
                     itemBuilder: (context, index) {
                       final name = names[index];
-                      return ListTile(
+                      return EditionListTile(
                         dense: true,
                         title: Text(name),
                         selected:
@@ -175,12 +176,12 @@ class _DeviceFontPickerState extends State<DeviceFontPicker> {
                             ? const SizedBox(
                                 width: 18,
                                 height: 18,
-                                child: CircularProgressIndicator(
+                                child: EditionCircularProgressIndicator(
                                   strokeWidth: 2,
                                 ),
                               )
                             : _selected?.name == name
-                            ? const Icon(Icons.check)
+                            ? const EditionIcon(Icons.check)
                             : null,
                         onTap: () => _select(name),
                       );
@@ -195,7 +196,7 @@ class _DeviceFontPickerState extends State<DeviceFontPicker> {
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
             if (_selected case final selected?) ...[
-              const Divider(),
+              const EditionDivider(),
               Text(
                 selected.name,
                 style: Theme.of(context).textTheme.labelMedium,

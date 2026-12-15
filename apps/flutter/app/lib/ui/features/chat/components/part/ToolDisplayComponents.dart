@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -485,7 +486,7 @@ class _ToolCallRowState extends State<ToolCallRow> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        InkWell(
+        EditionInkWell(
           onTap: presentation.hasDetails
               ? () => setState(() {
                   _expanded = !_expanded;
@@ -496,7 +497,7 @@ class _ToolCallRowState extends State<ToolCallRow> {
             padding: ChatActivityRowStyle.headerPadding,
             child: Row(
               children: [
-                Icon(
+                EditionIcon(
                   presentation.icon,
                   size: ChatActivityRowStyle.iconSize,
                   color: color,
@@ -537,9 +538,9 @@ class _ToolCallRowState extends State<ToolCallRow> {
                 if (widget.isStreaming)
                   const StreamingCursor()
                 else
-                  Tooltip(
+                  EditionTooltip(
                     message: status,
-                    child: Icon(
+                    child: EditionIcon(
                       presentation.isSuccess == false
                           ? Icons.error_outline
                           : Icons.check,
@@ -553,7 +554,7 @@ class _ToolCallRowState extends State<ToolCallRow> {
                     turns: _expanded ? 0.25 : 0,
                     duration: ChatActivityDisclosure.duration,
                     curve: ChatActivityDisclosure.curve,
-                    child: const Icon(Icons.chevron_right, size: 16),
+                    child: const EditionIcon(Icons.chevron_right, size: 16),
                   ),
                 ],
               ],
@@ -677,7 +678,7 @@ class DirectoryListingDisplay extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(
+                      EditionIcon(
                         entry['isDirectory'] as bool
                             ? Icons.folder_outlined
                             : Icons.description_outlined,
@@ -774,7 +775,7 @@ class _ToolInlineDetailSurfaceState extends State<ToolInlineDetailSurface> {
             Expanded(
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: InkWell(
+                child: EditionInkWell(
                   onTap: () => setState(() => _expanded = !_expanded),
                   borderRadius: BorderRadius.circular(4),
                   child: Padding(
@@ -797,7 +798,7 @@ class _ToolInlineDetailSurfaceState extends State<ToolInlineDetailSurface> {
                           turns: _expanded ? 0.25 : 0,
                           duration: ChatActivityDisclosure.duration,
                           curve: ChatActivityDisclosure.curve,
-                          child: Icon(
+                          child: EditionIcon(
                             Icons.chevron_right,
                             size: 14,
                             color: color,
@@ -809,7 +810,7 @@ class _ToolInlineDetailSurfaceState extends State<ToolInlineDetailSurface> {
                 ),
               ),
             ),
-            IconButton(
+            EditionIconButton(
               tooltip: MaterialLocalizations.of(context).copyButtonLabel,
               constraints: const BoxConstraints.tightFor(width: 28, height: 28),
               padding: EdgeInsets.zero,
@@ -817,7 +818,7 @@ class _ToolInlineDetailSurfaceState extends State<ToolInlineDetailSurface> {
               style: IconButton.styleFrom(
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              icon: Icon(Icons.copy, size: 14, color: color),
+              icon: EditionIcon(Icons.copy, size: 14, color: color),
               onPressed: () => Clipboard.setData(ClipboardData(text: _text)),
             ),
           ],

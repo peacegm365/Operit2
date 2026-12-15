@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -347,7 +348,7 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
   void _showMessage(String text) {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
+      EditionSnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -390,10 +391,10 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
     final busy = _reloading || _mineLoading;
     return ExtensionTopBar(
       actions: (context) => <Widget>[
-        IconButton(
+        EditionIconButton(
           tooltip: context.l10n.refresh,
           onPressed: busy ? null : _reload,
-          icon: const Icon(Icons.refresh_rounded),
+          icon: const EditionIcon(Icons.refresh_rounded),
         ),
       ],
       child: Material(
@@ -401,7 +402,7 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth;
-            return RefreshIndicator(
+            return EditionRefreshIndicator(
               onRefresh: _reload,
               child: ListView(
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -440,7 +441,7 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
           icon: Icons.lock_outline_rounded,
           title: context.l10n.uiMarketCreatorScreenTitle,
           message: context.l10n.uiMarketCreatorScreenMessage,
-          action: FilledButton.tonal(
+          action: EditionFilledButton.tonal(
             onPressed: _login,
             style: FilledButton.styleFrom(
               visualDensity: VisualDensity.compact,
@@ -504,7 +505,7 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
         tone: StoreNoticeTone.error,
         title: context.l10n.uiMarketCreatorScreenTitle2,
         message: '$error',
-        action: TextButton(
+        action: EditionTextButton(
           onPressed: _account.refresh,
           child: Text(context.l10n.retry),
         ),
@@ -570,7 +571,7 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
             tone: StoreNoticeTone.error,
             title: context.l10n.uiMarketCreatorScreenTitle4,
             message: '$error',
-            action: TextButton(
+            action: EditionTextButton(
               onPressed: _mineLoading ? null : _loadMine,
               child: Text(context.l10n.retry),
             ),
@@ -659,7 +660,7 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
             tone: StoreNoticeTone.error,
             title: context.l10n.uiMarketCreatorScreenTitle6,
             message: '$error',
-            action: TextButton(
+            action: EditionTextButton(
               onPressed: _mineLoading ? null : _loadMine,
               child: Text(context.l10n.retry),
             ),
@@ -689,11 +690,11 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
               alignment: Alignment.centerRight,
               child: Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: TextButton.icon(
+                child: EditionTextButton.icon(
                   onPressed: () =>
                       setState(() => _showAllNotices = !_showAllNotices),
                   iconAlignment: IconAlignment.end,
-                  icon: Icon(
+                  icon: EditionIcon(
                     _showAllNotices
                         ? Icons.expand_less_rounded
                         : Icons.expand_more_rounded,
@@ -734,7 +735,7 @@ class _PublishOptions extends StatelessWidget {
 
   /// Explains the lock on hover and long press while nobody is signed in.
   Widget _lockedHint({required Widget child}) => locked
-      ? Tooltip(
+      ? EditionTooltip(
           message: AppLocalizationContext.current.uiMarketCreatorScreenMessage4,
           child: child,
         )
@@ -812,7 +813,7 @@ class _PublishOptions extends StatelessWidget {
                 const SizedBox(width: 8),
                 Padding(
                   padding: const EdgeInsets.only(top: 7),
-                  child: Icon(
+                  child: EditionIcon(
                     locked
                         ? Icons.lock_outline_rounded
                         : Icons.arrow_forward_rounded,
@@ -898,7 +899,7 @@ class _EmptyCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
           child: Row(
             children: <Widget>[
-              Icon(icon, size: 28, color: colorScheme.onSurfaceVariant),
+              EditionIcon(icon, size: 28, color: colorScheme.onSurfaceVariant),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
@@ -958,7 +959,7 @@ class _NoticeRow extends StatelessWidget {
         : notice.title.trim();
     final body = notice.body.trim();
     final entryId = notice.entryId;
-    return InkWell(
+    return EditionInkWell(
       onTap: _opensEntry && entryId != null
           ? () => openExtensionScreen(
               MarketEntryDetailScreenRoute(entryId: entryId),
@@ -1021,7 +1022,7 @@ class _NoticeRow extends StatelessWidget {
               const SizedBox(width: 8),
               Padding(
                 padding: const EdgeInsets.only(top: 2),
-                child: Icon(
+                child: EditionIcon(
                   Icons.chevron_right_rounded,
                   size: 18,
                   color: colorScheme.onSurfaceVariant,

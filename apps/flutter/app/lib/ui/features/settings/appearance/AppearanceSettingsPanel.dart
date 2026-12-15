@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -246,15 +248,15 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
       context: context,
       builder: (dialogContext) => OperitDialogScaffold(
         title: l10n.settingsAppearanceResetTheme,
-        icon: const Icon(Icons.restart_alt),
+        icon: const EditionIcon(Icons.restart_alt),
         maxWidth: 400,
         showCloseButton: true,
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.settingsAppearanceResetTheme),
           ),
@@ -281,7 +283,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
     final scheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
+    return EditionScaffold(
       backgroundColor: scheme.surface,
       body: Column(
         children: <Widget>[
@@ -374,7 +376,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
                                 controller: _tabController,
                               ),
                             ),
-                            Divider(
+                            EditionDivider(
                               height: 1,
                               thickness: 1,
                               color: scheme.outlineVariant.withValues(
@@ -388,7 +390,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
                           ],
                         ),
                       ),
-                      VerticalDivider(
+                      EditionVerticalDivider(
                         width: 1,
                         thickness: 1,
                         color: scheme.outlineVariant.withValues(
@@ -478,7 +480,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
             color: scheme.outlineVariant.withValues(alpha: 0.22),
           ),
         ),
-        child: InkWell(
+        child: EditionInkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: () {
             setState(() => _mobilePreviewExpanded = true);
@@ -487,7 +489,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Row(
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   Icons.visibility_outlined,
                   size: 18,
                   color: scheme.primary,
@@ -503,7 +505,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
                 ),
                 SettingsInfoBadge(label: l10n.settingsAppearancePreviewExpand),
                 const SizedBox(width: 4),
-                Icon(
+                EditionIcon(
                   Icons.keyboard_arrow_down,
                   size: 18,
                   color: scheme.onSurfaceVariant,
@@ -880,7 +882,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
           const SizedBox(height: 8),
           Row(
             children: <Widget>[
-              Icon(
+              EditionIcon(
                 Icons.info_outline_rounded,
                 size: 13,
                 color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
@@ -1002,7 +1004,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
                         Expanded(
                           child: Row(
                             children: <Widget>[
-                              Icon(
+                              EditionIcon(
                                 Icons.view_agenda_outlined,
                                 size: 13.5,
                                 color: scheme.onSurfaceVariant,
@@ -1049,7 +1051,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
                     ),
                   ),
                   Container(height: 0.8, color: satin.trackBorder),
-                  Tooltip(
+                  EditionTooltip(
                     message: l10n.settingsAppearanceChatHorizontalPaddingDetail,
                     child: SizedBox(
                       height: 38,
@@ -1150,7 +1152,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
                       ),
                       child: Row(
                         children: <Widget>[
-                          Icon(
+                          EditionIcon(
                             Icons.face_retouching_natural_outlined,
                             size: 14,
                             color: scheme.onSurfaceVariant,
@@ -1663,7 +1665,7 @@ class _AppearanceHeaderBar extends StatelessWidget {
                 const SizedBox(width: 14),
               ],
             ),
-            Divider(height: 1, thickness: 1, color: hairline),
+            EditionDivider(height: 1, thickness: 1, color: hairline),
           ],
         );
       },
@@ -1917,7 +1919,7 @@ class _EditorHeaderActionButton extends StatelessWidget {
     final scheme = theme.colorScheme;
     final satin = ThemeSatinPalette.of(theme);
 
-    return Tooltip(
+    return EditionTooltip(
       message: tooltip,
       child: Material(
         color: accent ? satin.primaryFill : satin.secondaryFill,
@@ -1929,7 +1931,7 @@ class _EditorHeaderActionButton extends StatelessWidget {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: onTap,
           child: SizedBox(
             height: 32,
@@ -1938,7 +1940,7 @@ class _EditorHeaderActionButton extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Icon(
+                  EditionIcon(
                     icon,
                     size: 14.5,
                     color: accent ? scheme.primary : scheme.onSurfaceVariant,
@@ -2017,7 +2019,7 @@ class _StudioBridgeFooterState extends State<_StudioBridgeFooter> {
             ),
           ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: EditionInkWell(
             onTap: widget.onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -2030,7 +2032,7 @@ class _StudioBridgeFooterState extends State<_StudioBridgeFooter> {
                       color: scheme.primary.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: Icon(
+                    child: EditionIcon(
                       Icons.auto_awesome_outlined,
                       size: 12,
                       color: scheme.primary,
@@ -2068,7 +2070,7 @@ class _StudioBridgeFooterState extends State<_StudioBridgeFooter> {
                         offset: _hovered
                             ? const Offset(0.15, -0.15)
                             : Offset.zero,
-                        child: Icon(
+                        child: EditionIcon(
                           Icons.north_east_rounded,
                           size: 12.5,
                           color: scheme.primary,
@@ -2277,7 +2279,7 @@ class _MobileLivePreviewPanel extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Icon(Icons.preview_outlined, size: 16, color: scheme.primary),
+              EditionIcon(Icons.preview_outlined, size: 16, color: scheme.primary),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
@@ -2290,7 +2292,7 @@ class _MobileLivePreviewPanel extends StatelessWidget {
                 ),
               ),
               if (showSidebarToggle && useWindowFrame) ...<Widget>[
-                InkWell(
+                EditionInkWell(
                   borderRadius: BorderRadius.circular(7),
                   onTap: onToggleSidebarDrawer,
                   child: Container(
@@ -2317,7 +2319,7 @@ class _MobileLivePreviewPanel extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
               ],
-              IconButton(
+              EditionIconButton(
                 tooltip: context.l10n.uiAppearanceSettingsPanelTooltip,
                 visualDensity: VisualDensity.compact,
                 iconSize: 17,
@@ -2329,17 +2331,17 @@ class _MobileLivePreviewPanel extends StatelessWidget {
                   };
                   onBrightnessChanged(next);
                 },
-                icon: Icon(switch (brightnessOverride) {
+                icon: EditionIcon(switch (brightnessOverride) {
                   null => Icons.brightness_auto_outlined,
                   Brightness.light => Icons.light_mode_outlined,
                   Brightness.dark => Icons.dark_mode_outlined,
                 }),
               ),
-              IconButton(
+              EditionIconButton(
                 tooltip: l10n.settingsAppearancePreviewCollapse,
                 onPressed: onCollapse,
                 visualDensity: VisualDensity.compact,
-                icon: const Icon(Icons.keyboard_arrow_up, size: 20),
+                icon: const EditionIcon(Icons.keyboard_arrow_up, size: 20),
               ),
             ],
           ),
@@ -2466,7 +2468,7 @@ Widget _buildSidebarBackgroundSection(
             child: Transform.scale(
               scale: 0.74,
               alignment: AlignmentDirectional.centerEnd,
-              child: Switch(
+              child: EditionSwitch(
                 value: snapshot.useSidebarBackgroundImage,
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 onChanged: (value) {
@@ -3049,11 +3051,11 @@ class _ThemeImageCropDialogState extends State<_ThemeImageCropDialog> {
       expandContent: false,
       showCloseButton: true,
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () {
             unawaited(_saveCroppedImage(context, settings));
           },
@@ -3138,7 +3140,7 @@ class _ThemeImageCropDialogState extends State<_ThemeImageCropDialog> {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
               child: Row(
                 children: <Widget>[
-                  Icon(
+                  EditionIcon(
                     Icons.zoom_out_outlined,
                     size: 16,
                     color: scheme.onSurfaceVariant,
@@ -3154,7 +3156,7 @@ class _ThemeImageCropDialogState extends State<_ThemeImageCropDialog> {
                           overlayRadius: 12,
                         ),
                       ),
-                      child: Slider(
+                      child: EditionSlider(
                         value: _zoom,
                         min: 1,
                         max: 4,
@@ -3162,7 +3164,7 @@ class _ThemeImageCropDialogState extends State<_ThemeImageCropDialog> {
                       ),
                     ),
                   ),
-                  Icon(
+                  EditionIcon(
                     Icons.zoom_in_outlined,
                     size: 16,
                     color: scheme.onSurfaceVariant,
@@ -3192,7 +3194,7 @@ class _ThemeImageCropDialogState extends State<_ThemeImageCropDialog> {
                     ),
                   ),
                   const SizedBox(width: 4),
-                  IconButton(
+                  EditionIconButton(
                     tooltip: context.l10n.uiAppearanceSettingsPanelTooltip2,
                     visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
@@ -3200,7 +3202,7 @@ class _ThemeImageCropDialogState extends State<_ThemeImageCropDialog> {
                       width: 28,
                       height: 28,
                     ),
-                    icon: Icon(
+                    icon: EditionIcon(
                       Icons.restart_alt,
                       size: 16,
                       color: hasAdjusted
@@ -3470,7 +3472,7 @@ Future<ThemeAssetImport?> _selectThemeFont() async {
 void _showFontImportError(BuildContext context, Object error) {
   final l10n = context.l10n;
   ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: Text(l10n.settingsAppearanceThemeConfigFailed('$error'))),
+    EditionSnackBar(content: Text(l10n.settingsAppearanceThemeConfigFailed('$error'))),
   );
 }
 
@@ -3602,7 +3604,7 @@ Future<void> _pickBubbleImage(
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      EditionSnackBar(
         content: Text(l10n.settingsAppearanceBubbleImageImportFailed('$error')),
       ),
     );
@@ -3933,12 +3935,12 @@ Future<void> _showBubbleImageAdjustDialog(
     context: context,
     useSafeArea: false,
     builder: (dialogContext) {
-      final editor = Scaffold(
-        appBar: AppBar(
-          leading: IconButton(
+      final editor = EditionScaffold(
+        appBar: EditionAppBar(
+          leading: EditionIconButton(
             tooltip: l10n.cancel,
             onPressed: () => Navigator.of(dialogContext).pop(),
-            icon: const Icon(Icons.close),
+            icon: const EditionIcon(Icons.close),
           ),
           title: Text(
             isUser
@@ -3947,7 +3949,7 @@ Future<void> _showBubbleImageAdjustDialog(
             style: Theme.of(dialogContext).textTheme.titleMedium,
           ),
           actions: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(dialogContext).pop(draft),
               child: Text(l10n.save),
             ),
@@ -3985,9 +3987,9 @@ Future<void> _showBubbleImageAdjustDialog(
         ),
       );
       if (MediaQuery.sizeOf(dialogContext).width < 720) {
-        return Dialog.fullscreen(child: editor);
+        return EditionDialog.fullscreen(child: editor);
       }
-      return Dialog(
+      return EditionDialog(
         insetPadding: const EdgeInsets.all(24),
         constraints: const BoxConstraints(maxWidth: 1100, maxHeight: 850),
         clipBehavior: Clip.antiAlias,
@@ -4780,7 +4782,7 @@ class _FontSpecimenCardState extends State<_FontSpecimenCard> {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: widget.onTap,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(8, 9, 8, 8),
@@ -4945,7 +4947,7 @@ class _SatinFontAssetTileState extends State<_SatinFontAssetTile> {
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(color: satin.secondaryBorder, width: 0.8),
                 ),
-                child: Icon(widget.icon, size: 15, color: scheme.primary),
+                child: EditionIcon(widget.icon, size: 15, color: scheme.primary),
               ),
               const SizedBox(width: 9),
               Expanded(
@@ -4985,7 +4987,7 @@ class _SatinFontAssetTileState extends State<_SatinFontAssetTile> {
               ),
               if (widget.onClear != null) ...<Widget>[
                 const SizedBox(width: 5),
-                Tooltip(
+                EditionTooltip(
                   message: widget.clearTooltip ?? '',
                   child: Material(
                     color: satin.secondaryFill,
@@ -4996,12 +4998,12 @@ class _SatinFontAssetTileState extends State<_SatinFontAssetTile> {
                       ),
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: InkWell(
+                    child: EditionInkWell(
                       onTap: widget.onClear,
                       child: SizedBox(
                         width: 25,
                         height: 25,
-                        child: Icon(
+                        child: EditionIcon(
                           Icons.close_rounded,
                           size: 13.5,
                           color: scheme.onSurfaceVariant,
@@ -5180,7 +5182,7 @@ class _ColorPresetTileState extends State<_ColorPresetTile> {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: widget.onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 9),
@@ -5311,7 +5313,7 @@ class _SplitColorCircle extends StatelessWidget {
                   shape: BoxShape.circle,
                   border: Border.all(color: colorScheme.surface, width: 1.6),
                 ),
-                child: Icon(
+                child: EditionIcon(
                   Icons.check_rounded,
                   size: 10.5,
                   color: colorScheme.onPrimary,
@@ -5460,6 +5462,9 @@ class _MiniStyleGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      return MiuixIcon(vector: isBubble ? MiuixIcons.os4.messages : MiuixIcons.os4.listView, tint: color, size: 13);
+    }
     return SizedBox(
       width: 13,
       height: 11,
@@ -5714,7 +5719,7 @@ class _MessageColorPresetPillState extends State<_MessageColorPresetPill> {
     final scheme = theme.colorScheme;
     final satin = ThemeSatinPalette.of(theme);
 
-    return Tooltip(
+    return EditionTooltip(
       message: widget.tooltip,
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
@@ -5733,7 +5738,7 @@ class _MessageColorPresetPillState extends State<_MessageColorPresetPill> {
             ),
           ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: EditionInkWell(
             onTap: widget.onTap,
             child: SizedBox(
               height: 62,
@@ -5803,7 +5808,7 @@ class _MessageColorPresetPillState extends State<_MessageColorPresetPill> {
                                       width: 1.2,
                                     ),
                                   ),
-                                  child: Icon(
+                                  child: EditionIcon(
                                     Icons.check_rounded,
                                     size: 7.5,
                                     color: scheme.onPrimary,
@@ -6016,7 +6021,7 @@ class _CompactColorChipCardState extends State<_CompactColorChipCard> {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: widget.onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
@@ -6070,7 +6075,7 @@ class _CompactColorChipCardState extends State<_CompactColorChipCard> {
                     ],
                   ),
                 ),
-                Icon(
+                EditionIcon(
                   Icons.tune_rounded,
                   size: 13.5,
                   color: _hovered
@@ -6234,7 +6239,7 @@ class _BubbleColorChipTile extends StatelessWidget {
         side: BorderSide(color: satin.trackBorder, width: 0.8),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         child: SizedBox(
           height: 42,
@@ -6283,7 +6288,7 @@ class _BubbleColorChipTile extends StatelessWidget {
                     ],
                   ),
                 ),
-                Icon(
+                EditionIcon(
                   Icons.tune_outlined,
                   size: 13.5,
                   color: scheme.onSurfaceVariant.withValues(alpha: 0.72),
@@ -6485,7 +6490,7 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
         inputs.add(
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: TextField(
+            child: EditionTextField(
               key: ValueKey((_mode, index)),
               controller: field,
               autocorrect: false,
@@ -6576,7 +6581,7 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                     SizedBox(
                       width: 88,
                       height: 34,
-                      child: TextField(
+                      child: EditionTextField(
                         key: ValueKey((_mode, index)),
                         controller: field,
                         autocorrect: false,
@@ -6655,11 +6660,11 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
       actionsPadding: const EdgeInsets.fromLTRB(22, 0, 22, 18),
       showCloseButton: true,
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: valid ? () => Navigator.of(context).pop(color) : null,
           child: Text(l10n.save),
         ),
@@ -6679,9 +6684,9 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  Tooltip(
+                  EditionTooltip(
                     message: context.l10n.uiAppearanceSettingsPanelMessage5,
-                    child: InkWell(
+                    child: EditionInkWell(
                       onTap: isChanged
                           ? () => setState(() {
                               FocusScope.of(context).unfocus();
@@ -6695,7 +6700,7 @@ class _ColorPickerDialogState extends State<_ColorPickerDialog> {
                         color: widget.initialColor,
                         child: isChanged
                             ? Center(
-                                child: Icon(
+                                child: EditionIcon(
                                   Icons.undo_rounded,
                                   size: 14,
                                   color:
@@ -7358,7 +7363,7 @@ class _ColorSwatchButtonState extends State<_ColorSwatchButton> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(9),
         onTap: widget.onTap,
         child: AnimatedScale(
@@ -7388,7 +7393,7 @@ class _ColorSwatchButtonState extends State<_ColorSwatchButton> {
                 borderRadius: BorderRadius.circular(6.5),
               ),
               child: widget.selected
-                  ? Icon(Icons.check_rounded, size: 15, color: checkColor)
+                  ? EditionIcon(Icons.check_rounded, size: 15, color: checkColor)
                   : null,
             ),
           ),
@@ -7512,7 +7517,7 @@ class _InlineSurfaceRegionMatrix extends StatelessWidget {
       children: <Widget>[
         for (var i = 0; i < ThemeSurfaceRegion.values.length; i++) ...[
           if (i > 0)
-            Divider(
+            EditionDivider(
               height: 10,
               color: scheme.outlineVariant.withValues(alpha: 0.2),
             ),
@@ -7808,7 +7813,7 @@ class _SatinToggleChipState extends State<_SatinToggleChip> {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: () => widget.onChanged(!widget.value),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7.5),
@@ -7821,7 +7826,7 @@ class _SatinToggleChipState extends State<_SatinToggleChip> {
                   scale: widget.value ? 1.06 : 1.0,
                   duration: const Duration(milliseconds: 160),
                   curve: Curves.easeOutBack,
-                  child: Icon(
+                  child: EditionIcon(
                     widget.icon,
                     size: 13.5,
                     color: widget.value
@@ -7894,7 +7899,7 @@ class _SatinToggleChipState extends State<_SatinToggleChip> {
     if (widget.tooltip == null || widget.tooltip == widget.label) {
       return chip;
     }
-    return Tooltip(message: widget.tooltip!, child: chip);
+    return EditionTooltip(message: widget.tooltip!, child: chip);
   }
 }
 
@@ -8034,7 +8039,7 @@ class _BubbleImageSatinCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            InkWell(
+            EditionInkWell(
               onTap: onPick,
               child: Padding(
                 padding: const EdgeInsets.symmetric(
@@ -8064,7 +8069,7 @@ class _BubbleImageSatinCard extends StatelessWidget {
                                 fit: BoxFit.cover,
                               ),
                             )
-                          : Icon(
+                          : EditionIcon(
                               icon,
                               size: 15.5,
                               color: active
@@ -8145,15 +8150,15 @@ class _BubbleImageSatinCard extends StatelessWidget {
                             onTap: onPick,
                           ),
                           const SizedBox(width: 2),
-                          Tooltip(
+                          EditionTooltip(
                             message: clearTooltip,
-                            child: InkWell(
+                            child: EditionInkWell(
                               borderRadius: BorderRadius.circular(999),
                               onTap: onClear,
                               child: SizedBox(
                                 width: 26,
                                 height: 26,
-                                child: Icon(
+                                child: EditionIcon(
                                   Icons.close,
                                   size: 14.5,
                                   color: scheme.onSurfaceVariant,
@@ -8395,7 +8400,7 @@ class _BackgroundMediaSelector extends StatelessWidget {
                               width: 0.9,
                             ),
                           ),
-                          child: Icon(
+                          child: EditionIcon(
                             Icons.wallpaper_outlined,
                             size: 17,
                             color: scheme.primary,
@@ -8520,7 +8525,7 @@ class _BackgroundMediaSelector extends StatelessWidget {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: <Widget>[
-                                  Icon(
+                                  EditionIcon(
                                     Icons.play_circle_outline,
                                     size: 30,
                                     color: scheme.primary,
@@ -8578,7 +8583,7 @@ class _BackgroundMediaSelector extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: <Widget>[
-                            Icon(
+                            EditionIcon(
                               isVideo
                                   ? Icons.movie_creation_outlined
                                   : Icons.image_outlined,
@@ -8607,7 +8612,7 @@ class _BackgroundMediaSelector extends StatelessWidget {
                   Positioned(
                     top: 7,
                     right: 7,
-                    child: Tooltip(
+                    child: EditionTooltip(
                       message: disableTooltip,
                       child: Material(
                         color: Colors.black.withValues(alpha: 0.56),
@@ -8618,12 +8623,12 @@ class _BackgroundMediaSelector extends StatelessWidget {
                           ),
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: InkWell(
+                        child: EditionInkWell(
                           onTap: onClearMedia,
                           child: const SizedBox(
                             width: 26,
                             height: 26,
-                            child: Icon(
+                            child: EditionIcon(
                               Icons.close,
                               size: 14,
                               color: Colors.white,
@@ -8914,7 +8919,7 @@ class _BackgroundMediaPickTileState extends State<_BackgroundMediaPickTile> {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: widget.onTap,
           child: SizedBox(
             height: widget.height,
@@ -8941,7 +8946,7 @@ class _BackgroundMediaPickTileState extends State<_BackgroundMediaPickTile> {
                           width: 0.8,
                         ),
                       ),
-                      child: Icon(widget.icon, size: 16, color: scheme.primary),
+                      child: EditionIcon(widget.icon, size: 16, color: scheme.primary),
                     ),
                   ),
                   const SizedBox(width: 9),
@@ -9012,14 +9017,14 @@ class _MediaDockChip extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(
+              EditionIcon(
                 icon,
                 size: 13.5,
                 color: emphasized
@@ -9074,14 +9079,14 @@ class _MediaSwitchPill extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(
+              EditionIcon(
                 icon,
                 size: 13,
                 color: active
@@ -9365,7 +9370,7 @@ class _SidebarBackgroundEditor extends StatelessWidget {
                               Positioned(
                                 top: 7,
                                 right: 7,
-                                child: Tooltip(
+                                child: EditionTooltip(
                                   message: disableTooltip,
                                   child: Material(
                                     color: Colors.black.withValues(alpha: 0.52),
@@ -9378,12 +9383,12 @@ class _SidebarBackgroundEditor extends StatelessWidget {
                                       ),
                                     ),
                                     clipBehavior: Clip.antiAlias,
-                                    child: InkWell(
+                                    child: EditionInkWell(
                                       onTap: onClearImage,
                                       child: const SizedBox(
                                         width: 26,
                                         height: 26,
-                                        child: Icon(
+                                        child: EditionIcon(
                                           Icons.close,
                                           size: 14,
                                           color: Colors.white,
@@ -9536,7 +9541,7 @@ class _SidebarColorPickTileState extends State<_SidebarColorPickTile> {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: widget.onTap,
           child: SizedBox(
             height: 78,
@@ -9590,7 +9595,7 @@ class _SidebarColorPickTileState extends State<_SidebarColorPickTile> {
                   if (widget.hasCustomColor &&
                       widget.onReset != null) ...<Widget>[
                     const SizedBox(width: 4),
-                    Tooltip(
+                    EditionTooltip(
                       message: widget.resetTooltip,
                       child: Material(
                         color: satin.secondaryFill,
@@ -9601,12 +9606,12 @@ class _SidebarColorPickTileState extends State<_SidebarColorPickTile> {
                           ),
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: InkWell(
+                        child: EditionInkWell(
                           onTap: widget.onReset,
                           child: SizedBox(
                             width: 26,
                             height: 26,
-                            child: Icon(
+                            child: EditionIcon(
                               Icons.restart_alt,
                               size: 14,
                               color: scheme.onSurfaceVariant,
@@ -9617,7 +9622,7 @@ class _SidebarColorPickTileState extends State<_SidebarColorPickTile> {
                     ),
                   ] else ...<Widget>[
                     const SizedBox(width: 4),
-                    Icon(
+                    EditionIcon(
                       Icons.palette_outlined,
                       size: 15,
                       color: _hovered
@@ -9772,7 +9777,7 @@ class _SidebarColorDockChip extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          InkWell(
+          EditionInkWell(
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
@@ -9809,13 +9814,13 @@ class _SidebarColorDockChip extends StatelessWidget {
             ),
           ),
           if (hasCustomColor && onReset != null)
-            Tooltip(
+            EditionTooltip(
               message: resetTooltip,
-              child: InkWell(
+              child: EditionInkWell(
                 onTap: onReset,
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(2, 5, 6, 5),
-                  child: Icon(
+                  child: EditionIcon(
                     Icons.restart_alt,
                     size: 13.5,
                     color: scheme.onSurfaceVariant,

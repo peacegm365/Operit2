@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:xml/xml.dart';
@@ -64,5 +65,5 @@ class SvgTagRenderer extends StatelessWidget {
   }
 
   /// Marks invalid completed SVG explicitly as an image rendering failure.
-  Widget _buildError() => Icon(Icons.broken_image_outlined, color: textColor);
+  Widget _buildError() => EditionIcon(Icons.broken_image_outlined, color: textColor);
 }

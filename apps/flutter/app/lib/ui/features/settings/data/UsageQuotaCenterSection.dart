@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -122,7 +123,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
   }
 
   void _showSnack(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+    ScaffoldMessenger.of(context).showSnackBar(EditionSnackBar(content: Text(text)));
   }
 
   String _checkinSummary(
@@ -208,7 +209,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
+          EditionIcon(
             Icons.event_available_outlined,
             size: 16,
             color: error ? colors.error : colors.secondary,
@@ -446,7 +447,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
               ),
               if (checkinTargets > 0) ...[
                 const SizedBox(width: 8),
-                FilledButton.tonalIcon(
+                EditionFilledButton.tonalIcon(
                   key: const ValueKey('quota-checkin-all-button'),
                   onPressed: _checkingAll ? null : _checkinAll,
                   style: FilledButton.styleFrom(
@@ -465,14 +466,14 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                       ? const SizedBox(
                           width: 13,
                           height: 13,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: EditionCircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.event_available_outlined, size: 15),
+                      : const EditionIcon(Icons.event_available_outlined, size: 15),
                   label: Text(l10n.settingsQuotaCheckinAll),
                 ),
               ],
               const SizedBox(width: 8),
-              FilledButton.icon(
+              EditionFilledButton.icon(
                 key: const ValueKey('quota-probe-all-button'),
                 onPressed: _probingAll ? null : _probeAll,
                 style: FilledButton.styleFrom(
@@ -491,9 +492,9 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                     ? const SizedBox(
                         width: 13,
                         height: 13,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: EditionCircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.refresh, size: 15),
+                    : const EditionIcon(Icons.refresh, size: 15),
                 label: Text(l10n.settingsQuotaProbeAll),
               ),
             ],
@@ -702,7 +703,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
             _buildBudgetProgress(context, l10n, colors, text, snapshot, budget),
           if (snapshot.keySnapshots.length > 1) ...[
             const SizedBox(height: 8),
-            InkWell(
+            EditionInkWell(
               onTap: () {
                 setState(() {
                   if (isExpanded) {
@@ -721,7 +722,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                       turns: isExpanded ? 0.5 : 0.0,
                       duration: const Duration(milliseconds: 180),
                       curve: Curves.easeOutCubic,
-                      child: Icon(
+                      child: EditionIcon(
                         Icons.expand_more,
                         size: 16,
                         color: colors.primary,
@@ -824,7 +825,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
               if (onlinePeers.isNotEmpty &&
                   snapshot.protocol !=
                       core.ProviderBalanceProtocol.localCompute)
-                PopupMenuButton<String>(
+                EditionPopupMenuButton<String>(
                   tooltip: l10n.settingsQuotaProbeViaNode,
                   onSelected: (nodeId) =>
                       _probeOne(snapshot.providerId, targetNodeId: nodeId),
@@ -1023,7 +1024,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
           spacing: 8,
           runSpacing: 4,
           children: [
-            Tooltip(
+            EditionTooltip(
               message: window.aside ? l10n.settingsQuotaAside : '',
               child: Text(
                 window.name,
@@ -1341,7 +1342,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
       final action = await showDialog<String>(
         context: context,
         builder: (context) => StatefulBuilder(
-          builder: (context, setDialogState) => AlertDialog(
+          builder: (context, setDialogState) => EditionAlertDialog(
             title: Text(
               '${snapshot.providerName} · ${l10n.settingsQuotaSetBudget}',
             ),
@@ -1349,7 +1350,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  TextField(
+                  EditionTextField(
                     controller: limitCtrl,
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
@@ -1359,7 +1360,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
+                  EditionDropdownButtonFormField<String>(
                     initialValue: currency,
                     items: const [
                       DropdownMenuItem(value: 'USD', child: Text('USD')),
@@ -1370,7 +1371,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                     },
                   ),
                   const SizedBox(height: 10),
-                  TextField(
+                  EditionTextField(
                     controller: resetDayCtrl,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
@@ -1378,7 +1379,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(
+                  EditionTextField(
                     controller: alertCtrl,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(
@@ -1390,15 +1391,15 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
             ),
             actions: [
               if (existing != null)
-                TextButton(
+                EditionTextButton(
                   onPressed: () => Navigator.of(context).pop('delete'),
                   child: Text(l10n.settingsQuotaDialogClear),
                 ),
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(l10n.cancel),
               ),
-              FilledButton(
+              EditionFilledButton(
                 onPressed: () => Navigator.of(context).pop('save'),
                 child: Text(l10n.save),
               ),
@@ -1456,7 +1457,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
       final saved = await showDialog<bool>(
         context: context,
         builder: (context) => StatefulBuilder(
-          builder: (context, setDialogState) => AlertDialog(
+          builder: (context, setDialogState) => EditionAlertDialog(
             title: Text(
               '${snapshot.providerName} · ${l10n.settingsQuotaProtocolConfig}',
             ),
@@ -1464,7 +1465,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  DropdownButtonFormField<core.ProviderBalanceProtocol>(
+                  EditionDropdownButtonFormField<core.ProviderBalanceProtocol>(
                     initialValue: protocol,
                     isExpanded: true,
                     decoration: InputDecoration(
@@ -1480,7 +1481,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                   ),
                   if (peers.isNotEmpty) ...[
                     const SizedBox(height: 12),
-                    DropdownButtonFormField<String?>(
+                    EditionDropdownButtonFormField<String?>(
                       initialValue: preferredNodeId,
                       isExpanded: true,
                       decoration: InputDecoration(
@@ -1504,21 +1505,21 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
                   if (protocol ==
                       core.ProviderBalanceProtocol.customHttpJson) ...[
                     const SizedBox(height: 12),
-                    TextField(
+                    EditionTextField(
                       controller: pathCtrl,
                       decoration: InputDecoration(
                         labelText: l10n.settingsQuotaDialogCustomPath,
                       ),
                     ),
                     const SizedBox(height: 10),
-                    TextField(
+                    EditionTextField(
                       controller: amountPathCtrl,
                       decoration: InputDecoration(
                         labelText: l10n.settingsQuotaDialogAmountJsonPath,
                       ),
                     ),
                     const SizedBox(height: 10),
-                    TextField(
+                    EditionTextField(
                       controller: currencyPathCtrl,
                       decoration: InputDecoration(
                         labelText: l10n.settingsQuotaDialogCurrencyJsonPath,
@@ -1529,11 +1530,11 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
               ),
             ),
             actions: [
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.of(context).pop(false),
                 child: Text(l10n.cancel),
               ),
-              FilledButton(
+              EditionFilledButton(
                 onPressed: () => Navigator.of(context).pop(true),
                 child: Text(l10n.save),
               ),

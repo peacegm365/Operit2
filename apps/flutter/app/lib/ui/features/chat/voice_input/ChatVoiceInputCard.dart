@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -770,7 +772,12 @@ class _ChatVoiceInputCardState extends State<ChatVoiceInputCard>
       tooltip: phase == ChatVoiceInputPhase.listening
           ? context.l10n.chatVoiceStopListening
           : '',
-      child: switch (phase) {
+      child: usesMiuixControls ? switch (phase) {
+        ChatVoiceInputPhase.listening => MiuixIcon(vector: MiuixIcons.os4.close2, size: 18, tint: iconColor),
+        ChatVoiceInputPhase.thinking || ChatVoiceInputPhase.typing => MiuixInfiniteProgressIndicator(size: 18, color: iconColor),
+        ChatVoiceInputPhase.error => MiuixIcon(vector: MiuixIcons.os4.report, size: 18, tint: iconColor),
+        _ => MiuixIcon(vector: MiuixIcons.os4.mic, size: 18, tint: iconColor),
+      } : switch (phase) {
         ChatVoiceInputPhase.listening => Container(
           width: 13,
           height: 13,
@@ -814,7 +821,7 @@ class _ChatVoiceInputCardState extends State<ChatVoiceInputCard>
         ),
       );
     }
-    return Icon(Icons.mic, size: 18, color: scheme.onSurface);
+    return EditionIcon(Icons.mic, size: 18, color: scheme.onSurface);
   }
 
   Widget _buildThinkingDots(Color color) {
@@ -969,7 +976,7 @@ class _VoiceKeyState extends State<_VoiceKey> {
         child: Material(
           color: widget.background,
           shape: const CircleBorder(),
-          child: InkWell(
+          child: EditionInkWell(
             customBorder: const CircleBorder(),
             onTap: widget.onTap,
             child: SizedBox(
@@ -983,7 +990,7 @@ class _VoiceKeyState extends State<_VoiceKey> {
     );
     return widget.tooltip.isEmpty
         ? key
-        : Tooltip(message: widget.tooltip, child: key);
+        : EditionTooltip(message: widget.tooltip, child: key);
   }
 }
 

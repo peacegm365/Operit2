@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/backup/ChatBackupService.dart';
@@ -90,14 +91,14 @@ class _ChatBackupDirectoryPanelState extends State<ChatBackupDirectoryPanel> {
             spacing: 12,
             runSpacing: 8,
             children: [
-              FilledButton.icon(
+              EditionFilledButton.icon(
                 onPressed: _busy ? null : _select,
                 icon: _busy
                     ? const SizedBox.square(
                         dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: EditionCircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.folder_open),
+                    : const EditionIcon(Icons.folder_open),
                 label: Text(
                   selected == null
                       ? l10n.chatBackupChoose
@@ -105,7 +106,7 @@ class _ChatBackupDirectoryPanelState extends State<ChatBackupDirectoryPanel> {
                 ),
               ),
               if (widget.onDeferred != null)
-                TextButton(
+                EditionTextButton(
                   onPressed: _busy
                       ? null
                       : () {
@@ -196,7 +197,7 @@ class _ChatBackupHostState extends State<ChatBackupHost>
                   ).colorScheme.scrim.withValues(alpha: 0.38),
                 ),
                 SafeArea(
-                  child: Dialog(
+                  child: EditionDialog(
                     backgroundColor: Theme.of(
                       context,
                     ).colorScheme.surfaceContainerHigh,

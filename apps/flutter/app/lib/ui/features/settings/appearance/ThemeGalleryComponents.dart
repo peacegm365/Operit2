@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -36,7 +37,7 @@ Future<void> openWebThemeStudio(BuildContext context) async {
   }
   if (!context.mounted) return;
   ScaffoldMessenger.of(context).showSnackBar(
-    SnackBar(content: SelectableText(operitThemeStudioUri.toString())),
+    EditionSnackBar(content: SelectableText(operitThemeStudioUri.toString())),
   );
 }
 
@@ -253,7 +254,7 @@ class _HeroArtworkPane extends StatelessWidget {
                   side: BorderSide(color: pillBorder, width: 0.8),
                 ),
                 clipBehavior: Clip.antiAlias,
-                child: InkWell(
+                child: EditionInkWell(
                   key: ValueKey('theme-preview:$configId'),
                   onTap: busy ? null : onPreview,
                   child: Padding(
@@ -264,7 +265,7 @@ class _HeroArtworkPane extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(
+                        EditionIcon(
                           Icons.open_in_full_rounded,
                           size: 13,
                           color: scheme.onSurface,
@@ -505,7 +506,7 @@ class _HeroUnifiedActionBarState extends State<_HeroUnifiedActionBar>
                             ),
                           ),
                           clipBehavior: Clip.antiAlias,
-                          child: InkWell(
+                          child: EditionInkWell(
                             key: ValueKey('theme-edit:${widget.configId}'),
                             onTap: widget.busy ? null : widget.onEdit,
                             child: SizedBox(
@@ -517,7 +518,7 @@ class _HeroUnifiedActionBarState extends State<_HeroUnifiedActionBar>
                                 child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
-                                    Icon(
+                                    EditionIcon(
                                       Icons.tune_rounded,
                                       size: 15,
                                       color: scheme.primary,
@@ -604,7 +605,7 @@ class _HeroUnifiedActionBarState extends State<_HeroUnifiedActionBar>
                           ),
                         ),
                       const SizedBox(width: 4),
-                      Tooltip(
+                      EditionTooltip(
                         message: _expanded
                             ? l10n.close
                             : l10n.settingsAppearanceThemeMore,
@@ -620,7 +621,7 @@ class _HeroUnifiedActionBarState extends State<_HeroUnifiedActionBar>
                             ),
                           ),
                           clipBehavior: Clip.antiAlias,
-                          child: InkWell(
+                          child: EditionInkWell(
                             key: ValueKey('theme-menu:${widget.configId}'),
                             onTap: widget.busy ? null : _toggle,
                             child: SizedBox(
@@ -629,7 +630,7 @@ class _HeroUnifiedActionBarState extends State<_HeroUnifiedActionBar>
                               child: Center(
                                 child: Transform.rotate(
                                   angle: t * math.pi * 0.5,
-                                  child: Icon(
+                                  child: EditionIcon(
                                     t > 0.5
                                         ? Icons.close_rounded
                                         : Icons.more_horiz_rounded,
@@ -688,7 +689,7 @@ class _UnifiedSecondaryAction extends StatelessWidget {
     final scheme = theme.colorScheme;
     final enabled = onTap != null;
 
-    return Tooltip(
+    return EditionTooltip(
       message: tooltip,
       child: Opacity(
         opacity: enabled ? 1.0 : 0.55,
@@ -699,7 +700,7 @@ class _UnifiedSecondaryAction extends StatelessWidget {
             side: BorderSide(color: borderColor, width: 0.8),
           ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: EditionInkWell(
             onTap: onTap,
             child: SizedBox(
               height: height,
@@ -710,7 +711,7 @@ class _UnifiedSecondaryAction extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    EditionIcon(
                       icon,
                       size: 14.5,
                       color: iconColor ?? scheme.onSurfaceVariant,
@@ -822,7 +823,7 @@ class _ModeVisualChip extends StatelessWidget {
           side: BorderSide(color: border, width: selected ? 1.4 : 0.8),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(6, 6, 6, 7),
@@ -958,7 +959,7 @@ class ThemeGalleryPosterCard extends StatelessWidget {
           side: BorderSide(color: borderColor, width: 1),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           key: ValueKey('theme-apply:${config.id}'),
           onTap: busy ? null : onApply,
           child: Column(
@@ -983,7 +984,7 @@ class ThemeGalleryPosterCard extends StatelessWidget {
                       Positioned(
                         top: 8,
                         right: 8,
-                        child: Tooltip(
+                        child: EditionTooltip(
                           message: l10n.settingsAppearanceLivePreviewTitle,
                           child: Material(
                             color:
@@ -996,12 +997,12 @@ class ThemeGalleryPosterCard extends StatelessWidget {
                               side: BorderSide(color: borderColor, width: 0.7),
                             ),
                             clipBehavior: Clip.antiAlias,
-                            child: InkWell(
+                            child: EditionInkWell(
                               key: ValueKey('theme-preview:${config.id}'),
                               onTap: busy ? null : onPreview,
                               child: Padding(
                                 padding: const EdgeInsets.all(6),
-                                child: Icon(
+                                child: EditionIcon(
                                   Icons.open_in_full_rounded,
                                   size: 14,
                                   color: scheme.onSurface,
@@ -1043,22 +1044,22 @@ class ThemeGalleryPosterCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    IconButton(
+                    EditionIconButton(
                       key: ValueKey('theme-edit:${config.id}'),
                       tooltip: l10n.edit,
                       visualDensity: VisualDensity.compact,
                       onPressed: busy ? null : onEdit,
-                      icon: Icon(
+                      icon: EditionIcon(
                         Icons.edit_outlined,
                         size: 18,
                         color: scheme.onSurfaceVariant,
                       ),
                     ),
-                    PopupMenuButton<String>(
+                    EditionPopupMenuButton<String>(
                       key: ValueKey('theme-menu:${config.id}'),
                       enabled: !busy,
                       tooltip: l10n.settingsAppearanceThemeMore,
-                      icon: Icon(
+                      icon: EditionIcon(
                         Icons.more_vert,
                         size: 18,
                         color: scheme.onSurfaceVariant,
@@ -1150,7 +1151,7 @@ class ThemeCreateCanvasCard extends StatelessWidget {
         color: fillColor,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: busy ? null : onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
@@ -1166,7 +1167,7 @@ class ThemeCreateCanvasCard extends StatelessWidget {
                     ),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(
+                  child: EditionIcon(
                     Icons.add_rounded,
                     size: 22,
                     color: scheme.primary,
@@ -1364,7 +1365,7 @@ class ThemePluginShelfSection extends StatelessWidget {
                       ),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(
+                    child: EditionIcon(
                       Icons.extension_outlined,
                       size: 19,
                       color: scheme.primary,
@@ -1497,7 +1498,7 @@ class _PluginTemplateCard extends StatelessWidget {
                       : previewSnapshot != null
                       ? ThemeAppearancePreview(snapshot: previewSnapshot)
                       : Center(
-                          child: Icon(
+                          child: EditionIcon(
                             Icons.extension_outlined,
                             size: 22,
                             color: scheme.primary,

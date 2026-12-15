@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:operit2/core/application/OperitBuildIdentity.dart';
@@ -50,7 +51,7 @@ class OperitDialogScaffold extends StatelessWidget {
         ? const MiuixGlassShape(cornerRadius: 30)
         : dialogTheme.shape ??
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(20));
-    return Dialog(
+    return EditionDialog(
       shape: shape,
       backgroundColor: operitMiuix ? MiuixTheme.of(context).colors.surface : null,
       constraints: BoxConstraints(maxWidth: maxWidth),
@@ -103,14 +104,14 @@ class OperitDialogScaffold extends StatelessWidget {
                         child: MiuixIcon(vector: MiuixIcons.os4.close),
                       )
                     else if (showCloseButton)
-                      IconButton(
+                      EditionIconButton(
                         tooltip: MaterialLocalizations.of(
                           context,
                         ).closeButtonTooltip,
                         onPressed: closeButtonEnabled
                             ? onClose ?? () => Navigator.of(context).maybePop()
                             : null,
-                        icon: const Icon(Icons.close),
+                        icon: const EditionIcon(Icons.close),
                       ),
                   ],
                 ),

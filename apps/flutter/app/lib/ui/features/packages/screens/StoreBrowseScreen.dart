@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -226,7 +227,7 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
       debugPrint('Failed to load more market entries: $error\n$stackTrace');
       if (!mounted || generation != _generation) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+        EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
       );
     } finally {
       if (mounted && generation == _generation) {
@@ -320,7 +321,7 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
                       tone: StoreNoticeTone.error,
                       title: context.l10n.uiMarketPaneTitle2,
                       message: _error,
-                      action: TextButton(
+                      action: EditionTextButton(
                         onPressed: _reload,
                         child: Text(context.l10n.retry),
                       ),
@@ -343,7 +344,7 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
                 const SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.only(bottom: 32),
-                    child: Center(child: CircularProgressIndicator()),
+                    child: Center(child: EditionCircularProgressIndicator()),
                   ),
                 ),
             ],

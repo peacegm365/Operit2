@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -138,7 +139,7 @@ class _WorkspaceFileBrowserContentState
                     future: _entriesFuture,
                     builder: (context, snapshot) {
                       if (snapshot.connectionState != ConnectionState.done) {
-                        return const Center(child: CircularProgressIndicator());
+                        return const Center(child: EditionCircularProgressIndicator());
                       }
                       if (snapshot.hasError) {
                         return _WorkspaceFileMessage(
@@ -163,7 +164,7 @@ class _WorkspaceFileBrowserContentState
                             PointerDeviceKind.stylus,
                           },
                         ),
-                        child: Scrollbar(
+                        child: EditionScrollbar(
                           controller: _scrollController,
                           thumbVisibility: true,
                           child: ListView.builder(
@@ -174,7 +175,7 @@ class _WorkspaceFileBrowserContentState
                             itemCount: entries.length,
                             itemBuilder: (context, index) {
                               final entry = entries[index];
-                              return ListTile(
+                              return EditionListTile(
                                 dense: true,
                                 visualDensity: VisualDensity.compact,
                                 minTileHeight: 36,
@@ -184,7 +185,7 @@ class _WorkspaceFileBrowserContentState
                                   horizontal: 14,
                                 ),
                                 leading: entry.isDirectory
-                                    ? const Icon(
+                                    ? const EditionIcon(
                                         Icons.folder,
                                         size: 17,
                                         color: Color(0xFFD4AD6A),
@@ -202,7 +203,7 @@ class _WorkspaceFileBrowserContentState
                                   ),
                                 ),
                                 trailing: entry.isDirectory
-                                    ? Icon(
+                                    ? EditionIcon(
                                         Icons.chevron_right,
                                         size: 16,
                                         color:
@@ -409,7 +410,7 @@ class _WorkspaceFileBrowserContentState
               ),
             ),
             const SizedBox(height: 8),
-            FilledButton.icon(
+            EditionFilledButton.icon(
               onPressed: _selectingCurrentDirectory
                   ? null
                   : _selectCurrentDirectory,
@@ -417,9 +418,9 @@ class _WorkspaceFileBrowserContentState
                   ? const SizedBox(
                       width: 16,
                       height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: EditionCircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.check),
+                  : const EditionIcon(Icons.check),
               label: Text(l10n.workspaceMountFolder),
             ),
             if (_selectionError != null) ...<Widget>[
@@ -485,7 +486,7 @@ class _WorkspaceFileMessage extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(icon, size: 36, color: theme.colorScheme.onSurfaceVariant),
+            EditionIcon(icon, size: 36, color: theme.colorScheme.onSurfaceVariant),
             const SizedBox(height: 10),
             Text(
               message,

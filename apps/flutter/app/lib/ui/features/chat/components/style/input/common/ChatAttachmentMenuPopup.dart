@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -373,7 +375,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
     } catch (error) {
       if (messenger.mounted) {
         messenger.showSnackBar(
-          SnackBar(
+          EditionSnackBar(
             content: Text(
               context.l10n.uiChatAttachmentMenuPopupContent((error).toString()),
             ),
@@ -539,7 +541,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
                           (snapshot.error).toString(),
                         ),
                       ),
-                      TextButton(
+                      EditionTextButton(
                         onPressed: _reloadEntries,
                         child: Text(context.l10n.retry),
                       ),
@@ -564,7 +566,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
                       horizontal: 4,
                       vertical: 5,
                     ),
-                    child: Divider(
+                    child: EditionDivider(
                       height: 1,
                       color: Theme.of(
                         context,
@@ -810,7 +812,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
       child: ThemeComposerTactilePress(
         pressScale: 0.968,
         enabled: enabled,
-        child: InkWell(
+        child: EditionInkWell(
           key: key,
           borderRadius: BorderRadius.circular(9),
           hoverColor: colorScheme.onSurface.withValues(alpha: 0.05),
@@ -833,7 +835,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
                   ),
                   child: icon == null
                       ? null
-                      : Center(child: Icon(icon, size: 15, color: iconColor)),
+                      : Center(child: EditionIcon(icon, size: 15, color: iconColor)),
                 ),
                 const SizedBox(width: 9),
                 Expanded(
@@ -889,7 +891,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
                 ],
                 if (trailingChevron) ...<Widget>[
                   const SizedBox(width: 4),
-                  Icon(
+                  EditionIcon(
                     Icons.chevron_right_rounded,
                     size: 16,
                     color: colorScheme.onSurfaceVariant.withValues(alpha: 0.65),
@@ -1056,7 +1058,7 @@ class _QuickInputTileCardState extends State<_QuickInputTileCard>
                     width: 0.95,
                   ),
                 ),
-                child: InkWell(
+                child: EditionInkWell(
                   borderRadius: BorderRadius.circular(11),
                   hoverColor: Colors.transparent,
                   splashColor: colorScheme.primary.withValues(alpha: 0.10),
@@ -1076,7 +1078,16 @@ class _QuickInputTileCardState extends State<_QuickInputTileCard>
                         SizedBox(
                           width: 26,
                           height: 26,
-                          child: CustomPaint(
+                          child: usesMiuixControls
+                              ? MiuixIcon(
+                                  vector: switch (widget.option.kind) {
+                                    _QuickInputKind.file => MiuixIcons.os4.file,
+                                    _QuickInputKind.photo => MiuixIcons.os4.image,
+                                    _QuickInputKind.camera => MiuixIcons.os4.photos,
+                                  },
+                                  size: 24, tint: colorScheme.primary,
+                                )
+                              : CustomPaint(
                             painter: _KineticInputIconPainter(
                               kind: widget.option.kind,
                               progress: raw,
@@ -1416,7 +1427,7 @@ class _SubpageHeader extends StatelessWidget {
       children: <Widget>[
         ThemeComposerTactilePress(
           pressScale: 0.92,
-          child: InkWell(
+          child: EditionInkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: onBack,
             child: Padding(
@@ -1424,7 +1435,7 @@ class _SubpageHeader extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Icon(
+                  EditionIcon(
                     Icons.arrow_back_ios_new_rounded,
                     size: 13,
                     color: colorScheme.primary,
@@ -1493,7 +1504,7 @@ class _InlineSearchField extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     return SizedBox(
       height: 34,
-      child: TextField(
+      child: EditionTextField(
         controller: controller,
         maxLines: 1,
         style: theme.textTheme.bodySmall?.copyWith(
@@ -1515,7 +1526,7 @@ class _InlineSearchField extends StatelessWidget {
             horizontal: 8,
             vertical: 7,
           ),
-          prefixIcon: Icon(
+          prefixIcon: EditionIcon(
             Icons.search_rounded,
             size: 16,
             color: colorScheme.onSurfaceVariant,
@@ -1526,13 +1537,13 @@ class _InlineSearchField extends StatelessWidget {
           ),
           suffixIcon: controller.text.isEmpty
               ? null
-              : IconButton(
+              : EditionIconButton(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(
                     minWidth: 28,
                     minHeight: 28,
                   ),
-                  icon: Icon(
+                  icon: EditionIcon(
                     Icons.close_rounded,
                     size: 14,
                     color: colorScheme.onSurfaceVariant,
@@ -1580,7 +1591,7 @@ class _PackageOptionRow extends StatelessWidget {
     };
     return ThemeComposerTactilePress(
       pressScale: 0.97,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(9),
         hoverColor: colorScheme.onSurface.withValues(alpha: 0.05),
         onTap: onTap,
@@ -1595,7 +1606,7 @@ class _PackageOptionRow extends StatelessWidget {
                   color: accentColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(7),
                 ),
-                child: Icon(
+                child: EditionIcon(
                   Icons.auto_awesome_outlined,
                   size: 13.5,
                   color: accentColor,
@@ -1676,7 +1687,7 @@ class _WorkspaceFileRow extends StatelessWidget {
         : colorScheme.primary;
     return ThemeComposerTactilePress(
       pressScale: 0.97,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(9),
         hoverColor: colorScheme.onSurface.withValues(alpha: 0.05),
         onTap: onTap,
@@ -1691,7 +1702,7 @@ class _WorkspaceFileRow extends StatelessWidget {
                   color: iconColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(7),
                 ),
-                child: Icon(
+                child: EditionIcon(
                   entry.isDirectory
                       ? Icons.folder_outlined
                       : Icons.description_outlined,
@@ -1914,7 +1925,7 @@ class _DelayedAttachmentLoadingIndicatorState
         child: SizedBox(
           width: 16,
           height: 16,
-          child: CircularProgressIndicator(strokeWidth: 2),
+          child: EditionCircularProgressIndicator(strokeWidth: 2),
         ),
       ),
     );

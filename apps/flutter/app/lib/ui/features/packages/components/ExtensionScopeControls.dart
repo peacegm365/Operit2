@@ -1,4 +1,5 @@
 // ignore_for_file: file_names
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -7,21 +8,21 @@ import 'package:operit2/l10n/AppLocalization.dart';
 Future<String?> chooseExtensionScope(BuildContext context) =>
     showDialog<String>(
       context: context,
-      builder: (context) => SimpleDialog(
+      builder: (context) => EditionSimpleDialog(
         title: Text(context.l10n.extensionScopeChoose),
         children: [
-          SimpleDialogOption(
+          EditionSimpleDialogOption(
             onPressed: () => Navigator.pop(context, 'device'),
-            child: ListTile(
-              leading: const Icon(Icons.devices),
+            child: EditionListTile(
+              leading: const EditionIcon(Icons.devices),
               title: Text(context.l10n.extensionScopeDevice),
               subtitle: Text(context.l10n.extensionScopeDeviceDescription),
             ),
           ),
-          SimpleDialogOption(
+          EditionSimpleDialogOption(
             onPressed: () => Navigator.pop(context, 'space'),
-            child: ListTile(
-              leading: const Icon(Icons.cloud_outlined),
+            child: EditionListTile(
+              leading: const EditionIcon(Icons.cloud_outlined),
               title: Text(context.l10n.extensionScopeSpace),
               subtitle: Text(context.l10n.extensionScopeSpaceDescription),
             ),

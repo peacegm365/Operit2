@@ -1,4 +1,5 @@
 // ignore_for_file: file_names
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -212,7 +213,7 @@ class _ParticipantTileState extends State<_ParticipantTile> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         if (widget.active)
-                          Icon(
+                          EditionIcon(
                             Icons.graphic_eq,
                             size: 12,
                             color: colors.primary,

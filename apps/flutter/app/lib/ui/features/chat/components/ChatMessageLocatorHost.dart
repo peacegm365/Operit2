@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -123,7 +124,7 @@ class _ChatMessageLocatorHostState extends State<ChatMessageLocatorHost> {
     try {
       final int? timestamp;
       if (MediaQuery.sizeOf(context).width < 600) {
-        timestamp = await showModalBottomSheet<int>(
+        timestamp = await showEditionModalBottomSheet<int>(
           context: context,
           useRootNavigator: true,
           isScrollControlled: true,
@@ -151,7 +152,7 @@ class _ChatMessageLocatorHostState extends State<ChatMessageLocatorHost> {
       } else {
         final route = DialogRoute<int>(
           context: context,
-          builder: (context) => Dialog(
+          builder: (context) => EditionDialog(
             key: const ValueKey('message-locator-dialog'),
             insetPadding: const EdgeInsets.all(24),
             clipBehavior: Clip.antiAlias,

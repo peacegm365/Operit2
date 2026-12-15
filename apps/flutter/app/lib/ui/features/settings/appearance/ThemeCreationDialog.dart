@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -158,11 +159,11 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
       contentPadding: const EdgeInsets.fromLTRB(24, 10, 24, 16),
       actionsPadding: const EdgeInsets.fromLTRB(24, 4, 24, 18),
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _loading || _error != null
               ? null
               : () {
@@ -188,12 +189,12 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
               const SizedBox(height: 10),
               Form(
                 key: _form,
-                child: TextFormField(
+                child: EditionTextFormField(
                   autofocus: false,
                   onChanged: (value) => _draftName.value = value.trim(),
                   decoration: InputDecoration(
                     hintText: context.l10n.uiThemeCreationDialogHintText,
-                    prefixIcon: const Icon(Icons.palette_outlined, size: 18),
+                    prefixIcon: const EditionIcon(Icons.palette_outlined, size: 18),
                     filled: true,
                     fillColor: scheme.surfaceContainerLow,
                     isDense: true,
@@ -254,7 +255,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(modeIcon, size: 13, color: scheme.onSurfaceVariant),
+                    EditionIcon(modeIcon, size: 13, color: scheme.onSurfaceVariant),
                     const SizedBox(width: 5),
                     Text(
                       modeText,
@@ -354,7 +355,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
     required Key key,
     required ScrollController controller,
     required Widget child,
-  }) => Scrollbar(
+  }) => EditionScrollbar(
     controller: controller,
     thumbVisibility: true,
     child: SingleChildScrollView(
@@ -408,7 +409,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
               ),
             ),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
+            child: EditionInkWell(
               key: ValueKey('theme-source-$source'),
               onTap: () => _select(source),
               child: Padding(
@@ -437,7 +438,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
                                 ),
                               ),
                               child: Center(
-                                child: Icon(
+                                child: EditionIcon(
                                   Icons.extension_outlined,
                                   size: 20,
                                   color: scheme.primary,
@@ -476,7 +477,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
                         ],
                       ],
                     );
-                    final selectedIcon = Icon(
+                    final selectedIcon = EditionIcon(
                       selected
                           ? Icons.check_circle
                           : Icons.radio_button_unchecked,
@@ -616,7 +617,7 @@ class _CreationPreviewStage extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: frameBorder),
         ),
-        child: const Center(child: CircularProgressIndicator()),
+        child: const Center(child: EditionCircularProgressIndicator()),
       );
     }
 

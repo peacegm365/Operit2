@@ -1,4 +1,5 @@
 // ignore_for_file: file_names
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
@@ -288,7 +289,7 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 36, color: colors.onSurfaceVariant),
+          EditionIcon(icon, size: 36, color: colors.onSurfaceVariant),
           const SizedBox(height: 12),
           Text(text, textAlign: TextAlign.center),
         ],
@@ -314,7 +315,7 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
         if (_busy)
           const SizedBox(
             height: 240,
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: EditionCircularProgressIndicator()),
           )
         else if (code != null)
           LayoutBuilder(
@@ -367,37 +368,37 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
           spacing: 8,
           runSpacing: 8,
           children: [
-            TextButton.icon(
+            EditionTextButton.icon(
               onPressed: code == null
                   ? null
                   : () async {
                       await Clipboard.setData(ClipboardData(text: code));
                       if (mounted) setState(() => _copied = true);
                     },
-              icon: Icon(
+              icon: EditionIcon(
                 _copied ? Icons.check_rounded : Icons.copy_rounded,
                 size: 18,
               ),
               label: Text(_copied ? l10n.peerQrCopied : l10n.peerQrCopy),
             ),
             if (!_answering)
-              TextButton.icon(
+              EditionTextButton.icon(
                 onPressed: _busy
                     ? null
                     : _iceCode == null
                     ? _loadCode
                     : () => _prepareIce(),
-                icon: const Icon(Icons.refresh_rounded, size: 18),
+                icon: const EditionIcon(Icons.refresh_rounded, size: 18),
                 label: Text(l10n.refresh),
               ),
             if (!_answering)
-              TextButton.icon(
+              EditionTextButton.icon(
                 onPressed: _busy
                     ? null
                     : _iceCode == null
                     ? () => _prepareIce()
                     : () => _switch(PeerQrMode.scan),
-                icon: Icon(
+                icon: EditionIcon(
                   _iceCode == null
                       ? Icons.language_rounded
                       : Icons.qr_code_scanner_rounded,
@@ -427,7 +428,7 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
               color: Theme.of(context).colorScheme.primaryContainer,
               shape: BoxShape.circle,
             ),
-            child: Icon(
+            child: EditionIcon(
               Icons.devices_rounded,
               size: 36,
               color: Theme.of(context).colorScheme.onPrimaryContainer,
@@ -467,7 +468,7 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
                 : l10n.peerQrConfirmJoinHint,
             textAlign: TextAlign.center,
           ),
-          TextButton(
+          EditionTextButton(
             onPressed: () => setState(() {
               _candidate = null;
               _candidateCode = null;
@@ -500,13 +501,13 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
                 ),
         ),
         const SizedBox(height: 12),
-        OutlinedButton.icon(
+        EditionOutlinedButton.icon(
           onPressed: _busy ? null : _importImage,
-          icon: const Icon(Icons.image_outlined, size: 18),
+          icon: const EditionIcon(Icons.image_outlined, size: 18),
           label: Text(l10n.peerQrImport),
         ),
         const SizedBox(height: 12),
-        TextField(
+        EditionTextField(
           controller: _paste,
           minLines: 1,
           maxLines: 3,
@@ -516,7 +517,7 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
             labelText: l10n.peerQrPaste,
             counterText: '',
             border: const OutlineInputBorder(),
-            suffixIcon: IconButton(
+            suffixIcon: EditionIconButton(
               tooltip: l10n.peerQrRead,
               onPressed: _busy
                   ? null
@@ -524,7 +525,7 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
                       _lastScan = null;
                       unawaited(_inspect(_paste.text));
                     },
-              icon: const Icon(Icons.arrow_forward_rounded),
+              icon: const EditionIcon(Icons.arrow_forward_rounded),
             ),
           ),
           onSubmitted: _busy
@@ -537,7 +538,7 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
         if (_busy)
           const Padding(
             padding: EdgeInsets.only(top: 12),
-            child: LinearProgressIndicator(),
+            child: EditionLinearProgressIndicator(),
           ),
       ],
     );
@@ -553,14 +554,14 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
       maxHeight: MediaQuery.sizeOf(context).height * .85,
       expandContent: false,
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.cancel),
         ),
         if (_mode == PeerQrMode.scan && _candidate != null)
-          FilledButton.icon(
+          EditionFilledButton.icon(
             onPressed: _busy ? null : () => _confirmCode(_candidateCode!),
-            icon: const Icon(Icons.link_rounded, size: 18),
+            icon: const EditionIcon(Icons.link_rounded, size: 18),
             label: Text(
               _isOffer(_candidateCode!)
                   ? l10n.peerIceShowAnswer
@@ -581,18 +582,18 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
                     runSpacing: 8,
                     alignment: WrapAlignment.center,
                     children: [
-                      ChoiceChip(
+                      EditionChoiceChip(
                         label: Text(l10n.peerQrScan),
-                        avatar: const Icon(
+                        avatar: const EditionIcon(
                           Icons.qr_code_scanner_rounded,
                           size: 18,
                         ),
                         selected: _mode == PeerQrMode.scan,
                         onSelected: (_) => _switch(PeerQrMode.scan),
                       ),
-                      ChoiceChip(
+                      EditionChoiceChip(
                         label: Text(l10n.peerQrShow),
-                        avatar: const Icon(Icons.qr_code_rounded, size: 18),
+                        avatar: const EditionIcon(Icons.qr_code_rounded, size: 18),
                         selected: _mode == PeerQrMode.show,
                         onSelected: (_) => _switch(PeerQrMode.show),
                       ),
@@ -601,16 +602,16 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
                 }
                 return SizedBox(
                   width: double.infinity,
-                  child: SegmentedButton<PeerQrMode>(
+                  child: EditionSegmentedButton<PeerQrMode>(
                     segments: [
                       ButtonSegment(
                         value: PeerQrMode.scan,
-                        icon: const Icon(Icons.qr_code_scanner_rounded),
+                        icon: const EditionIcon(Icons.qr_code_scanner_rounded),
                         label: Text(l10n.peerQrScan),
                       ),
                       ButtonSegment(
                         value: PeerQrMode.show,
-                        icon: const Icon(Icons.qr_code_rounded),
+                        icon: const EditionIcon(Icons.qr_code_rounded),
                         label: Text(l10n.peerQrShow),
                       ),
                     ],
@@ -718,7 +719,7 @@ class _PeerCameraState extends State<_PeerCamera> with WidgetsBindingObserver {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.no_photography_outlined, size: 32),
+                const EditionIcon(Icons.no_photography_outlined, size: 32),
                 const SizedBox(height: 12),
                 Text(
                   error.errorCode.name == 'permissionDenied'
@@ -726,7 +727,7 @@ class _PeerCameraState extends State<_PeerCamera> with WidgetsBindingObserver {
                       : l10n.peerQrCameraUnavailable,
                   textAlign: TextAlign.center,
                 ),
-                TextButton(
+                EditionTextButton(
                   onPressed: () => _scheduleCamera(true),
                   child: Text(l10n.retry),
                 ),

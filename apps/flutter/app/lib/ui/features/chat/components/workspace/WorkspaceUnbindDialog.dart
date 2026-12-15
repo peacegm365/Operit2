@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -56,7 +57,7 @@ class _WorkspaceUnbindDialogState extends State<WorkspaceUnbindDialog> {
         : l10n.workspaceUnmountFolder;
     return PopScope(
       canPop: !_unbinding,
-      child: AlertDialog(
+      child: EditionAlertDialog(
         title: Text(title),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -79,16 +80,16 @@ class _WorkspaceUnbindDialogState extends State<WorkspaceUnbindDialog> {
           ],
         ),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: _unbinding ? null : () => Navigator.of(context).pop(),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: _unbinding ? null : _unbind,
             child: _unbinding
                 ? const SizedBox.square(
                     dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: EditionCircularProgressIndicator(strokeWidth: 2),
                   )
                 : Text(title),
           ),

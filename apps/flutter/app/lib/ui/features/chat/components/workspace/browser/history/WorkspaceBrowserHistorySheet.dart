@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -37,7 +38,7 @@ class _WorkspaceBrowserHistorySheetState
       children: <Widget>[
         WorkspaceBrowserPopupHeader(
           title: l10n.history,
-          trailing: IconButton(
+          trailing: EditionIconButton(
             tooltip: l10n.clear,
             onPressed: items.isEmpty
                 ? null
@@ -46,7 +47,7 @@ class _WorkspaceBrowserHistorySheetState
                     widget.onChanged();
                     setState(() {});
                   },
-            icon: const Icon(Icons.delete_sweep_outlined, size: 18),
+            icon: const EditionIcon(Icons.delete_sweep_outlined, size: 18),
             visualDensity: VisualDensity.compact,
             constraints: const BoxConstraints.tightFor(width: 32, height: 32),
             padding: EdgeInsets.zero,
@@ -56,12 +57,12 @@ class _WorkspaceBrowserHistorySheetState
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
           child: SizedBox(
             height: 34,
-            child: TextField(
+            child: EditionTextField(
               onChanged: (value) => setState(() => _query = value),
               style: theme.textTheme.bodySmall,
               textAlignVertical: TextAlignVertical.center,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search, size: 17),
+                prefixIcon: const EditionIcon(Icons.search, size: 17),
                 prefixIconConstraints: const BoxConstraints(
                   minWidth: 32,
                   minHeight: 32,

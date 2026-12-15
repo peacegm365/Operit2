@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/logging/ClientLogger.dart';
@@ -62,7 +63,7 @@ class _ThemeAppearanceErrorScreenState
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final errorStyle = TextStyle(color: colorScheme.error);
-    return Scaffold(
+    return EditionScaffold(
       backgroundColor: colorScheme.surface,
       body: Center(
         child: SingleChildScrollView(
@@ -95,14 +96,14 @@ class _ThemeAppearanceErrorScreenState
                   spacing: 12,
                   runSpacing: 8,
                   children: <Widget>[
-                    OutlinedButton(
+                    EditionOutlinedButton(
                       key: const ValueKey('appearance-retry'),
                       onPressed: _busy
                           ? null
                           : () => _run('retry', widget.onRetry),
                       child: Text(l10n.settingsAppearanceRetry),
                     ),
-                    FilledButton(
+                    EditionFilledButton(
                       key: const ValueKey('appearance-reset'),
                       onPressed: _busy
                           ? null
@@ -113,7 +114,7 @@ class _ThemeAppearanceErrorScreenState
                 ),
                 if (_busy) ...<Widget>[
                   const SizedBox(height: 16),
-                  const LinearProgressIndicator(),
+                  const EditionLinearProgressIndicator(),
                 ],
               ],
             ),

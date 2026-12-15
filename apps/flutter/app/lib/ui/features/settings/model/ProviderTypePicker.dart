@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -162,7 +163,7 @@ class _ProviderPickerState extends State<ProviderPicker> {
               48.0,
               double.infinity,
             );
-        return Scrollbar(
+        return EditionScrollbar(
           controller: _scrollController,
           child: CustomScrollView(
             controller: _scrollController,
@@ -170,20 +171,20 @@ class _ProviderPickerState extends State<ProviderPicker> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 16),
-                  child: TextField(
+                  child: EditionTextField(
                     controller: _searchController,
                     decoration: InputDecoration(
                       hintText: l10n.settingsModelProviderSearch,
-                      prefixIcon: const Icon(Icons.search_rounded),
+                      prefixIcon: const EditionIcon(Icons.search_rounded),
                       suffixIcon: _query.isEmpty
                           ? null
-                          : IconButton(
+                          : EditionIconButton(
                               tooltip: l10n.clearSearch,
                               onPressed: () {
                                 _searchController.clear();
                                 setState(() => _query = '');
                               },
-                              icon: const Icon(Icons.close_rounded),
+                              icon: const EditionIcon(Icons.close_rounded),
                             ),
                     ),
                     onChanged: (value) => setState(() => _query = value),
@@ -311,7 +312,7 @@ class _ProviderTile extends StatelessWidget {
             size: 22,
           );
     final radius = BorderRadius.circular(10);
-    return Tooltip(
+    return EditionTooltip(
       message: configured
           ? '$name · ${l10n.settingsModelProviderAlreadyAdded}'
           : name,
@@ -322,7 +323,7 @@ class _ProviderTile extends StatelessWidget {
               ? colorScheme.surfaceContainerHighest
               : Colors.transparent,
           borderRadius: radius,
-          child: InkWell(
+          child: EditionInkWell(
             borderRadius: radius,
             onTap: entry.onTap,
             child: Padding(
@@ -341,9 +342,9 @@ class _ProviderTile extends StatelessWidget {
                   ),
                   if (packageName != null) ...<Widget>[
                     const SizedBox(width: 8),
-                    Tooltip(
+                    EditionTooltip(
                       message: packageName,
-                      child: Icon(
+                      child: EditionIcon(
                         Icons.extension_outlined,
                         size: 16,
                         color: colorScheme.onSurfaceVariant,

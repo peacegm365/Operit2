@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -237,7 +239,24 @@ Widget buildWorkspaceFileIcon(String name, {double size = 14}) {
     };
   }
   if (assetIcon != null) {
-    return Icon(assetIcon.$1, color: assetIcon.$2, size: size);
+    return EditionIcon(assetIcon.$1, color: assetIcon.$2, size: size);
+  }
+
+  if (usesMiuixControls) {
+    final vector = switch (ext) {
+      'lock' => MiuixIcons.os4.lock,
+      'md' || 'markdown' => MiuixIcons.os4.notes,
+      'yaml' || 'yml' || 'toml' => MiuixIcons.os4.tune,
+      'sql' => MiuixIcons.os4.layers,
+      _ when lowerName.startsWith('.git') => MiuixIcons.os4.merge,
+      _ when lowerName.startsWith('dockerfile') => MiuixIcons.os4.gridView,
+      _ when const {'c', 'h', 'cpp', 'cc', 'cxx', 'hpp', 'hxx', 'py', 'pyw', 'ipynb',
+        'rs', 'dart', 'ts', 'tsx', 'mts', 'cts', 'js', 'jsx', 'mjs', 'cjs', 'go',
+        'java', 'class', 'jar', 'kt', 'kts', 'swift', 'html', 'htm', 'css', 'scss',
+        'less', 'json', 'jsonc', 'sh', 'bash', 'zsh', 'ps1', 'bat', 'cmd'}.contains(ext) => MiuixIcons.os4.convertFile,
+      _ => MiuixIcons.os4.file,
+    };
+    return MiuixIcon(vector: vector, size: size);
   }
 
   if (lowerName == 'dockerfile' || lowerName.startsWith('dockerfile.')) {

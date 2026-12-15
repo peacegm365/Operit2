@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 
@@ -43,7 +44,7 @@ class _MarkdownImagePreviewState extends State<MarkdownImagePreview> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return Dialog.fullscreen(
+    return EditionDialog.fullscreen(
       backgroundColor: Colors.black,
       child: Stack(
         fit: StackFit.expand,
@@ -78,13 +79,13 @@ class _MarkdownImagePreviewState extends State<MarkdownImagePreview> {
                         ),
                       ),
                     ),
-                    IconButton(
+                    EditionIconButton(
                       color: Colors.white,
                       tooltip: MaterialLocalizations.of(
                         context,
                       ).closeButtonTooltip,
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close),
+                      icon: const EditionIcon(Icons.close),
                     ),
                   ],
                 ),
@@ -103,24 +104,24 @@ class _MarkdownImagePreviewState extends State<MarkdownImagePreview> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      IconButton(
+                      EditionIconButton(
                         color: Colors.white,
                         tooltip: l10n.zoomOut,
                         onPressed: () => _zoom(1 / 1.5),
-                        icon: const Icon(Icons.zoom_out),
+                        icon: const EditionIcon(Icons.zoom_out),
                       ),
-                      IconButton(
+                      EditionIconButton(
                         color: Colors.white,
                         tooltip: '1×',
                         onPressed: () =>
                             _transformation.value = Matrix4.identity(),
-                        icon: const Icon(Icons.fit_screen),
+                        icon: const EditionIcon(Icons.fit_screen),
                       ),
-                      IconButton(
+                      EditionIconButton(
                         color: Colors.white,
                         tooltip: l10n.zoomIn,
                         onPressed: () => _zoom(1.5),
-                        icon: const Icon(Icons.zoom_in),
+                        icon: const EditionIcon(Icons.zoom_in),
                       ),
                     ],
                   ),

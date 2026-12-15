@@ -1,3 +1,5 @@
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import '../fonts/operit_font_weight.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
@@ -114,7 +116,7 @@ class ThemeClassicComposerTextEditor extends StatelessWidget {
     );
     return Stack(
       children: <Widget>[
-        TextField(
+        EditionTextField(
           key: const ValueKey<String>('chat.input'),
           controller: controller,
           focusNode: focusNode,
@@ -371,7 +373,7 @@ class ThemeComposerModelIdentity extends StatelessWidget {
                 turns: expanded ? 0.5 : 0,
                 duration: const Duration(milliseconds: 280),
                 curve: Curves.easeOutBack,
-                child: Icon(
+                child: EditionIcon(
                   Icons.keyboard_arrow_down,
                   size: markSize,
                   color: chevronColor,
@@ -538,7 +540,7 @@ class _ThemeComposerModelSelectorState extends State<ThemeComposerModelSelector>
           type: MaterialType.transparency,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: EditionInkWell(
             borderRadius: radius,
             splashFactory: NoSplash.splashFactory,
             overlayColor: WidgetStateProperty.resolveWith((states) {
@@ -655,7 +657,7 @@ class ThemeComposerTextEditor extends StatelessWidget {
       alignment: Alignment.bottomCenter,
       child: Stack(
         children: <Widget>[
-          TextField(
+          EditionTextField(
             key: const ValueKey<String>('chat.input'),
             controller: controller,
             focusNode: focusNode,
@@ -813,6 +815,20 @@ class _ThemeComposerIconTargetState extends State<ThemeComposerIconTarget>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    if (usesMiuixControls) {
+      return EditionTooltip(
+        message: widget.tooltip,
+        child: MiuixIconButton(
+          onPressed: widget.onTap, holdDownState: widget.active,
+          minWidth: widget.targetSize, minHeight: widget.targetSize,
+          child: AnimatedRotation(
+            turns: widget.active ? widget.activeTurns : 0,
+            duration: const Duration(milliseconds: 180),
+            child: EditionIcon(widget.icon, size: widget.size, color: widget.color),
+          ),
+        ),
+      );
+    }
     final hasImage = widget.imageAsset != null && widget.imageAsset!.isNotEmpty;
     final visualSize = hasImage
         ? (widget.imageSize ?? widget.size)
@@ -833,7 +849,7 @@ class _ThemeComposerIconTargetState extends State<ThemeComposerIconTarget>
             ),
           )
         : (widget.iconWidget ??
-              Icon(widget.icon, size: widget.size, color: widget.color));
+              EditionIcon(widget.icon, size: widget.size, color: widget.color));
 
     if (widget.activeTurns != 0.0) {
       visual = AnimatedRotation(
@@ -844,7 +860,7 @@ class _ThemeComposerIconTargetState extends State<ThemeComposerIconTarget>
       );
     }
 
-    return Tooltip(
+    return EditionTooltip(
       message: widget.tooltip,
       child: AnimatedBuilder(
         animation: _scaleController,
@@ -882,7 +898,7 @@ class _ThemeComposerIconTargetState extends State<ThemeComposerIconTarget>
             type: MaterialType.transparency,
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
-            child: InkWell(
+            child: EditionInkWell(
               customBorder: const CircleBorder(),
               splashFactory: NoSplash.splashFactory,
               overlayColor: WidgetStateProperty.resolveWith((states) {
@@ -1133,6 +1149,20 @@ class ThemeComposerActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      return EditionTooltip(message: tooltip, child: SizedBox.square(
+        dimension: buttonSize,
+        child: Stack(alignment: Alignment.center, children: [
+          MiuixIconButton(onPressed: onPressed, backgroundColor: background,
+            minHeight: contentSize, minWidth: contentSize,
+            child: EditionIcon(icon, size: iconSize, color: foreground)),
+          if (processing) Positioned.fill(child: IgnorePointer(
+            child: EditionCircularProgressIndicator(value: progress, strokeWidth: 2.4,
+              color: foreground, backgroundColor: foreground.withValues(alpha: 0.24)),
+          )),
+        ]),
+      ));
+    }
     final hasImage = imageAsset != null && imageAsset!.isNotEmpty;
     final visualSize = hasImage ? (imageSize ?? contentSize) : contentSize;
     final outerSize = hasImage
@@ -1147,7 +1177,7 @@ class ThemeComposerActionButton extends StatelessWidget {
           if (hasImage)
             Material(
               color: Colors.transparent,
-              child: InkResponse(
+              child: EditionInkResponse(
                 onTap: onPressed,
                 radius: outerSize / 2,
                 child: SizedBox(
@@ -1171,20 +1201,20 @@ class ThemeComposerActionButton extends StatelessWidget {
             Material(
               color: background,
               shape: const CircleBorder(),
-              child: InkWell(
+              child: EditionInkWell(
                 customBorder: const CircleBorder(),
                 onTap: onPressed,
                 child: SizedBox(
                   width: contentSize,
                   height: contentSize,
-                  child: Icon(icon, size: iconSize, color: foreground),
+                  child: EditionIcon(icon, size: iconSize, color: foreground),
                 ),
               ),
             ),
           if (processing)
             Positioned.fill(
               child: IgnorePointer(
-                child: CircularProgressIndicator(
+                child: EditionCircularProgressIndicator(
                   value: progress,
                   strokeWidth: 2.4,
                   color: foreground.withValues(alpha: 0.9),
@@ -1195,6 +1225,6 @@ class ThemeComposerActionButton extends StatelessWidget {
         ],
       ),
     );
-    return tooltip.isEmpty ? button : Tooltip(message: tooltip, child: button);
+    return tooltip.isEmpty ? button : EditionTooltip(message: tooltip, child: button);
   }
 }

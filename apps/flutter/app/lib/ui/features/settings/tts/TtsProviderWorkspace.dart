@@ -523,14 +523,14 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: <Widget>[
-                  TextButton(
+                  EditionTextButton(
                     onPressed: _busy
                         ? null
                         : () => setState(() => _editingProvider = false),
                     child: Text(l10n.cancel),
                   ),
                   const SizedBox(width: 8),
-                  FilledButton(
+                  EditionFilledButton(
                     onPressed: _busy ? null : _saveProviderSettings,
                     child: Text(l10n.save),
                   ),
@@ -586,16 +586,16 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
             ),
           ),
           const SizedBox(width: 8),
-          TextButton(
+          EditionTextButton(
             onPressed: _busy
                 ? null
                 : () => setState(() => _confirmingDeleteProvider = false),
             child: Text(l10n.cancel),
           ),
           const SizedBox(width: 4),
-          FilledButton.tonalIcon(
+          EditionFilledButton.tonalIcon(
             onPressed: _busy ? null : _deleteEntireProvider,
-            icon: const Icon(Icons.delete_outline, size: 16),
+            icon: const EditionIcon(Icons.delete_outline, size: 16),
             label: Text(l10n.delete),
           ),
         ],
@@ -626,11 +626,11 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
               ),
             ),
           ),
-          IconButton(
+          EditionIconButton(
             visualDensity: VisualDensity.compact,
             iconSize: 16,
             onPressed: () => _setStatus(null),
-            icon: const Icon(Icons.close_rounded),
+            icon: const EditionIcon(Icons.close_rounded),
           ),
         ],
       ),
@@ -705,7 +705,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
                 ),
               ),
               if (_availableVoices.isNotEmpty)
-                TextButton(
+                EditionTextButton(
                   onPressed: _busy
                       ? null
                       : () => setState(() {
@@ -739,7 +739,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
                       alpha: 0.5,
                     ),
                     borderRadius: BorderRadius.circular(10),
-                    child: InkWell(
+                    child: EditionInkWell(
                       borderRadius: BorderRadius.circular(10),
                       onTap: _busy ? null : () => _addAvailableVoice(voice),
                       child: Padding(
@@ -775,7 +775,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
                                 ],
                               ),
                             ),
-                            Icon(
+                            EditionIcon(
                               Icons.add_circle_outline,
                               size: 20,
                               color: colorScheme.primary,
@@ -794,7 +794,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
-                  TextFormField(
+                  EditionTextFormField(
                     controller: _customModelController,
                     decoration: InputDecoration(
                       labelText: l10n.speechModelLocale,
@@ -812,7 +812,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
                     },
                   ),
                   const SizedBox(height: 10),
-                  TextFormField(
+                  EditionTextFormField(
                     controller: _customVoiceController,
                     decoration: InputDecoration(labelText: l10n.speechVoice),
                     validator: (value) {
@@ -831,12 +831,12 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: <Widget>[
-                      TextButton(
+                      EditionTextButton(
                         onPressed: _busy ? null : _toggleAddVoice,
                         child: Text(l10n.cancel),
                       ),
                       const SizedBox(width: 8),
-                      FilledButton(
+                      EditionFilledButton(
                         onPressed: _busy ? null : _submitCustomVoice,
                         child: Text(l10n.save),
                       ),
@@ -906,7 +906,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
               ),
             ],
             if (isHttpTts)
-              ExpansionTile(
+              EditionExpansionTile(
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: const EdgeInsets.only(top: 6),
                 title: Text(
@@ -951,7 +951,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
     final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: TextFormField(
+      child: EditionTextFormField(
         controller: controller,
         decoration: InputDecoration(labelText: label),
         minLines: minLines,
@@ -1090,7 +1090,7 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          InkWell(
+          EditionInkWell(
             onTap: widget.onToggleExpand,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -1107,7 +1107,7 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Icon(
+                  EditionIcon(
                     Icons.graphic_eq_outlined,
                     size: 18,
                     color: widget.current
@@ -1155,7 +1155,7 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
                       onPressed: widget.onSetCurrent,
                     ),
                   const SizedBox(width: 4),
-                  Icon(
+                  EditionIcon(
                     widget.expanded ? Icons.expand_less : Icons.expand_more,
                     size: 18,
                     color: colorScheme.onSurfaceVariant,
@@ -1165,7 +1165,7 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
             ),
           ),
           if (widget.expanded) ...<Widget>[
-            Divider(
+            EditionDivider(
               height: 1,
               color: colorScheme.outlineVariant.withValues(alpha: 0.18),
             ),
@@ -1176,7 +1176,7 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    TextFormField(
+                    EditionTextFormField(
                       controller: _modelController,
                       decoration: InputDecoration(
                         labelText: switch (config.providerType) {
@@ -1194,7 +1194,7 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
                       },
                     ),
                     const SizedBox(height: 10),
-                    TextFormField(
+                    EditionTextFormField(
                       controller: _voiceController,
                       decoration: InputDecoration(
                         labelText: switch (config.providerType) {
@@ -1212,7 +1212,7 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
                     ),
                     if (!isSystem && !isLocal) ...<Widget>[
                       const SizedBox(height: 10),
-                      TextFormField(
+                      EditionTextFormField(
                         controller: _formatController,
                         decoration: InputDecoration(
                           labelText: l10n.speechAudioFormat,
@@ -1242,9 +1242,9 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
                     Row(
                       children: <Widget>[
                         if (widget.deleteBlockedReason == null)
-                          TextButton.icon(
+                          EditionTextButton.icon(
                             onPressed: widget.busy ? null : widget.onDelete,
-                            icon: const Icon(Icons.delete_outline, size: 18),
+                            icon: const EditionIcon(Icons.delete_outline, size: 18),
                             label: Text(l10n.delete),
                           )
                         else
@@ -1258,7 +1258,7 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
                             ),
                           ),
                         if (widget.deleteBlockedReason == null) const Spacer(),
-                        FilledButton(
+                        EditionFilledButton(
                           onPressed: widget.busy ? null : _submit,
                           child: Text(l10n.save),
                         ),
@@ -1566,7 +1566,7 @@ class _TtsCreateWorkspaceState extends State<_TtsCreateWorkspace> {
                 onChanged: (value) => setState(() => _speed = value),
               ),
               if (isHttpTts)
-                ExpansionTile(
+                EditionExpansionTile(
                   tilePadding: EdgeInsets.zero,
                   initiallyExpanded: true,
                   title: Text(
@@ -1606,12 +1606,12 @@ class _TtsCreateWorkspaceState extends State<_TtsCreateWorkspace> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.cancel),
             ),
             const SizedBox(width: 8),
-            FilledButton(onPressed: _submit, child: Text(l10n.save)),
+            EditionFilledButton(onPressed: _submit, child: Text(l10n.save)),
           ],
         ),
       ),
@@ -1628,7 +1628,7 @@ class _TtsCreateWorkspaceState extends State<_TtsCreateWorkspace> {
     final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: TextFormField(
+      child: EditionTextFormField(
         controller: controller,
         decoration: InputDecoration(labelText: label),
         minLines: minLines,

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/core/application/OperitBuildIdentity.dart';
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
@@ -101,7 +102,7 @@ class SatinSectionCard extends StatelessWidget {
             children: [
               Row(children: [
                 if (icon != null) ...[
-                  MiuixIcon(icon: icon, size: 20, tint: theme.colors.primary),
+                  MiuixIcon(vector: editionVector(icon), size: 20, tint: theme.colors.primary),
                   const SizedBox(width: 10),
                 ],
                 Expanded(child: Text(title, style: theme.textStyles.subtitle.copyWith(
@@ -166,7 +167,7 @@ class SatinSectionCard extends StatelessWidget {
                           ),
                           borderRadius: BorderRadius.circular(6.5),
                         ),
-                        child: Icon(
+                        child: EditionIcon(
                           icon,
                           size: 13.5,
                           color: colorScheme.primary,
@@ -360,7 +361,7 @@ class _SatinSegmentItem extends StatelessWidget {
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(compact ? 6.5 : 7.8),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.symmetric(
@@ -374,7 +375,7 @@ class _SatinSegmentItem extends StatelessWidget {
                 leading!,
                 const SizedBox(width: 5),
               ] else if (icon != null) ...<Widget>[
-                Icon(
+                EditionIcon(
                   icon,
                   size: compact ? 13 : 14.5,
                   color: selected ? scheme.primary : scheme.onSurfaceVariant,
@@ -527,7 +528,7 @@ class _SatinSwitchTileState extends State<SatinSwitchTile> {
           insideMargin: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           startAction: Padding(
             padding: const EdgeInsetsDirectional.only(end: 10),
-            child: widget.leading ?? MiuixIcon(icon: widget.icon, size: 20),
+            child: widget.leading ?? MiuixIcon(vector: editionVector(widget.icon), size: 20),
           ),
         ),
       );
@@ -546,7 +547,7 @@ class _SatinSwitchTileState extends State<SatinSwitchTile> {
           if (widget.leading != null)
             widget.leading!
           else
-            Icon(
+            EditionIcon(
               widget.icon,
               size: 14.5,
               color: widget.value ? scheme.primary : scheme.onSurfaceVariant,
@@ -624,7 +625,7 @@ class _SatinSwitchTileState extends State<SatinSwitchTile> {
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(10.5),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: EditionInkWell(
             key: widget.tileKey,
             onTap: () => widget.onChanged(!widget.value),
             child: content,
@@ -847,7 +848,7 @@ class _SatinScrubCapsuleState extends State<SatinScrubCapsule> {
                         scale: _dragging ? 1.14 : 1.0,
                         duration: const Duration(milliseconds: 150),
                         curve: Curves.easeOutBack,
-                        child: Icon(
+                        child: EditionIcon(
                           widget.icon,
                           size: 13.5,
                           color: _dragging || _hovered
@@ -1018,7 +1019,7 @@ class _SatinCollapsibleSectionCardState
   Widget build(BuildContext context) {
     if (operitMiuix) {
       final leading = widget.leadingBuilder?.call(context, _expanded, _hovered) ??
-          (widget.icon == null ? null : MiuixIcon(icon: widget.icon, size: 22));
+          (widget.icon == null ? null : MiuixIcon(vector: editionVector(widget.icon), size: 22));
       return Padding(
         key: widget.cardKey,
         padding: widget.margin,
@@ -1042,7 +1043,7 @@ class _SatinCollapsibleSectionCardState
                   AnimatedRotation(
                     turns: _expanded ? .5 : 0,
                     duration: const Duration(milliseconds: 180),
-                    child: MiuixIcon(icon: Icons.expand_more_rounded),
+                    child: MiuixIcon(vector: editionVector(Icons.expand_more_rounded)),
                   ),
                 ],
               ),
@@ -1102,7 +1103,7 @@ class _SatinCollapsibleSectionCardState
               onExit: (_) {
                 if (_hovered) setState(() => _hovered = false);
               },
-              child: InkWell(
+              child: EditionInkWell(
                 borderRadius: _expanded
                     ? const BorderRadius.vertical(top: Radius.circular(14))
                     : radius,
@@ -1124,7 +1125,7 @@ class _SatinCollapsibleSectionCardState
                             ),
                             borderRadius: BorderRadius.circular(6.5),
                           ),
-                          child: Icon(
+                          child: EditionIcon(
                             widget.icon,
                             size: 13.5,
                             color: colorScheme.primary,
@@ -1187,7 +1188,7 @@ class _SatinCollapsibleSectionCardState
                           turns: _expanded ? 0.5 : 0.0,
                           duration: const Duration(milliseconds: 220),
                           curve: Curves.easeOutCubic,
-                          child: Icon(
+                          child: EditionIcon(
                             Icons.keyboard_arrow_down_rounded,
                             size: 17,
                             color: _hovered
@@ -1248,6 +1249,14 @@ class SatinAiGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      return MiuixIcon(vector: switch (kind) {
+        SatinAiGlyphKind.llmCore => MiuixIcons.os4.aiScan,
+        SatinAiGlyphKind.modelRouting => MiuixIcons.os4.mindMap,
+        SatinAiGlyphKind.ttsWave => MiuixIcons.os4.volumeUp,
+        SatinAiGlyphKind.sttMic => MiuixIcons.os4.mic,
+      }, size: size, tint: MiuixTheme.of(context).colors.primary);
+    }
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;

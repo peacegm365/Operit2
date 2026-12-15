@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -196,7 +197,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
     ];
     if (missing.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(
             context.l10n.uiRepoMarketPublishScreenContent(
               (missing.join('、')).toString(),
@@ -252,7 +253,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
       }
       await showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => EditionAlertDialog(
           title: Text(
             _isContinuationMode
                 ? context.l10n.uiRepoMarketPublishScreenTitle
@@ -264,7 +265,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
             '+expr+',
           ),
           actions: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(context.l10n.settingsRuntimePairingRevokedConfirm),
             ),
@@ -280,7 +281,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(error.toString()),
           behavior: SnackBarBehavior.floating,
         ),
@@ -299,9 +300,9 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
     final error = _errorMessage;
     final entryFieldsEnabled = !_publishing && _canEditEntry;
     final versionFieldsEnabled = !_publishing;
-    return Scaffold(
+    return EditionScaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
+      appBar: EditionAppBar(
         backgroundColor: Colors.transparent,
         title: Text(
           _isContinuationMode
@@ -323,9 +324,9 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
               icon: Icons.error_outline,
               title: context.l10n.pluginLoadingFailed,
               message: error,
-              action: TextButton.icon(
+              action: EditionTextButton.icon(
                 onPressed: _loadManifest,
-                icon: const Icon(Icons.refresh),
+                icon: const EditionIcon(Icons.refresh),
                 label: Text(context.l10n.refresh),
               ),
             );
@@ -336,7 +337,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
               if (_isContinuationMode)
                 _PublishModeNotice(canEditEntry: _canEditEntry),
               if (_isContinuationMode) const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _titleController,
                 enabled: entryFieldsEnabled,
                 decoration: InputDecoration(
@@ -345,7 +346,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _descriptionController,
                 enabled: entryFieldsEnabled,
                 minLines: 2,
@@ -356,7 +357,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _detailController,
                 enabled: entryFieldsEnabled,
                 minLines: 5,
@@ -390,7 +391,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
                     : null,
               ),
               const SizedBox(height: 12),
-              SwitchListTile(
+              EditionSwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _allowPublicUpdates,
                 onChanged: entryFieldsEnabled
@@ -400,7 +401,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
                 subtitle: Text(context.l10n.uiArtifactPublishScreenSubtitle),
               ),
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _sourceUrlController,
                 enabled: !_publishing && !_isContinuationMode,
                 decoration: InputDecoration(
@@ -431,7 +432,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
                     : null,
               ),
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _refNameController,
                 enabled: versionFieldsEnabled,
                 decoration: InputDecoration(
@@ -440,7 +441,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _installConfigController,
                 enabled: versionFieldsEnabled,
                 minLines: 5,
@@ -451,7 +452,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _versionController,
                 enabled: versionFieldsEnabled,
                 decoration: InputDecoration(
@@ -462,7 +463,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _formatVerController,
                 enabled: versionFieldsEnabled,
                 decoration: InputDecoration(
@@ -472,7 +473,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
               ),
               const SizedBox(height: 12),
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _changelogController,
                 enabled: versionFieldsEnabled,
                 minLines: 2,
@@ -483,14 +484,14 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
                 ),
               ),
               const SizedBox(height: 18),
-              FilledButton.icon(
+              EditionFilledButton.icon(
                 onPressed: _publishing ? null : _publish,
                 icon: _publishing
                     ? const SizedBox.square(
                         dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: EditionCircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.cloud_upload_outlined),
+                    : const EditionIcon(Icons.cloud_upload_outlined),
                 label: Text(
                   _publishing
                       ? context.l10n.uiRepoMarketPublishScreenLabel
@@ -515,14 +516,14 @@ class _PublishModeNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Card(
+    return EditionCard(
       color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
       child: Padding(
         padding: const EdgeInsets.all(12),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Icon(
+            EditionIcon(
               canEditEntry
                   ? Icons.admin_panel_settings_outlined
                   : Icons.group_add_outlined,

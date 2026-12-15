@@ -15,7 +15,7 @@ extension _ComposeSelectionControls on _ComposeProgramExecutorState {
         spacing: 8,
         children: [
           for (var index = 0; index < options.length; index += 1)
-            ChoiceChip(
+            EditionChoiceChip(
               label: Text(options[index].label),
               selected: options[index].value == selected,
               onSelected: enabled
@@ -29,9 +29,9 @@ extension _ComposeSelectionControls on _ComposeProgramExecutorState {
       );
     }
     final label = _string(props['label']);
-    return InputDecorator(
+    return EditionInputDecorator(
       decoration: InputDecoration(labelText: label.isEmpty ? null : label),
-      child: DropdownMenu<String>(
+      child: EditionDropdownMenu<String>(
         enabled: enabled,
         initialSelection: options.any((option) => option.value == selected)
             ? selected

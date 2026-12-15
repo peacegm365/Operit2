@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/ui/common/markdown/MarkdownCodeTypeface.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -64,7 +65,7 @@ class FileDiffDisplay extends StatelessWidget {
             if (showHeader)
               Material(
                 color: Colors.transparent,
-                child: InkWell(
+                child: EditionInkWell(
                   onTap: onToggleExpand,
                   borderRadius: isExpanded
                       ? const BorderRadius.vertical(top: Radius.circular(8))
@@ -172,7 +173,7 @@ class FileDiffDisplay extends StatelessWidget {
                           const SizedBox(width: 6),
                         ],
                         if (onToggleExpand != null)
-                          Icon(
+                          EditionIcon(
                             isExpanded ? Icons.unfold_less : Icons.unfold_more,
                             size: 14,
                             color: theme.colorScheme.onSurfaceVariant
@@ -185,7 +186,7 @@ class FileDiffDisplay extends StatelessWidget {
               ),
             if (isExpanded) ...<Widget>[
               if (showHeader)
-                Divider(
+                EditionDivider(
                   height: 1,
                   thickness: 1,
                   color: theme.colorScheme.outlineVariant.withValues(

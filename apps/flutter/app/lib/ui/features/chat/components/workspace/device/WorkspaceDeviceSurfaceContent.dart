@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -736,7 +737,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
     await showDialog<void>(
       context: context,
       builder: (context) => StatefulBuilder(
-        builder: (context, update) => AlertDialog(
+        builder: (context, update) => EditionAlertDialog(
           title: Text(context.l10n.uiWorkspaceDeviceSurfaceContentTitle),
           content: SizedBox(
             width: 340,
@@ -748,7 +749,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
                     (controller.maxFps).toString(),
                   ),
                 ),
-                Slider(
+                EditionSlider(
                   value: controller.maxFps
                       .clamp(1, controller.frameRateLimit)
                       .toDouble(),
@@ -766,7 +767,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
                     (controller.maxWidth).toString(),
                   ),
                 ),
-                Slider(
+                EditionSlider(
                   value: controller.maxWidth.toDouble(),
                   min: 640,
                   max: 3840,
@@ -779,7 +780,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
                     (controller.bandwidthKbps).toString(),
                   ),
                 ),
-                Slider(
+                EditionSlider(
                   value: controller.bandwidthKbps.toDouble(),
                   min: 500,
                   max: 50000,
@@ -795,7 +796,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
             ),
           ),
           actions: [
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(context.l10n.completed),
             ),
@@ -886,7 +887,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
       'Cmd+C': [227, 6],
       'Cmd+V': [227, 25],
     };
-    await showModalBottomSheet<void>(
+    await showEditionModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -907,10 +908,10 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
                         style: Theme.of(context).textTheme.titleMedium,
                       ),
                     ),
-                    IconButton(
+                    EditionIconButton(
                       tooltip: context.l10n.close,
                       onPressed: () => Navigator.pop(context),
-                      icon: const Icon(Icons.close),
+                      icon: const EditionIcon(Icons.close),
                     ),
                   ],
                 ),
@@ -920,7 +921,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
                   children: [
                     for (final key
                         in controller.capabilities?.systemKeys ?? <String>[])
-                      OutlinedButton(
+                      EditionOutlinedButton(
                         style: OutlinedButton.styleFrom(
                           minimumSize: const Size(64, 48),
                         ),
@@ -933,14 +934,14 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
                 if (controller.capabilities?.physicalKeyboard == true) ...[
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Divider(height: 1),
+                    child: EditionDivider(height: 1),
                   ),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
                     children: [
                       for (final chord in chords.entries)
-                        OutlinedButton(
+                        EditionOutlinedButton(
                           style: OutlinedButton.styleFrom(
                             minimumSize: const Size(88, 48),
                           ),
@@ -1027,9 +1028,9 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
     if (widget.onOpenPage != null) {
       return content;
     }
-    return Scaffold(
+    return EditionScaffold(
       backgroundColor: const Color(0xff121212),
-      appBar: AppBar(
+      appBar: EditionAppBar(
         title: ValueListenableBuilder(
           valueListenable: widget.title,
           builder: (_, title, _) => Text(
@@ -1077,12 +1078,12 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
             child: Row(
               children: [
                 Expanded(
-                  child: TextButton.icon(
+                  child: EditionTextButton.icon(
                     style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
                     onPressed: canControl
                         ? () => _selectAction(_DeviceSurfaceAction.control)
                         : null,
-                    icon: Icon(
+                    icon: EditionIcon(
                       controller.controlling
                           ? Icons.pause_circle_outline
                           : Icons.control_camera,
@@ -1096,7 +1097,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
                   ),
                 ),
                 Expanded(
-                  child: TextButton.icon(
+                  child: EditionTextButton.icon(
                     style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
                     onPressed: controller.controlling
                         ? () {
@@ -1107,7 +1108,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
                             }
                           }
                         : null,
-                    icon: Icon(
+                    icon: EditionIcon(
                       keyboardVisible
                           ? Icons.keyboard_hide
                           : Icons.keyboard_outlined,
@@ -1121,12 +1122,12 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
                   ),
                 ),
                 Expanded(
-                  child: TextButton.icon(
+                  child: EditionTextButton.icon(
                     style: TextButton.styleFrom(minimumSize: const Size(0, 48)),
                     onPressed: controller.controlling
                         ? () => _selectAction(_DeviceSurfaceAction.shortcuts)
                         : null,
-                    icon: const Icon(Icons.space_bar, size: 20),
+                    icon: const EditionIcon(Icons.space_bar, size: 20),
                     label: Text(
                       context.l10n.uiWorkspaceDeviceSurfaceContentChild2,
                     ),
@@ -1144,11 +1145,11 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
   /// Groups viewing, target selection, and manual control in a single menu.
   Widget _buildMenu() => ListenableBuilder(
     listenable: controller,
-    builder: (context, _) => PopupMenuButton<_DeviceSurfaceAction>(
+    builder: (context, _) => EditionPopupMenuButton<_DeviceSurfaceAction>(
       tooltip: controller.controlling
           ? context.l10n.uiWorkspaceDeviceSurfaceContentTooltip
           : context.l10n.uiWorkspaceDeviceSurfaceContentTooltip2,
-      icon: Icon(
+      icon: EditionIcon(
         Icons.more_vert,
         color: controller.controlling
             ? Theme.of(context).colorScheme.primary
@@ -1225,7 +1226,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
                       padding: const EdgeInsets.all(16),
                       child: SelectableText(controller.error!),
                     ),
-                    TextButton(
+                    EditionTextButton(
                       onPressed: controller.retry,
                       child: Text(context.l10n.retry),
                     ),

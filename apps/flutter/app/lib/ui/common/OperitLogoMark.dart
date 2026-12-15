@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter/material.dart';
 
 class OperitLogoMark extends StatelessWidget {
@@ -16,6 +18,12 @@ class OperitLogoMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      return SizedBox.square(dimension: size, child: Center(child: MiuixIcon(
+        vector: MiuixIcons.os4.aiScan, size: size * contentScale, tint: color,
+        contentDescription: 'Operit',
+      )));
+    }
     return SizedBox.square(
       dimension: size,
       child: CustomPaint(

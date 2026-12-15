@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -95,7 +96,7 @@ class AttachmentViewerDialog extends StatelessWidget {
 
     // A regular Dialog inherits the theme's rounded shape and clipping, which
     // clips a window-sized scrim and leaves the underlying surface at its corners.
-    return Dialog.fullscreen(
+    return EditionDialog.fullscreen(
       backgroundColor: Colors.transparent,
       child: Shortcuts(
         shortcuts: <ShortcutActivator, Intent>{
@@ -281,7 +282,7 @@ class _ImageLightboxViewerState extends State<_ImageLightboxViewer>
             children: <Widget>[
               // Title badge
               Flexible(
-                child: Tooltip(
+                child: EditionTooltip(
                   message:
                       widget.attachment.fileLocation ??
                       widget.attachment.filename,
@@ -301,7 +302,7 @@ class _ImageLightboxViewerState extends State<_ImageLightboxViewer>
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        const Icon(
+                        const EditionIcon(
                           Icons.image_outlined,
                           size: 15,
                           color: Colors.white70,
@@ -398,7 +399,7 @@ class _FrostedCircleButtonState extends State<_FrostedCircleButton> {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
+    return EditionTooltip(
       message: widget.tooltip,
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
@@ -429,7 +430,7 @@ class _FrostedCircleButtonState extends State<_FrostedCircleButton> {
                 ),
               ],
             ),
-            child: Icon(widget.icon, color: Colors.white, size: 19),
+            child: EditionIcon(widget.icon, color: Colors.white, size: 19),
           ),
         ),
       ),
@@ -509,7 +510,7 @@ class _GeneralAttachmentViewer extends StatelessWidget {
                             ),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(
+                          child: EditionIcon(
                             _attachmentIcon(
                               isImage: false,
                               isAudio: isAudio,
@@ -550,23 +551,23 @@ class _GeneralAttachmentViewer extends StatelessWidget {
                           ),
                         ),
                         if (isTextLike && attachment.content.isNotEmpty)
-                          IconButton(
-                            icon: const Icon(Icons.copy_rounded, size: 18),
+                          EditionIconButton(
+                            icon: const EditionIcon(Icons.copy_rounded, size: 18),
                             tooltip: l10n.attachmentCopyContent,
                             onPressed: () {
                               Clipboard.setData(
                                 ClipboardData(text: attachment.content),
                               );
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
+                                EditionSnackBar(
                                   content: Text(l10n.attachmentCopied),
                                   duration: Duration(seconds: 1),
                                 ),
                               );
                             },
                           ),
-                        IconButton(
-                          icon: const Icon(Icons.close_rounded, size: 20),
+                        EditionIconButton(
+                          icon: const EditionIcon(Icons.close_rounded, size: 20),
                           tooltip: l10n.close,
                           onPressed: onDismiss,
                         ),
@@ -588,9 +589,9 @@ class _GeneralAttachmentViewer extends StatelessWidget {
                               ),
                             ),
                           ),
-                          IconButton(
+                          EditionIconButton(
                             tooltip: l10n.attachmentCopyLocation,
-                            icon: const Icon(Icons.copy_rounded, size: 18),
+                            icon: const EditionIcon(Icons.copy_rounded, size: 18),
                             onPressed: () => Clipboard.setData(
                               ClipboardData(text: attachment.fileLocation!),
                             ),
@@ -598,7 +599,7 @@ class _GeneralAttachmentViewer extends StatelessWidget {
                         ],
                       ),
                     ),
-                  Divider(
+                  EditionDivider(
                     height: 1,
                     thickness: 1,
                     color: colorScheme.outlineVariant.withValues(alpha: 0.35),
@@ -658,7 +659,7 @@ class _GeneralAttachmentViewer extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(
+            EditionIcon(
               Icons.insert_drive_file_outlined,
               size: 48,
               color: colorScheme.primary.withValues(alpha: 0.7),
@@ -702,7 +703,7 @@ class _MediaPoolAttachmentPreview extends StatelessWidget {
           );
         }
         if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: EditionCircularProgressIndicator());
         }
         final bytes = snapshot.requireData;
         if (attachment.mimeType.startsWith('audio/')) {

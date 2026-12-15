@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -140,7 +141,7 @@ class _WorkspaceBrowserContentState extends State<WorkspaceBrowserContent> {
       builder: (context, child) {
         final tab = _activeTab;
         if (tab == null) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: EditionCircularProgressIndicator());
         }
         return AnimatedBuilder(
           animation: Listenable.merge(<Listenable>[
@@ -242,13 +243,13 @@ class _WorkspaceBrowserContentState extends State<WorkspaceBrowserContent> {
     final item = active.isEmpty ? items.first : active.first;
     return Material(
       color: Theme.of(context).colorScheme.surfaceContainerLow,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: _openDownloadSheet,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           child: Row(
             children: <Widget>[
-              const Icon(Icons.download_outlined, size: 20),
+              const EditionIcon(Icons.download_outlined, size: 20),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -263,7 +264,7 @@ class _WorkspaceBrowserContentState extends State<WorkspaceBrowserContent> {
                 l10n.downloads,
                 style: Theme.of(context).textTheme.labelMedium,
               ),
-              const Icon(Icons.chevron_right, size: 20),
+              const EditionIcon(Icons.chevron_right, size: 20),
             ],
           ),
         ),
@@ -448,7 +449,7 @@ class _WorkspaceBrowserContentState extends State<WorkspaceBrowserContent> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.browserExternalNavigationFailed)),
+        EditionSnackBar(content: Text(context.l10n.browserExternalNavigationFailed)),
       );
     }
   }
@@ -532,7 +533,7 @@ class _WorkspaceBrowserContentState extends State<WorkspaceBrowserContent> {
                         final factor = _zoomFactors[index];
                         final selected =
                             (tab.zoomFactor - factor).abs() < 0.005;
-                        return InkWell(
+                        return EditionInkWell(
                           onTap: () {
                             _dismissZoomPopup();
                             _sessionStore.setZoomFactor(factor);

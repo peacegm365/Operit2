@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -339,7 +340,7 @@ class _MarketPaneState extends State<MarketPane> {
   // --------------------------------------------------------------------- home
 
   Widget _buildHome(BuildContext context) {
-    return RefreshIndicator(
+    return EditionRefreshIndicator(
       onRefresh: () async {
         await Future.wait<void>(<Future<void>>[
           _installState.refresh(),
@@ -394,7 +395,7 @@ class _MarketPaneState extends State<MarketPane> {
                       tone: StoreNoticeTone.error,
                       title: context.l10n.uiMarketPaneTitle2,
                       message: _homeError,
-                      action: TextButton(
+                      action: EditionTextButton(
                         onPressed: _loadHome,
                         child: Text(context.l10n.retry),
                       ),
@@ -621,7 +622,7 @@ class _MarketPaneState extends State<MarketPane> {
                     tone: StoreNoticeTone.error,
                     title: context.l10n.uiMarketPaneTitle2,
                     message: _searchError,
-                    action: TextButton(
+                    action: EditionTextButton(
                       onPressed: _loadAllEntries,
                       child: Text(context.l10n.retry),
                     ),
@@ -925,7 +926,7 @@ class _CategoryTile extends StatelessWidget {
           borderRadius: storeCardRadius,
           child: Material(
             type: MaterialType.transparency,
-            child: InkWell(
+            child: EditionInkWell(
               onTap: onTap,
               child: Stack(
                 children: <Widget>[
@@ -1027,16 +1028,16 @@ class _CreatorEntry extends StatelessWidget {
     final user = account.user;
     final icon = user != null
         ? StoreAvatar(name: user.login, url: user.avatarUrl, radius: 10)
-        : const Icon(Icons.badge_outlined, size: 18);
+        : const EditionIcon(Icons.badge_outlined, size: 18);
     if (compact) {
-      return IconButton(
+      return EditionIconButton(
         tooltip: context.l10n.uiMarketPaneTooltip,
         onPressed: openMarketCreator,
         color: Theme.of(context).colorScheme.primary,
         icon: icon,
       );
     }
-    return TextButton(
+    return EditionTextButton(
       onPressed: openMarketCreator,
       style: SettingsControlStyles.sectionTextButton(),
       child: Row(

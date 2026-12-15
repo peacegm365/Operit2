@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -147,10 +148,10 @@ class _BubbleImageAdjustEditorState extends State<BubbleImageAdjustEditor> {
                         style: theme.textTheme.titleSmall,
                       ),
                     ),
-                    IconButton(
+                    EditionIconButton(
                       tooltip: l10n.settingsAppearanceBubbleImageFitSource,
                       onPressed: () => _transform.value = Matrix4.identity(),
-                      icon: const Icon(Icons.fit_screen),
+                      icon: const EditionIcon(Icons.fit_screen),
                     ),
                   ],
                 ),
@@ -184,7 +185,7 @@ class _BubbleImageAdjustEditorState extends State<BubbleImageAdjustEditor> {
                   ),
                 ),
               ),
-              const VerticalDivider(width: 1),
+              const EditionVerticalDivider(width: 1),
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -210,7 +211,7 @@ class _BubbleImageAdjustEditorState extends State<BubbleImageAdjustEditor> {
     final l10n = context.l10n;
     final controls = Column(
       children: <Widget>[
-        TabBar(
+        EditionTabBar(
           labelPadding: const EdgeInsets.symmetric(horizontal: 4),
           tabs: <Widget>[
             Tab(text: l10n.settingsAppearanceBubbleImageCrop),

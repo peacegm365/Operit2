@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -343,10 +344,10 @@ class _CreatorEntryCardState extends State<CreatorEntryCard> {
       child: Row(
         children: <Widget>[
           if (hasDetails)
-            TextButton.icon(
+            EditionTextButton.icon(
               onPressed: () => setState(() => _expanded = !_expanded),
               style: SettingsControlStyles.sectionTextButton(),
-              icon: Icon(
+              icon: EditionIcon(
                 _expanded
                     ? Icons.expand_less_rounded
                     : Icons.expand_more_rounded,
@@ -366,18 +367,18 @@ class _CreatorEntryCardState extends State<CreatorEntryCard> {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: <Widget>[
                   if (requestWithdraw != null)
-                    TextButton.icon(
+                    EditionTextButton.icon(
                       onPressed: busy ? null : requestWithdraw,
                       style: SettingsControlStyles.sectionTextButton().copyWith(
                         foregroundColor: WidgetStatePropertyAll<Color>(
                           colorScheme.error,
                         ),
                       ),
-                      icon: const Icon(Icons.delete_outline_rounded, size: 18),
+                      icon: const EditionIcon(Icons.delete_outline_rounded, size: 18),
                       label: Text(l10n.creatorRemove),
                     ),
                   if (access.canPublishVersion)
-                    OutlinedButton.icon(
+                    EditionOutlinedButton.icon(
                       onPressed: busy ? null : widget.onPublishVersion,
                       style: OutlinedButton.styleFrom(
                         visualDensity: VisualDensity.compact,
@@ -385,14 +386,14 @@ class _CreatorEntryCardState extends State<CreatorEntryCard> {
                         minimumSize: const Size(0, 36),
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                       ),
-                      icon: const Icon(Icons.new_releases_outlined, size: 18),
+                      icon: const EditionIcon(Icons.new_releases_outlined, size: 18),
                       label: Text(l10n.creatorPublishVersion),
                     ),
                   if (access.canSubmitRevision)
-                    FilledButton.icon(
+                    EditionFilledButton.icon(
                       onPressed: busy ? null : widget.onSubmitRevision,
                       style: SettingsControlStyles.sectionFilledButton(),
-                      icon: const Icon(Icons.edit_note_rounded, size: 18),
+                      icon: const EditionIcon(Icons.edit_note_rounded, size: 18),
                       label: Text(l10n.creatorSubmitRevision),
                     ),
                 ],
@@ -513,7 +514,7 @@ class _CreatorEntryCardState extends State<CreatorEntryCard> {
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Icon(
+                        EditionIcon(
                           Icons.schedule_rounded,
                           size: 16,
                           color: colorScheme.tertiary,
@@ -553,7 +554,7 @@ class _CreatorEntryCardState extends State<CreatorEntryCard> {
               borderRadius: const BorderRadius.vertical(
                 bottom: Radius.circular(12),
               ),
-              child: const LinearProgressIndicator(minHeight: 2),
+              child: const EditionLinearProgressIndicator(minHeight: 2),
             ),
         ],
       ),

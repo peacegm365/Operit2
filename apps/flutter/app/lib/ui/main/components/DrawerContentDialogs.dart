@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:operit2/core/application/OperitBuildIdentity.dart';
@@ -71,9 +72,9 @@ class _RenameConversationDialogState extends State<RenameConversationDialog> {
         ),
       );
     }
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.renameConversationTitle),
-      content: TextField(
+      content: EditionTextField(
         controller: _controller,
         autofocus: true,
         decoration: InputDecoration(labelText: l10n.newTitleLabel),
@@ -81,11 +82,11 @@ class _RenameConversationDialogState extends State<RenameConversationDialog> {
         onSubmitted: (value) => Navigator.of(context).pop(value),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.of(context).pop(_controller.text),
           child: Text(l10n.save),
         ),
@@ -119,15 +120,15 @@ class DeleteConversationDialog extends StatelessWidget {
         child: Text(l10n.deleteConversationMessage(history.title)),
       );
     }
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.deleteConversationTitle),
       content: Text(l10n.deleteConversationMessage(history.title)),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(l10n.cancel),
         ),
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(true),
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(context).colorScheme.error,
@@ -152,7 +153,7 @@ class DeleteWorkspaceDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(context.l10n.uiDrawerContentLabel2),
       content: Text(
         recordMissing
@@ -160,11 +161,11 @@ class DeleteWorkspaceDialog extends StatelessWidget {
             : '确定删除工作区“$name”？\n\n内部共享工作区和非共享工作区中未被其他工作区使用的文件将被删除，所有会话绑定及目录挂载将解除。会话和外部挂载目录中的文件会保留。',
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(l10n.cancel),
         ),
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(true),
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(context).colorScheme.error,
@@ -206,7 +207,7 @@ class ConversationActionDialog extends StatelessWidget {
       expandContent: false,
       contentPadding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
@@ -239,7 +240,7 @@ class ConversationActionDialog extends StatelessWidget {
               onTap: () =>
                   Navigator.of(context).pop(ConversationAction.viewFavorites),
             ),
-            const Divider(height: 16),
+            const EditionDivider(height: 16),
             if (canOpenInWindow)
               _ConversationActionTile(
                 icon: Icons.open_in_new,
@@ -343,7 +344,7 @@ class _ConversationActionTile extends StatelessWidget {
         startAction: Padding(
           padding: const EdgeInsetsDirectional.only(end: 12),
           child: MiuixIcon(
-            icon: icon,
+            vector: editionVector(icon),
             size: 20,
             tint: danger ? colors.error : colors.onSurfaceSecondary,
           ),
@@ -366,10 +367,10 @@ class _ConversationActionTile extends StatelessWidget {
                 context,
               ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(12),
-        child: ListTile(
+        child: EditionListTile(
           enabled: onTap != null,
           dense: true,
-          leading: Icon(icon, color: color),
+          leading: EditionIcon(icon, color: color),
           title: Text(label),
           onTap: onTap,
           shape: RoundedRectangleBorder(
@@ -399,7 +400,7 @@ class WorkspacePickerDialog extends StatelessWidget {
     final choices = workspaces
         .where((workspace) => workspace.id != currentWorkspaceId)
         .toList(growable: false);
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(title),
       titleTextStyle: Theme.of(context).textTheme.titleMedium,
       titlePadding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
@@ -418,18 +419,18 @@ class WorkspacePickerDialog extends StatelessWidget {
                   shrinkWrap: true,
                   padding: EdgeInsets.zero,
                   itemCount: choices.length,
-                  separatorBuilder: (_, _) => const Divider(height: 1),
+                  separatorBuilder: (_, _) => const EditionDivider(height: 1),
                   itemBuilder: (context, index) {
                     final workspace = choices[index];
                     final folderSummary = workspace.folders
                         .map((folder) => folder.path)
                         .join(' · ');
-                    return ListTile(
+                    return EditionListTile(
                       dense: true,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 8),
                       minLeadingWidth: 20,
                       horizontalTitleGap: 10,
-                      leading: const Icon(
+                      leading: const EditionIcon(
                         Icons.folder_special_outlined,
                         size: 20,
                       ),
@@ -450,7 +451,7 @@ class WorkspacePickerDialog extends StatelessWidget {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(context.l10n.cancel),
         ),

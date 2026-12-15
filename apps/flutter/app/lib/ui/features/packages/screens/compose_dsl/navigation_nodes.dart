@@ -17,13 +17,49 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
         .map(_navigationDestination)
         .toList(growable: false);
     final selectedIndex = _selectedIndex(items, props['selectedIndex']);
+    if (operitMiuix) {
+      final fallback = items.isEmpty
+          ? <_ComposeProgramNode>[]
+          : items;
+      return MiuixNavigationBar(
+        color: _color(context, props['containerColor']),
+        children: fallback.isEmpty
+            ? const <Widget>[
+                MiuixNavigationBarItem(
+                  selected: true,
+                  onPressed: null,
+                  icon: EditionIcon(Icons.widgets),
+                  label: '',
+                ),
+              ]
+            : [
+                for (var index = 0; index < items.length; index++)
+                  MiuixNavigationBarItem(
+                    selected: index == selectedIndex,
+                    onPressed:
+                        items[index].props['enabled'] == false
+                            ? null
+                            : () => _invokeAction(
+                                items[index].props['onClick'],
+                              ),
+                    icon: _navigationItemIcon(
+                      items[index],
+                      selected: index == selectedIndex,
+                    ),
+                    label:
+                        _plainTextFrom(items[index], 'label') ??
+                        _string(items[index].props['label']) ??
+                        ''),
+              ],
+      );
+    }
     return NavigationBar(
       selectedIndex: selectedIndex,
       backgroundColor: _color(context, props['containerColor']),
       elevation: _number(props['tonalElevation']),
       destinations: destinations.isEmpty
           ? const <Widget>[
-              NavigationDestination(icon: Icon(Icons.widgets), label: ''),
+              NavigationDestination(icon: EditionIcon(Icons.widgets), label: ''),
             ]
           : destinations,
       onDestinationSelected: (index) {
@@ -57,6 +93,47 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
         )
         .toList(growable: false);
     final header = _slotChildren('header');
+    if (operitMiuix) {
+      final railItems = items.isEmpty
+          ? <_ComposeProgramNode>[]
+          : items;
+      return SizedBox(
+        height: _navigationRailHeight(items, header),
+        child: MiuixNavigationRail(
+          header: header.isEmpty
+              ? null
+              : Column(mainAxisSize: MainAxisSize.min, children: header),
+          children: railItems.isEmpty
+              ? const <Widget>[
+                  MiuixNavigationRailItem(
+                    selected: true,
+                    onPressed: null,
+                    icon: EditionIcon(Icons.widgets),
+                    label: '',
+                  ),
+                ]
+              : [
+                for (var index = 0; index < railItems.length; index++)
+                  MiuixNavigationRailItem(
+                    selected: index == selectedIndex,
+                    onPressed:
+                        railItems[index].props['enabled'] == false
+                            ? null
+                            : () => _invokeAction(
+                                railItems[index].props['onClick'],
+                              ),
+                    icon: _navigationItemIcon(
+                      railItems[index],
+                      selected: index == selectedIndex,
+                    ),
+                    label:
+                        _plainTextFrom(railItems[index], 'label') ??
+                        _string(railItems[index].props['label']) ??
+                        ''),
+              ],
+        ),
+      );
+    }
     return SizedBox(
       height: _navigationRailHeight(items, header),
       child: NavigationRail(
@@ -71,7 +148,7 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
         destinations: items.isEmpty
             ? const <NavigationRailDestination>[
                 NavigationRailDestination(
-                  icon: Icon(Icons.widgets),
+                  icon: EditionIcon(Icons.widgets),
                   label: Text(''),
                 ),
               ]
@@ -109,7 +186,7 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
       selected: selected,
       includeBadge: false,
     );
-    return ListTile(
+    return EditionListTile(
       selected: selected,
       leading: leading,
       title: _slotOrText('label'),
@@ -131,11 +208,11 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
     final icon =
         (selected ? _slotFrom(item, 'selectedIcon') : null) ??
         _slotFrom(item, 'icon') ??
-        const Icon(Icons.circle_outlined);
+        const EditionIcon(Icons.circle_outlined);
     if (!includeBadge || !_hasSlotFrom(item, 'badge')) {
       return icon;
     }
-    return Badge(label: _slotFrom(item, 'badge'), child: icon);
+    return EditionBadge(label: _slotFrom(item, 'badge'), child: icon);
   }
 
   /// Resolves navigation content nodes for the Compose DSL renderer.
@@ -258,7 +335,7 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
         (selected
             ? Theme.of(context).colorScheme.primary
             : Theme.of(context).colorScheme.onSurfaceVariant);
-    return InkWell(
+    return EditionInkWell(
       onTap: _enabled() ? () => _invokeAction(props['onClick']) : null,
       child: IconTheme.merge(
         data: IconThemeData(color: effectiveColor),
@@ -381,7 +458,7 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
               if (_hasSlot('divider'))
                 _slotColumn('divider')
               else
-                Divider(
+                EditionDivider(
                   height: 1,
                   thickness: 1,
                   color: Theme.of(context).colorScheme.outlineVariant,

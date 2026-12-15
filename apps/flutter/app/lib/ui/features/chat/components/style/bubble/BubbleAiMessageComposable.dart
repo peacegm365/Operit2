@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -403,7 +404,7 @@ class _WideAiBubbleLayout extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
                       if (roleNameText.isNotEmpty)
-                        InkWell(
+                        EditionInkWell(
                           onTap: onIdentityTap,
                           child: Text(
                             roleNameText,
@@ -576,7 +577,7 @@ class _NormalAiBubbleLayout extends StatelessWidget {
                   if (displayText.isNotEmpty)
                     Padding(
                       padding: const EdgeInsets.only(top: 4, left: 4),
-                      child: InkWell(
+                      child: EditionInkWell(
                         onTap: onIdentityTap,
                         child: _BubbleMetadataLabel(
                           text: displayText,

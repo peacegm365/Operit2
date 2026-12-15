@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -401,15 +402,15 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
       final confirmed = await showDialog<bool>(
         context: context,
         useRootNavigator: false,
-        builder: (context) => AlertDialog(
+        builder: (context) => EditionAlertDialog(
           title: Text(l10n.workspaceDeleteFolderTitle),
           content: Text(l10n.workspaceDeleteFolderMessage(entry.name)),
           actions: [
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text(l10n.cancel),
             ),
-            FilledButton(
+            EditionFilledButton(
               style: FilledButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.error,
               ),
@@ -497,7 +498,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
 
   void _showError(Object error) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      EditionSnackBar(
         content: Text(
           context.l10n.workspaceFileOperationFailed(error.toString()),
         ),
@@ -527,7 +528,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
       children: [
         Semantics(
           expanded: _rootExpanded,
-          child: InkWell(
+          child: EditionInkWell(
             onLongPress: widget.onMutate == null
                 ? null
                 : () => _showActions(
@@ -548,12 +549,12 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
               child: Row(
                 children: [
                   const SizedBox(width: 6),
-                  Icon(
+                  EditionIcon(
                     _rootExpanded ? Icons.expand_more : Icons.chevron_right,
                     size: 18,
                   ),
                   const SizedBox(width: 4),
-                  Icon(Icons.folder_outlined, size: 16, color: colors.primary),
+                  EditionIcon(Icons.folder_outlined, size: 16, color: colors.primary),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
@@ -598,7 +599,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
                         details.globalPosition,
                         directory: widget.rootPath,
                       ),
-                child: Scrollbar(
+                child: EditionScrollbar(
                   controller: _scroll,
                   child: ListView.builder(
                     controller: _scroll,
@@ -653,7 +654,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
                           ? _parentPath(row.path)
                           : row.path,
                     ),
-              child: InkWell(
+              child: EditionInkWell(
                 onSecondaryTapUp: !_hasActionsFor(entry)
                     ? null
                     : (details) => _showActions(
@@ -680,7 +681,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
                           _clipboard.value?.entry.relativePath == row.path
                       ? 0.45
                       : 1,
-                  child: Tooltip(
+                  child: EditionTooltip(
                     triggerMode: !_hasActionsFor(entry)
                         ? null
                         : TooltipTriggerMode.manual,
@@ -697,7 +698,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
                             left: 14 + level * 16,
                             top: 0,
                             bottom: 0,
-                            child: VerticalDivider(
+                            child: EditionVerticalDivider(
                               width: 1,
                               thickness: 1,
                               color: colors.outlineVariant.withValues(
@@ -712,7 +713,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
                               SizedBox(
                                 width: 18,
                                 child: entry?.isDirectory == true
-                                    ? Icon(
+                                    ? EditionIcon(
                                         opened
                                             ? Icons.expand_more
                                             : Icons.chevron_right,
@@ -724,7 +725,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
                               const SizedBox(width: 4),
                               if (entry != null)
                                 entry.isDirectory
-                                    ? Icon(
+                                    ? EditionIcon(
                                         opened
                                             ? Icons.folder_open
                                             : Icons.folder,
@@ -738,12 +739,12 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
                               else if (loading)
                                 const SizedBox.square(
                                   dimension: 14,
-                                  child: CircularProgressIndicator(
+                                  child: EditionCircularProgressIndicator(
                                     strokeWidth: 1.5,
                                   ),
                                 )
                               else
-                                Icon(
+                                EditionIcon(
                                   error != null
                                       ? Icons.error_outline
                                       : Icons.folder_off_outlined,

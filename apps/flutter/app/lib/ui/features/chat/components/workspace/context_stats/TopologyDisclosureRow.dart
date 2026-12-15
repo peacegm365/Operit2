@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -32,7 +33,7 @@ class TopologyDisclosureRow extends StatelessWidget {
       expanded: expanded,
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: onTap,
           borderRadius: radius,
           child: Ink(
@@ -50,7 +51,7 @@ class TopologyDisclosureRow extends StatelessWidget {
                   turns: expanded ? (rtl ? -0.25 : 0.25) : 0,
                   duration: const Duration(milliseconds: 180),
                   curve: Curves.easeOutCubic,
-                  child: Icon(
+                  child: EditionIcon(
                     Icons.chevron_right_rounded,
                     size: 15,
                     color: colors.onSurfaceVariant,

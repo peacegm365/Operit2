@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/core/application/OperitBuildIdentity.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_miuix/miuix.dart';
@@ -148,7 +149,7 @@ class SettingsSetActiveButton extends StatelessWidget {
     return SizedBox(
       width: SettingsControlStyles.activePillSize.width,
       height: SettingsControlStyles.activePillSize.height,
-      child: OutlinedButton(
+      child: EditionOutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           visualDensity: VisualDensity.compact,
@@ -191,17 +192,17 @@ class SettingsEntityIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (operitMiuix) {
-      return Tooltip(
+      return EditionTooltip(
         message: tooltip,
         child: MiuixIconButton(
           minHeight: SettingsControlStyles.entityIconButtonSize.height,
           minWidth: SettingsControlStyles.entityIconButtonSize.width,
           onPressed: onPressed,
-          child: MiuixIcon(icon: icon, size: 20),
+          child: MiuixIcon(vector: editionVector(icon), size: 20),
         ),
       );
     }
-    return IconButton(
+    return EditionIconButton(
       tooltip: tooltip,
       onPressed: onPressed,
       visualDensity: VisualDensity.compact,
@@ -211,7 +212,7 @@ class SettingsEntityIconButton extends StatelessWidget {
       padding: EdgeInsets.zero,
       iconSize: 20,
       style: SettingsControlStyles.entityIconButton(),
-      icon: Icon(icon),
+      icon: EditionIcon(icon),
     );
   }
 }
@@ -232,11 +233,11 @@ class SettingsEntityPopupIconButton<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PopupMenuButton<T>(
+    return EditionPopupMenuButton<T>(
       tooltip: tooltip,
       itemBuilder: itemBuilder,
       onSelected: onSelected,
-      icon: Icon(icon),
+      icon: EditionIcon(icon),
       iconSize: 20,
       padding: EdgeInsets.zero,
       constraints: BoxConstraints.tight(
@@ -264,7 +265,7 @@ class SettingsSectionAddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (operitMiuix) {
-      return Tooltip(
+      return EditionTooltip(
         message: tooltip,
         child: MiuixButton(
           minHeight: 30,
@@ -273,7 +274,7 @@ class SettingsSectionAddButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              MiuixIcon(icon: icon, size: 16),
+              MiuixIcon(vector: editionVector(icon), size: 16),
               const SizedBox(width: 4),
               Text(label ?? context.l10n.settingsSectionAdd, style: const TextStyle(fontSize: 12)),
             ],
@@ -284,7 +285,7 @@ class SettingsSectionAddButton extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Tooltip(
+    return EditionTooltip(
       message: tooltip,
       child: Material(
         color: isDark
@@ -299,7 +300,7 @@ class SettingsSectionAddButton extends StatelessWidget {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           customBorder: const StadiumBorder(),
           onTap: onPressed,
           child: Container(
@@ -309,7 +310,7 @@ class SettingsSectionAddButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(icon, size: 13, color: colorScheme.primary),
+                EditionIcon(icon, size: 13, color: colorScheme.primary),
                 const SizedBox(width: 3),
                 Text(
                   label ?? context.l10n.settingsSectionAdd,
@@ -379,7 +380,7 @@ class SettingsSwitchRow extends StatelessWidget {
         summary: subtitle,
         startAction: icon == null ? null : Padding(
           padding: const EdgeInsetsDirectional.only(end: 10),
-          child: MiuixIcon(icon: icon, size: 20),
+          child: MiuixIcon(vector: editionVector(icon), size: 20),
         ),
         value: value,
         onChanged: onChanged,
@@ -388,7 +389,7 @@ class SettingsSwitchRow extends StatelessWidget {
     }
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return InkWell(
+    return EditionInkWell(
       borderRadius: BorderRadius.circular(10),
       onTap: () => onChanged(!value),
       child: Padding(
@@ -396,7 +397,7 @@ class SettingsSwitchRow extends StatelessWidget {
         child: Row(
           children: <Widget>[
             if (icon != null) ...<Widget>[
-              Icon(icon, size: 18, color: colorScheme.onSurfaceVariant),
+              EditionIcon(icon, size: 18, color: colorScheme.onSurfaceVariant),
               const SizedBox(width: 10),
             ],
             Expanded(
@@ -427,7 +428,7 @@ class SettingsSwitchRow extends StatelessWidget {
             const SizedBox(width: 8),
             Transform.scale(
               scale: 0.82,
-              child: Switch(value: value, onChanged: onChanged),
+              child: EditionSwitch(value: value, onChanged: onChanged),
             ),
           ],
         ),
@@ -495,7 +496,7 @@ class _SettingsSliderRowState extends State<SettingsSliderRow> {
           Row(
             children: <Widget>[
               if (icon != null) ...<Widget>[
-                Icon(icon, size: 16, color: colorScheme.onSurfaceVariant),
+                EditionIcon(icon, size: 16, color: colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
               ],
               Expanded(
@@ -538,7 +539,7 @@ class _SettingsSliderRowState extends State<SettingsSliderRow> {
                 inactiveTrackColor: colorScheme.surfaceContainerHighest
                     .withValues(alpha: 0.6),
               ),
-              child: Slider(
+              child: EditionSlider(
                 value: value.clamp(min, max),
                 min: min,
                 max: max,
@@ -582,7 +583,7 @@ class SettingsToggleChip extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (selected || icon != null) ...[
-              MiuixIcon(icon: selected ? Icons.check : icon, size: 16),
+              MiuixIcon(vector: editionVector(selected ? Icons.check : icon), size: 16),
               const SizedBox(width: 4),
             ],
             Text(label, style: const TextStyle(fontSize: 13)),
@@ -593,7 +594,7 @@ class SettingsToggleChip extends StatelessWidget {
         selected: selected,
         child: tooltip == null || tooltip!.isEmpty
             ? button
-            : Tooltip(message: tooltip!, child: button),
+            : EditionTooltip(message: tooltip!, child: button),
       );
     }
     final colorScheme = Theme.of(context).colorScheme;
@@ -618,7 +619,7 @@ class SettingsToggleChip extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: () => onSelected(!selected),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
@@ -626,7 +627,7 @@ class SettingsToggleChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
               if (selected)
-                Icon(
+                EditionIcon(
                   Icons.check,
                   size: 14,
                   color: isDark
@@ -634,7 +635,7 @@ class SettingsToggleChip extends StatelessWidget {
                       : colorScheme.onPrimaryContainer,
                 )
               else if (icon != null)
-                Icon(icon, size: 14, color: colorScheme.onSurfaceVariant),
+                EditionIcon(icon, size: 14, color: colorScheme.onSurfaceVariant),
               if (selected || icon != null) const SizedBox(width: 5),
               Text(
                 label,
@@ -657,7 +658,7 @@ class SettingsToggleChip extends StatelessWidget {
     );
 
     if (tooltip != null && tooltip!.isNotEmpty) {
-      return Tooltip(message: tooltip!, child: child);
+      return EditionTooltip(message: tooltip!, child: child);
     }
     return child;
   }
@@ -703,7 +704,7 @@ class SettingsSegmentedSelector<T> extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return SegmentedButton<T>(
+    return EditionSegmentedButton<T>(
       showSelectedIcon: false,
       style: SegmentedButton.styleFrom(
         visualDensity: VisualDensity.compact,

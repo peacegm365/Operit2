@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:operit2/core/application/OperitBuildIdentity.dart';
 import 'package:flutter/material.dart';
@@ -64,7 +65,7 @@ class SettingsCategoryList extends StatelessWidget {
           summary: spec.subtitle,
           startAction: Padding(
             padding: const EdgeInsetsDirectional.only(end: 12),
-            child: MiuixIcon(icon: spec.icon, tint: colors.primary, size: 24),
+            child: MiuixIcon(vector: editionVector(spec.icon), tint: colors.primary, size: 24),
           ),
           holdDownState: category == selectedCategory,
           onClick: () => onCategorySelected(category),
@@ -179,7 +180,7 @@ class SettingsCategoryTile extends StatelessWidget {
               : colorScheme.outlineVariant.withValues(alpha: 0.18),
         ),
         material: true,
-        child: InkWell(
+        child: EditionInkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Padding(
@@ -196,7 +197,7 @@ class SettingsCategoryTile extends StatelessWidget {
                   backgroundColor: selected
                       ? colorScheme.secondary.withValues(alpha: 0.16)
                       : colorScheme.surface,
-                  child: Icon(
+                  child: EditionIcon(
                     spec.icon,
                     size: prominent ? 22 : 18,
                     color: foreground,
@@ -231,7 +232,7 @@ class SettingsCategoryTile extends StatelessWidget {
                   ),
                 ),
                 if (prominent)
-                  Icon(
+                  EditionIcon(
                     Icons.chevron_right_rounded,
                     size: 22,
                     color: foreground,

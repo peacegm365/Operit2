@@ -1,3 +1,5 @@
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import '../fonts/operit_font_weight.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -99,7 +101,7 @@ class ThemeTopBarChrome extends StatelessWidget {
   Widget build(BuildContext context) {
     final navIcon = navigationIcon;
     final navigationIconWidget = navIcon != null
-        ? Icon(navIcon, color: contentForeground)
+        ? EditionIcon(navIcon, color: contentForeground)
         : null;
     return ThemeGlassSurface(
       color: contentColor,
@@ -116,7 +118,7 @@ class ThemeTopBarChrome extends StatelessWidget {
                 SizedBox(
                   width: 48,
                   height: 48,
-                  child: IconButton(
+                  child: EditionIconButton(
                     onPressed: onNavigationPressed,
                     icon: flipNavigationIcon
                         ? Transform(
@@ -175,9 +177,11 @@ class ThemeWorkspaceTopBarButton extends StatelessWidget {
       child: SizedBox(
         width: 48,
         height: 48,
-        child: IconButton(
+        child: EditionIconButton(
           onPressed: onPressed,
-          icon: SvgPicture.string(
+          icon: usesMiuixControls
+              ? MiuixIcon(vector: MiuixIcons.os4.sidebar, size: 20, tint: iconColor)
+              : SvgPicture.string(
             open ? _workspaceOpenSvg : _workspaceClosedSvg,
             width: 20,
             height: 20,

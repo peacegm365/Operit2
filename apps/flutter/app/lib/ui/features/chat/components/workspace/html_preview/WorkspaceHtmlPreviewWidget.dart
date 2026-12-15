@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -128,7 +129,7 @@ class _WorkspaceHtmlPreviewWidgetState
                     child: Center(
                       child: snapshot.hasError
                           ? Text(snapshot.error.toString())
-                          : const CircularProgressIndicator(),
+                          : const EditionCircularProgressIndicator(),
                     ),
                   );
                 },
@@ -242,7 +243,7 @@ class _WorkspaceHtmlPreviewToolbar extends StatelessWidget {
               SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(
+                child: EditionCircularProgressIndicator(
                   strokeWidth: 2,
                   color: theme.colorScheme.primary,
                 ),
@@ -268,10 +269,10 @@ class _WorkspaceHtmlPreviewToolbarButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return EditionIconButton(
       tooltip: tooltip,
       onPressed: onPressed,
-      icon: Icon(icon, size: 18),
+      icon: EditionIcon(icon, size: 18),
       visualDensity: VisualDensity.compact,
       style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       padding: EdgeInsets.zero,

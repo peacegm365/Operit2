@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:typed_data';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -68,7 +69,7 @@ class _WorkspaceAudioPreviewState extends State<WorkspaceAudioPreview> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(
+              EditionIcon(
                 Icons.audio_file_outlined,
                 size: 54,
                 color: theme.colorScheme.primary,
@@ -85,7 +86,7 @@ class _WorkspaceAudioPreviewState extends State<WorkspaceAudioPreview> {
                 ),
               ),
               const SizedBox(height: 18),
-              Slider(
+              EditionSlider(
                 value: _duration.inMilliseconds == 0
                     ? 0
                     : _position.inMilliseconds
@@ -103,7 +104,7 @@ class _WorkspaceAudioPreviewState extends State<WorkspaceAudioPreview> {
                 children: <Widget>[
                   Text(_formatDuration(_position)),
                   const SizedBox(width: 14),
-                  IconButton.filled(
+                  EditionIconButton.filled(
                     onPressed: () {
                       if (playing) {
                         _player.pause();
@@ -111,7 +112,7 @@ class _WorkspaceAudioPreviewState extends State<WorkspaceAudioPreview> {
                         _player.resume();
                       }
                     },
-                    icon: Icon(playing ? Icons.pause : Icons.play_arrow),
+                    icon: EditionIcon(playing ? Icons.pause : Icons.play_arrow),
                   ),
                   const SizedBox(width: 14),
                   Text(_formatDuration(_duration)),
@@ -165,7 +166,7 @@ class _WorkspaceVideoPreviewState extends State<WorkspaceVideoPreview> {
       future: _handleFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: EditionCircularProgressIndicator());
         }
         if (snapshot.hasError) {
           return Center(child: Text(snapshot.error.toString()));
@@ -183,7 +184,7 @@ class _WorkspaceVideoPreviewState extends State<WorkspaceVideoPreview> {
                   AnimatedBuilder(
                     animation: controller,
                     builder: (context, child) {
-                      return IconButton.filled(
+                      return EditionIconButton.filled(
                         onPressed: () {
                           if (controller.value.isPlaying) {
                             controller.pause();
@@ -191,7 +192,7 @@ class _WorkspaceVideoPreviewState extends State<WorkspaceVideoPreview> {
                             controller.play();
                           }
                         },
-                        icon: Icon(
+                        icon: EditionIcon(
                           controller.value.isPlaying
                               ? Icons.pause
                               : Icons.play_arrow,

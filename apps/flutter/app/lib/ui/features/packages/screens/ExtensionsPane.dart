@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -90,7 +91,7 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
       debugPrint('Extension action failed: $error\n$stackTrace');
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+        EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
       );
     }
   }
@@ -206,7 +207,7 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
                 tone: StoreNoticeTone.error,
                 title: context.l10n.uiExtensionsPaneTitle2,
                 message: error,
-                action: TextButton(
+                action: EditionTextButton(
                   onPressed: _controller.refresh,
                   child: Text(context.l10n.retry),
                 ),
@@ -246,7 +247,7 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
             updates.isNotEmpty ||
             snapshot.diagnostics.isNotEmpty);
 
-    return RefreshIndicator(
+    return EditionRefreshIndicator(
       onRefresh: _controller.refresh,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -300,17 +301,17 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
                       segments: <ButtonSegment<ExtensionGrouping>>[
                         ButtonSegment<ExtensionGrouping>(
                           value: ExtensionGrouping.kind,
-                          icon: Icon(Icons.category_outlined, size: 16),
+                          icon: EditionIcon(Icons.category_outlined, size: 16),
                           label: Text(context.l10n.uiExtensionsPaneLabel),
                         ),
                         ButtonSegment<ExtensionGrouping>(
                           value: ExtensionGrouping.location,
-                          icon: Icon(Icons.hub_outlined, size: 16),
+                          icon: EditionIcon(Icons.hub_outlined, size: 16),
                           label: Text(context.l10n.uiExtensionsPaneLabel2),
                         ),
                         ButtonSegment<ExtensionGrouping>(
                           value: ExtensionGrouping.status,
-                          icon: Icon(Icons.toggle_on_outlined, size: 16),
+                          icon: EditionIcon(Icons.toggle_on_outlined, size: 16),
                           label: Text(context.l10n.uiExtensionsPaneLabel3),
                         ),
                       ],
@@ -445,7 +446,7 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
           itemCount: rows.length,
           itemBuilder: (context, index) =>
               Material(type: MaterialType.transparency, child: rows[index]),
-          separatorBuilder: (context, index) => Divider(
+          separatorBuilder: (context, index) => EditionDivider(
             height: 1,
             thickness: 1,
             indent: 66,
@@ -458,7 +459,7 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
   }
 
   Future<void> _showDiagnostics() {
-    return showModalBottomSheet<void>(
+    return showEditionModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -530,29 +531,29 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
   /// Offers removal for failed import records and installed failure sources.
   Widget _diagnosticAction(core_proxy.ExtensionCatalogDiagnostic diagnostic) {
     if (!diagnostic.canDelete) {
-      return Tooltip(
+      return EditionTooltip(
         message: diagnostic.code == 'duplicate_scope'
             ? context.l10n.uiExtensionsPaneMessage
             : diagnostic.packageKind == 'skill'
             ? context.l10n.uiExtensionsPaneMessage2
             : context.l10n.uiExtensionsPaneMessage3,
-        child: const Icon(Icons.info_outline_rounded),
+        child: const EditionIcon(Icons.info_outline_rounded),
       );
     }
     if (_controller.isBusy('diagnostic:${diagnostic.sourcePath}')) {
       return const SizedBox.square(
         dimension: 20,
-        child: CircularProgressIndicator(strokeWidth: 2),
+        child: EditionCircularProgressIndicator(strokeWidth: 2),
       );
     }
-    return IconButton(
+    return EditionIconButton(
       tooltip: switch (diagnostic.code) {
         'import_failed' ||
         'market_import_failed' => context.l10n.uiExtensionsPaneTooltip,
         _ => context.l10n.uiExtensionsPaneTooltip2,
       },
       onPressed: () => _run(() => _controller.deleteDiagnostic(diagnostic)),
-      icon: const Icon(Icons.delete_outline_rounded),
+      icon: const EditionIcon(Icons.delete_outline_rounded),
     );
   }
 }
@@ -674,10 +675,10 @@ class _AttentionBlock extends StatelessWidget {
           title: context.l10n.uiExtensionsPaneTitle,
           count: count,
           trailing: updates.length > 1
-              ? TextButton.icon(
+              ? EditionTextButton.icon(
                   onPressed: updating ? null : onUpdateAll,
                   style: SettingsControlStyles.sectionTextButton(),
-                  icon: const Icon(Icons.system_update_alt_rounded, size: 18),
+                  icon: const EditionIcon(Icons.system_update_alt_rounded, size: 18),
                   label: Text(context.l10n.uiExtensionsPaneLabel4),
                 )
               : null,
@@ -688,7 +689,7 @@ class _AttentionBlock extends StatelessWidget {
               ExtensionListRow(
                 controller: controller,
                 entry: entry,
-                trailing: Icon(
+                trailing: EditionIcon(
                   Icons.chevron_right_rounded,
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -716,7 +717,7 @@ class _AttentionBlock extends StatelessWidget {
                   (diagnostics.length).toString(),
                 ),
                 subtitle: context.l10n.uiExtensionsPaneSubtitle4,
-                trailing: const Icon(Icons.chevron_right_rounded),
+                trailing: const EditionIcon(Icons.chevron_right_rounded),
                 onTap: onShowDiagnostics,
               ),
           ],
@@ -739,7 +740,7 @@ class _EmptyLibrary extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(
+          EditionIcon(
             query.isEmpty ? Icons.extension_outlined : Icons.search_off_rounded,
             size: 40,
             color: theme.colorScheme.onSurfaceVariant,
@@ -764,10 +765,10 @@ class _EmptyLibrary extends StatelessWidget {
           ),
           if (query.isEmpty) ...<Widget>[
             const SizedBox(height: 14),
-            FilledButton.tonalIcon(
+            EditionFilledButton.tonalIcon(
               onPressed: onAdd,
               style: SettingsControlStyles.sectionFilledButton(),
-              icon: const Icon(Icons.add_rounded, size: 18),
+              icon: const EditionIcon(Icons.add_rounded, size: 18),
               label: Text(context.l10n.extensionsAdd),
             ),
           ],

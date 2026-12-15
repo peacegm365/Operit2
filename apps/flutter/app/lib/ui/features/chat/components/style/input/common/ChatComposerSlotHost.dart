@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -116,7 +117,7 @@ class _ChatComposerSlotHostState extends State<ChatComposerSlotHost> {
                 ),
                 child: Row(
                   children: [
-                    Icon(Icons.error_outline, size: 14, color: errorColor),
+                    EditionIcon(Icons.error_outline, size: 14, color: errorColor),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(

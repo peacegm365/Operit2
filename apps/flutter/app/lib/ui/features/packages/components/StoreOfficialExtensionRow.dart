@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -31,7 +32,7 @@ class StoreOfficialExtensionRow extends StatelessWidget {
       debugPrint('Failed to install official extension: $error\n$stackTrace');
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+        EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
       );
     }
   }

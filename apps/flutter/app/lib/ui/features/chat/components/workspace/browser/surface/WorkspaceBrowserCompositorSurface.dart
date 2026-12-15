@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -194,7 +195,7 @@ class _WorkspaceBrowserCompositorSurfaceState
     }
     final descriptor = widget.tab.surfaceDescriptor;
     if (descriptor == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: EditionCircularProgressIndicator());
     }
     return LayoutBuilder(
       builder: (context, constraints) {

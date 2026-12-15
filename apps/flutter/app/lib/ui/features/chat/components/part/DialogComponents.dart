@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -36,19 +37,19 @@ class _ContentDetailDialogState extends State<ContentDetailDialog> {
     final isXmlContent = widget.content.trim().startsWith('<');
     return OperitDialogScaffold(
       title: widget.title,
-      icon: Icon(widget.icon, size: 20),
+      icon: EditionIcon(widget.icon, size: 20),
       maxWidth: _splitView ? 960 : 720,
       actions: <Widget>[
         if (widget.isDiffContent)
-          TextButton.icon(
+          EditionTextButton.icon(
             onPressed: () => setState(() => _splitView = !_splitView),
-            icon: Icon(
+            icon: EditionIcon(
               _splitView ? Icons.view_agenda : Icons.view_column,
               size: 16,
             ),
             label: Text(_splitView ? 'Unified' : 'Split'),
           ),
-        FilledButton(onPressed: widget.onDismiss, child: const Text('Close')),
+        EditionFilledButton(onPressed: widget.onDismiss, child: const Text('Close')),
       ],
       child: Container(
         width: double.infinity,

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -75,7 +76,7 @@ class _AppLanguageControlState extends State<AppLanguageControl> {
     } catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(
             context.l10n.settingsAppLanguageSaveError(error.toString()),
           ),
@@ -140,14 +141,14 @@ class _AppLanguageControlState extends State<AppLanguageControl> {
               if (_saving)
                 const SizedBox.square(
                   dimension: 15,
-                  child: CircularProgressIndicator(strokeWidth: 1.8),
+                  child: EditionCircularProgressIndicator(strokeWidth: 1.8),
                 )
               else
                 AnimatedSlide(
                   duration: const Duration(milliseconds: 180),
                   curve: Curves.easeOutCubic,
                   offset: Offset(_hovered ? 0.14 : 0.0, 0),
-                  child: Icon(
+                  child: EditionIcon(
                     Icons.chevron_right_rounded,
                     size: 18,
                     color: _hovered
@@ -183,7 +184,7 @@ class _AppLanguageControlState extends State<AppLanguageControl> {
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(10),
               clipBehavior: Clip.antiAlias,
-              child: InkWell(
+              child: EditionInkWell(
                 key: const ValueKey('settings.appLanguage'),
                 onTap: _saving ? null : _chooseLanguage,
                 child: row,
@@ -252,7 +253,7 @@ class _LanguageChoiceTileState extends State<_LanguageChoiceTile> {
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(10.5),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: EditionInkWell(
             key: widget.tileKey,
             onTap: widget.onTap,
             child: Padding(
@@ -432,7 +433,7 @@ class _SatinBadgeIcon extends StatelessWidget {
         color: scheme.primary.withValues(alpha: isDark ? 0.16 : 0.11),
         borderRadius: BorderRadius.circular(7),
       ),
-      child: Icon(icon, size: 15, color: scheme.primary),
+      child: EditionIcon(icon, size: 15, color: scheme.primary),
     );
   }
 }

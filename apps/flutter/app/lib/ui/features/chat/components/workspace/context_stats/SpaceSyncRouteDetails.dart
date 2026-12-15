@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -96,7 +97,7 @@ class SyncRouteMarker extends StatelessWidget {
     };
     final description =
         '$label · ${progress.status(l10n)}${percent == null ? '' : ' · $percent'}';
-    return Tooltip(
+    return EditionTooltip(
       message: description,
       child: Semantics(
         label: description,
@@ -109,7 +110,7 @@ class SyncRouteMarker extends StatelessWidget {
           shape: StadiumBorder(
             side: BorderSide(color: color.withValues(alpha: 0.5)),
           ),
-          child: InkWell(
+          child: EditionInkWell(
             customBorder: const StadiumBorder(),
             onTap: onPressed,
             child: Padding(
@@ -124,7 +125,7 @@ class SyncRouteMarker extends StatelessWidget {
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     )
-                  : Icon(icon, size: 13, color: color),
+                  : EditionIcon(icon, size: 13, color: color),
             ),
           ),
         ),
@@ -157,7 +158,7 @@ class SyncRouteObservationRow extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Tooltip(
+          child: EditionTooltip(
             message: first,
             child: Text(
               first,
@@ -172,7 +173,7 @@ class SyncRouteObservationRow extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              LinearProgressIndicator(
+              EditionLinearProgressIndicator(
                 value: progress.fraction ?? 0,
                 minHeight: 2,
                 color: color,
@@ -183,7 +184,7 @@ class SyncRouteObservationRow extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: Tooltip(
+          child: EditionTooltip(
             message: second,
             child: Text(
               second,
@@ -259,11 +260,11 @@ class _SpaceSyncRouteDetailsState extends State<SpaceSyncRouteDetails> {
             style: theme.textTheme.labelSmall?.copyWith(color: color),
           ),
           if (item.status != SpaceSyncStatus.completed) ...[
-            const Divider(height: 8),
+            const EditionDivider(height: 8),
             _currentStage(context),
           ],
           if (raw != null && raw.isNotEmpty) ...[
-            const Divider(height: 8),
+            const EditionDivider(height: 8),
             Text(
               explanation != raw ? explanation! : raw.split('\n').first,
               maxLines: 2,

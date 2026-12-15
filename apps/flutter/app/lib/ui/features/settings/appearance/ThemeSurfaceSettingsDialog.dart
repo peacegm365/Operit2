@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart';
 
@@ -65,14 +66,14 @@ class _ThemeSurfaceSettingsDialogState
       canPop: !_saving,
       child: OperitDialogScaffold(
         title: l10n.settingsAppearanceSurfaceCustomTitle,
-        icon: const Icon(Icons.tune),
+        icon: const EditionIcon(Icons.tune),
         maxWidth: 600,
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: _saving ? null : () => Navigator.of(context).pop(),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: _saving ? null : _save,
             child: Text(l10n.save),
           ),

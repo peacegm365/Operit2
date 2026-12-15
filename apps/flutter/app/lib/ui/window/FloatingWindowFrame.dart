@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -137,21 +138,21 @@ class FloatingWindowFrameState extends State<FloatingWindowFrame> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
+          EditionIconButton(
             key: const ValueKey('window-toggle-fullscreen'),
             tooltip: _fullscreen
                 ? context.l10n.uiFloatingWindowFrameTooltip
                 : context.l10n.uiFloatingWindowFrameTooltip2,
             onPressed: _busy ? null : () => unawaited(_toggleFullscreen()),
-            icon: Icon(_fullscreen ? Icons.fullscreen_exit : Icons.fullscreen),
+            icon: EditionIcon(_fullscreen ? Icons.fullscreen_exit : Icons.fullscreen),
           ),
           if (!_fullscreen)
             const Padding(
               padding: EdgeInsets.only(right: 10),
-              child: Icon(Icons.drag_indicator, size: 18),
+              child: EditionIcon(Icons.drag_indicator, size: 18),
             ),
           if (_error != null)
-            Tooltip(message: _error!, child: const Icon(Icons.error_outline)),
+            EditionTooltip(message: _error!, child: const EditionIcon(Icons.error_outline)),
         ],
       ),
     );
@@ -176,12 +177,12 @@ class FloatingWindowFrameState extends State<FloatingWindowFrame> {
                 key: const ValueKey('window-resize-handle'),
                 behavior: HitTestBehavior.opaque,
                 onPanUpdate: (_) {},
-                child: Tooltip(
+                child: EditionTooltip(
                   message: context.l10n.uiFloatingWindowFrameMessage,
                   child: const SizedBox(
                     width: 36,
                     height: 36,
-                    child: Icon(Icons.open_in_full, size: 18),
+                    child: EditionIcon(Icons.open_in_full, size: 18),
                   ),
                 ),
               ),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -198,7 +199,7 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
     if (!mounted) {
       return;
     }
-    final action = await showMenu<_MessageMenuSelection>(
+    final action = await showEditionMenu<_MessageMenuSelection>(
       context: context,
       position: rect,
       constraints: const BoxConstraints(minWidth: 180, maxWidth: 220),
@@ -367,7 +368,7 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
     final color = enabled ? null : theme.disabledColor;
     return Row(
       children: <Widget>[
-        if (icon != null) Icon(icon, size: 16, color: color),
+        if (icon != null) EditionIcon(icon, size: 16, color: color),
         const SizedBox(width: 12),
         Expanded(
           child: Text(
@@ -389,7 +390,7 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
     }
     switch (selection.builtInAction!) {
       case _MessageMenuAction.copy:
-        await showModalBottomSheet<void>(
+        await showEditionModalBottomSheet<void>(
           context: context,
           isScrollControlled: true,
           useSafeArea: true,
@@ -415,7 +416,7 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
           );
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
+              EditionSnackBar(
                 content: Text(context.l10n.messageLocatorFavoriteFailed),
               ),
             );
@@ -443,7 +444,7 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
           if (mounted) {
             ScaffoldMessenger.of(
               context,
-            ).showSnackBar(SnackBar(content: Text(error.toString())));
+            ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
           }
         }
         break;
@@ -596,18 +597,18 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
       builder: (context) {
         return CursorAnchoredDialog(
           anchorGlobalPosition: anchor,
-          child: AlertDialog(
+          child: EditionAlertDialog(
             insetPadding: anchor == null
                 ? const EdgeInsets.symmetric(horizontal: 40, vertical: 24)
                 : EdgeInsets.zero,
             title: Text(title),
             content: Text(message),
             actions: <Widget>[
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.of(context).pop(false),
                 child: Text(l10n.cancel),
               ),
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.of(context).pop(true),
                 child: Text(l10n.delete),
               ),
@@ -628,7 +629,7 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
       builder: (context) {
         return CursorAnchoredDialog(
           anchorGlobalPosition: anchor,
-          child: AlertDialog(
+          child: EditionAlertDialog(
             insetPadding: anchor == null
                 ? const EdgeInsets.symmetric(horizontal: 40, vertical: 24)
                 : EdgeInsets.zero,
@@ -670,7 +671,7 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
               ],
             ),
             actions: <Widget>[
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(l10n.ok),
               ),

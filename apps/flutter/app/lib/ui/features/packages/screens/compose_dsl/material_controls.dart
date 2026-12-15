@@ -24,17 +24,17 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
     final style = _buttonStyle(context);
     switch (type) {
       case 'OutlinedButton':
-        return OutlinedButton(onPressed: onPressed, style: style, child: child);
+        return EditionOutlinedButton(onPressed: onPressed, style: style, child: child);
       case 'TextButton':
-        return TextButton(onPressed: onPressed, style: style, child: child);
+        return EditionTextButton(onPressed: onPressed, style: style, child: child);
       case 'FilledTonalButton':
-        return FilledButton.tonal(
+        return EditionFilledButton.tonal(
           onPressed: onPressed,
           style: style,
           child: child,
         );
       default:
-        return FilledButton(onPressed: onPressed, style: style, child: child);
+        return EditionFilledButton(onPressed: onPressed, style: style, child: child);
     }
   }
 
@@ -94,7 +94,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
         child: child,
       );
     }
-    return Card(
+    return EditionCard(
       margin: EdgeInsets.zero,
       color: _colorWithAlpha(
         context,
@@ -140,7 +140,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
     final actionId = _actionId(props['onClick']);
     final surfaceChild = actionId == null
         ? child
-        : InkWell(
+        : EditionInkWell(
             borderRadius: radius,
             onTap: _enabled()
                 ? () => _invokeAction(props['onClick'])
@@ -301,7 +301,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
     );
     final elevation = type.startsWith('Elevated') ? 1.0 : 0.0;
     if (type.contains('Filter')) {
-      return FilterChip(
+      return EditionFilterChip(
         label: label,
         selected: selected,
         selectedColor: selectedColor,
@@ -319,7 +319,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
     }
     if (type == 'InputChip') {
       final dismissAction = props['onDismiss'] ?? props['onDelete'];
-      return InputChip(
+      return EditionInputChip(
         label: label,
         selected: selected,
         selectedColor: selectedColor,
@@ -330,13 +330,13 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
         onPressed: onPressed,
         deleteIcon: _actionId(dismissAction) == null
             ? null
-            : const Icon(Icons.close, size: 18),
+            : const EditionIcon(Icons.close, size: 18),
         onDeleted: _actionId(dismissAction) == null
             ? null
             : () => _invokeAction(dismissAction),
       );
     }
-    return ActionChip(
+    return EditionActionChip(
       label: label,
       backgroundColor: backgroundColor,
       disabledColor: disabledColor,
@@ -449,7 +449,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
     final checked = _bool(props['checked']);
     final icon = _slotNodes('content', useChildren: true).isNotEmpty
         ? _iconButtonSlot('content', useChildren: true)
-        : Icon(
+        : EditionIcon(
             _iconData(
               _string(props['icon']).isEmpty
                   ? _string(props['name'])
@@ -469,7 +469,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
     switch (type) {
       case 'FilledIconButton':
       case 'FilledIconToggleButton':
-        return IconButton.filled(
+        return EditionIconButton.filled(
           onPressed: onPressed,
           tooltip: props['tooltip'] as String?,
           isSelected: toggle ? checked : null,
@@ -479,7 +479,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
         );
       case 'FilledTonalIconButton':
       case 'FilledTonalIconToggleButton':
-        return IconButton.filledTonal(
+        return EditionIconButton.filledTonal(
           onPressed: onPressed,
           tooltip: props['tooltip'] as String?,
           isSelected: toggle ? checked : null,
@@ -489,7 +489,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
         );
       case 'OutlinedIconButton':
       case 'OutlinedIconToggleButton':
-        return IconButton.outlined(
+        return EditionIconButton.outlined(
           onPressed: onPressed,
           tooltip: props['tooltip'] as String?,
           isSelected: toggle ? checked : null,
@@ -498,7 +498,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
           icon: icon,
         );
       default:
-        return IconButton(
+        return EditionIconButton(
           onPressed: onPressed,
           tooltip: props['tooltip'] as String?,
           isSelected: toggle ? checked : null,
@@ -554,6 +554,30 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
       props['shape'],
       defaultBorderRadius: BorderRadius.zero,
     );
+    if (operitMiuix) {
+      if (type == 'ExtendedFloatingActionButton') {
+        return MiuixFloatingActionButton(
+          onPressed: onPressed,
+          containerColor: backgroundColor,
+          shape: shape,
+          minWidth: 0,
+          minHeight: 48,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (_hasSlot('icon')) _slotRow('icon'),
+              _slotRow('content', useChildren: true),
+            ],
+          ),
+        );
+      }
+      return MiuixFloatingActionButton(
+        onPressed: onPressed,
+        containerColor: backgroundColor,
+        shape: shape,
+        child: child,
+      );
+    }
     if (type == 'ExtendedFloatingActionButton') {
       return FloatingActionButton.extended(
         heroTag: null,
@@ -567,7 +591,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
     }
     final child = _hasSlot('content')
         ? _slotColumn('content')
-        : Icon(_iconData(_string(props['icon'])));
+        : EditionIcon(_iconData(_string(props['icon'])));
     if (type == 'SmallFloatingActionButton') {
       return FloatingActionButton.small(
         heroTag: null,
@@ -607,7 +631,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
       useChildren: true,
       color: contentColor,
     );
-    return Badge(
+    return EditionBadge(
       backgroundColor: _color(context, props['containerColor']),
       textColor: contentColor,
       label: label,
@@ -616,7 +640,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
 
   /// Builds badged box for the Compose DSL renderer.
   Widget _badgedBox(BuildContext context) {
-    return Badge(
+    return EditionBadge(
       label: _hasSlot('badge') ? _slotColumn('badge') : null,
       child: _slotOrChildren('content'),
     );

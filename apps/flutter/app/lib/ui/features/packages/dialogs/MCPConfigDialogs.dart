@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -60,8 +61,8 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AlertDialog(
-      icon: const Icon(Icons.edit_note_outlined),
+    return EditionAlertDialog(
+      icon: const EditionIcon(Icons.edit_note_outlined),
       title: Text(
         context.l10n.uiMCPConfigDialogsTitle((widget.serverId).toString()),
       ),
@@ -71,7 +72,7 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              TextField(
+              EditionTextField(
                 controller: _nameController,
                 decoration: InputDecoration(
                   labelText: context.l10n.workspaceFileName,
@@ -79,7 +80,7 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
                 ),
               ),
               const SizedBox(height: 10),
-              TextField(
+              EditionTextField(
                 controller: _descriptionController,
                 minLines: 3,
                 maxLines: 6,
@@ -92,7 +93,7 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
               Row(
                 children: <Widget>[
                   Expanded(
-                    child: TextField(
+                    child: EditionTextField(
                       controller: _authorController,
                       decoration: InputDecoration(
                         labelText: context.l10n.author,
@@ -103,7 +104,7 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
                   const SizedBox(width: 10),
                   SizedBox(
                     width: 150,
-                    child: TextField(
+                    child: EditionTextField(
                       controller: _versionController,
                       decoration: InputDecoration(
                         labelText: context.l10n.version,
@@ -130,19 +131,19 @@ class _MCPMetadataEditDialogState extends State<MCPMetadataEditDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
           child: Text(context.l10n.cancel),
         ),
-        FilledButton.icon(
+        EditionFilledButton.icon(
           onPressed: _saving ? null : _save,
           icon: _saving
               ? const SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: EditionCircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.save_outlined),
+              : const EditionIcon(Icons.save_outlined),
           label: Text(
             _saving ? context.l10n.onboardingSaving : context.l10n.save,
           ),
@@ -258,8 +259,8 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AlertDialog(
-      icon: const Icon(Icons.tune_outlined),
+    return EditionAlertDialog(
+      icon: const EditionIcon(Icons.tune_outlined),
       title: Text(
         context.l10n.uiMCPConfigDialogsTitle((widget.serverId).toString()),
       ),
@@ -274,17 +275,17 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
               children: <Widget>[
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: SegmentedButton<bool>(
+                  child: EditionSegmentedButton<bool>(
                     segments: <ButtonSegment<bool>>[
                       ButtonSegment<bool>(
                         value: false,
                         label: Text(context.l10n.local),
-                        icon: Icon(Icons.terminal_outlined),
+                        icon: EditionIcon(Icons.terminal_outlined),
                       ),
                       ButtonSegment<bool>(
                         value: true,
                         label: Text(context.l10n.uiMCPConfigDialogsLabel),
-                        icon: Icon(Icons.public_outlined),
+                        icon: EditionIcon(Icons.public_outlined),
                       ),
                     ],
                     selected: <bool>{_remote},
@@ -297,7 +298,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                 ),
                 const SizedBox(height: 16),
                 if (_remote) ...<Widget>[
-                  TextField(
+                  EditionTextField(
                     controller: _urlController,
                     decoration: const InputDecoration(
                       labelText: 'URL',
@@ -333,7 +334,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                     },
                   ),
                   const SizedBox(height: 10),
-                  TextField(
+                  EditionTextField(
                     controller: _bearerTokenController,
                     obscureText: true,
                     decoration: const InputDecoration(
@@ -342,7 +343,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(
+                  EditionTextField(
                     controller: _headersController,
                     minLines: 3,
                     maxLines: 6,
@@ -353,7 +354,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                     ),
                   ),
                 ] else ...<Widget>[
-                  TextField(
+                  EditionTextField(
                     controller: _commandController,
                     decoration: InputDecoration(
                       labelText: context.l10n.uiMentionSuggestionPanelZh,
@@ -361,7 +362,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(
+                  EditionTextField(
                     controller: _argsController,
                     minLines: 3,
                     maxLines: 6,
@@ -372,7 +373,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  TextField(
+                  EditionTextField(
                     controller: _envController,
                     minLines: 3,
                     maxLines: 6,
@@ -384,7 +385,7 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
                   ),
                 ],
                 const SizedBox(height: 10),
-                TextField(
+                EditionTextField(
                   controller: _autoApproveController,
                   minLines: 2,
                   maxLines: 5,
@@ -409,19 +410,19 @@ class _MCPConfigEditDialogState extends State<MCPConfigEditDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
           child: Text(context.l10n.cancel),
         ),
-        FilledButton.icon(
+        EditionFilledButton.icon(
           onPressed: _saving ? null : _save,
           icon: _saving
               ? const SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: EditionCircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.save_outlined),
+              : const EditionIcon(Icons.save_outlined),
           label: Text(
             _saving ? context.l10n.onboardingSaving : context.l10n.save,
           ),

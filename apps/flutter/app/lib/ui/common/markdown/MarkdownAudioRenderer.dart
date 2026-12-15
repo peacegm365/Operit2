@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
@@ -201,11 +202,11 @@ class _MarkdownAudioRendererState extends State<MarkdownAudioRenderer> {
               child: Row(
                 children: <Widget>[
                   MessagePressShieldRegion(
-                    child: IconButton(
+                    child: EditionIconButton(
                       onPressed: _failed
                           ? () => activateMarkdownLink(audioUrl, null)
                           : _togglePlayback,
-                      icon: Icon(
+                      icon: EditionIcon(
                         _failed
                             ? Icons.music_off
                             : (_isPlaying ? Icons.pause : Icons.play_arrow),
@@ -217,7 +218,7 @@ class _MarkdownAudioRendererState extends State<MarkdownAudioRenderer> {
                   ),
                   Expanded(
                     child: MessagePressShieldRegion(
-                      child: Slider(
+                      child: EditionSlider(
                         value: currentSeconds,
                         min: 0,
                         max: maxSeconds,

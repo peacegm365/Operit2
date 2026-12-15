@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
 import '../../../../core/compose/compose_program_buffer.dart' as compose_buffer;
 import 'ComposeDslImageSource.dart';
@@ -1294,8 +1296,8 @@ class _ToolPkgUiLauncherScreenState extends State<ToolPkgUiLauncherScreen> {
     if (!widget.showLauncherChrome) {
       return content;
     }
-    return Scaffold(
-      appBar: AppBar(title: Text(toolPkgContainerDisplayName(widget.plugin))),
+    return EditionScaffold(
+      appBar: EditionAppBar(title: Text(toolPkgContainerDisplayName(widget.plugin))),
       body: SafeArea(child: content),
     );
   }

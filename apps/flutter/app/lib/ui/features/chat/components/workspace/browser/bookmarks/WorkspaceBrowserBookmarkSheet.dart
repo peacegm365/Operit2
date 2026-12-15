@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -37,13 +38,13 @@ class WorkspaceBrowserBookmarkSheet extends StatelessWidget {
               title: item.title,
               subtitle: item.url,
               onTap: () => onOpen(item.url),
-              trailing: IconButton(
+              trailing: EditionIconButton(
                 tooltip: l10n.delete,
                 onPressed: () {
                   store.remove(item.url);
                   onChanged();
                 },
-                icon: const Icon(Icons.close, size: 17),
+                icon: const EditionIcon(Icons.close, size: 17),
                 visualDensity: VisualDensity.compact,
                 style: const ButtonStyle(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,

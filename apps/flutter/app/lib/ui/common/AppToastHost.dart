@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:ui';
 
@@ -413,7 +414,7 @@ class _MacNoticeCard extends StatelessWidget {
                           onExpandedChanged: onExpandedChanged,
                         ),
                         if (notice.actionLabel != null)
-                          TextButton(
+                          EditionTextButton(
                             onPressed: () {
                               notice.onAction!.call();
                               onDismiss();
@@ -431,9 +432,9 @@ class _MacNoticeCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  IconButton(
+                  EditionIconButton(
                     onPressed: onDismiss,
-                    icon: const Icon(Icons.close),
+                    icon: const EditionIcon(Icons.close),
                     iconSize: 14,
                     visualDensity: VisualDensity.compact,
                     constraints: const BoxConstraints.tightFor(
@@ -517,9 +518,9 @@ class _NoticeBody extends StatelessWidget {
                   ),
                 ),
               ),
-            TextButton.icon(
+            EditionTextButton.icon(
               onPressed: () => onExpandedChanged(!expanded),
-              icon: Icon(expanded ? Icons.expand_less : Icons.expand_more),
+              icon: EditionIcon(expanded ? Icons.expand_less : Icons.expand_more),
               label: Text(label),
               style: TextButton.styleFrom(
                 visualDensity: VisualDensity.compact,

@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -38,6 +40,19 @@ class _CodeBlockSvgIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveColor = color ?? const Color(0xFFAAAAAA);
+    if (usesMiuixControls) {
+      final vector = switch (svg) {
+        _kSvgWrapText => MiuixIcons.os4.listView,
+        _kSvgCopy => MiuixIcons.os4.copy,
+        _kSvgCheck => MiuixIcons.os4.ok,
+        _kSvgPlay => MiuixIcons.os4.play,
+        _kSvgCode => MiuixIcons.os4.convertFile,
+        _kSvgMaximize => MiuixIcons.os4.screenCapture,
+        _kSvgClose => MiuixIcons.os4.close,
+        _ => MiuixIcons.os4.gridView,
+      };
+      return MiuixIcon(vector: vector, size: size, tint: effectiveColor);
+    }
     return SvgPicture.string(
       svg,
       width: size,
@@ -175,7 +190,7 @@ class _EnhancedCodeBlockState extends State<EnhancedCodeBlock> {
                       ),
                       if (isMermaid) ...<Widget>[
                         MessagePressShieldRegion(
-                          child: IconButton(
+                          child: EditionIconButton(
                             onPressed: () {
                               setState(() {
                                 showRenderedMermaid = !showRenderedMermaid;
@@ -201,7 +216,7 @@ class _EnhancedCodeBlockState extends State<EnhancedCodeBlock> {
                       ],
                       if (isHtml) ...<Widget>[
                         MessagePressShieldRegion(
-                          child: IconButton(
+                          child: EditionIconButton(
                             onPressed: () {
                               setState(() {
                                 showRenderedHtml = !showRenderedHtml;
@@ -227,7 +242,7 @@ class _EnhancedCodeBlockState extends State<EnhancedCodeBlock> {
                       ],
                       if (isPreviewMode) ...<Widget>[
                         MessagePressShieldRegion(
-                          child: IconButton(
+                          child: EditionIconButton(
                             onPressed: () => _showFullscreenPreview(
                               isMermaid
                                   ? CodeBlockPreviewType.mermaid
@@ -250,7 +265,7 @@ class _EnhancedCodeBlockState extends State<EnhancedCodeBlock> {
                         const SizedBox(width: 2),
                       ],
                       MessagePressShieldRegion(
-                        child: IconButton(
+                        child: EditionIconButton(
                           onPressed: isPreviewMode
                               ? null
                               : () {
@@ -280,7 +295,7 @@ class _EnhancedCodeBlockState extends State<EnhancedCodeBlock> {
                       ),
                       const SizedBox(width: 2),
                       MessagePressShieldRegion(
-                        child: IconButton(
+                        child: EditionIconButton(
                           onPressed: () async {
                             try {
                               await Clipboard.setData(
@@ -353,7 +368,7 @@ class _FullscreenPreviewDialog extends StatelessWidget {
   /// Builds the viewport-sized preview and closes its own dialog route.
   @override
   Widget build(BuildContext context) {
-    return Dialog.fullscreen(
+    return EditionDialog.fullscreen(
       backgroundColor: Colors.black,
       child: Stack(
         children: <Widget>[
@@ -368,7 +383,7 @@ class _FullscreenPreviewDialog extends StatelessWidget {
             right: 12,
             child: SafeArea(
               child: MessagePressShieldRegion(
-                child: IconButton(
+                child: EditionIconButton(
                   onPressed: () => Navigator.of(context).pop(),
                   color: Colors.white,
                   icon: const _CodeBlockSvgIcon(

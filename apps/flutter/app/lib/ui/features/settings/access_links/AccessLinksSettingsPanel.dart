@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -27,8 +28,8 @@ class AccessLinksSettingsPanel extends StatelessWidget {
   /// 打开在线网页应用，不启动本地 Web Access server，也不携带 token。
   Widget _buildWebEntry(BuildContext context) {
     final l10n = context.l10n;
-    return ListTile(
-      leading: const Icon(Icons.open_in_browser_outlined),
+    return EditionListTile(
+      leading: const EditionIcon(Icons.open_in_browser_outlined),
       title: const Text('web.operit.app'),
       subtitle: Text(l10n.openInBrowser),
       onTap: () async {
@@ -43,7 +44,7 @@ class AccessLinksSettingsPanel extends StatelessWidget {
         if (!context.mounted) return;
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: SelectableText(uri.toString())));
+        ).showSnackBar(EditionSnackBar(content: SelectableText(uri.toString())));
       },
     );
   }

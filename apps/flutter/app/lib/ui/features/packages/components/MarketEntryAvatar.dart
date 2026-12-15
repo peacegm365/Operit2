@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -63,13 +64,13 @@ class MarketEntryAvatar extends StatelessWidget {
       label: entry.title,
       kind: kind,
       size: size,
-      logo: url == null || url.isEmpty
+      logo: usesMiuixControls || url == null || url.isEmpty
           ? null
           : FutureBuilder<core_proxy.RuntimeImageData>(
               key: ValueKey((clients.bridge, url)),
               future: _load(url),
               builder: (context, snapshot) {
-                final error = Icon(
+                final error = EditionIcon(
                   Icons.broken_image_outlined,
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 );

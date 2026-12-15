@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 class OperitFormStyles {
@@ -42,7 +43,7 @@ class OperitFormStyles {
   }) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return DropdownButtonFormField<T>(
+    return EditionDropdownButtonFormField<T>(
       key: key,
       items: items,
       selectedItemBuilder: selectedItemBuilder,

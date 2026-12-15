@@ -10,6 +10,8 @@ dependencies:
   crypto: ^3.0.6
   flutter:
     sdk: flutter
+  flutter_miuix:
+    path: ../../thirdparty/flutter_miuix
   flutter_svg: ^2.3.0
   liquid_glass_widgets:
     path: ../../thirdparty/liquid_glass_widgets

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_all/webview_all.dart';
 
@@ -24,10 +25,10 @@ class WorkspaceBrowserPermissionSheet extends StatelessWidget {
           children: <Widget>[
             WorkspaceBrowserPopupHeader(
               title: l10n.permissionsTitle,
-              trailing: IconButton(
+              trailing: EditionIconButton(
                 tooltip: l10n.clear,
                 onPressed: records.isEmpty ? null : store.clear,
-                icon: const Icon(Icons.delete_sweep_outlined, size: 18),
+                icon: const EditionIcon(Icons.delete_sweep_outlined, size: 18),
                 visualDensity: VisualDensity.compact,
                 constraints: const BoxConstraints.tightFor(
                   width: 32,

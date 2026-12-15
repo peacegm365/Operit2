@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -55,13 +56,13 @@ class _PeerListenerSettingsDialogState
       canPop: !_busy,
       child: OperitDialogScaffold(
         title: l10n.deviceSpaceConnectionSettings,
-        icon: const Icon(Icons.tune_rounded),
+        icon: const EditionIcon(Icons.tune_rounded),
         maxWidth: 488,
         contentPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
         showCloseButton: true,
         closeButtonEnabled: !_busy,
         actions: [
-          FilledButton(
+          EditionFilledButton(
             onPressed: !_busy && _formKey.currentState?._loaded == true
                 ? _save
                 : null,
@@ -240,7 +241,7 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
       setState(() => _updateFields(applied));
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(l10n.settingsPeerApplied)));
+      ).showSnackBar(EditionSnackBar(content: Text(l10n.settingsPeerApplied)));
       return true;
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
@@ -323,8 +324,8 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
     required IconData icon,
     required List<Widget> children,
   }) {
-    return ExpansionTile(
-      leading: Icon(icon, size: 20),
+    return EditionExpansionTile(
+      leading: EditionIcon(icon, size: 20),
       title: Text(title),
       children: [
         Column(
@@ -347,7 +348,7 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
       icon: Icons.hub_outlined,
       children: [
         Text(l10n.peerRelayReceivingHint, style: helpStyle),
-        TextField(
+        EditionTextField(
           key: const ValueKey('peer-relay-server'),
           controller: _relayServer,
           enabled: enabled,
@@ -357,7 +358,7 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
             hint: '192.0.2.1:37197',
           ),
         ),
-        TextField(
+        EditionTextField(
           key: const ValueKey('peer-relay-token'),
           controller: _relayToken,
           enabled: enabled,
@@ -369,7 +370,7 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
             help: l10n.peerRelayRegistrationTokenHint,
           ),
         ),
-        TextField(
+        EditionTextField(
           key: const ValueKey('peer-relay-discovery-token'),
           controller: _relayDiscoveryToken,
           enabled: enabled,
@@ -407,7 +408,7 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
               PeerTransport.http: 'HTTP',
               PeerTransport.webSocket: 'WebSocket',
             }.entries)
-              FilterChip(
+              EditionFilterChip(
                 visualDensity: VisualDensity.compact,
                 label: Text(entry.value),
                 tooltip: _supports(entry.key)
@@ -457,7 +458,7 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
             help: l10n.settingsPeerPortModeHelp,
           ),
         ),
-        TextField(
+        EditionTextField(
           key: const ValueKey('peer-bind-host'),
           controller: _bindHost,
           enabled: enabled,
@@ -466,7 +467,7 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
             help: l10n.settingsPeerBindAddressHelp,
           ),
         ),
-        TextField(
+        EditionTextField(
           key: const ValueKey('peer-bind-port'),
           controller: _bindPort,
           enabled: enabled && _portMode != PeerHostPortMode.automatic,
@@ -521,8 +522,8 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
           children: [
             for (final section in [
               _relaySection(l10n, enabled, helpStyle),
-              SwitchListTile(
-                secondary: const Icon(Icons.wifi_find_rounded, size: 20),
+              EditionSwitchListTile(
+                secondary: const EditionIcon(Icons.wifi_find_rounded, size: 20),
                 title: Text(l10n.settingsRuntimeEnableDiscovery),
                 subtitle: Text(
                   _loaded && !_capabilities!.discoveryAdvertisement
@@ -538,13 +539,13 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
               ),
               _advancedSection(context, l10n, enabled, helpStyle),
             ])
-              Card.outlined(
+              EditionCard.outlined(
                 margin: EdgeInsets.zero,
                 color: colors.surfaceContainerLow,
                 clipBehavior: Clip.antiAlias,
                 child: section,
               ),
-            if (_busy) const LinearProgressIndicator(),
+            if (_busy) const EditionLinearProgressIndicator(),
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.all(12),
@@ -554,7 +555,7 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
                 ),
               ),
             if (!_loaded && !_busy)
-              TextButton(onPressed: _load, child: Text(l10n.retry)),
+              EditionTextButton(onPressed: _load, child: Text(l10n.retry)),
           ],
         ),
       ),

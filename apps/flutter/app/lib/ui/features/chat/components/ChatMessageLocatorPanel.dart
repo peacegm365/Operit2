@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -138,7 +139,7 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
                 padding: const EdgeInsets.fromLTRB(20, 12, 8, 8),
                 child: Row(
                   children: [
-                    Icon(
+                    EditionIcon(
                       Icons.manage_search_rounded,
                       size: 21,
                       color: colors.primary,
@@ -152,17 +153,17 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
                         ),
                       ),
                     ),
-                    IconButton(
+                    EditionIconButton(
                       tooltip: l10n.close,
                       onPressed: widget.onClose,
-                      icon: const Icon(Icons.close_rounded, size: 19),
+                      icon: const EditionIcon(Icons.close_rounded, size: 19),
                     ),
                   ],
                 ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: TextField(
+                child: EditionTextField(
                   key: const ValueKey('message-locator-search'),
                   controller: _search,
                   autofocus: widget.autofocus,
@@ -174,16 +175,16 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
                     hintStyle: theme.textTheme.bodyMedium?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
-                    prefixIcon: const Icon(Icons.search_rounded, size: 20),
+                    prefixIcon: const EditionIcon(Icons.search_rounded, size: 20),
                     suffixIcon: _search.text.isEmpty
                         ? null
-                        : IconButton(
+                        : EditionIconButton(
                             tooltip: l10n.clearSearch,
                             onPressed: () {
                               _search.clear();
                               _queryChanged('');
                             },
-                            icon: const Icon(Icons.close_rounded, size: 18),
+                            icon: const EditionIcon(Icons.close_rounded, size: 18),
                           ),
                     filled: true,
                     fillColor: colors.surfaceContainerHighest.withValues(
@@ -241,7 +242,7 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
                     ),
                   ),
                 ),
-              Divider(
+              EditionDivider(
                 height: 1,
                 color: colors.outlineVariant.withValues(alpha: 0.45),
               ),
@@ -251,16 +252,16 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
                         child: SizedBox(
                           width: 22,
                           height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: EditionCircularProgressIndicator(strokeWidth: 2),
                         ),
                       )
                     : _loadFailed
                     ? _empty(
                         Icons.cloud_off_rounded,
                         l10n.messageLocatorLoadFailed,
-                        action: TextButton.icon(
+                        action: EditionTextButton.icon(
                           onPressed: _loadEntries,
-                          icon: const Icon(Icons.refresh_rounded, size: 17),
+                          icon: const EditionIcon(Icons.refresh_rounded, size: 17),
                           label: Text(l10n.retry),
                         ),
                       )
@@ -298,10 +299,10 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
   Widget _filter(String label, bool favorites) {
     final colors = Theme.of(context).colorScheme;
     final selected = _favoritesOnly == favorites;
-    return ChoiceChip(
+    return EditionChoiceChip(
       label: Text(label),
       avatar: favorites
-          ? Icon(
+          ? EditionIcon(
               Icons.star_rounded,
               size: 15,
               color: selected
@@ -331,7 +332,7 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
+            EditionIcon(
               icon,
               size: 30,
               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.55),
@@ -376,7 +377,7 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
         child: Row(
           children: [
             Expanded(
-              child: InkWell(
+              child: EditionInkWell(
                 key: ValueKey('message-locator-entry-${entry.timestamp}'),
                 borderRadius: BorderRadius.circular(10),
                 onTap: () => widget.onSelected(entry.timestamp),
@@ -388,7 +389,7 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
                       Row(
                         children: [
                           if (active) ...[
-                            Icon(Icons.circle, size: 5, color: colors.primary),
+                            EditionIcon(Icons.circle, size: 5, color: colors.primary),
                             const SizedBox(width: 6),
                           ],
                           Expanded(
@@ -434,7 +435,7 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
                 ),
               ),
             ),
-            IconButton(
+            EditionIconButton(
               key: ValueKey('message-locator-favorite-${entry.timestamp}'),
               tooltip: favorite
                   ? l10n.messageLocatorRemoveFavorite
@@ -444,9 +445,9 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
                   ? const SizedBox(
                       width: 15,
                       height: 15,
-                      child: CircularProgressIndicator(strokeWidth: 1.5),
+                      child: EditionCircularProgressIndicator(strokeWidth: 1.5),
                     )
-                  : Icon(
+                  : EditionIcon(
                       favorite
                           ? Icons.star_rounded
                           : Icons.star_outline_rounded,

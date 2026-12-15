@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 import 'package:flutter/services.dart';
@@ -83,7 +84,7 @@ class _MessageCopyPreviewSheetState extends State<MessageCopyPreviewSheet> {
           children: <Widget>[
             Text(l10n.chatCopyMessage, style: theme.textTheme.titleMedium),
             const SizedBox(height: 12),
-            SegmentedButton<MessageCopyFormat>(
+            EditionSegmentedButton<MessageCopyFormat>(
               segments: <ButtonSegment<MessageCopyFormat>>[
                 ButtonSegment<MessageCopyFormat>(
                   value: MessageCopyFormat.plainText,
@@ -114,7 +115,7 @@ class _MessageCopyPreviewSheetState extends State<MessageCopyPreviewSheet> {
                         if (snapshot.connectionState ==
                             ConnectionState.waiting) {
                           return const Center(
-                            child: CircularProgressIndicator(),
+                            child: EditionCircularProgressIndicator(),
                           );
                         }
                         if (snapshot.hasError) {
@@ -135,11 +136,11 @@ class _MessageCopyPreviewSheetState extends State<MessageCopyPreviewSheet> {
             const SizedBox(height: 8),
             Align(
               alignment: Alignment.centerRight,
-              child: FilledButton.icon(
+              child: EditionFilledButton.icon(
                 onPressed: copyText == null
                     ? null
                     : () => _copyText(context, copyText),
-                icon: const Icon(Icons.content_copy, size: 18),
+                icon: const EditionIcon(Icons.content_copy, size: 18),
                 label: Text(
                   _format == MessageCopyFormat.plainText
                       ? l10n.chatCopyPlainText
@@ -163,7 +164,7 @@ class _MessageCopyPreviewSheetState extends State<MessageCopyPreviewSheet> {
         return;
       }
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(l10n.chatCopyFailed(error.message ?? error.code)),
         ),
       );
@@ -174,7 +175,7 @@ class _MessageCopyPreviewSheetState extends State<MessageCopyPreviewSheet> {
     }
     ScaffoldMessenger.maybeOf(
       context,
-    )?.showSnackBar(SnackBar(content: Text(l10n.chatMessageCopied)));
+    )?.showSnackBar(EditionSnackBar(content: Text(l10n.chatMessageCopied)));
   }
 }
 

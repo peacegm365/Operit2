@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:desktop_drop/desktop_drop.dart';
@@ -261,12 +262,12 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
                       size: 21,
                     ),
                   )
-                : IconButton(
+                : EditionIconButton(
                     tooltip: open
                         ? l10n.extensionsCloseSearch
                         : l10n.extensionsSearchShortcut,
                     onPressed: open ? _closeSearch : _openSearch,
-                    icon: Icon(open ? Icons.close_rounded : Icons.search_rounded),
+                    icon: EditionIcon(open ? Icons.close_rounded : Icons.search_rounded),
                   ),
           ),
           if (operitMiuix)
@@ -277,43 +278,43 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
               child: MiuixIcon(vector: MiuixIcons.os4.add, size: 22),
             )
           else if (!narrow)
-            IconButton(
+            EditionIconButton(
               tooltip: l10n.extensionsAdd,
               onPressed: _showAddSheet,
-              icon: const Icon(Icons.add_rounded),
+              icon: const EditionIcon(Icons.add_rounded),
             ),
-          PopupMenuButton<_MoreAction>(
+          EditionPopupMenuButton<_MoreAction>(
             tooltip: l10n.extensionsMore,
             padding: operitMiuix ? EdgeInsets.zero : const EdgeInsets.all(8),
-            icon: const Icon(Icons.more_vert_rounded),
+            icon: const EditionIcon(Icons.more_vert_rounded),
             onSelected: _onMoreSelected,
             itemBuilder: (context) => <PopupMenuEntry<_MoreAction>>[
               if (narrow)
                 PopupMenuItem<_MoreAction>(
                   value: _MoreAction.add,
-                  child: ListTile(
-                    leading: const Icon(Icons.add_rounded),
+                  child: EditionListTile(
+                    leading: const EditionIcon(Icons.add_rounded),
                     title: Text(l10n.extensionsAdd),
                   ),
                 ),
               PopupMenuItem<_MoreAction>(
                 value: _MoreAction.checkUpdates,
-                child: ListTile(
-                  leading: const Icon(Icons.system_update_alt_rounded),
+                child: EditionListTile(
+                  leading: const EditionIcon(Icons.system_update_alt_rounded),
                   title: Text(l10n.extensionsCheckUpdates),
                 ),
               ),
               PopupMenuItem<_MoreAction>(
                 value: _MoreAction.environment,
-                child: ListTile(
-                  leading: const Icon(Icons.key_outlined),
+                child: EditionListTile(
+                  leading: const EditionIcon(Icons.key_outlined),
                   title: Text(l10n.extensionsEnvironment),
                 ),
               ),
               PopupMenuItem<_MoreAction>(
                 value: _MoreAction.refresh,
-                child: ListTile(
-                  leading: const Icon(Icons.refresh_rounded),
+                child: EditionListTile(
+                  leading: const EditionIcon(Icons.refresh_rounded),
                   title: Text(l10n.extensionsReload),
                 ),
               ),
@@ -395,7 +396,7 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
       debugPrint('Extension operation failed: $error\n$stackTrace');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          EditionSnackBar(
             content: Text('$error'),
             behavior: SnackBarBehavior.floating,
           ),
@@ -431,7 +432,7 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
     }
     if (rejected.isNotEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(l10n.extensionsDropRejected(rejected.join(', '))),
           behavior: SnackBarBehavior.floating,
         ),
@@ -440,7 +441,7 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
   }
 
   Future<void> _showAddSheet() async {
-    final action = await showModalBottomSheet<_AddAction>(
+    final action = await showEditionModalBottomSheet<_AddAction>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
@@ -669,7 +670,7 @@ class _TabLabel extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        if (!compact) ...<Widget>[Icon(icon), const SizedBox(width: 5)],
+        if (!compact) ...<Widget>[EditionIcon(icon), const SizedBox(width: 5)],
         Text(label),
         if (count != null) ...<Widget>[
           const SizedBox(width: 4),
@@ -735,7 +736,7 @@ class _SearchField extends StatelessWidget {
     }
     final theme = Theme.of(context);
     final contentColor = theme.colorScheme.onSurface;
-    return TextField(
+    return EditionTextField(
       controller: controller,
       focusNode: focusNode,
       autofocus: true,
@@ -748,7 +749,7 @@ class _SearchField extends StatelessWidget {
         hintStyle: theme.textTheme.bodyMedium?.copyWith(
           color: contentColor.withValues(alpha: 0.6),
         ),
-        prefixIcon: Icon(
+        prefixIcon: EditionIcon(
           Icons.search_rounded,
           color: contentColor.withValues(alpha: 0.8),
         ),
@@ -785,7 +786,7 @@ class _DropOverlay extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(
+              EditionIcon(
                 Icons.file_download_outlined,
                 size: 36,
                 color: colorScheme.primary,
@@ -872,7 +873,7 @@ class _AddExtensionSheet extends StatelessWidget {
                         summary: option.subtitle,
                         startAction: Padding(
                           padding: const EdgeInsetsDirectional.only(end: 12),
-                          child: MiuixIcon(icon: option.kind.icon, tint: colors.primary),
+                          child: MiuixIcon(vector: editionVector(option.kind.icon), tint: colors.primary),
                         ),
                         onClick: () => Navigator.of(context).pop(option.action),
                       ),
@@ -886,7 +887,7 @@ class _AddExtensionSheet extends StatelessWidget {
                   summary: l10n.extensionsAiCreateHelp,
                   startAction: Padding(
                     padding: const EdgeInsetsDirectional.only(end: 12),
-                    child: MiuixIcon(icon: Icons.auto_awesome_rounded, tint: colors.primary),
+                    child: MiuixIcon(vector: editionVector(Icons.auto_awesome_rounded), tint: colors.primary),
                   ),
                   onClick: () => Navigator.of(context).pop(_AddAction.create),
                 ),
@@ -963,7 +964,7 @@ class _AddExtensionSheet extends StatelessWidget {
                       ],
                     ),
                   ),
-                  Icon(
+                  EditionIcon(
                     Icons.arrow_forward_rounded,
                     color: theme.colorScheme.primary,
                   ),

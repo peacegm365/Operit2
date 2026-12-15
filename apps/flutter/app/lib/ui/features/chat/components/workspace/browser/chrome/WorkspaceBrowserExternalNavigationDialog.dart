@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -13,15 +14,15 @@ Future<bool> showWorkspaceBrowserExternalNavigationDialog(
     context: context,
     builder: (context) {
       final l10n = context.l10n;
-      return AlertDialog(
+      return EditionAlertDialog(
         title: Text(l10n.openExternalApplication),
         content: SingleChildScrollView(child: SelectableText(url)),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(l10n.open),
           ),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -29,7 +30,7 @@ class CanvasExpandableHeaderRow extends StatelessWidget {
       button: true,
       label: semanticDescription,
       child: MessagePressShieldRegion(
-        child: InkWell(
+        child: EditionInkWell(
           onTap: onClick,
           borderRadius: BorderRadius.circular(6),
           child: Padding(
@@ -52,7 +53,7 @@ class CanvasExpandableHeaderRow extends StatelessWidget {
                 AnimatedRotation(
                   turns: rotationTurns,
                   duration: const Duration(milliseconds: 300),
-                  child: Icon(
+                  child: EditionIcon(
                     Icons.keyboard_arrow_right,
                     size: 18,
                     color: titleColor,

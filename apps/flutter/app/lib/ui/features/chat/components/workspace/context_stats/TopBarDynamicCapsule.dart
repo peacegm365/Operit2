@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -49,7 +51,7 @@ class TopBarDynamicCapsule extends StatelessWidget {
           )
         : colors.surfaceContainerLow;
 
-    return Tooltip(
+    return EditionTooltip(
       message: syncing
           ? '${presentation.tooltip} · ${context.l10n.runtimeActivitySyncing}'
           : presentation.tooltip,
@@ -67,7 +69,7 @@ class TopBarDynamicCapsule extends StatelessWidget {
         ),
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(
+          child: EditionInkWell(
             onTap: onPressed,
             customBorder: const StadiumBorder(),
             child: Stack(
@@ -118,7 +120,7 @@ class TopBarDynamicCapsule extends StatelessWidget {
                         ),
                       ),
                       if (syncing)
-                        Icon(
+                        EditionIcon(
                           Icons.sync_rounded,
                           size: 13,
                           color: colors.tertiary,
@@ -128,7 +130,7 @@ class TopBarDynamicCapsule extends StatelessWidget {
                         turns: isOpen ? 0.5 : 0.0,
                         duration: const Duration(milliseconds: 180),
                         curve: Curves.easeOutCubic,
-                        child: Icon(
+                        child: EditionIcon(
                           Icons.expand_more_rounded,
                           size: 14,
                           color: colors.onSurfaceVariant,
@@ -203,12 +205,13 @@ class _KineticCapsuleIconState extends State<_KineticCapsuleIcon>
       vsync: this,
       duration: _durationForKind(widget.kind),
     );
-    _syncAnimation(resetIfOneShot: true);
+    if (!usesMiuixControls) _syncAnimation(resetIfOneShot: true);
   }
 
   @override
   void didUpdateWidget(covariant _KineticCapsuleIcon oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (usesMiuixControls) return;
     if (oldWidget.kind != widget.kind || oldWidget.iconKey != widget.iconKey) {
       _controller.duration = _durationForKind(widget.kind);
       _syncAnimation(resetIfOneShot: true);
@@ -247,6 +250,23 @@ class _KineticCapsuleIconState extends State<_KineticCapsuleIcon>
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      if (widget.kind == TopBarCapsuleIconKind.usageRing) {
+        return SizedBox.square(dimension: 14, child: EditionCircularProgressIndicator(
+          value: widget.percentage == null ? null : (widget.percentage! / 100).clamp(0.0, 1.0),
+          color: widget.accent, backgroundColor: widget.trackColor, strokeWidth: 2,
+        ));
+      }
+      final vector = switch (widget.kind) {
+        TopBarCapsuleIconKind.compacting => MiuixIcons.os4.merge,
+        TopBarCapsuleIconKind.completedBurst => MiuixIcons.os4.markAsRead,
+        TopBarCapsuleIconKind.routingFiber => MiuixIcons.os4.mindMap,
+        TopBarCapsuleIconKind.executingCompute => MiuixIcons.os4.memoryFunction,
+        TopBarCapsuleIconKind.linkAlert => MiuixIcons.os4.report,
+        TopBarCapsuleIconKind.usageRing => MiuixIcons.os4.recording,
+      };
+      return MiuixIcon(vector: vector, size: 14, tint: widget.accent);
+    }
     if (widget.kind == TopBarCapsuleIconKind.usageRing) {
       final fraction = ((widget.percentage ?? 0) / 100).clamp(0.0, 1.0);
       return TweenAnimationBuilder<double>(

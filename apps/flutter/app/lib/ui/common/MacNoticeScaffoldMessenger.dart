@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/host/AppToastController.dart';
@@ -27,7 +28,7 @@ class MacNoticeScaffoldMessengerState extends ScaffoldMessengerState {
     final selectable = snackBar.content is SelectableText;
     final action = snackBar.action;
     final controller = super.showSnackBar(
-      const SnackBar(
+      const EditionSnackBar(
         content: SizedBox.shrink(),
         duration: Duration.zero,
         padding: EdgeInsets.zero,

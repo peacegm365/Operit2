@@ -1,3 +1,5 @@
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -290,6 +292,26 @@ class _MenuSvgIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      final vector = switch (svg) {
+        _kSvgSliders => MiuixIcons.os4.tune,
+        _kSvgBlocks => MiuixIcons.os4.gridView,
+        _kSvgShieldCheck => MiuixIcons.os4.blocklist,
+        _kSvgEye => MiuixIcons.os4.show,
+        _kSvgBan => MiuixIcons.os4.clear,
+        _kSvgFilePen => MiuixIcons.os4.edit,
+        _kSvgZap => MiuixIcons.os4.rocket,
+        _kSvgStream => MiuixIcons.os4.recording,
+        _kSvgGauge => MiuixIcons.os4.stopwatch,
+        _kSvgChevronDown => MiuixIcons.os4.expandMore,
+        _kSvgClipboardList => MiuixIcons.os4.tasks,
+        _kSvgSmile => MiuixIcons.os4.contactsCircle,
+        _kSvgSparkles => MiuixIcons.os4.aiScan,
+        _kSvgTarget => MiuixIcons.os4.location,
+        _ => MiuixIcons.os4.gridView,
+      };
+      return MiuixIcon(vector: vector, size: size, tint: color);
+    }
     return SvgPicture.string(
       svg,
       width: size,
@@ -640,7 +662,7 @@ class _AgentInputMenuPopupState extends State<AgentInputMenuPopup> {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    TextButton(
+                    EditionTextButton(
                       onPressed: _reloadSettings,
                       child: Text(context.l10n.retry),
                     ),
@@ -657,7 +679,7 @@ class _AgentInputMenuPopupState extends State<AgentInputMenuPopup> {
                   child: SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: EditionCircularProgressIndicator(strokeWidth: 2),
                   ),
                 ),
               );
@@ -699,7 +721,7 @@ class _AgentInputMenuPopupState extends State<AgentInputMenuPopup> {
                   ),
                   if (leadingChildren.isNotEmpty) ...<Widget>[
                     if (_summaryHasContent || widget.showNativeStatistics)
-                      Divider(
+                      EditionDivider(
                         height: 1,
                         color: colorScheme.outlineVariant.withValues(
                           alpha: 0.45,
@@ -708,7 +730,7 @@ class _AgentInputMenuPopupState extends State<AgentInputMenuPopup> {
                     ...leadingChildren,
                   ],
                   if (hasTopContext)
-                    Divider(
+                    EditionDivider(
                       height: 1,
                       color: colorScheme.outlineVariant.withValues(alpha: 0.45),
                     ),
@@ -1165,7 +1187,7 @@ class _ControlsTabPane extends StatelessWidget {
             ],
           ),
         ),
-        Divider(
+        EditionDivider(
           height: 1,
           color: colorScheme.outlineVariant.withValues(alpha: 0.45),
         ),
@@ -1184,7 +1206,7 @@ class _ControlsTabPane extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(6, 1, 6, 1),
           child: ThemeComposerTactilePress(
             pressScale: 0.975,
-            child: InkWell(
+            child: EditionInkWell(
               borderRadius: BorderRadius.circular(8),
               hoverColor: colorScheme.onSurface.withValues(alpha: 0.05),
               onTap: () {
@@ -1323,7 +1345,7 @@ class _PluginsTabPane extends StatelessWidget {
           if (toggles.isNotEmpty && sectionsHasContent)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-              child: Divider(
+              child: EditionDivider(
                 height: 1,
                 color: colorScheme.outlineVariant.withValues(alpha: 0.45),
               ),
@@ -1456,7 +1478,7 @@ class _PluginToggleRow extends StatelessWidget {
     if (mappedSvg != null) {
       return _MenuSvgIcon(mappedSvg, size: 13, color: iconColor);
     }
-    return Icon(resolvedIcon, size: 13.5, color: iconColor);
+    return EditionIcon(resolvedIcon, size: 13.5, color: iconColor);
   }
 
   @override
@@ -1474,7 +1496,7 @@ class _PluginToggleRow extends StatelessWidget {
     return ThemeComposerTactilePress(
       pressScale: 0.975,
       enabled: enabled,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(8),
         hoverColor: colorScheme.onSurface.withValues(alpha: 0.05),
         onTap: enabled
@@ -1818,7 +1840,7 @@ class _ChatSessionSummarySectionState
     } catch (error) {
       if (ownsCurrentContext() && messenger.mounted) {
         messenger.showSnackBar(
-          SnackBar(
+          EditionSnackBar(
             content: Text(
               context.l10n.uiChatInputMenuHostContent((error).toString()),
             ),
@@ -1906,7 +1928,7 @@ class _ChatSessionSummarySectionState
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          InkWell(
+          EditionInkWell(
             onTap: () {
               setState(() {
                 _statsExpanded = !_statsExpanded;

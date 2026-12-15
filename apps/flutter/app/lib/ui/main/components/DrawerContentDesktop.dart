@@ -40,7 +40,7 @@ extension _DesktopWorkspaceContent on _DrawerContentState {
     return Padding(
       key: const ValueKey('recent-history-section'),
       padding: const EdgeInsetsDirectional.fromSTEB(14, 2, 12, 0),
-      child: InkWell(
+      child: EditionInkWell(
         key: const ValueKey('recent-history-header'),
         borderRadius: BorderRadius.circular(8),
         onTap: _toggleRecentHistory,
@@ -58,7 +58,7 @@ extension _DesktopWorkspaceContent on _DrawerContentState {
                   ),
                 ),
               ),
-              Icon(
+              EditionIcon(
                 open ? Icons.expand_less : Icons.expand_more,
                 size: 18,
                 color: appearance.itemColor.withValues(alpha: 0.7),

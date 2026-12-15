@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -208,10 +209,10 @@ class _DeviceSessions extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (available.isNotEmpty)
-                const Divider(height: 1, indent: 12, endIndent: 12),
+                const EditionDivider(height: 1, indent: 12, endIndent: 12),
               for (final session in available)
-                ListTile(
-                  leading: Icon(terminal ? Icons.terminal : Icons.public),
+                EditionListTile(
+                  leading: EditionIcon(terminal ? Icons.terminal : Icons.public),
                   title: Text(
                     switch (session) {
                       RuntimeTerminalSessionInfo s => s.sessionName,
@@ -233,13 +234,13 @@ class _DeviceSessions extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   onTap: () => _select(context, session: session),
-                  trailing: PopupMenuButton<bool>(
+                  trailing: EditionPopupMenuButton<bool>(
                     tooltip: context.l10n.uiWorkspaceDeviceSessionPickerTooltip,
                     child: const SizedBox.square(
                       dimension: kMinInteractiveDimension,
                       child: Align(
                         alignment: AlignmentDirectional.centerEnd,
-                        child: Icon(Icons.more_horiz),
+                        child: EditionIcon(Icons.more_horiz),
                       ),
                     ),
                     onSelected: (close) =>

@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -144,7 +145,7 @@ class ToolPkgDependencyTree extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          EditionIcon(
             satisfied == nodes.length
                 ? Icons.check_circle_outline_rounded
                 : Icons.pending_outlined,
@@ -227,7 +228,7 @@ class _DependencyTreeRow extends StatelessWidget {
   ].join(' · ');
 
   void _showInfo(BuildContext context) {
-    showModalBottomSheet<void>(
+    showEditionModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       builder: (context) => SafeArea(
@@ -250,9 +251,9 @@ class _DependencyTreeRow extends StatelessWidget {
                   ),
                 ),
               for (final source in node.sources)
-                ListTile(
+                EditionListTile(
                   contentPadding: EdgeInsets.zero,
-                  leading: Icon(
+                  leading: EditionIcon(
                     source.optional
                         ? Icons.link_outlined
                         : Icons.account_tree_outlined,
@@ -297,7 +298,7 @@ class _DependencyTreeRow extends StatelessWidget {
         (node.state.label).toString(),
         (repeated).toString(),
       ),
-      child: InkWell(
+      child: EditionInkWell(
         onTap: entry == null
             ? () => _showInfo(context)
             : () => openExtensionDetail(kind: entry.kind, id: entry.id),
@@ -368,15 +369,15 @@ class _DependencyTreeRow extends StatelessWidget {
                     ),
                   ),
                 if (repeated)
-                  Tooltip(
+                  EditionTooltip(
                     message: context.l10n.uiToolPkgDependencyTreeMessage,
-                    child: Icon(
+                    child: EditionIcon(
                       Icons.link_rounded,
                       size: 15,
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
                   ),
-                IconButton(
+                EditionIconButton(
                   tooltip: context.l10n.uiToolPkgDependencyTreeTooltip(
                     (title).toString(),
                     (node.state.label).toString(),
@@ -388,7 +389,7 @@ class _DependencyTreeRow extends StatelessWidget {
                     minHeight: 40,
                   ),
                   padding: const EdgeInsets.all(4),
-                  icon: Icon(
+                  icon: EditionIcon(
                     statusIcon,
                     size: 18,
                     color: satisfied
@@ -397,7 +398,7 @@ class _DependencyTreeRow extends StatelessWidget {
                   ),
                 ),
                 if (entry != null)
-                  Icon(
+                  EditionIcon(
                     Icons.chevron_right_rounded,
                     size: 16,
                     color: theme.colorScheme.onSurfaceVariant,

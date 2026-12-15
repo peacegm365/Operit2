@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import '../model/theme_preference_defaults.dart';
@@ -41,7 +42,7 @@ class ThemeSurfaceProbe extends StatelessWidget {
           child: Row(
             children: <Widget>[
               const Expanded(child: Text('Message / 输入消息')),
-              Icon(Icons.arrow_upward, color: scheme.primary),
+              EditionIcon(Icons.arrow_upward, color: scheme.primary),
             ],
           ),
         );
@@ -66,7 +67,7 @@ class ThemeSurfaceProbe extends StatelessWidget {
                       'Shared Material / glass / bubble / input surfaces',
                     ),
                     const SizedBox(height: 12),
-                    const TextField(
+                    const EditionTextField(
                       readOnly: true,
                       decoration: InputDecoration(labelText: 'Settings / 设置'),
                     ),

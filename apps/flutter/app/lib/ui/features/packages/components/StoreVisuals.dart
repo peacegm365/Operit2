@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -284,7 +285,7 @@ class _StorePressableState extends State<StorePressable> {
             ),
           ),
         ),
-        child: InkWell(
+        child: EditionInkWell(
           onTap: widget.onTap,
           onLongPress: widget.onLongPress,
           onSecondaryTapUp: widget.onSecondaryTapUp,
@@ -341,14 +342,14 @@ class StoreGetButton extends StatelessWidget {
       content = SizedBox.square(
         key: const ValueKey<String>('busy'),
         dimension: glyphSize,
-        child: CircularProgressIndicator(strokeWidth: 2, color: foreground),
+        child: EditionCircularProgressIndicator(strokeWidth: 2, color: foreground),
       );
     } else if (done) {
       content = Row(
         key: ValueKey<String>('done:$doneLabel'),
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(Icons.check_rounded, size: glyphSize, color: foreground),
+          EditionIcon(Icons.check_rounded, size: glyphSize, color: foreground),
           const SizedBox(width: 6),
           Text((doneLabel ?? context.l10n.localModelsFilterInstalled)),
         ],
@@ -359,7 +360,7 @@ class StoreGetButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
           if (icon != null) ...<Widget>[
-            Icon(icon, size: glyphSize, color: foreground),
+            EditionIcon(icon, size: glyphSize, color: foreground),
             const SizedBox(width: 6),
           ],
           Text(label),
@@ -401,7 +402,7 @@ class StoreGetButton extends StatelessWidget {
       ),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: EditionInkWell(
           customBorder: const StadiumBorder(),
           onTap: enabled ? onPressed : null,
           child: Padding(
@@ -470,7 +471,7 @@ class StoreSectionHeader extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: <Widget>[
           if (icon != null) ...<Widget>[
-            Icon(icon, size: 20, color: colorScheme.onSurfaceVariant),
+            EditionIcon(icon, size: 20, color: colorScheme.onSurfaceVariant),
             const SizedBox(width: 8),
           ],
           Expanded(
@@ -520,11 +521,11 @@ class StoreSeeAllButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton.icon(
+    return EditionTextButton.icon(
       onPressed: onPressed,
       style: SettingsControlStyles.sectionTextButton(),
       iconAlignment: IconAlignment.end,
-      icon: const Icon(Icons.chevron_right_rounded, size: 18),
+      icon: const EditionIcon(Icons.chevron_right_rounded, size: 18),
       label: Text(context.l10n.uiStoreVisualsLabel2),
     );
   }
@@ -577,7 +578,7 @@ class StoreFilterChip extends StatelessWidget {
         ),
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(
+          child: EditionInkWell(
             borderRadius: radius,
             onTap: onSelected,
             child: Padding(
@@ -586,7 +587,7 @@ class StoreFilterChip extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
                   if (icon != null) ...<Widget>[
-                    Icon(icon, size: 16, color: foreground),
+                    EditionIcon(icon, size: 16, color: foreground),
                     const SizedBox(width: 6),
                   ],
                   Text(
@@ -697,7 +698,7 @@ class StoreSegmentedTabs extends StatelessWidget {
                       button: true,
                       child: Material(
                         type: MaterialType.transparency,
-                        child: InkWell(
+                        child: EditionInkWell(
                           borderRadius: BorderRadius.circular(8),
                           onTap: () => onSelected(index),
                           child: Center(
@@ -1056,9 +1057,9 @@ class _ShelfArrow extends StatelessWidget {
               duration: motion.fast,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: IconButton.filledTonal(
+                child: EditionIconButton.filledTonal(
                   onPressed: onPressed,
-                  icon: Icon(icon),
+                  icon: EditionIcon(icon),
                 ),
               ),
             ),
@@ -1101,7 +1102,7 @@ class StoreBadge extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             if (icon != null) ...<Widget>[
-              Icon(icon, size: 13, color: fg),
+              EditionIcon(icon, size: 13, color: fg),
               const SizedBox(width: 4),
             ],
             Text(

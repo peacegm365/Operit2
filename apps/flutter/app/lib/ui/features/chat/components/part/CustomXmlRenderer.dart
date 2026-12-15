@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -920,7 +921,7 @@ class _ThinkPanelState extends State<_ThinkPanel> {
             child: MessagePressShieldRegion(
               child: Material(
                 color: Colors.transparent,
-                child: InkWell(
+                child: EditionInkWell(
                   onTap: _handleHeaderTap,
                   borderRadius: BorderRadius.circular(4),
                   child: Padding(
@@ -929,7 +930,7 @@ class _ThinkPanelState extends State<_ThinkPanel> {
                       builder: (context, constraints) => Row(
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: <Widget>[
-                          Icon(
+                          EditionIcon(
                             Icons.psychology_outlined,
                             size: ChatActivityRowStyle.iconSize,
                             color: widget.isStreaming
@@ -1511,7 +1512,7 @@ class _SearchSourceRow extends StatelessWidget {
     return MessagePressShieldRegion(
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: onClick,
           borderRadius: BorderRadius.circular(6),
           child: Container(
@@ -1526,7 +1527,7 @@ class _SearchSourceRow extends StatelessWidget {
                   child: Center(
                     child: source.faviconUrl.isNotEmpty
                         ? _SearchFavicon(url: source.faviconUrl)
-                        : Icon(
+                        : EditionIcon(
                             icon,
                             size: 14,
                             color: theme.colorScheme.primary.withValues(
@@ -1577,14 +1578,14 @@ class _SearchFavicon extends StatelessWidget {
           if (loadingProgress == null) {
             return child;
           }
-          return Icon(
+          return EditionIcon(
             Icons.language,
             size: size * 0.78,
             color: color.withValues(alpha: 0.45),
           );
         },
         errorBuilder: (context, error, stackTrace) {
-          return Icon(
+          return EditionIcon(
             Icons.language,
             size: size * 0.78,
             color: color.withValues(alpha: 0.55),
@@ -1610,13 +1611,13 @@ class _SearchSourceDetailDialog extends StatelessWidget {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final icon = source.url.isEmpty ? Icons.search : Icons.language;
-    return AlertDialog(
+    return EditionAlertDialog(
       icon: source.faviconUrl.isNotEmpty
           ? SizedBox.square(
               dimension: 32,
               child: _SearchFavicon(url: source.faviconUrl, size: 32),
             )
-          : Icon(icon),
+          : EditionIcon(icon),
       title: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -1656,13 +1657,13 @@ class _SearchSourceDetailDialog extends StatelessWidget {
       ),
       actions: <Widget>[
         if (source.url.isNotEmpty)
-          TextButton(
+          EditionTextButton(
             onPressed: () {
               unawaited(_openSearchSource(source.url));
             },
             child: Text(l10n.open),
           ),
-        TextButton(onPressed: onDismiss, child: Text(l10n.close)),
+        EditionTextButton(onPressed: onDismiss, child: Text(l10n.close)),
       ],
     );
   }
@@ -2090,7 +2091,7 @@ class _WarningStatusRow extends StatelessWidget {
       button: true,
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: () {
             showDialog<void>(
               context: context,

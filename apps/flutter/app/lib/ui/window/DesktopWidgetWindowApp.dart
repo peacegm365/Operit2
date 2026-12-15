@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:desktop_widgets/desktop_widgets.dart';
 import 'package:flutter/material.dart';
 import '../../core/bridge/ProxyCoreRuntimeBridge.dart';
@@ -44,7 +45,7 @@ class _DesktopWidgetWindowAppState extends State<DesktopWidgetWindowApp> {
     final l10n = context.l10n;
     final overlay =
         Overlay.of(context).context.findRenderObject()! as RenderBox;
-    final choice = await showMenu<String>(
+    final choice = await showEditionMenu<String>(
       context: context,
       position: RelativeRect.fromSize(position & Size.zero, overlay.size),
       items: [

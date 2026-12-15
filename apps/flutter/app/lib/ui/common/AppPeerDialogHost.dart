@@ -1,4 +1,5 @@
 // ignore_for_file: file_names
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -129,7 +130,7 @@ class _AppPeerDialogHostState extends State<AppPeerDialogHost> {
                   _pairingRoutes[prompt.pairingId] = ModalRoute.of<void>(
                     dialogContext,
                   )!;
-                  return AlertDialog(
+                  return EditionAlertDialog(
                     title: Text(l10n.settingsRuntimePairRemote),
                     content: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -162,7 +163,7 @@ class _AppPeerDialogHostState extends State<AppPeerDialogHost> {
                       ],
                     ),
                     actions: [
-                      TextButton(
+                      EditionTextButton(
                         onPressed: () => Navigator.pop(dialogContext),
                         child: Text(l10n.ok),
                       ),

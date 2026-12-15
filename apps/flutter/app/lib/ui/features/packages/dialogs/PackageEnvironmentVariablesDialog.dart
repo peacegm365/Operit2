@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -161,7 +162,7 @@ class _PackageEnvironmentVariablesDialogState
     final theme = Theme.of(context);
     return PopScope(
       canPop: !_saving,
-      child: AlertDialog(
+      child: EditionAlertDialog(
         title: Text(l10n.packageConfigureEnvironmentVariables),
         content: SizedBox(
           width: 560,
@@ -189,7 +190,7 @@ class _PackageEnvironmentVariablesDialogState
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               child: Row(
                                 children: <Widget>[
-                                  const Icon(
+                                  const EditionIcon(
                                     Icons.extension_outlined,
                                     size: 24,
                                   ),
@@ -222,11 +223,11 @@ class _PackageEnvironmentVariablesDialogState
           ),
         ),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: _saving ? null : () => Navigator.of(context).pop(),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: _loaded && !_saving ? _save : null,
             child: Text(l10n.save),
           ),
@@ -281,7 +282,7 @@ class _PackageEnvironmentVariablesDialogState
               style: theme.textTheme.bodySmall,
             ),
           const SizedBox(height: 4),
-          TextField(
+          EditionTextField(
             key: ValueKey<String>('package-env:$packageName:${env.name}'),
             controller: _controllers[(_owners[packageName]!, env.name)]!,
             enabled: !_saving,

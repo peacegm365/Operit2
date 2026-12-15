@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -29,7 +30,7 @@ class MarkdownFootnoteScope extends InheritedWidget {
       builder: (context) => MarkdownFootnoteScope(
         definitions: definitions,
         definitionBuilder: definitionBuilder,
-        child: AlertDialog(
+        child: EditionAlertDialog(
           title: Text('[$label]'),
           content: SizedBox(
             width: 480,
@@ -38,7 +39,7 @@ class MarkdownFootnoteScope extends InheritedWidget {
             ),
           ),
           actions: [
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(MaterialLocalizations.of(context).closeButtonLabel),
             ),
@@ -78,7 +79,7 @@ class MarkdownFootnoteReference extends StatelessWidget {
         child: Semantics(
           button: true,
           label: '[$label]: ${definition.content}',
-          child: Tooltip(
+          child: EditionTooltip(
             message: definition.content,
             child: MouseRegion(
               cursor: SystemMouseCursors.click,

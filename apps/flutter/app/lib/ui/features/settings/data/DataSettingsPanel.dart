@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -132,14 +133,14 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
       }
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(l10n.settingsDataStorageChanged)));
+      ).showSnackBar(EditionSnackBar(content: Text(l10n.settingsDataStorageChanged)));
       _reload();
     } catch (error) {
       if (!mounted) {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.settingsDataStorageChangeError('$error'))),
+        EditionSnackBar(content: Text(l10n.settingsDataStorageChangeError('$error'))),
       );
     } finally {
       if (mounted) {
@@ -328,7 +329,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
           builder: (dialogContext) => StatefulBuilder(
             builder: (context, update) => PopScope(
               canPop: !busy,
-              child: Dialog(
+              child: EditionDialog(
                 child: SizedBox(
                   width: 640,
                   height: MediaQuery.sizeOf(context).height * 0.85,
@@ -359,14 +360,14 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
-                            TextButton(
+                            EditionTextButton(
                               onPressed: busy
                                   ? null
                                   : () => Navigator.of(dialogContext).pop(),
                               child: Text(l10n.cancel),
                             ),
                             const SizedBox(width: 12),
-                            FilledButton(
+                            EditionFilledButton(
                               onPressed: busy || !ready
                                   ? null
                                   : () => key.currentState?.importSnapshot(),
@@ -413,7 +414,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(
             exported.isPartial
                 ? l10n.settingsDataLogsExportPartial(savedPath)
@@ -432,7 +433,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.settingsDataLogsExportError('$error'))),
+          EditionSnackBar(content: Text(l10n.settingsDataLogsExportError('$error'))),
         );
       }
     } finally {
@@ -485,7 +486,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
       final confirmed = await _confirmTransfer(
         () => showDialog<bool>(
           context: context,
-          builder: (context) => AlertDialog(
+          builder: (context) => EditionAlertDialog(
             title: Text(title),
             scrollable: true,
             content: Column(
@@ -498,11 +499,11 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
               ],
             ),
             actions: [
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.pop(context, false),
                 child: Text(l10n.cancel),
               ),
-              FilledButton(
+              EditionFilledButton(
                 onPressed: () => Navigator.pop(context, true),
                 child: Text(l10n.settingsDataImportAction),
               ),
@@ -561,7 +562,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
         const SizedBox(height: 12),
         SizedBox(
           width: double.infinity,
-          child: FilledButton.tonalIcon(
+          child: EditionFilledButton.tonalIcon(
             onPressed: _busy ? null : _exportDiagnosticLogs,
             style: SettingsControlStyles.sectionFilledButton().copyWith(
               shape: WidgetStatePropertyAll<OutlinedBorder>(
@@ -570,7 +571,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
             ),
             icon: _exportingLogs
                 ? const M3LoadingIndicator(size: 18)
-                : const Icon(Icons.download_outlined, size: 18),
+                : const EditionIcon(Icons.download_outlined, size: 18),
             label: Text(
               _exportingLogs
                   ? l10n.settingsDataLogsExporting
@@ -659,7 +660,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   Icons.folder_outlined,
                   size: 13.5,
                   color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
@@ -683,7 +684,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   Icons.schedule_rounded,
                   size: 13,
                   color: scheme.onSurfaceVariant.withValues(alpha: 0.75),
@@ -742,7 +743,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
         runSpacing: 8,
         children: <Widget>[
           if (ready)
-            FilledButton.icon(
+            EditionFilledButton.icon(
               style: SettingsControlStyles.sectionFilledButton().copyWith(
                 shape: WidgetStatePropertyAll<OutlinedBorder>(buttonShape),
               ),
@@ -754,10 +755,10 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
                         _showMessage(l10n.settingsDataBackupSaved);
                       }
                     }),
-              icon: const Icon(Icons.backup_outlined, size: 17),
+              icon: const EditionIcon(Icons.backup_outlined, size: 17),
               label: Text(l10n.settingsDataBackupNow),
             ),
-          OutlinedButton.icon(
+          EditionOutlinedButton.icon(
             style: SettingsControlStyles.sectionFilledButton().copyWith(
               shape: WidgetStatePropertyAll<OutlinedBorder>(buttonShape),
               side: WidgetStatePropertyAll<BorderSide>(
@@ -772,7 +773,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
                 : () => _runBackupAction(() async {
                     await service.selectDirectory();
                   }),
-            icon: const Icon(Icons.folder_open_outlined, size: 17),
+            icon: const EditionIcon(Icons.folder_open_outlined, size: 17),
             label: Text(ready ? l10n.chatBackupChange : l10n.chatBackupChoose),
           ),
         ],
@@ -824,7 +825,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
                     const SizedBox(height: 11),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(999),
-                      child: const LinearProgressIndicator(minHeight: 5),
+                      child: const EditionLinearProgressIndicator(minHeight: 5),
                     ),
                   ],
                 ],
@@ -840,7 +841,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
   void _showMessage(String message) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ).showSnackBar(EditionSnackBar(content: Text(message)));
   }
 
   /// Shows a tactile satin action tile with feedback next to the action.
@@ -1088,7 +1089,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
         else
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
-            child: const LinearProgressIndicator(minHeight: 4),
+            child: const EditionLinearProgressIndicator(minHeight: 4),
           ),
       ],
     );
@@ -1157,7 +1158,7 @@ class _SatinDataActionTileState extends State<_SatinDataActionTile> {
       },
       child: Material(
         color: Colors.transparent,
-        child: InkWell(
+        child: EditionInkWell(
           borderRadius: radius,
           onTap: widget.enabled ? widget.onTap : null,
           child: AnimatedContainer(
@@ -1198,7 +1199,7 @@ class _SatinDataActionTileState extends State<_SatinDataActionTile> {
                           width: 0.75,
                         ),
                       ),
-                      child: Icon(widget.icon, size: 16, color: scheme.primary),
+                      child: EditionIcon(widget.icon, size: 16, color: scheme.primary),
                     ),
                     const SizedBox(width: 11),
                     Expanded(
@@ -1237,7 +1238,7 @@ class _SatinDataActionTileState extends State<_SatinDataActionTile> {
                         offset: _hovered ? const Offset(0.10, 0) : Offset.zero,
                         duration: const Duration(milliseconds: 160),
                         curve: Curves.easeOutCubic,
-                        child: Icon(
+                        child: EditionIcon(
                           Icons.chevron_right_rounded,
                           size: 18,
                           color: _hovered
@@ -1289,7 +1290,7 @@ class _CoreVersionTile extends StatelessWidget {
                 color: scheme.primary.withValues(alpha: isDark ? 0.14 : 0.10),
                 borderRadius: BorderRadius.circular(7.5),
               ),
-              child: Icon(
+              child: EditionIcon(
                 Icons.memory_rounded,
                 size: 15,
                 color: scheme.primary,
@@ -1380,7 +1381,7 @@ class _StorageLocationPanel extends StatelessWidget {
                     ),
                     borderRadius: BorderRadius.circular(7.5),
                   ),
-                  child: Icon(
+                  child: EditionIcon(
                     Icons.folder_copy_outlined,
                     size: 14.5,
                     color: scheme.primary,
@@ -1414,7 +1415,7 @@ class _StorageLocationPanel extends StatelessWidget {
               ],
             );
 
-            final editButton = OutlinedButton.icon(
+            final editButton = EditionOutlinedButton.icon(
               onPressed: onChange,
               style: SettingsControlStyles.sectionFilledButton().copyWith(
                 shape: WidgetStatePropertyAll<OutlinedBorder>(
@@ -1429,7 +1430,7 @@ class _StorageLocationPanel extends StatelessWidget {
                   ),
                 ),
               ),
-              icon: const Icon(Icons.drive_folder_upload_outlined, size: 17),
+              icon: const EditionIcon(Icons.drive_folder_upload_outlined, size: 17),
               label: Text(l10n.settingsDataChooseStorageRoots),
             );
 
@@ -1576,7 +1577,7 @@ class _CopyPathButtonState extends State<_CopyPathButton> {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return IconButton(
+    return EditionIconButton(
       style: IconButton.styleFrom(
         minimumSize: const Size(28, 28),
         fixedSize: const Size(28, 28),
@@ -1590,7 +1591,7 @@ class _CopyPathButtonState extends State<_CopyPathButton> {
       onPressed: _copy,
       icon: AnimatedSwitcher(
         duration: const Duration(milliseconds: 160),
-        child: Icon(
+        child: EditionIcon(
           _copied ? Icons.check_rounded : Icons.content_copy_rounded,
           key: ValueKey<bool>(_copied),
         ),
@@ -1655,13 +1656,13 @@ class _LogStreamPreviewBar extends StatelessWidget {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
             tag('[CORE]', accented: true),
-            Icon(
+            EditionIcon(
               Icons.add_rounded,
               size: 13,
               color: scheme.onSurfaceVariant.withValues(alpha: 0.70),
             ),
             tag('[CLIENT]', accented: true),
-            Icon(
+            EditionIcon(
               Icons.arrow_forward_rounded,
               size: 13,
               color: scheme.onSurfaceVariant.withValues(alpha: 0.70),
@@ -1732,7 +1733,7 @@ class _StorageLocationConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.settingsDataStorageConfirmTitle),
       content: SizedBox(
         width: 560,
@@ -1754,11 +1755,11 @@ class _StorageLocationConfirmDialog extends StatelessWidget {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(l10n.settingsDataStorageConfirmAction),
         ),
@@ -1863,7 +1864,7 @@ class _StorageLocationEditDialogState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.settingsDataEditStorageRootsTitle),
       content: SizedBox(
         width: 620,
@@ -1893,11 +1894,11 @@ class _StorageLocationEditDialogState
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(onPressed: _submit, child: Text(l10n.ok)),
+        EditionFilledButton(onPressed: _submit, child: Text(l10n.ok)),
       ],
     );
   }
@@ -1917,15 +1918,15 @@ class _StorageRootEditField extends StatelessWidget {
   /// Builds one editable storage root with a directory picker.
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return EditionTextField(
       controller: controller,
       decoration: InputDecoration(
         labelText: label,
         border: const OutlineInputBorder(),
-        suffixIcon: IconButton(
+        suffixIcon: EditionIconButton(
           onPressed: onBrowse,
           tooltip: label,
-          icon: const Icon(Icons.folder_open_outlined),
+          icon: const EditionIcon(Icons.folder_open_outlined),
         ),
       ),
       autocorrect: false,
@@ -1963,7 +1964,7 @@ class _RawSnapshotRestoreDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.settingsDataSnapshotRestoreConfirmTitle),
       scrollable: true,
       content: Text(
@@ -1975,11 +1976,11 @@ class _RawSnapshotRestoreDialog extends StatelessWidget {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(l10n.settingsDataSnapshotRestoreConfirmAction),
         ),

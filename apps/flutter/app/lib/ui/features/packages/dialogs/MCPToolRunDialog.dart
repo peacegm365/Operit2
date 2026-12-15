@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -55,8 +56,8 @@ class _MCPToolRunDialogState extends State<MCPToolRunDialog> {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final toolId = '${widget.serverId}:${widget.tool.name}';
-    return AlertDialog(
-      icon: const Icon(Icons.play_circle_outline),
+    return EditionAlertDialog(
+      icon: const EditionIcon(Icons.play_circle_outline),
       title: Text(widget.tool.name),
       content: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, maxHeight: 620),
@@ -88,7 +89,7 @@ class _MCPToolRunDialogState extends State<MCPToolRunDialog> {
                 ),
                 const SizedBox(height: 8),
                 for (final parameter in _parameters) ...<Widget>[
-                  TextField(
+                  EditionTextField(
                     controller: _controllers[parameter.name],
                     minLines: 1,
                     maxLines:
@@ -114,19 +115,19 @@ class _MCPToolRunDialogState extends State<MCPToolRunDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _executing ? null : () => Navigator.of(context).pop(),
           child: Text(context.l10n.close),
         ),
-        FilledButton.icon(
+        EditionFilledButton.icon(
           onPressed: _executing ? null : _execute,
           icon: _executing
               ? const SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: EditionCircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.play_arrow),
+              : const EditionIcon(Icons.play_arrow),
           label: Text(
             _executing
                 ? context.l10n.uiTopBarCapsuleModelsExecutionActivityLabel5
@@ -238,7 +239,7 @@ class _ExecutionResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Card(
+    return EditionCard(
       elevation: 0,
       color: result.success
           ? colorScheme.primaryContainer.withValues(alpha: 0.35)
@@ -248,7 +249,7 @@ class _ExecutionResultCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Icon(
+            EditionIcon(
               result.success ? Icons.check_circle_outline : Icons.error_outline,
               color: result.success ? colorScheme.primary : colorScheme.error,
               size: 20,

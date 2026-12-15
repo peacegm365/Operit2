@@ -30,7 +30,7 @@ class _SpeechWorkspaceShell extends StatelessWidget {
     final dialogHeight =
         (viewport.height - 48).clamp(320.0, maxHeight).toDouble();
 
-    return Dialog(
+    return EditionDialog(
       constraints: BoxConstraints(maxWidth: dialogWidth),
       insetPadding: const EdgeInsets.all(16),
       child: SizedBox(
@@ -54,7 +54,7 @@ class _SpeechWorkspaceShell extends StatelessWidget {
                     action,
                   ],
                   const SizedBox(width: 4),
-                  IconButton(
+                  EditionIconButton(
                     tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                     style: IconButton.styleFrom(
                       hoverColor: colorScheme.surfaceContainerHighest.withValues(
@@ -64,7 +64,7 @@ class _SpeechWorkspaceShell extends StatelessWidget {
                       ),
                       shape: const CircleBorder(),
                     ),
-                    icon: Icon(
+                    icon: EditionIcon(
                       Icons.close_rounded,
                       size: 18,
                       color: colorScheme.onSurfaceVariant,
@@ -75,14 +75,14 @@ class _SpeechWorkspaceShell extends StatelessWidget {
                 ],
               ),
             ),
-            const Divider(height: 1),
+            const EditionDivider(height: 1),
             if (toolbar != null) ...<Widget>[
               toolbar!,
-              const Divider(height: 1),
+              const EditionDivider(height: 1),
             ],
             Expanded(child: body),
             if (footer != null) ...<Widget>[
-              const Divider(height: 1),
+              const EditionDivider(height: 1),
               footer!,
             ],
           ],
@@ -200,7 +200,7 @@ class _SpeechCapsuleButton extends StatelessWidget {
       color: backgroundColor,
       shape: StadiumBorder(side: BorderSide(color: borderColor)),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         customBorder: const StadiumBorder(),
         child: Padding(
@@ -220,7 +220,7 @@ class _SpeechCapsuleButton extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
               ] else if (icon != null) ...<Widget>[
-                Icon(icon, size: 14, color: foregroundColor),
+                EditionIcon(icon, size: 14, color: foregroundColor),
                 const SizedBox(width: 4),
               ],
               Flexible(
@@ -241,7 +241,7 @@ class _SpeechCapsuleButton extends StatelessWidget {
     );
 
     if (tooltip != null) {
-      button = Tooltip(message: tooltip!, child: button);
+      button = EditionTooltip(message: tooltip!, child: button);
     }
     return button;
   }

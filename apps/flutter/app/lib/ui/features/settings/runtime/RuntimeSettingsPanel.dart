@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -435,7 +436,7 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
     final path = _relayPathText(l10n, names, projected);
     return _DeviceSpaceRow(
       leading: incompatible
-          ? Icon(
+          ? EditionIcon(
               Icons.link_off_outlined,
               color: deviceCompatibilityColor(Theme.of(context).colorScheme),
             )
@@ -568,7 +569,7 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
     );
     final path = _relayPathText(l10n, names, device);
     return _DeviceSpaceRow(
-      leading: Icon(
+      leading: EditionIcon(
         icon,
         color: incompatible
             ? deviceCompatibilityColor(scheme)
@@ -758,10 +759,10 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
             ),
           ),
         ];
-        return AlertDialog(
+        return EditionAlertDialog(
           title: Row(
             children: <Widget>[
-              Icon(icon, color: scheme.primary),
+              EditionIcon(icon, color: scheme.primary),
               const SizedBox(width: 10),
               Flexible(
                 child: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -783,7 +784,7 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
             ),
           ),
           actions: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: Text(
                 MaterialLocalizations.of(dialogContext).closeButtonLabel,
@@ -867,7 +868,7 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
         child: Center(child: M3LoadingIndicator(size: 18)),
       );
     }
-    return Icon(
+    return EditionIcon(
       _remoteProbeIconData(state),
       color: _remoteProbeColor(Theme.of(context).colorScheme, state),
     );
@@ -936,11 +937,11 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
     }
     final roleId = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => SimpleDialog(
+      builder: (dialogContext) => EditionSimpleDialog(
         title: Text(l10n.settingsRuntimeControlAssignIdentity),
         children: <Widget>[
           for (final role in roles)
-            SimpleDialogOption(
+            EditionSimpleDialogOption(
               onPressed: () => Navigator.of(dialogContext).pop(role.roleId),
               child: Text(role.displayName),
             ),
@@ -964,7 +965,7 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
   /// Surfaces one device-management outcome without leaving the settings page.
   void _showDeviceFeedback(Object message) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      SnackBar(content: Text(peerErrorText(message, context.l10n))),
+      EditionSnackBar(content: Text(peerErrorText(message, context.l10n))),
     );
   }
 
@@ -1015,15 +1016,15 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => EditionAlertDialog(
         title: Text(l10n.settingsRuntimeRemovedFromSpaceTitle),
         content: Text(l10n.settingsRuntimeRemovedFromSpaceMessage),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.settingsRuntimeRemovedFromSpaceConfirm),
           ),
@@ -1118,15 +1119,15 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => EditionAlertDialog(
         title: Text(l10n.settingsRuntimeLeaveSpaceTitle),
         content: Text(l10n.settingsRuntimeLeaveSpaceDescription),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.settingsRuntimeLeaveSpaceConfirm),
           ),
@@ -1208,9 +1209,9 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
     final controller = TextEditingController();
     final endpoint = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => EditionAlertDialog(
         title: Text(l10n.deviceSpaceUpdateEndpoint),
-        content: TextField(
+        content: EditionTextField(
           controller: controller,
           autofocus: true,
           decoration: InputDecoration(
@@ -1220,13 +1221,13 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
           onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
         ),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(
               MaterialLocalizations.of(dialogContext).cancelButtonLabel,
             ),
           ),
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(controller.text),
             child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel),
           ),
@@ -1537,9 +1538,9 @@ class _DeviceSpaceOverviewCard extends StatelessWidget {
             ),
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: TextButton.icon(
+            child: EditionTextButton.icon(
               onPressed: busy ? null : onLeave,
-              icon: const Icon(Icons.logout_outlined),
+              icon: const EditionIcon(Icons.logout_outlined),
               label: Text(l10n.settingsRuntimeLeaveSpace),
             ),
           ),
@@ -1572,7 +1573,7 @@ class _DeviceSpaceOverviewCard extends StatelessWidget {
                         child: _DeviceSpaceIdentityChip(onTap: onOpenProfile),
                       ),
                       const SizedBox(width: 8),
-                      PopupMenuButton<_DeviceSpaceMenuAction>(
+                      EditionPopupMenuButton<_DeviceSpaceMenuAction>(
                         tooltip: context.l10n.uiRuntimeSettingsPanelTooltip,
                         onSelected: (action) {
                           switch (action) {
@@ -1589,18 +1590,18 @@ class _DeviceSpaceOverviewCard extends StatelessWidget {
                               PopupMenuItem<_DeviceSpaceMenuAction>(
                                 value: _DeviceSpaceMenuAction.rename,
                                 enabled: !busy,
-                                child: ListTile(
+                                child: EditionListTile(
                                   contentPadding: EdgeInsets.zero,
-                                  leading: const Icon(Icons.edit_outlined),
+                                  leading: const EditionIcon(Icons.edit_outlined),
                                   title: Text(l10n.settingsRuntimeRenameSpace),
                                 ),
                               ),
                               PopupMenuItem<_DeviceSpaceMenuAction>(
                                 value: _DeviceSpaceMenuAction.resetTransactions,
                                 enabled: !busy,
-                                child: ListTile(
+                                child: EditionListTile(
                                   contentPadding: EdgeInsets.zero,
-                                  leading: const Icon(
+                                  leading: const EditionIcon(
                                     Icons.restart_alt_rounded,
                                   ),
                                   title: Text(
@@ -1611,14 +1612,14 @@ class _DeviceSpaceOverviewCard extends StatelessWidget {
                               PopupMenuItem<_DeviceSpaceMenuAction>(
                                 value: _DeviceSpaceMenuAction.leave,
                                 enabled: !busy,
-                                child: ListTile(
+                                child: EditionListTile(
                                   contentPadding: EdgeInsets.zero,
-                                  leading: const Icon(Icons.logout_outlined),
+                                  leading: const EditionIcon(Icons.logout_outlined),
                                   title: Text(l10n.settingsRuntimeLeaveSpace),
                                 ),
                               ),
                             ],
-                        child: const Icon(Icons.more_horiz_rounded),
+                        child: const EditionIcon(Icons.more_horiz_rounded),
                       ),
                     ],
                   ),
@@ -1723,7 +1724,7 @@ class _DeviceSpaceIdentityChipState extends State<_DeviceSpaceIdentityChip> {
     final suffix = context.l10n.uiRuntimeSettingsPanelBuild;
     return LayoutBuilder(
       builder: (context, constraints) {
-        return InkWell(
+        return EditionInkWell(
           onTap: widget.onTap,
           mouseCursor: SystemMouseCursors.click,
           borderRadius: BorderRadius.circular(20),
@@ -1776,7 +1777,7 @@ class _DeviceSpaceIdentityChipState extends State<_DeviceSpaceIdentityChip> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Icon(
+                    EditionIcon(
                       Icons.chevron_right_rounded,
                       size: 17,
                       color: scheme.onSurfaceVariant,
@@ -1822,11 +1823,11 @@ class _IdentityChipAvatar extends StatelessWidget {
         ),
       ),
       child: githubUrl == null || githubUrl.isEmpty
-          ? Icon(Icons.person_outline, size: 24, color: colorScheme.primary)
+          ? EditionIcon(Icons.person_outline, size: 24, color: colorScheme.primary)
           : Image.network(
               githubUrl,
               fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) => Icon(
+              errorBuilder: (context, error, stackTrace) => EditionIcon(
                 Icons.person_outline,
                 size: 24,
                 color: colorScheme.primary,
@@ -1939,9 +1940,9 @@ class _RenameCurrentDeviceSpaceDialogState
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.settingsRuntimeRenameSpace),
-      content: TextField(
+      content: EditionTextField(
         controller: _controller,
         autofocus: true,
         maxLength: 80,
@@ -1952,11 +1953,11 @@ class _RenameCurrentDeviceSpaceDialogState
         onSubmitted: (_) => _submit(),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(onPressed: _submit, child: Text(l10n.save)),
+        EditionFilledButton(onPressed: _submit, child: Text(l10n.save)),
       ],
     );
   }
@@ -2001,7 +2002,7 @@ class _DeviceSpaceRow extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
@@ -2076,12 +2077,12 @@ class _DeviceRowMenu extends StatelessWidget {
     if (actions.isEmpty) {
       return const SizedBox(width: 40, height: 40);
     }
-    return MenuAnchor(
-      builder: (context, controller, _) => IconButton(
+    return EditionMenuAnchor(
+      builder: (context, controller, _) => EditionIconButton(
         tooltip: context.l10n.deviceSpaceManageDevice,
         onPressed: controller.open,
         visualDensity: VisualDensity.compact,
-        icon: const Icon(Icons.more_vert_outlined),
+        icon: const EditionIcon(Icons.more_vert_outlined),
       ),
       menuChildren: actions,
     );

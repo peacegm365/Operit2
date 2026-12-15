@@ -22,7 +22,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
       );
     }
     final enabled = props['enabled'] != false;
-    return Slider(
+    return EditionSlider(
       value: value,
       min: min,
       max: max,
@@ -41,7 +41,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
   /// Builds pull to refresh box for the Compose DSL renderer.
   Widget _pullToRefreshBox(BuildContext context) {
     final refreshing = _bool(props['isRefreshing']);
-    final content = RefreshIndicator(
+    final content = EditionRefreshIndicator(
       onRefresh: () async {
         final actionId = _actionId(props['onRefresh']);
         if (actionId != null) {
@@ -108,7 +108,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
     final items = _slotChildren('content', useChildren: true);
     final label = _plainSlotText('label') ?? _string(props['label']);
     final anchor = _dropdownMenuAnchor(label);
-    return PopupMenuButton<int>(
+    return EditionPopupMenuButton<int>(
       enabled: _enabled(),
       tooltip: label.isEmpty ? null : label,
       itemBuilder: (context) => <PopupMenuEntry<int>>[
@@ -125,7 +125,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
     final width = _number(props['width']) ?? 200;
     return SizedBox(
       width: width,
-      child: InputDecorator(
+      child: EditionInputDecorator(
         decoration: InputDecoration(
           labelText: label.isEmpty ? null : label,
           border: const OutlineInputBorder(),
@@ -139,7 +139,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const Icon(Icons.arrow_drop_down),
+            const EditionIcon(Icons.arrow_drop_down),
           ],
         ),
       ),
@@ -148,7 +148,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
 
   /// Builds time picker dialog for the Compose DSL renderer.
   Widget _timePickerDialog(BuildContext context) {
-    final dialog = AlertDialog(
+    final dialog = EditionAlertDialog(
       title: _hasSlot('title') ? _slotColumn('title') : null,
       content: _slotOrChildren('content'),
       actions: <Widget>[
@@ -209,7 +209,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
     final uncheckedTrackColor = _color(context, props['uncheckedTrackColor']);
     final fitToBounds =
         _number(props['width']) != null && _number(props['height']) != null;
-    final control = Switch(
+    final control = EditionSwitch(
       materialTapTargetSize: fitToBounds
           ? MaterialTapTargetSize.shrinkWrap
           : MaterialTapTargetSize.padded,
@@ -257,7 +257,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
   /// Builds checkbox for the Compose DSL renderer.
   Widget _checkbox() {
     final actionId = _actionId(props['onCheckedChange']);
-    return Checkbox(
+    return EditionCheckbox(
       value: _bool(props['checked']),
       onChanged: _enabled() && actionId != null
           ? (value) => _invokeAction(actionId, value)
@@ -271,7 +271,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
     return RadioGroup<bool>(
       groupValue: selected,
       onChanged: (_) => _invokeAction(props['onClick']),
-      child: Radio<bool>(value: true, enabled: _enabled()),
+      child: EditionRadio<bool>(value: true, enabled: _enabled()),
     );
   }
 
@@ -317,12 +317,12 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
             _color(context, props['contentColor']),
           );
           if (properties['fullscreen'] == true) {
-            return Dialog.fullscreen(
+            return EditionDialog.fullscreen(
               backgroundColor: _color(context, props['containerColor']),
               child: content,
             );
           }
-          return Dialog(
+          return EditionDialog(
             constraints: constraints,
             backgroundColor: _color(context, props['containerColor']),
             elevation: _number(props['tonalElevation']),
@@ -341,7 +341,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
             props['markdown'] == null &&
             props['width'] == null &&
             props['height'] == null;
-        return AlertDialog(
+        return EditionAlertDialog(
           constraints: constraints,
           backgroundColor: _color(context, props['containerColor']),
           elevation: _number(props['tonalElevation']),
@@ -398,7 +398,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
               _slotInline('dismissButton')
             else if (props['dismissText'] != null ||
                 _actionId(props['onDismiss']) != null)
-              TextButton(
+              EditionTextButton(
                 onPressed: () => activate('onDismiss', 'closeOnDismiss'),
                 child: Text(
                   props['dismissText'] as String? ??
@@ -408,7 +408,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
             if (_hasSlot('confirmButton'))
               _slotInline('confirmButton')
             else
-              TextButton(
+              EditionTextButton(
                 onPressed: () => activate('onConfirm', 'closeOnConfirm'),
                 child: Text(
                   props['confirmText'] as String? ??

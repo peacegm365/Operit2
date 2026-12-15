@@ -874,7 +874,7 @@ class MarkdownHorizontalRule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Divider(
+    return EditionDivider(
       height: 5,
       thickness: 1,
       color: Theme.of(context).colorScheme.outline.withValues(alpha: 0.5),

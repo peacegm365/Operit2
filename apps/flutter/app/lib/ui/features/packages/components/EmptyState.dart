@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -24,7 +25,7 @@ class EmptyState extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final children = <Widget>[
       SizedBox(height: MediaQuery.sizeOf(context).height * 0.18),
-      Icon(icon, size: 54, color: colorScheme.onSurfaceVariant),
+      EditionIcon(icon, size: 54, color: colorScheme.onSurfaceVariant),
       const SizedBox(height: 16),
       Center(
         child: Text(

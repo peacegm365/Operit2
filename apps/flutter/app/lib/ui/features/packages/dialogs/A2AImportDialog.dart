@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -123,7 +124,7 @@ class _A2AImportDialogState extends State<A2AImportDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(widget.id == null ? l10n.a2aAdd : l10n.a2aEdit),
       content: SizedBox(
         width: 560,
@@ -135,7 +136,7 @@ class _A2AImportDialogState extends State<A2AImportDialog> {
               Text(l10n.a2aImportDescription),
               const SizedBox(height: 16),
               if (widget.id == null) ...[
-                SegmentedButton<bool>(
+                EditionSegmentedButton<bool>(
                   segments: [
                     ButtonSegment(
                       value: false,
@@ -151,7 +152,7 @@ class _A2AImportDialogState extends State<A2AImportDialog> {
                 const SizedBox(height: 16),
               ],
               if (_advanced)
-                TextField(
+                EditionTextField(
                   controller: _manifest,
                   enabled: !_busy,
                   minLines: 8,
@@ -164,7 +165,7 @@ class _A2AImportDialogState extends State<A2AImportDialog> {
                   ),
                 )
               else ...[
-                TextField(
+                EditionTextField(
                   controller: _id,
                   enabled: !_busy && widget.id == null,
                   decoration: InputDecoration(
@@ -173,7 +174,7 @@ class _A2AImportDialogState extends State<A2AImportDialog> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                EditionTextField(
                   controller: _url,
                   enabled: !_busy,
                   onChanged: (_) => setState(() => _card = null),
@@ -183,7 +184,7 @@ class _A2AImportDialogState extends State<A2AImportDialog> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                EditionTextField(
                   controller: _headers,
                   enabled: !_busy,
                   minLines: 2,
@@ -196,9 +197,9 @@ class _A2AImportDialogState extends State<A2AImportDialog> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
+                EditionOutlinedButton.icon(
                   onPressed: _busy ? null : _discover,
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const EditionIcon(Icons.refresh_rounded),
                   label: Text(l10n.a2aReadCard),
                 ),
                 if (_card != null) ...[
@@ -219,9 +220,9 @@ class _A2AImportDialogState extends State<A2AImportDialog> {
                 ],
               ],
               if (widget.id == null)
-                TextButton.icon(
+                EditionTextButton.icon(
                   onPressed: _busy ? null : _importFile,
-                  icon: const Icon(Icons.file_open_outlined),
+                  icon: const EditionIcon(Icons.file_open_outlined),
                   label: Text(l10n.a2aImportFile),
                 ),
               if (_error != null)
@@ -239,11 +240,11 @@ class _A2AImportDialogState extends State<A2AImportDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _busy ? null : _save,
           child: Text(_busy ? l10n.a2aProcessing : l10n.save),
         ),

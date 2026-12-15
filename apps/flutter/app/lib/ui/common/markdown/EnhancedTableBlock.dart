@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -208,7 +209,7 @@ class _EnhancedTableBlockState extends State<EnhancedTableBlock> {
                             Colors.transparent,
                           ),
                         ),
-                        child: Scrollbar(
+                        child: EditionScrollbar(
                           controller: _scrollController,
                           thumbVisibility: true,
                           trackVisibility: true,
@@ -238,10 +239,10 @@ class _EnhancedTableBlockState extends State<EnhancedTableBlock> {
             right: copyButtonInset,
             child: SelectionContainer.disabled(
               child: MessagePressShieldRegion(
-                child: IconButton(
+                child: EditionIconButton(
                   onPressed: _copyTable,
                   tooltip: MaterialLocalizations.of(context).copyButtonLabel,
-                  icon: Icon(
+                  icon: EditionIcon(
                     _copied ? Icons.check : Icons.content_copy_rounded,
                   ),
                   iconSize: 14,

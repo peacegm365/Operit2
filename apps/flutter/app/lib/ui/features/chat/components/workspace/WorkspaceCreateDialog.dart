@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 
@@ -64,7 +65,7 @@ class _WorkspaceCreateDialogState extends State<WorkspaceCreateDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.workspaceCreateTitle),
       content: SizedBox(
         width: 420,
@@ -73,7 +74,7 @@ class _WorkspaceCreateDialogState extends State<WorkspaceCreateDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              TextField(
+              EditionTextField(
                 controller: _nameController,
                 autofocus: true,
                 enabled: !_dialogBusy,
@@ -99,11 +100,11 @@ class _WorkspaceCreateDialogState extends State<WorkspaceCreateDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _dialogBusy ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _dialogBusy ? null : _submitCreateWorkspace,
           child: Text(l10n.create),
         ),

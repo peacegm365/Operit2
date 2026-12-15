@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -16,7 +17,7 @@ Future<bool> confirmWorkspaceTextClose(
     context: context,
     builder: (dialogContext) => ListenableBuilder(
       listenable: document,
-      builder: (context, child) => AlertDialog(
+      builder: (context, child) => EditionAlertDialog(
         title: Text(l10n.workspaceUnsavedChangesTitle),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -33,17 +34,17 @@ Future<bool> confirmWorkspaceTextClose(
           ],
         ),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
             child: Text(l10n.cancel),
           ),
-          TextButton(
+          EditionTextButton(
             onPressed: document.isSaving
                 ? null
                 : () => Navigator.of(dialogContext).pop(true),
             child: Text(l10n.workspaceDiscardChanges),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: document.isSaving
                 ? null
                 : () async {

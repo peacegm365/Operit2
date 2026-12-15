@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -66,7 +67,7 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
           widget.request.requestId == request.requestId &&
           widget.request.chatId == request.chatId) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${context.l10n.failed}: $error')),
+          EditionSnackBar(content: Text('${context.l10n.failed}: $error')),
         );
         setState(() {
           _submitting = false;
@@ -80,9 +81,9 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
     final colorScheme = Theme.of(context).colorScheme;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final denyAction = Tooltip(
+        final denyAction = EditionTooltip(
           message: l10n.toolApprovalDeny,
-          child: IconButton(
+          child: EditionIconButton(
             onPressed: _submitting
                 ? null
                 : () => _respond(ChatToolPermissionResult.deny),
@@ -90,12 +91,12 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
             constraints: const BoxConstraints.tightFor(width: 36, height: 36),
             iconSize: 18,
             color: colorScheme.onSurfaceVariant,
-            icon: const Icon(Icons.close_rounded),
+            icon: const EditionIcon(Icons.close_rounded),
           ),
         );
-        final sessionAction = Tooltip(
+        final sessionAction = EditionTooltip(
           message: l10n.toolApprovalAlwaysAllow,
-          child: IconButton(
+          child: EditionIconButton(
             onPressed: _submitting
                 ? null
                 : () => _respond(ChatToolPermissionResult.allowSession),
@@ -103,10 +104,10 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
             constraints: const BoxConstraints.tightFor(width: 36, height: 36),
             iconSize: 18,
             color: colorScheme.onSurfaceVariant,
-            icon: const Icon(Icons.done_all_rounded),
+            icon: const EditionIcon(Icons.done_all_rounded),
           ),
         );
-        final allowAction = FilledButton.icon(
+        final allowAction = EditionFilledButton.icon(
           onPressed: _submitting
               ? null
               : () => _respond(ChatToolPermissionResult.allow),
@@ -120,9 +121,9 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
               ? const SizedBox(
                   width: 16,
                   height: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: EditionCircularProgressIndicator(strokeWidth: 2),
                 )
-              : const Icon(Icons.check_rounded, size: 18),
+              : const EditionIcon(Icons.check_rounded, size: 18),
           label: Text(l10n.toolApprovalAllowOnce),
         );
 
@@ -137,7 +138,7 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
         }
         return Row(
           children: [
-            TextButton.icon(
+            EditionTextButton.icon(
               onPressed: _submitting
                   ? null
                   : () => _respond(ChatToolPermissionResult.deny),
@@ -147,11 +148,11 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
                 visualDensity: VisualDensity.compact,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              icon: const Icon(Icons.close_rounded, size: 18),
+              icon: const EditionIcon(Icons.close_rounded, size: 18),
               label: Text(l10n.toolApprovalDeny),
             ),
             const Spacer(),
-            TextButton.icon(
+            EditionTextButton.icon(
               onPressed: _submitting
                   ? null
                   : () => _respond(ChatToolPermissionResult.allowSession),
@@ -161,7 +162,7 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
                 visualDensity: VisualDensity.compact,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-              icon: const Icon(Icons.done_all_rounded, size: 18),
+              icon: const EditionIcon(Icons.done_all_rounded, size: 18),
               label: Text(l10n.toolApprovalAlwaysAllow),
             ),
             const SizedBox(width: 8),
@@ -202,7 +203,7 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
           children: [
             Row(
               children: [
-                Icon(
+                EditionIcon(
                   Icons.admin_panel_settings_outlined,
                   size: 19,
                   color: colorScheme.primary,
@@ -239,7 +240,7 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
             ),
             if (visibleParameters.isNotEmpty) ...[
               const SizedBox(height: 2),
-              TextButton.icon(
+              EditionTextButton.icon(
                 onPressed: () {
                   setState(() {
                     _parametersExpanded = !_parametersExpanded;
@@ -251,7 +252,7 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
                   visualDensity: VisualDensity.compact,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-                icon: Icon(
+                icon: EditionIcon(
                   _parametersExpanded
                       ? Icons.expand_less_rounded
                       : Icons.expand_more_rounded,
@@ -266,7 +267,7 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
                 _ChatToolPermissionParameters(parameters: visibleParameters),
             ],
             const SizedBox(height: 4),
-            Divider(height: 1, color: colorScheme.outlineVariant),
+            EditionDivider(height: 1, color: colorScheme.outlineVariant),
             const SizedBox(height: 4),
             _buildActions(context, l10n),
           ],

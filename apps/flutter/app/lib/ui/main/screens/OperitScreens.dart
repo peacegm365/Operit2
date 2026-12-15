@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -393,7 +394,7 @@ class _ToolPkgComposeDslRouteHostState
         }
         final plugin = snapshot.data;
         if (plugin == null) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: EditionCircularProgressIndicator());
         }
         return ToolPkgUiLauncherScreen(
           clients: _clients,

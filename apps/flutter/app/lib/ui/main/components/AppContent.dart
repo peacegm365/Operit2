@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -320,7 +321,7 @@ class _AppContentState extends State<AppContent> {
                               MiuixGlassIconButton(
                                 tooltip: entry.title,
                                 onPressed: () => widget.onAppBarEntrySelected(entry),
-                                child: MiuixIcon(icon: entry.icon),
+                                child: MiuixIcon(vector: editionVector(entry.icon)),
                               ),
                           ],
                         );
@@ -363,11 +364,11 @@ class _AppContentState extends State<AppContent> {
                         actions: <Widget>[
                           if (actions != null) ...actions(context),
                           for (final entry in widget.appBarEntries)
-                            IconButton(
+                            EditionIconButton(
                               tooltip: entry.title,
                               onPressed: () =>
                                   widget.onAppBarEntrySelected(entry),
-                              icon: Icon(entry.icon, color: appBarContentColor),
+                              icon: EditionIcon(entry.icon, color: appBarContentColor),
                             ),
                         ],
                       );

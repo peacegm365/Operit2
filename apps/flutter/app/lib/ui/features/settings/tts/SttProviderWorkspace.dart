@@ -408,7 +408,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
                     ],
                     _buildModelSection(localModel, jsonAudio),
                     if (jsonAudio)
-                      ExpansionTile(
+                      EditionExpansionTile(
                         key: ValueKey(_providerType),
                         initiallyExpanded: _providerType == 'MULTIMODAL_STT',
                         tilePadding: EdgeInsets.zero,
@@ -438,7 +438,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
                         ],
                       )
                     else if (!localModel)
-                      ExpansionTile(
+                      EditionExpansionTile(
                         tilePadding: EdgeInsets.zero,
                         childrenPadding: EdgeInsets.zero,
                         title: Text(
@@ -485,12 +485,12 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(l10n.cancel),
             ),
             const SizedBox(width: 8),
-            FilledButton(
+            EditionFilledButton(
               onPressed: _loadingModels || _modelLoadError != null
                   ? null
                   : _submit,
@@ -524,15 +524,15 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
             ),
           ),
           const SizedBox(width: 8),
-          TextButton(
+          EditionTextButton(
             onPressed: () => setState(() => _confirmingDelete = false),
             child: Text(l10n.cancel),
           ),
           const SizedBox(width: 4),
-          FilledButton.tonalIcon(
+          EditionFilledButton.tonalIcon(
             onPressed: () =>
                 Navigator.of(context).pop(_SttWorkspaceDeleted(existing)),
-            icon: const Icon(Icons.delete_outline, size: 16),
+            icon: const EditionIcon(Icons.delete_outline, size: 16),
             label: Text(l10n.delete),
           ),
         ],
@@ -559,11 +559,11 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
               ).textTheme.bodySmall?.copyWith(color: colorScheme.error),
             ),
           ),
-          IconButton(
+          EditionIconButton(
             visualDensity: VisualDensity.compact,
             iconSize: 16,
             onPressed: () => setState(() => _errorMessage = null),
-            icon: const Icon(Icons.close_rounded),
+            icon: const EditionIcon(Icons.close_rounded),
           ),
         ],
       ),
@@ -585,7 +585,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: radius,
         onTap: () => setState(() => _selectingProvider = true),
         child: Padding(
@@ -618,7 +618,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
                   ],
                 ),
               ),
-              Icon(
+              EditionIcon(
                 Icons.swap_horiz_rounded,
                 size: 20,
                 color: colorScheme.onSurfaceVariant,
@@ -662,9 +662,9 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
                 style: TextStyle(color: colorScheme.error),
               ),
             ),
-            IconButton(
+            EditionIconButton(
               onPressed: _loadAvailableModels,
-              icon: const Icon(Icons.refresh),
+              icon: const EditionIcon(Icons.refresh),
               tooltip: l10n.speechReloadModels,
             ),
           ],
@@ -679,9 +679,9 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
         helperText: l10n.speechModelIdHelp,
         suffixIcon: _availableModels.isEmpty
             ? null
-            : PopupMenuButton<String>(
+            : EditionPopupMenuButton<String>(
                 tooltip: l10n.speechPresetModel,
-                icon: const Icon(Icons.arrow_drop_down),
+                icon: const EditionIcon(Icons.arrow_drop_down),
                 onSelected: (model) => _modelController.text = model,
                 itemBuilder: (context) => _availableModels
                     .map(
@@ -697,7 +697,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
     if (_availableModels.isEmpty) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: InputDecorator(
+        child: EditionInputDecorator(
           decoration: InputDecoration(labelText: l10n.model),
           child: Text(l10n.speechNoLocalSttModels),
         ),
@@ -755,7 +755,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: radius,
         onTap: () => setState(() {
           _modelController.text = model.model;
@@ -809,7 +809,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(
+              EditionIcon(
                 selected
                     ? Icons.check_circle_rounded
                     : Icons.radio_button_unchecked_rounded,
@@ -837,7 +837,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
     final l10n = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: TextFormField(
+      child: EditionTextFormField(
         controller: controller,
         onChanged: onChanged,
         decoration: InputDecoration(

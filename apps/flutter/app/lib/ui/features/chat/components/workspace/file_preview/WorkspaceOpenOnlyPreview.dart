@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -62,7 +63,7 @@ class WorkspaceOpenOnlyPreviewBody extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(icon, size: 44, color: theme.colorScheme.primary),
+            EditionIcon(icon, size: 44, color: theme.colorScheme.primary),
             const SizedBox(height: 12),
             Text(
               title,
@@ -83,16 +84,16 @@ class WorkspaceOpenOnlyPreviewBody extends StatelessWidget {
               const SizedBox(height: 16),
               WorkspaceExternalOpenAction(
                 identity: (tab.identityToken, filePath, tab.absolutePath),
-                builder: (context, opening, run) => FilledButton.icon(
+                builder: (context, opening, run) => EditionFilledButton.icon(
                   onPressed: opening
                       ? null
                       : () => run(() => onOpenWorkspaceFile(filePath)),
                   icon: opening
                       ? const SizedBox.square(
                           dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: EditionCircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.open_in_new),
+                      : const EditionIcon(Icons.open_in_new),
                   label: Text(
                     opening ? l10n.workspaceFileOpening : l10n.openFile,
                   ),

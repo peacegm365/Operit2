@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -187,11 +188,11 @@ class _RemoteAnnouncementDialogState extends State<RemoteAnnouncementDialog> {
               ],
               child: content,
             )
-          : AlertDialog(
+          : EditionAlertDialog(
               title: Text(announcement.title),
               scrollable: true,
               content: content,
-              actions: [TextButton(onPressed: confirm, child: Text(label))],
+              actions: [EditionTextButton(onPressed: confirm, child: Text(label))],
             ),
     );
   }

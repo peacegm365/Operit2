@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
@@ -88,12 +89,12 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
                   children: <Widget>[
                     _ProfileRow(
                       title: l10n.settingsUserProfileIdentities,
-                      action: FilledButton.tonalIcon(
+                      action: EditionFilledButton.tonalIcon(
                         onPressed: _createIdentity,
                         style: FilledButton.styleFrom(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                         ),
-                        icon: const Icon(Icons.add_rounded, size: 18),
+                        icon: const EditionIcon(Icons.add_rounded, size: 18),
                         label: Text(l10n.runtimeIdentityCreate),
                       ),
                       actionWidthFraction: 0.58,
@@ -121,7 +122,7 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
                       ),
                     ),
                     for (final identity in otherIdentities) ...<Widget>[
-                      Divider(
+                      EditionDivider(
                         height: 1,
                         indent: 68,
                         endIndent: 16,
@@ -132,7 +133,7 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
                           icon: Icons.person_outline_rounded,
                         ),
                         title: runtimeIdentityDisplayName(identity, l10n),
-                        action: TextButton(
+                        action: EditionTextButton(
                           onPressed: () => _switchIdentity(identity),
                           child: Text(l10n.runtimeIdentityActivate),
                         ),
@@ -159,10 +160,10 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
   }) {
     final l10n = context.l10n;
     final scheme = Theme.of(context).colorScheme;
-    return PopupMenuButton<_IdentityAction>(
+    return EditionPopupMenuButton<_IdentityAction>(
       key: ValueKey<String>('identity-actions-${identity.id}'),
       tooltip: l10n.runtimeIdentityActions,
-      icon: const Icon(Icons.more_horiz_rounded),
+      icon: const EditionIcon(Icons.more_horiz_rounded),
       onSelected: (action) {
         switch (action) {
           case _IdentityAction.rename:
@@ -214,7 +215,7 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Icon(icon, size: 19, color: color),
+        EditionIcon(icon, size: 19, color: color),
         const SizedBox(width: 10),
         Flexible(
           child: Text(label, style: TextStyle(color: color)),
@@ -249,15 +250,15 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
                 padding: EdgeInsets.all(10),
                 child: SizedBox.square(
                   dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: EditionCircularProgressIndicator(strokeWidth: 2),
                 ),
               )
             : _loggedIn || error != null
-            ? TextButton(
+            ? EditionTextButton(
                 onPressed: _logoutGitHub,
                 child: Text(l10n.settingsUserProfileLogout),
               )
-            : TextButton(
+            : EditionTextButton(
                 onPressed: _loginGitHub,
                 child: Text(l10n.settingsUserProfileLogin),
               ),
@@ -369,7 +370,7 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
     final confirmed = await showDialog<bool>(
       context: context,
       useRootNavigator: true,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(
           l10n.runtimeIdentitySwitchTitle(
             runtimeIdentityDisplayName(identity, l10n),
@@ -377,11 +378,11 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
         ),
         content: Text(l10n.runtimeIdentitySwitchDescription),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(l10n.runtimeIdentitySwitchConfirm),
           ),
@@ -403,8 +404,8 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        icon: Icon(
+      builder: (context) => EditionAlertDialog(
+        icon: EditionIcon(
           Icons.delete_outline_rounded,
           color: Theme.of(context).colorScheme.error,
         ),
@@ -415,11 +416,11 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
         ),
         content: Text(l10n.runtimeIdentityDeleteDescription),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           ),
-          FilledButton(
+          EditionFilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Theme.of(context).colorScheme.error,
               foregroundColor: Theme.of(context).colorScheme.onError,
@@ -513,7 +514,7 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
       return;
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      EditionSnackBar(
         content: Text(error.toString()),
         behavior: SnackBarBehavior.floating,
       ),
@@ -640,7 +641,7 @@ class _ProfileGlyph extends StatelessWidget {
             : scheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(10),
       ),
-      child: Icon(
+      child: EditionIcon(
         icon,
         size: 20,
         color: current ? scheme.onPrimaryContainer : scheme.onSurfaceVariant,
@@ -708,9 +709,9 @@ class _IdentityNameDialogState extends State<_IdentityNameDialog> {
   /// Builds the optional profile-name editor dialog.
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(widget.title),
-      content: TextField(
+      content: EditionTextField(
         controller: _controller,
         autofocus: true,
         maxLength: 80,
@@ -719,11 +720,11 @@ class _IdentityNameDialogState extends State<_IdentityNameDialog> {
         onSubmitted: (_) => _submit(),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _submit,
           child: Text(MaterialLocalizations.of(context).okButtonLabel),
         ),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -172,13 +173,13 @@ class _Identity extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             if (compact)
-              IconButton(
+              EditionIconButton(
                 tooltip: context.l10n.settingsUserProfileLogout,
                 onPressed: onLogout,
-                icon: const Icon(Icons.logout_rounded),
+                icon: const EditionIcon(Icons.logout_rounded),
               )
             else
-              OutlinedButton.icon(
+              EditionOutlinedButton.icon(
                 onPressed: onLogout,
                 style: OutlinedButton.styleFrom(
                   visualDensity: VisualDensity.compact,
@@ -186,7 +187,7 @@ class _Identity extends StatelessWidget {
                   minimumSize: const Size(0, 36),
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                 ),
-                icon: const Icon(Icons.logout_rounded, size: 18),
+                icon: const EditionIcon(Icons.logout_rounded, size: 18),
                 label: Text(context.l10n.settingsUserProfileLogout),
               ),
           ],
@@ -254,7 +255,7 @@ class _AccountAvatar extends StatelessWidget {
               ),
               child: SizedBox.square(
                 dimension: 20,
-                child: Icon(
+                child: EditionIcon(
                   Icons.check_rounded,
                   size: 12,
                   color: colorScheme.onPrimary,
@@ -357,7 +358,7 @@ class _SignedOut extends StatelessWidget {
       ),
       child: SizedBox.square(
         dimension: 56,
-        child: Icon(
+        child: EditionIcon(
           Icons.account_circle_outlined,
           size: 30,
           color: colorScheme.onPrimaryContainer,
@@ -383,10 +384,10 @@ class _SignedOut extends StatelessWidget {
         ),
       ],
     );
-    final button = FilledButton.icon(
+    final button = EditionFilledButton.icon(
       onPressed: onLogin,
       style: SettingsControlStyles.sectionFilledButton(),
-      icon: const Icon(Icons.login_rounded, size: 18),
+      icon: const EditionIcon(Icons.login_rounded, size: 18),
       label: Text(context.l10n.creatorSignInGithub),
     );
     return DecoratedBox(

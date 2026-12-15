@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -198,7 +199,7 @@ class _DeviceSpaceGraphState extends State<DeviceSpaceGraph>
                           AnimatedRotation(
                             turns: _topologyMode ? 0.25 : 0,
                             duration: duration,
-                            child: Icon(
+                            child: EditionIcon(
                               Icons.hub_outlined,
                               size: 19,
                               color: scheme.primary,
@@ -491,17 +492,17 @@ class _DeviceSpaceGraphState extends State<DeviceSpaceGraph>
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(l10n.settingsRuntimeDisconnectConnectionTitle),
         content: Text(
           l10n.settingsRuntimeDisconnectConnectionMessage(device.deviceName),
         ),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(l10n.settingsRuntimeDisconnectConnection),
           ),
@@ -517,11 +518,11 @@ class _DeviceSpaceGraphState extends State<DeviceSpaceGraph>
       if (!mounted) return;
       await showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => EditionAlertDialog(
           title: Text(l10n.settingsRuntimeDisconnectConnectionFailed),
           content: SelectableText(error.toString()),
           actions: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(MaterialLocalizations.of(context).closeButtonLabel),
             ),
@@ -640,7 +641,7 @@ class _GraphDeviceNodeState extends State<_GraphDeviceNode>
       selected: widget.selected,
       label: '$label, $status',
       hint: current ? action : copy.deviceDetails,
-      child: Tooltip(
+      child: EditionTooltip(
         key: _tooltip,
         message:
             '$label\n$status · ${widget.device.platform}${current ? '\n$action' : ''}',
@@ -654,7 +655,7 @@ class _GraphDeviceNodeState extends State<_GraphDeviceNode>
           scale: _pressed ? 0.95 : (highlighted ? 1.055 : 1),
           child: Material(
             type: MaterialType.transparency,
-            child: InkWell(
+            child: EditionInkWell(
               onTap: widget.onTap,
               onHover: (value) {
                 setState(() => _hovered = value);
@@ -710,7 +711,7 @@ class _GraphDeviceNodeState extends State<_GraphDeviceNode>
                                 width: 3 * metrics.scale,
                               ),
                             ),
-                            child: Icon(
+                            child: EditionIcon(
                               Icons.swap_horiz_rounded,
                               size: 14 * metrics.scale,
                               color: scheme.onPrimary,
@@ -797,11 +798,11 @@ class _GraphFooter extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Divider(height: 1, color: _GraphPalette(scheme).divider),
+          EditionDivider(height: 1, color: _GraphPalette(scheme).divider),
           SizedBox(height: compact ? 8 : 12),
           Row(
             children: <Widget>[
-              Icon(
+              EditionIcon(
                 topologyMode ? Icons.route_outlined : Icons.touch_app_outlined,
                 size: 15,
                 color: scheme.primary,
@@ -924,7 +925,7 @@ class _GraphDeviceDetails extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Icon(
+              EditionIcon(
                 devicePlatformIcon(device.platform),
                 color: scheme.primary,
                 size: 22,
@@ -972,16 +973,16 @@ class _GraphDeviceDetails extends StatelessWidget {
                 ),
               ),
               if (direct)
-                IconButton(
+                EditionIconButton(
                   tooltip: l10n.settingsRuntimeDisconnectConnection,
                   onPressed: busy ? null : onDisconnect,
-                  icon: const Icon(Icons.link_off_rounded, size: 19),
+                  icon: const EditionIcon(Icons.link_off_rounded, size: 19),
                   color: scheme.error,
                 ),
-              IconButton(
+              EditionIconButton(
                 tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
                 onPressed: onClose,
-                icon: const Icon(Icons.close_rounded, size: 18),
+                icon: const EditionIcon(Icons.close_rounded, size: 18),
               ),
             ],
           ),

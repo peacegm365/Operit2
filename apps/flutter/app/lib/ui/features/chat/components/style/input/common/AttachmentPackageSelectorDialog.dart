@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -57,7 +58,7 @@ class _AttachmentPackageSelectorDialogState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(
         l10n.attachmentPackageSelectTitle,
         style: Theme.of(context).textTheme.titleMedium,
@@ -73,7 +74,7 @@ class _AttachmentPackageSelectorDialogState
             if (snapshot.connectionState != ConnectionState.done) {
               return const SizedBox(
                 height: 120,
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: EditionCircularProgressIndicator()),
               );
             }
             final options = snapshot.requireData;
@@ -99,20 +100,20 @@ class _AttachmentPackageSelectorDialogState
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  TextField(
+                  EditionTextField(
                     controller: _searchController,
                     maxLines: 1,
                     decoration: InputDecoration(
                       hintText: l10n.attachmentPackageSearchPlaceholder,
-                      prefixIcon: Icon(
+                      prefixIcon: EditionIcon(
                         Icons.search,
                         color: colorScheme.onSurfaceVariant,
                       ),
                       suffixIcon: _searchController.text.isEmpty
                           ? null
-                          : IconButton(
+                          : EditionIconButton(
                               onPressed: _searchController.clear,
-                              icon: const Icon(Icons.clear),
+                              icon: const EditionIcon(Icons.clear),
                               tooltip: l10n.clearSearch,
                             ),
                     ),
@@ -151,7 +152,7 @@ class _AttachmentPackageSelectorDialogState
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
@@ -180,14 +181,14 @@ class _AttachmentPackageOptionTile extends StatelessWidget {
     };
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(8),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
           child: Row(
             children: <Widget>[
-              Icon(Icons.auto_awesome, size: 20, color: iconColor),
+              EditionIcon(Icons.auto_awesome, size: 20, color: iconColor),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

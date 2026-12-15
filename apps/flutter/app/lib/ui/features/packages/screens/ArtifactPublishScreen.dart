@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -296,8 +297,8 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
       });
       await showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
-          icon: const Icon(Icons.check_circle_outline),
+        builder: (context) => EditionAlertDialog(
+          icon: const EditionIcon(Icons.check_circle_outline),
           title: Text(context.l10n.uiArtifactPublishScreenTitle),
           content: SelectableText(
             '+expr+'
@@ -308,7 +309,7 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
             '+expr+',
           ),
           actions: <Widget>[
-            FilledButton(
+            EditionFilledButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(context.l10n.ok),
             ),
@@ -325,8 +326,8 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
       });
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          icon: const Icon(Icons.store_outlined),
+        builder: (context) => EditionAlertDialog(
+          icon: const EditionIcon(Icons.store_outlined),
           title: Text(context.l10n.uiArtifactPublishScreenTitle2),
           content: Text(
             context.l10n.uiArtifactPublishScreenContent(
@@ -335,11 +336,11 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
             ),
           ),
           actions: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(context).pop(false),
               child: Text(context.l10n.cancel),
             ),
-            FilledButton(
+            EditionFilledButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: Text(context.l10n.uiArtifactPublishScreenChild),
             ),
@@ -406,8 +407,8 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
       });
       await showDialog<void>(
         context: context,
-        builder: (context) => AlertDialog(
-          icon: const Icon(Icons.check_circle_outline),
+        builder: (context) => EditionAlertDialog(
+          icon: const EditionIcon(Icons.check_circle_outline),
           title: Text(context.l10n.uiArtifactPublishScreenTitle),
           content: SelectableText(
             '+expr+'
@@ -418,7 +419,7 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
             '+expr+',
           ),
           actions: <Widget>[
-            FilledButton(
+            EditionFilledButton(
               onPressed: () => Navigator.of(context).pop(),
               child: Text(context.l10n.ok),
             ),
@@ -452,9 +453,9 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
       githubReleaseCatalog?.releases ?? const <_GitHubReleaseInfo>[],
       _selectedGitHubReleaseTag,
     );
-    return Scaffold(
+    return EditionScaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
+      appBar: EditionAppBar(
         backgroundColor: Colors.transparent,
         title: Text(
           isContinuationMode
@@ -462,9 +463,9 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
               : context.l10n.uiArtifactPublishScreenTitle4,
         ),
         actions: <Widget>[
-          IconButton(
+          EditionIconButton(
             onPressed: _loading || _publishing ? null : _loadSources,
-            icon: const Icon(Icons.refresh),
+            icon: const EditionIcon(Icons.refresh),
             tooltip: context.l10n.refresh,
           ),
         ],
@@ -472,16 +473,16 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
       body: Builder(
         builder: (context) {
           if (_loading) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: EditionCircularProgressIndicator());
           }
           if (error != null && _sources.isEmpty) {
             return EmptyState(
               icon: Icons.error_outline,
               title: context.l10n.pluginLoadingFailed,
               message: error,
-              action: TextButton.icon(
+              action: EditionTextButton.icon(
                 onPressed: _loadSources,
-                icon: const Icon(Icons.refresh),
+                icon: const EditionIcon(Icons.refresh),
                 label: Text(context.l10n.refresh),
               ),
             );
@@ -536,7 +537,7 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
               ),
               const SizedBox(height: 12),
               if (source != null) ...<Widget>[
-                InputDecorator(
+                EditionInputDecorator(
                   decoration: InputDecoration(
                     labelText: context.l10n.uiArtifactPublishScreenLabelText2,
                     border: OutlineInputBorder(),
@@ -554,16 +555,16 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               const SizedBox(height: 8),
-              SegmentedButton<_ArtifactPublishAssetSource>(
+              EditionSegmentedButton<_ArtifactPublishAssetSource>(
                 segments: <ButtonSegment<_ArtifactPublishAssetSource>>[
                   ButtonSegment<_ArtifactPublishAssetSource>(
                     value: _ArtifactPublishAssetSource.directUpload,
-                    icon: Icon(Icons.cloud_upload_outlined),
+                    icon: EditionIcon(Icons.cloud_upload_outlined),
                     label: Text(context.l10n.uiArtifactPublishScreenLabel),
                   ),
                   ButtonSegment<_ArtifactPublishAssetSource>(
                     value: _ArtifactPublishAssetSource.githubReleaseAsset,
-                    icon: Icon(Icons.link_outlined),
+                    icon: EditionIcon(Icons.link_outlined),
                     label: Text(context.l10n.uiArtifactPublishScreenLabel2),
                   ),
                 ],
@@ -580,7 +581,7 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
               if (_assetSource ==
                   _ArtifactPublishAssetSource.githubReleaseAsset) ...<Widget>[
                 const SizedBox(height: 12),
-                TextField(
+                EditionTextField(
                   controller: _githubRepositoryController,
                   enabled: !_publishing,
                   keyboardType: TextInputType.url,
@@ -599,16 +600,16 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
                   },
                 ),
                 const SizedBox(height: 8),
-                OutlinedButton.icon(
+                EditionOutlinedButton.icon(
                   onPressed: _publishing || _loadingGitHubReleaseCatalog
                       ? null
                       : _loadGitHubReleaseCatalog,
                   icon: _loadingGitHubReleaseCatalog
                       ? const SizedBox.square(
                           dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: EditionCircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Icon(Icons.refresh),
+                      : const EditionIcon(Icons.refresh),
                   label: Text(
                     _loadingGitHubReleaseCatalog
                         ? context.l10n.uiArtifactPublishScreenLabel3
@@ -700,7 +701,7 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
                 ],
               ],
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _displayNameController,
                 enabled: !_publishing && !isDisplayNameLocked,
                 decoration: InputDecoration(
@@ -712,7 +713,7 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _descriptionController,
                 enabled: !_publishing,
                 minLines: 2,
@@ -723,7 +724,7 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _detailController,
                 enabled: !_publishing,
                 minLines: 5,
@@ -761,7 +762,7 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
                       },
               ),
               const SizedBox(height: 12),
-              SwitchListTile(
+              EditionSwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 value: _allowPublicUpdates,
                 onChanged: _publishing
@@ -778,7 +779,7 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
               if (_assetSource ==
                   _ArtifactPublishAssetSource.directUpload) ...<Widget>[
                 const SizedBox(height: 12),
-                SwitchListTile(
+                EditionSwitchListTile(
                   contentPadding: EdgeInsets.zero,
                   value: _minifyArtifact,
                   onChanged: _publishing
@@ -793,7 +794,7 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
                 ),
               ],
               const SizedBox(height: 12),
-              TextField(
+              EditionTextField(
                 controller: _versionController,
                 enabled: !_publishing,
                 decoration: InputDecoration(
@@ -807,16 +808,16 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
                 _PublishErrorPanel(message: error),
                 if (_pendingMarketRegistration != null) ...<Widget>[
                   const SizedBox(height: 8),
-                  OutlinedButton.icon(
+                  EditionOutlinedButton.icon(
                     onPressed: _retryingMarketRegistration
                         ? null
                         : _retryMarketRegistration,
                     icon: _retryingMarketRegistration
                         ? const SizedBox.square(
                             dimension: 18,
-                            child: CircularProgressIndicator(strokeWidth: 2),
+                            child: EditionCircularProgressIndicator(strokeWidth: 2),
                           )
-                        : const Icon(Icons.refresh),
+                        : const EditionIcon(Icons.refresh),
                     label: Text(
                       _retryingMarketRegistration
                           ? context.l10n.uiArtifactPublishScreenLabel5
@@ -827,21 +828,21 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
               ],
               if (_progressMessage != null) ...<Widget>[
                 const SizedBox(height: 12),
-                LinearProgressIndicator(value: _publishing ? null : 0),
+                EditionLinearProgressIndicator(value: _publishing ? null : 0),
                 const SizedBox(height: 8),
                 Text(_progressMessage!),
               ],
               const SizedBox(height: 16),
-              FilledButton.icon(
+              EditionFilledButton.icon(
                 onPressed: _publishing
                     ? null
                     : () => _publish(allowCreateForgeRepo: false),
                 icon: _publishing
                     ? const SizedBox.square(
                         dimension: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: EditionCircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Icon(Icons.cloud_upload_outlined),
+                    : const EditionIcon(Icons.cloud_upload_outlined),
                 label: Text(
                   _publishing
                       ? context.l10n.uiArtifactPublishScreenLabel7

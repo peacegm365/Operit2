@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:desktop_widgets/desktop_widgets.dart';
 
@@ -45,7 +46,7 @@ class _ToolPkgDesktopWidgetsScreenState
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(error.toString())));
+      ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
     }
   }
 
@@ -89,8 +90,8 @@ class _ToolPkgDesktopWidgetsScreenState
   /// Displays independently refreshable widget instances in responsive cards.
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
+    return EditionScaffold(
+      appBar: EditionAppBar(
         title: Text(
           context.l10n.desktopWidgetsCount(widget.plugin.desktopWidgets.length),
         ),
@@ -102,7 +103,7 @@ class _ToolPkgDesktopWidgetsScreenState
             return Center(child: Text(snapshot.error.toString()));
           }
           if (!snapshot.hasData) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: EditionCircularProgressIndicator());
           }
           final definitions = snapshot.data!;
           return GridView.builder(
@@ -116,7 +117,7 @@ class _ToolPkgDesktopWidgetsScreenState
             itemCount: definitions.length,
             itemBuilder: (context, index) {
               final definition = definitions[index];
-              return Card(
+              return EditionCard(
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Column(
@@ -128,9 +129,9 @@ class _ToolPkgDesktopWidgetsScreenState
                       ),
                       Align(
                         alignment: Alignment.centerRight,
-                        child: TextButton.icon(
+                        child: EditionTextButton.icon(
                           onPressed: () => _addToDesktop(definition),
-                          icon: const Icon(Icons.add_to_home_screen),
+                          icon: const EditionIcon(Icons.add_to_home_screen),
                           label: Text(
                             _language == 'en'
                                 ? 'Add to desktop'

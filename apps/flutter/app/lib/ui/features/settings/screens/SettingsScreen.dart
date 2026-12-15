@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart';
 
@@ -238,10 +239,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
             if (actions != null) ...actions(context),
             if (shellScope != null)
               for (final entry in shellScope.appBarEntries)
-                IconButton(
+                EditionIconButton(
                   tooltip: entry.title,
                   onPressed: () => shellScope.onAppBarEntrySelected(entry),
-                  icon: Icon(entry.icon, color: colorScheme.onSurface),
+                  icon: EditionIcon(entry.icon, color: colorScheme.onSurface),
                 ),
           ],
         );
@@ -335,9 +336,9 @@ class _SettingsSidebarHeader extends StatelessWidget {
               SizedBox(
                 width: 48,
                 height: 48,
-                child: IconButton(
+                child: EditionIconButton(
                   onPressed: onGoBack,
-                  icon: Icon(Icons.arrow_back, color: foregroundColor),
+                  icon: EditionIcon(Icons.arrow_back, color: foregroundColor),
                   tooltip: 'Back',
                 ),
               ),

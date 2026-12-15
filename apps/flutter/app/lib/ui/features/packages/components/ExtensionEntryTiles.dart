@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -302,7 +303,7 @@ class ExtensionEnableSwitch extends StatelessWidget {
           )
         : Transform.scale(
             scale: 0.82,
-            child: Switch(
+            child: EditionSwitch(
               value: enabled,
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
               onChanged: busy ? null : change,
@@ -311,7 +312,7 @@ class ExtensionEnableSwitch extends StatelessWidget {
     if (entry.scope != 'space') {
       return toggle;
     }
-    return Tooltip(
+    return EditionTooltip(
       message: context.l10n.uiExtensionEntryTilesMessage,
       child: toggle,
     );
@@ -324,7 +325,7 @@ class ExtensionEnableSwitch extends StatelessWidget {
     } catch (error, stackTrace) {
       debugPrint('Failed to toggle extension: $error\n$stackTrace');
       messenger.showSnackBar(
-        SnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+        EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
       );
     }
   }
@@ -367,7 +368,7 @@ class ExtensionListRow extends StatelessWidget {
         color: colorScheme.primary.withValues(alpha: 0.09 * glow),
         child: child,
       ),
-      child: InkWell(
+      child: EditionInkWell(
         onTap: () => openExtensionDetail(kind: entry.kind, id: entry.id),
         onLongPress: () => showExtensionQuickActions(
           context,
@@ -476,7 +477,7 @@ class MiuixExtensionCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 10),
-          Divider(height: 1, color: muted.withValues(alpha: .15)),
+          EditionDivider(height: 1, color: muted.withValues(alpha: .15)),
           const SizedBox(height: 6),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -508,11 +509,11 @@ class MiuixExtensionCard extends StatelessWidget {
                       vertical: 6,
                     ),
                   ),
-                  Tooltip(
+                  EditionTooltip(
                     message: l10n.extensionsMore,
                     child: MiuixIconButton(
                       onPressed: busy ? null : more,
-                      child: MiuixIcon(icon: Icons.more_horiz_rounded),
+                      child: MiuixIcon(vector: editionVector(Icons.more_horiz_rounded)),
                     ),
                   ),
                 ],

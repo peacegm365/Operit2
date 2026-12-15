@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -161,7 +162,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
       }
       final l10n = context.l10n;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.localModelsOperationFailed('$error'))),
+        EditionSnackBar(content: Text(l10n.localModelsOperationFailed('$error'))),
       );
     } finally {
       if (mounted) {
@@ -248,7 +249,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
     });
     _reload();
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(context.l10n.localModelsImportComplete)),
+      EditionSnackBar(content: Text(context.l10n.localModelsImportComplete)),
     );
   }
 
@@ -272,7 +273,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
       }
       final l10n = context.l10n;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.localModelsOperationFailed('$error'))),
+        EditionSnackBar(content: Text(l10n.localModelsOperationFailed('$error'))),
       );
     }
   }
@@ -368,17 +369,17 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
     final l10n = context.l10n;
     final result = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(title),
         content: Text(message),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(l10n.cancel),
           ),
-          FilledButton.tonalIcon(
+          EditionFilledButton.tonalIcon(
             onPressed: () => Navigator.of(context).pop(true),
-            icon: const Icon(Icons.delete_outline),
+            icon: const EditionIcon(Icons.delete_outline),
             label: Text(l10n.delete),
           ),
         ],
@@ -414,9 +415,9 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                   children: [
                     Text(l10n.localModelsLoadFailed('${snapshot.error}')),
                     const SizedBox(height: 12),
-                    OutlinedButton.icon(
+                    EditionOutlinedButton.icon(
                       onPressed: _reload,
-                      icon: const Icon(Icons.refresh),
+                      icon: const EditionIcon(Icons.refresh),
                       label: Text(l10n.retry),
                     ),
                   ],
@@ -485,19 +486,19 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                       data.fileImportEngines,
                     ),
                     const SizedBox(height: 12),
-                    TextField(
+                    EditionTextField(
                       controller: _searchController,
                       onChanged: (value) =>
                           setState(() => _catalogQuery = value),
                       decoration: InputDecoration(
                         isDense: true,
-                        prefixIcon: const Icon(Icons.search, size: 20),
+                        prefixIcon: const EditionIcon(Icons.search, size: 20),
                         hintText: l10n.localModelsSearchCatalog,
                         suffixIcon: _catalogQuery.isEmpty
                             ? null
-                            : IconButton(
+                            : EditionIconButton(
                                 tooltip: l10n.clear,
-                                icon: const Icon(Icons.close, size: 18),
+                                icon: const EditionIcon(Icons.close, size: 18),
                                 onPressed: () {
                                   _searchController.clear();
                                   setState(() => _catalogQuery = '');
@@ -516,7 +517,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                           for (final scope in _CatalogScope.values)
                             Padding(
                               padding: const EdgeInsets.only(right: 8),
-                              child: ChoiceChip(
+                              child: EditionChoiceChip(
                                 label: Text(switch (scope) {
                                   _CatalogScope.all =>
                                     l10n.localModelsFilterAll,
@@ -548,7 +549,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                           ])
                             Padding(
                               padding: const EdgeInsets.only(right: 6),
-                              child: FilterChip(
+                              child: EditionFilterChip(
                                 label: Text(
                                   kind == null
                                       ? l10n.localModelsAllTypes
@@ -578,7 +579,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                 ),
               ),
             ),
-            const SliverToBoxAdapter(child: Divider(height: 1)),
+            const SliverToBoxAdapter(child: EditionDivider(height: 1)),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
               sliver: SliverList(
@@ -587,9 +588,9 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                   if (index == (visible.isEmpty ? 1 : visible.length)) {
                     return Padding(
                       padding: const EdgeInsets.only(top: 16),
-                      child: ExpansionTile(
+                      child: EditionExpansionTile(
                         tilePadding: EdgeInsets.zero,
-                        leading: const Icon(
+                        leading: const EditionIcon(
                           Icons.developer_board_outlined,
                           size: 20,
                         ),
@@ -622,7 +623,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                       padding: const EdgeInsets.symmetric(vertical: 36),
                       child: Column(
                         children: [
-                          Icon(
+                          EditionIcon(
                             Icons.search_off_outlined,
                             size: 36,
                             color: colors.onSurfaceVariant,
@@ -630,7 +631,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                           const SizedBox(height: 12),
                           Text(l10n.localModelsNoMatches),
                           const SizedBox(height: 12),
-                          TextButton(
+                          EditionTextButton(
                             onPressed: () {
                               _searchController.clear();
                               setState(() {
@@ -679,20 +680,20 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
       runSpacing: 4,
       children: [
         if (fileImportEngines.isNotEmpty)
-          FilledButton.icon(
+          EditionFilledButton.icon(
             onPressed: () => _openFileImport(fileImportEngines),
             style: FilledButton.styleFrom(
               padding: const EdgeInsets.symmetric(horizontal: 14),
             ),
-            icon: const Icon(Icons.file_upload_outlined, size: 18),
+            icon: const EditionIcon(Icons.file_upload_outlined, size: 18),
             label: Text(l10n.localModelsImportFromDevice),
           ),
-        OutlinedButton.icon(
+        EditionOutlinedButton.icon(
           onPressed: () => _openHubExploreDialog(context, source),
           style: OutlinedButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 14),
           ),
-          icon: const Icon(Icons.travel_explore, size: 18),
+          icon: const EditionIcon(Icons.travel_explore, size: 18),
           label: Text(l10n.localModelsAddModel),
         ),
       ],
@@ -715,10 +716,10 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                   ),
                 ),
                 if (inline) ...[actions, const SizedBox(width: 8)],
-                PopupMenuButton<core_proxy.LocalModelSourceKind>(
+                EditionPopupMenuButton<core_proxy.LocalModelSourceKind>(
                   tooltip:
                       '${l10n.localModelsDownloadSource}: ${_sourceKindTitle(l10n, source)}',
-                  icon: const Icon(Icons.cloud_download_outlined, size: 20),
+                  icon: const EditionIcon(Icons.cloud_download_outlined, size: 20),
                   initialValue: source,
                   onSelected: _setPreferredSource,
                   itemBuilder: (_) => [
@@ -734,9 +735,9 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                       ),
                   ],
                 ),
-                IconButton(
+                EditionIconButton(
                   onPressed: _reload,
-                  icon: const Icon(Icons.refresh, size: 20),
+                  icon: const EditionIcon(Icons.refresh, size: 20),
                   tooltip: l10n.refresh,
                 ),
               ],
@@ -864,22 +865,22 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
         : colors.onSurfaceVariant;
     final primaryAction = installed
         ? manifest.kind == core_proxy.LocalModelKind.chat
-              ? OutlinedButton.icon(
+              ? EditionOutlinedButton.icon(
                   onPressed: !isBusy && status.platformCompatible
                       ? () => _openChatInference(status)
                       : null,
-                  icon: const Icon(Icons.play_arrow, size: 18),
+                  icon: const EditionIcon(Icons.play_arrow, size: 18),
                   label: Text(l10n.localModelsRunChat),
                 )
               : null
-        : FilledButton.tonalIcon(
+        : EditionFilledButton.tonalIcon(
             onPressed:
                 status.platformCompatible &&
                     !localOperationActive &&
                     (!isBusy || isPaused)
                 ? () => _install(manifest)
                 : null,
-            icon: Icon(
+            icon: EditionIcon(
               isPaused ? Icons.play_arrow : Icons.download_outlined,
               size: 18,
             ),
@@ -893,7 +894,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                   : l10n.localModelsInstall,
             ),
           );
-    final menu = PopupMenuButton<_ModelAction>(
+    final menu = EditionPopupMenuButton<_ModelAction>(
       tooltip: l10n.localModelsMoreActions,
       onSelected: (action) {
         switch (action) {
@@ -957,11 +958,11 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                   runSpacing: 4,
                   children: [
                     if (hasDownloadTask && _isInstallRunning(installStatus))
-                      IconButton(
+                      EditionIconButton(
                         onPressed: isCancelling
                             ? null
                             : () => _pauseInstall(manifest),
-                        icon: const Icon(Icons.pause),
+                        icon: const EditionIcon(Icons.pause),
                         tooltip: l10n.localModelsPauseDownload,
                       ),
                     ?primaryAction,
@@ -1038,7 +1039,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                             color: colors.primary.withValues(alpha: 0.08),
                             borderRadius: BorderRadius.circular(10),
                           ),
-                          child: Icon(
+                          child: EditionIcon(
                             _modelKindIcon(manifest.kind),
                             color: colors.primary,
                             size: 20,
@@ -1080,7 +1081,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                     ],
                     ClipRRect(
                       borderRadius: BorderRadius.circular(3),
-                      child: LinearProgressIndicator(
+                      child: EditionLinearProgressIndicator(
                         minHeight: 5,
                         value: installStatus.totalBytes == 0
                             ? (isBusy ? null : 0)
@@ -1159,7 +1160,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                 color: colors.primary.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
-              child: Icon(
+              child: EditionIcon(
                 Icons.developer_board_outlined,
                 color: colors.primary,
                 size: 20,
@@ -1200,11 +1201,11 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                 ],
               ),
             ),
-            IconButton(
+            EditionIconButton(
               onPressed: _activeOperations.isEmpty
                   ? () => _deleteEngine(engine)
                   : null,
-              icon: Icon(Icons.delete_outline, color: colors.error),
+              icon: EditionIcon(Icons.delete_outline, color: colors.error),
               tooltip: l10n.localModelsDeleteEngine,
             ),
           ],
@@ -1233,7 +1234,7 @@ Widget _buildTagChip(
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Icon(icon, size: 12, color: effectiveColor),
+        EditionIcon(icon, size: 12, color: effectiveColor),
         const SizedBox(width: 4),
         Flexible(
           child: Text(
@@ -1508,7 +1509,7 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
       final l10n = context.l10n;
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text(l10n.localModelsHubImportSuccess)));
+      ).showSnackBar(EditionSnackBar(content: Text(l10n.localModelsHubImportSuccess)));
       Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) {
@@ -1516,7 +1517,7 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
       }
       final l10n = context.l10n;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.localModelsOperationFailed('$error'))),
+        EditionSnackBar(content: Text(l10n.localModelsOperationFailed('$error'))),
       );
     } finally {
       if (mounted) {
@@ -1536,10 +1537,10 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
       maxWidth: 680,
       maxHeight: 560,
       title: l10n.localModelsExploreHub,
-      icon: const Icon(Icons.travel_explore_outlined),
+      icon: const EditionIcon(Icons.travel_explore_outlined),
       showCloseButton: true,
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
@@ -1549,7 +1550,7 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
         children: <Widget>[
           SizedBox(
             width: double.infinity,
-            child: SegmentedButton<int>(
+            child: EditionSegmentedButton<int>(
               showSelectedIcon: false,
               style: const ButtonStyle(
                 visualDensity: VisualDensity.compact,
@@ -1558,12 +1559,12 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
               segments: <ButtonSegment<int>>[
                 ButtonSegment<int>(
                   value: 0,
-                  icon: const Icon(Icons.search, size: 16),
+                  icon: const EditionIcon(Icons.search, size: 16),
                   label: Text(l10n.search),
                 ),
                 ButtonSegment<int>(
                   value: 1,
-                  icon: const Icon(Icons.link, size: 16),
+                  icon: const EditionIcon(Icons.link, size: 16),
                   label: Text(l10n.localModelsHubRepositoryTab),
                 ),
               ],
@@ -1578,7 +1579,7 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
             ),
           ),
           const SizedBox(height: 12),
-          DropdownButtonFormField<core_proxy.LocalModelSourceKind>(
+          EditionDropdownButtonFormField<core_proxy.LocalModelSourceKind>(
             initialValue: _selectedSource,
             isExpanded: true,
             decoration: InputDecoration(
@@ -1615,12 +1616,12 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
             Row(
               children: <Widget>[
                 Expanded(
-                  child: TextField(
+                  child: EditionTextField(
                     controller: _searchController,
                     decoration: InputDecoration(
                       hintText: l10n.localModelsHubSearchHint,
                       isDense: true,
-                      prefixIcon: const Icon(Icons.search, size: 20),
+                      prefixIcon: const EditionIcon(Icons.search, size: 20),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -1629,9 +1630,9 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                FilledButton.icon(
+                EditionFilledButton.icon(
                   onPressed: _isSearching ? null : _doSearch,
-                  icon: const Icon(Icons.search, size: 18),
+                  icon: const EditionIcon(Icons.search, size: 18),
                   label: Text(l10n.search),
                 ),
               ],
@@ -1659,13 +1660,13 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
                               ?.copyWith(color: colors.onSurfaceVariant),
                         ),
                         const SizedBox(height: 12),
-                        TextField(
+                        EditionTextField(
                           controller: _directRepoController,
                           decoration: InputDecoration(
                             hintText:
                                 'owner/repo / https://modelscope.cn/models/...',
                             isDense: true,
-                            prefixIcon: const Icon(
+                            prefixIcon: const EditionIcon(
                               Icons.folder_outlined,
                               size: 18,
                             ),
@@ -1675,12 +1676,12 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
                           ),
                         ),
                         const SizedBox(height: 12),
-                        TextField(
+                        EditionTextField(
                           controller: _directRevController,
                           decoration: InputDecoration(
                             hintText: 'main / master',
                             isDense: true,
-                            prefixIcon: const Icon(
+                            prefixIcon: const EditionIcon(
                               Icons.commit_outlined,
                               size: 18,
                             ),
@@ -1692,7 +1693,7 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
                         const SizedBox(height: 16),
                         Align(
                           alignment: Alignment.centerRight,
-                          child: FilledButton.icon(
+                          child: EditionFilledButton.icon(
                             onPressed: _isImporting
                                 ? null
                                 : () => _doImport(
@@ -1703,11 +1704,11 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
                                 ? const SizedBox(
                                     width: 16,
                                     height: 16,
-                                    child: CircularProgressIndicator(
+                                    child: EditionCircularProgressIndicator(
                                       strokeWidth: 2,
                                     ),
                                   )
-                                : const Icon(
+                                : const EditionIcon(
                                     Icons.download_for_offline_outlined,
                                     size: 18,
                                   ),
@@ -1832,7 +1833,7 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                FilledButton.tonal(
+                EditionFilledButton.tonal(
                   onPressed: _isImporting
                       ? null
                       : () => _doImport(item.repository, item.revision),
@@ -1840,7 +1841,7 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
                       ? const SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          child: EditionCircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(l10n.localModelsHubImport),
                 ),
@@ -2017,7 +2018,7 @@ class _LocalChatInferenceDialogState extends State<_LocalChatInferenceDialog> {
           );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.localModelsChatActivated)),
+        EditionSnackBar(content: Text(context.l10n.localModelsChatActivated)),
       );
     } catch (error) {
       if (mounted) setState(() => _error = '$error');
@@ -2052,7 +2053,7 @@ class _LocalChatInferenceDialogState extends State<_LocalChatInferenceDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(widget.status.manifest.displayName),
       content: SizedBox(
         width: 640,
@@ -2063,7 +2064,7 @@ class _LocalChatInferenceDialogState extends State<_LocalChatInferenceDialog> {
             children: <Widget>[
               Text(l10n.localModelsCpuBackend),
               const SizedBox(height: 16),
-              TextField(
+              EditionTextField(
                 controller: _threads,
                 enabled: !_busy && !_loading,
                 keyboardType: TextInputType.number,
@@ -2074,7 +2075,7 @@ class _LocalChatInferenceDialogState extends State<_LocalChatInferenceDialog> {
               ),
               if (!_isMnn) ...<Widget>[
                 const SizedBox(height: 12),
-                TextField(
+                EditionTextField(
                   controller: _context,
                   enabled: !_busy && !_loading,
                   keyboardType: TextInputType.number,
@@ -2084,7 +2085,7 @@ class _LocalChatInferenceDialogState extends State<_LocalChatInferenceDialog> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                TextField(
+                EditionTextField(
                   controller: _batch,
                   enabled: !_busy && !_loading,
                   keyboardType: TextInputType.number,
@@ -2095,7 +2096,7 @@ class _LocalChatInferenceDialogState extends State<_LocalChatInferenceDialog> {
                 ),
               ],
               const SizedBox(height: 16),
-              TextField(
+              EditionTextField(
                 controller: _prompt,
                 enabled: !_busy && !_loading,
                 minLines: 3,
@@ -2107,7 +2108,7 @@ class _LocalChatInferenceDialogState extends State<_LocalChatInferenceDialog> {
               ),
               if (_busy || _loading) ...<Widget>[
                 const SizedBox(height: 16),
-                const LinearProgressIndicator(),
+                const EditionLinearProgressIndicator(),
                 const SizedBox(height: 8),
                 Text(l10n.localModelsGenerating),
               ],
@@ -2127,20 +2128,20 @@ class _LocalChatInferenceDialogState extends State<_LocalChatInferenceDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _busy || _loading ? null : _unload,
           child: Text(l10n.localModelsUnload),
         ),
-        TextButton(
+        EditionTextButton(
           onPressed: _busy || _loading ? null : _useForChat,
           child: Text(l10n.localModelsUseForChat),
         ),
-        FilledButton.icon(
+        EditionFilledButton.icon(
           onPressed: _busy || _loading ? null : _run,
-          icon: const Icon(Icons.play_arrow),
+          icon: const EditionIcon(Icons.play_arrow),
           label: Text(l10n.localModelsGenerate),
         ),
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.close),
         ),

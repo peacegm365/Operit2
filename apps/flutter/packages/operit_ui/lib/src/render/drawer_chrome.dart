@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import '../fonts/operit_font_weight.dart';
 import 'package:flutter/material.dart';
 
@@ -57,7 +58,7 @@ class ThemeBottomThemeToggleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shape = BorderRadius.circular(8);
-    return Tooltip(
+    return EditionTooltip(
       message: Localizations.maybeLocaleOf(context)?.languageCode == 'ru'
           ? (darkThemeActive ? 'Включить светлую тему' : 'Включить тёмную тему')
           : (darkThemeActive ? '切换白天模式' : '切换黑夜模式'),
@@ -75,11 +76,11 @@ class ThemeBottomThemeToggleButton extends StatelessWidget {
           child: Material(
             color: Colors.transparent,
             borderRadius: shape,
-            child: InkWell(
+            child: EditionInkWell(
               borderRadius: shape,
               onTap: onToggle,
               child: Center(
-                child: Icon(
+                child: EditionIcon(
                   darkThemeActive
                       ? Icons.light_mode_outlined
                       : Icons.dark_mode_outlined,
@@ -232,7 +233,7 @@ class ThemeBottomSidebarAction extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           borderRadius: shape,
-          child: InkWell(
+          child: EditionInkWell(
             borderRadius: shape,
             onTap: onClick,
             child: Padding(
@@ -240,7 +241,7 @@ class ThemeBottomSidebarAction extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: <Widget>[
-                  Icon(icon, size: 16, color: contentColor),
+                  EditionIcon(icon, size: 16, color: contentColor),
                   const SizedBox(width: 6),
                   Flexible(
                     child: Text(
@@ -297,7 +298,7 @@ class ThemeUnifiedCreateBar extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Expanded(
-              child: InkWell(
+              child: EditionInkWell(
                 borderRadius: const BorderRadius.horizontal(
                   left: Radius.circular(17),
                 ),
@@ -310,7 +311,7 @@ class ThemeUnifiedCreateBar extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(Icons.add_rounded, size: 17, color: contentColor),
+                      EditionIcon(Icons.add_rounded, size: 17, color: contentColor),
                       const SizedBox(width: 6),
                       Text(
                         conversationLabel ?? (Localizations.maybeLocaleOf(context)?.languageCode == 'ru' ? 'Новый чат' : '新建对话'),
@@ -331,12 +332,12 @@ class ThemeUnifiedCreateBar extends StatelessWidget {
               height: 16,
               color: contentColor.withValues(alpha: 0.16),
             ),
-            Tooltip(
+            EditionTooltip(
               message: groupTooltip ?? (Localizations.maybeLocaleOf(context)?.languageCode == 'ru' ? 'Новая группа' : '新建分组'),
               child: SizedBox(
                 width: 38,
                 height: 34,
-                child: InkWell(
+                child: EditionInkWell(
                   borderRadius: const BorderRadius.horizontal(
                     right: Radius.circular(17),
                   ),
@@ -346,7 +347,7 @@ class ThemeUnifiedCreateBar extends StatelessWidget {
                   highlightColor: contentColor.withValues(alpha: 0.10),
                   onTap: onCreateGroup,
                   child: Center(
-                    child: Icon(
+                    child: EditionIcon(
                       Icons.create_new_folder_outlined,
                       size: 16,
                       color: contentColor,
@@ -381,7 +382,7 @@ class ThemeDrawerToolbarIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
+    return EditionTooltip(
       message: tooltip,
       child: SizedBox(
         width: 34,
@@ -392,11 +393,11 @@ class ThemeDrawerToolbarIconButton extends StatelessWidget {
               ? appearance.selectedContainerColor.withValues(alpha: 0.35)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(6),
-          child: InkWell(
+          child: EditionInkWell(
             borderRadius: BorderRadius.circular(6),
             onTap: onClick,
             child: Center(
-              child: Icon(
+              child: EditionIcon(
                 icon,
                 size: 17,
                 color: active

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/core/web_visit/RuntimeWebVisitRegistry.dart';
 import 'package:operit2/core/web_visit/RuntimeWebVisitTask.dart';
@@ -67,11 +68,11 @@ class _WorkspaceWebVisitContentState extends State<WorkspaceWebVisitContent> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                TextButton(
+                EditionTextButton(
                   onPressed: task.handleLeftAction,
                   child: Text(task.leftButtonText),
                 ),
-                FilledButton(
+                EditionFilledButton(
                   onPressed: task.handleRightAction,
                   child: Text(task.rightButtonText),
                 ),
@@ -89,7 +90,7 @@ class _WorkspaceWebVisitContentState extends State<WorkspaceWebVisitContent> {
     if (host != null) return host.buildSurface(task.request.requestId);
     final session = task.browserSession;
     if (session == null) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: EditionCircularProgressIndicator());
     }
     if (store.usesNativeSurface) {
       return RuntimeBrowserSurfaceTarget(sessionId: session.sessionId);
@@ -107,7 +108,7 @@ class _WorkspaceWebVisitContentState extends State<WorkspaceWebVisitContent> {
         }
         final tab = snapshot.data;
         if (tab == null) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: EditionCircularProgressIndicator());
         }
         return WorkspaceBrowserSurface(tab: tab, store: store);
       },

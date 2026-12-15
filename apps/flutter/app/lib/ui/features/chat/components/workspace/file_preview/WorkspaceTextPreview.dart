@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -209,10 +210,10 @@ class _WorkspaceTextPreviewState extends State<WorkspaceTextPreview> {
     required String tooltip,
     required VoidCallback? onPressed,
     required IconData icon,
-  }) => IconButton(
+  }) => EditionIconButton(
     tooltip: tooltip,
     onPressed: onPressed,
-    icon: Icon(icon),
+    icon: EditionIcon(icon),
     iconSize: 24,
     padding: EdgeInsets.zero,
     constraints: const BoxConstraints.tightFor(width: 40, height: 40),
@@ -251,7 +252,7 @@ class _WorkspaceTextPreviewState extends State<WorkspaceTextPreview> {
                 child: Center(
                   child: SizedBox.square(
                     dimension: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: EditionCircularProgressIndicator(strokeWidth: 2),
                   ),
                 ),
               )
@@ -316,9 +317,9 @@ class _WorkspaceTextPreviewState extends State<WorkspaceTextPreview> {
           child: Row(
             children: <Widget>[
               for (final symbol in symbols)
-                Tooltip(
+                EditionTooltip(
                   message: l10n.workspaceInsertSymbol(symbol),
-                  child: TextButton(
+                  child: EditionTextButton(
                     key: ValueKey('workspace-insert-$symbol'),
                     style: TextButton.styleFrom(
                       minimumSize: Size.zero,

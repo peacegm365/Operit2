@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -443,7 +444,7 @@ class _ReplyInfoView extends StatelessWidget {
       ),
       child: Row(
         children: <Widget>[
-          Icon(Icons.reply, size: 12, color: theme.colorScheme.primary),
+          EditionIcon(Icons.reply, size: 12, color: theme.colorScheme.primary),
           const SizedBox(width: 4),
           Expanded(
             child: Text(
@@ -484,7 +485,7 @@ class AttachmentTag extends StatelessWidget {
     return Material(
       color: backgroundColor.withValues(alpha: 0.5),
       borderRadius: BorderRadius.circular(12),
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: enabled && _attachmentClickable(attachment) && onClick != null
             ? () => onClick!(attachment)
@@ -495,7 +496,7 @@ class AttachmentTag extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(icon, size: 12, color: textColor.withValues(alpha: 0.8)),
+              EditionIcon(icon, size: 12, color: textColor.withValues(alpha: 0.8)),
               const SizedBox(width: 4),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 120),

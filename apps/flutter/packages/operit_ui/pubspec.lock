@@ -57,6 +57,21 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.7"
+  cupertino_icons:
+    dependency: transitive
+    description:
+      name: cupertino_icons
+      sha256: "41e005c33bd814be4d3096aff55b1908d419fde52ca656c8c47719ec745873cd"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.9"
+  dynamic_color:
+    dependency: transitive
+    description:
+      path: "../../thirdparty/dynamic_color"
+      relative: true
+    source: path
+    version: "1.9.0"
   equatable:
     dependency: transitive
     description:
@@ -86,6 +101,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.0.0"
+  flutter_miuix:
+    dependency: "direct main"
+    description:
+      path: "../../thirdparty/flutter_miuix"
+      relative: true
+    source: path
+    version: "1.4.0"
   flutter_shaders:
     dependency: transitive
     description:

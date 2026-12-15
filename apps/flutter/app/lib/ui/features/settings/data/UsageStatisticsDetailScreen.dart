@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 import 'dart:math' as math;
 
@@ -120,9 +121,9 @@ class _UsageStatisticsDetailScreenState
   List<Widget> _buildTopBarActions(BuildContext context) {
     final l10n = context.l10n;
     return <Widget>[
-      PopupMenuButton<_UsageReportAction>(
+      EditionPopupMenuButton<_UsageReportAction>(
         key: const ValueKey('usage-report-actions-menu'),
-        icon: const Icon(Icons.more_vert),
+        icon: const EditionIcon(Icons.more_vert),
         position: PopupMenuPosition.under,
         onSelected: (action) {
           if (!mounted) return;
@@ -218,7 +219,7 @@ class _UsageStatisticsDetailScreenState
     final scope = await showDialog<core_proxy.UsageResetScope>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
+        builder: (context, setDialogState) => EditionAlertDialog(
           title: Text(l10n.settingsUsageResetScopeTitle),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -236,12 +237,12 @@ class _UsageStatisticsDetailScreenState
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    RadioListTile<core_proxy.UsageResetScope>(
+                    EditionRadioListTile<core_proxy.UsageResetScope>(
                       value: core_proxy.UsageResetScope.localOnly,
                       contentPadding: EdgeInsets.zero,
                       title: Text(l10n.settingsUsageResetLocalOnly),
                     ),
-                    RadioListTile<core_proxy.UsageResetScope>(
+                    EditionRadioListTile<core_proxy.UsageResetScope>(
                       value: core_proxy.UsageResetScope.allDevicesInSpace,
                       contentPadding: EdgeInsets.zero,
                       title: Text(l10n.settingsUsageResetAllSpace),
@@ -252,11 +253,11 @@ class _UsageStatisticsDetailScreenState
             ],
           ),
           actions: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: Text(l10n.cancel),
             ),
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(dialogContext).pop(selectedScope),
               child: Text(l10n.settingsDataResetTokenStats),
             ),
@@ -383,7 +384,7 @@ class _UsageStatisticsDetailScreenState
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(l10n.settingsUsageExportCopied)));
+    ).showSnackBar(EditionSnackBar(content: Text(l10n.settingsUsageExportCopied)));
   }
 
   String _dateRangeLabel(AppLocalizations l10n) => switch (_selectedDateRange) {
@@ -476,9 +477,9 @@ class _UsageStatisticsDetailScreenState
                 children: <Widget>[
                   Text('${snapshot.error}', textAlign: TextAlign.center),
                   const SizedBox(height: 10),
-                  FilledButton.icon(
+                  EditionFilledButton.icon(
                     onPressed: _reload,
-                    icon: const Icon(Icons.refresh, size: 16),
+                    icon: const EditionIcon(Icons.refresh, size: 16),
                     label: Text(l10n.refresh),
                   ),
                 ],
@@ -830,9 +831,9 @@ class _UsageStatisticsDetailScreenState
           children: <Widget>[
             Text(snapshot.quotaError ?? l10n.settingsQuotaStatusError),
             const SizedBox(height: 10),
-            FilledButton.icon(
+            EditionFilledButton.icon(
               onPressed: _reload,
-              icon: const Icon(Icons.refresh, size: 16),
+              icon: const EditionIcon(Icons.refresh, size: 16),
               label: Text(l10n.refresh),
             ),
           ],
@@ -1174,7 +1175,7 @@ class _UsageStatisticsEmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(icon, size: 32, color: colors.onSurfaceVariant),
+            EditionIcon(icon, size: 32, color: colors.onSurfaceVariant),
             const SizedBox(height: 10),
             Text(
               title,
@@ -1254,7 +1255,7 @@ class _UsageStatisticsHeaderBar extends StatelessWidget {
                 ],
               );
               final exportButton = exportEnabled
-                  ? PopupMenuButton<bool>(
+                  ? EditionPopupMenuButton<bool>(
                       key: const ValueKey('usage-export-menu'),
                       onSelected: onExportSelected,
                       itemBuilder: (context) => <PopupMenuEntry<bool>>[
@@ -1305,7 +1306,7 @@ class _UsageStatisticsHeaderBar extends StatelessWidget {
                   onTap: onDateRangePressed,
                 ),
                 if (spaceDevices.isNotEmpty)
-                  PopupMenuButton<String>(
+                  EditionPopupMenuButton<String>(
                     key: const ValueKey('usage-device-scope-menu'),
                     onSelected: (value) =>
                         onDeviceScopeSelected(value.isEmpty ? null : value),
@@ -1408,19 +1409,19 @@ class _DateRangePickerDialogState extends State<_DateRangePickerDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.settingsDataDetailedStatsCustomRangePickerTitle),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             for (final option in _UsageDateRange.values)
-              ListTile(
+              EditionListTile(
                 dense: true,
                 selected: _range == option,
                 title: Text(_rangeLabel(l10n, option)),
                 trailing: _range == option
-                    ? const Icon(Icons.check, size: 18)
+                    ? const EditionIcon(Icons.check, size: 18)
                     : null,
                 onTap: () => setState(() => _range = option),
               ),
@@ -1430,11 +1431,11 @@ class _DateRangePickerDialogState extends State<_DateRangePickerDialog> {
                 spacing: 8,
                 runSpacing: 8,
                 children: <Widget>[
-                  OutlinedButton(
+                  EditionOutlinedButton(
                     onPressed: () => _pickEndpoint(_DateRangeEndpoint.start),
                     child: Text(_shortDate(_customRange.start)),
                   ),
-                  OutlinedButton(
+                  EditionOutlinedButton(
                     onPressed: () => _pickEndpoint(_DateRangeEndpoint.end),
                     child: Text(_shortDate(_customRange.end)),
                   ),
@@ -1445,11 +1446,11 @@ class _DateRangePickerDialogState extends State<_DateRangePickerDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.of(context).pop(
             _DateRangeSelection(
               range: _range,
@@ -1580,7 +1581,7 @@ class _MetricCard extends StatelessWidget {
                     color: accent.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(8),
                   ),
-                  child: Icon(icon, size: 15, color: accent),
+                  child: EditionIcon(icon, size: 15, color: accent),
                 ),
                 if (badgeText != null && badgeText!.trim().isNotEmpty)
                   BentoDeltaBadge(
@@ -1787,7 +1788,7 @@ class _ModelCompositionBentoCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(flex: 6, child: modelsColumn),
-                  VerticalDivider(
+                  EditionVerticalDivider(
                     width: 28,
                     thickness: 1,
                     color: colors.outlineVariant.withValues(alpha: 0.25),
@@ -1801,7 +1802,7 @@ class _ModelCompositionBentoCard extends StatelessWidget {
               children: [
                 modelsColumn,
                 const SizedBox(height: 14),
-                Divider(
+                EditionDivider(
                   height: 1,
                   color: colors.outlineVariant.withValues(alpha: 0.25),
                 ),
@@ -2022,7 +2023,7 @@ class _UsageHeatmapCardState extends State<_UsageHeatmapCard> {
       ],
     );
     final formatYear = MaterialLocalizations.of(context).formatYear;
-    final yearPicker = PopupMenuButton<int>(
+    final yearPicker = EditionPopupMenuButton<int>(
       key: const ValueKey('usage-heatmap-year'),
       initialValue: year,
       position: PopupMenuPosition.under,

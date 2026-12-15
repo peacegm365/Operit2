@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -93,7 +94,7 @@ class GlobalBehaviorSettingsPanel extends StatelessWidget {
                   Expanded(child: enterSends),
                   SizedBox(
                     height: 86,
-                    child: VerticalDivider(
+                    child: EditionVerticalDivider(
                       width: 20,
                       thickness: 0.8,
                       color: dividerColor,
@@ -110,7 +111,7 @@ class GlobalBehaviorSettingsPanel extends StatelessWidget {
               ),
               const _LongPastedTextBehaviorControl(),
             ],
-            const Divider(height: 20),
+            const EditionDivider(height: 20),
             VoiceInputBehaviorControl(
               key: ValueKey(voiceInputPreferences),
               preferences: voiceInputPreferences,
@@ -285,7 +286,7 @@ class _VoiceInputBehaviorControlState extends State<VoiceInputBehaviorControl> {
     } catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          EditionSnackBar(
             content: Text(context.l10n.settingsModelSaveFailed('$error')),
           ),
         );
@@ -310,14 +311,14 @@ class _VoiceInputBehaviorControlState extends State<VoiceInputBehaviorControl> {
       stream: _settings,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return TextButton(
+          return EditionTextButton(
             onPressed: () =>
                 setState(() => _settings = widget.preferences.watch()),
             child: Text('${l10n.retry}: ${snapshot.error}'),
           );
         }
         final committed = snapshot.data;
-        if (committed == null) return const LinearProgressIndicator();
+        if (committed == null) return const EditionLinearProgressIndicator();
         final value = _draft ?? committed;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,

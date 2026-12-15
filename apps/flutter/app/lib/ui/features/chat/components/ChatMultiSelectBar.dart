@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -45,9 +46,9 @@ class ChatMultiSelectBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               child: Row(
                 children: <Widget>[
-                  IconButton(
+                  EditionIconButton(
                     onPressed: onClose,
-                    icon: const Icon(Icons.close),
+                    icon: const EditionIcon(Icons.close),
                     tooltip: l10n.chatMultiSelectExit,
                     visualDensity: VisualDensity.compact,
                   ),
@@ -61,29 +62,29 @@ class ChatMultiSelectBar extends StatelessWidget {
                       ),
                     ),
                   ),
-                  IconButton(
+                  EditionIconButton(
                     onPressed: onToggleSelectAll,
-                    icon: Icon(allSelected ? Icons.deselect : Icons.select_all),
+                    icon: EditionIcon(allSelected ? Icons.deselect : Icons.select_all),
                     tooltip: allSelected
                         ? l10n.chatSelectionClear
                         : l10n.chatSelectionAll,
                     visualDensity: VisualDensity.compact,
                   ),
-                  IconButton(
+                  EditionIconButton(
                     onPressed: onCopy,
-                    icon: const Icon(Icons.content_copy),
+                    icon: const EditionIcon(Icons.content_copy),
                     tooltip: l10n.chatSelectionCopy,
                     visualDensity: VisualDensity.compact,
                   ),
-                  IconButton.filledTonal(
+                  EditionIconButton.filledTonal(
                     onPressed: onShareImage,
-                    icon: const Icon(Icons.ios_share),
+                    icon: const EditionIcon(Icons.ios_share),
                     tooltip: l10n.chatGenerateShareImage,
                     visualDensity: VisualDensity.compact,
                   ),
-                  IconButton.filledTonal(
+                  EditionIconButton.filledTonal(
                     onPressed: onDelete,
-                    icon: const Icon(Icons.delete_outline),
+                    icon: const EditionIcon(Icons.delete_outline),
                     tooltip: l10n.chatSelectionDelete,
                     color: colorScheme.onErrorContainer,
                     style: IconButton.styleFrom(

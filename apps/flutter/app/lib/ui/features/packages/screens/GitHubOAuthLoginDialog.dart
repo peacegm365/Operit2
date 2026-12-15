@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -287,7 +288,7 @@ class _GitHubOAuthLoginDialogState extends State<GitHubOAuthLoginDialog> {
     final messenger = ScaffoldMessenger.of(context);
     Navigator.of(context).pop();
     messenger.showSnackBar(
-      SnackBar(
+      EditionSnackBar(
         content: Text(error.toString()),
         behavior: SnackBarBehavior.floating,
       ),
@@ -333,7 +334,7 @@ class _GitHubOAuthLoginDialogState extends State<GitHubOAuthLoginDialog> {
   /// Renders the selected GitHub authorization surface.
   Widget build(BuildContext context) {
     final loginStart = _loginStart;
-    return Dialog(
+    return EditionDialog(
       constraints: const BoxConstraints(maxWidth: _dialogWidth),
       clipBehavior: Clip.antiAlias,
       child: SizedBox(
@@ -345,7 +346,7 @@ class _GitHubOAuthLoginDialogState extends State<GitHubOAuthLoginDialog> {
               padding: const EdgeInsets.fromLTRB(24, 18, 16, 14),
               child: Row(
                 children: <Widget>[
-                  const Icon(Icons.account_circle_outlined),
+                  const EditionIcon(Icons.account_circle_outlined),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -361,18 +362,18 @@ class _GitHubOAuthLoginDialogState extends State<GitHubOAuthLoginDialog> {
                   if (_isCompleting)
                     const SizedBox.square(
                       dimension: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: EditionCircularProgressIndicator(strokeWidth: 2),
                     )
                   else
-                    IconButton(
+                    EditionIconButton(
                       tooltip: context.l10n.uiGitHubOAuthLoginDialogTooltip,
                       onPressed: _cancelLogin,
-                      icon: const Icon(Icons.close),
+                      icon: const EditionIcon(Icons.close),
                     ),
                 ],
               ),
             ),
-            const Divider(height: 1),
+            const EditionDivider(height: 1),
             Expanded(
               child: widget.mode == GitHubOAuthLoginMode.external
                   ? _buildExternalBody()
@@ -394,9 +395,9 @@ class _GitHubOAuthLoginDialogState extends State<GitHubOAuthLoginDialog> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             if (waitingForBrowser || _isCompleting)
-              const CircularProgressIndicator()
+              const EditionCircularProgressIndicator()
             else
-              const Icon(Icons.open_in_browser, size: 64),
+              const EditionIcon(Icons.open_in_browser, size: 64),
             const SizedBox(height: 24),
             Text(
               waitingForBrowser
@@ -431,11 +432,11 @@ class _GitHubOAuthLoginDialogState extends State<GitHubOAuthLoginDialog> {
         if (controller != null)
           Positioned.fill(child: WebViewWidget(controller: controller))
         else
-          const Center(child: CircularProgressIndicator()),
+          const Center(child: EditionCircularProgressIndicator()),
         if (_isPageLoading && loginStart != null)
           const Align(
             alignment: Alignment.topCenter,
-            child: LinearProgressIndicator(),
+            child: EditionLinearProgressIndicator(),
           ),
         if (_browserError != null)
           Positioned(
@@ -466,7 +467,7 @@ class _GitHubOAuthLoginMethodDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(context.l10n.uiGitHubOAuthLoginDialogTitle),
       content: SizedBox(
         width: 420,
@@ -491,7 +492,7 @@ class _GitHubOAuthLoginMethodDialog extends StatelessWidget {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(context.l10n.cancel),
         ),
@@ -515,9 +516,9 @@ class _GitHubOAuthLoginMethodTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
+    return EditionListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(icon),
+      leading: EditionIcon(icon),
       title: Text(title),
       subtitle: Text(subtitle),
       onTap: onTap,

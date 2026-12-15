@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 /// Shows API keys while focused and masks them without password input mode.
@@ -65,7 +66,7 @@ class _ApiKeyTextFieldState extends State<ApiKeyTextField> {
   /// Keeps every input connection in ordinary text mode, including before focus.
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
+    return EditionTextFormField(
       controller: _displayController,
       focusNode: _focusNode,
       obscureText: false,

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -187,7 +188,7 @@ class _CodexLoginDialogState extends State<CodexLoginDialog> {
     final account = status == null
         ? ''
         : (status.email.trim().isEmpty ? status.accountId : status.email);
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.settingsModelCodexLoginTitle),
       content: SizedBox(
         width: 480,
@@ -214,19 +215,19 @@ class _CodexLoginDialogState extends State<CodexLoginDialog> {
               ),
               Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton.icon(
+                child: EditionTextButton.icon(
                   onPressed: () => launchUrl(
                     Uri.parse(_device!.verificationUrl),
                     mode: LaunchMode.externalApplication,
                   ),
-                  icon: const Icon(Icons.open_in_browser),
+                  icon: const EditionIcon(Icons.open_in_browser),
                   label: Text(l10n.settingsModelCodexOpenPage),
                 ),
               ),
             ],
             if (_busy) ...<Widget>[
               const SizedBox(height: 16),
-              const LinearProgressIndicator(),
+              const EditionLinearProgressIndicator(),
               const SizedBox(height: 8),
               Text(l10n.settingsModelCodexWaiting),
             ],
@@ -242,19 +243,19 @@ class _CodexLoginDialogState extends State<CodexLoginDialog> {
       ),
       actions: <Widget>[
         if (status?.signedIn == true)
-          TextButton(
+          EditionTextButton(
             onPressed: _busy ? null : _logout,
             child: Text(l10n.settingsModelCodexLogout),
           ),
-        TextButton(
+        EditionTextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        OutlinedButton(
+        EditionOutlinedButton(
           onPressed: _busy ? null : _deviceLogin,
           child: Text(l10n.settingsModelCodexDevice),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _busy ? null : _browserLogin,
           child: Text(l10n.settingsModelCodexBrowser),
         ),

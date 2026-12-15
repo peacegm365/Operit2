@@ -57,9 +57,18 @@ class MiuixPressable extends StatefulWidget {
     this.button = true,
     this.behavior = HitTestBehavior.opaque,
     this.onLongPress,
+    this.onDoubleTap,
+    this.onTapDown,
+    this.onTapUp,
+    this.onTapCancel,
+    this.onHighlightChanged,
+    this.onHover,
+    this.onFocusChange,
+    this.canRequestFocus = true,
+    this.mouseCursor,
   });
 
-  /// 点击回调。为 null 时 [enabled] 视为 false。
+  /// 点击回调。没有主操作或手势回调时禁用。
   final VoidCallback? onPressed;
 
   /// 子节点。
@@ -112,6 +121,15 @@ class MiuixPressable extends StatefulWidget {
 
   /// 长按回调。
   final VoidCallback? onLongPress;
+  final VoidCallback? onDoubleTap;
+  final GestureTapDownCallback? onTapDown;
+  final GestureTapUpCallback? onTapUp;
+  final GestureTapCancelCallback? onTapCancel;
+  final ValueChanged<bool>? onHighlightChanged;
+  final ValueChanged<bool>? onHover;
+  final ValueChanged<bool>? onFocusChange;
+  final bool canRequestFocus;
+  final MouseCursor? mouseCursor;
 
   @override
   State<MiuixPressable> createState() => _MiuixPressableState();
@@ -155,7 +173,9 @@ class _MiuixPressableState extends State<MiuixPressable>
     super.dispose();
   }
 
-  bool get _effectiveEnabled => widget.enabled && widget.onPressed != null;
+  bool get _effectiveEnabled => widget.enabled &&
+      (widget.onPressed != null || widget.onLongPress != null ||
+       widget.onDoubleTap != null || widget.onTapDown != null || widget.onTapUp != null);
 
   double _targetOverlayAlpha() {
     var target = 0.0;
@@ -220,6 +240,7 @@ class _MiuixPressableState extends State<MiuixPressable>
   void _setPressed(bool value, {Offset? position}) {
     if (_isPressed == value) return;
     _isPressed = value;
+    widget.onHighlightChanged?.call(value);
     if (value && position != null && widget.feedbackType == MiuixPressFeedbackType.tilt) {
       // 根据触点位置计算倾斜方向与原点。
       _tiltOrigin = Alignment(
@@ -245,6 +266,7 @@ class _MiuixPressableState extends State<MiuixPressable>
   void _setHovered(bool value) {
     if (_isHovered == value) return;
     _isHovered = value;
+    widget.onHover?.call(value);
     _animateOverlay(value ? _hoverEnterSpring() : _hoverExitSpring());
   }
 
@@ -340,7 +362,7 @@ class _MiuixPressableState extends State<MiuixPressable>
     void handleActivate() {
       if (!enabled) return;
       _setPressed(false);
-      widget.onPressed!();
+      widget.onPressed?.call();
     }
 
     content = GestureDetector(
@@ -356,22 +378,29 @@ class _MiuixPressableState extends State<MiuixPressable>
                       (d.localPosition.dy / size.height).clamp(0.0, 1.0),
                     );
               _setPressed(true, position: pos);
+              widget.onTapDown?.call(d);
             }
           : null,
       onTapUp: enabled
-          ? (_) {
+          ? (details) {
               _setPressed(false);
-              widget.onPressed!();
+              widget.onTapUp?.call(details);
+              widget.onPressed?.call();
             }
           : null,
-      onTapCancel: enabled ? () => _setPressed(false) : null,
+      onTapCancel: enabled ? () {
+        _setPressed(false);
+        widget.onTapCancel?.call();
+      } : null,
+      onDoubleTap: enabled ? widget.onDoubleTap : null,
       onLongPress: enabled ? widget.onLongPress : null,
       child: MouseRegion(
-        cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
+        cursor: widget.mouseCursor ?? (enabled ? SystemMouseCursors.click : MouseCursor.defer),
         onEnter: enabled ? (_) => _setHovered(true) : null,
         onExit: enabled ? (_) => _setHovered(false) : null,
         child: FocusableActionDetector(
-          enabled: enabled,
+          enabled: enabled && widget.canRequestFocus,
+          onFocusChange: widget.onFocusChange,
           autofocus: widget.autofocus,
           focusNode: widget.focusNode,
           onShowFocusHighlight: enabled ? _setFocused : null,
@@ -397,7 +426,7 @@ class _MiuixPressableState extends State<MiuixPressable>
       button: widget.button,
       enabled: enabled,
       label: widget.semanticLabel,
-      onTap: enabled ? handleActivate : null,
+      onTap: enabled && widget.onPressed != null ? handleActivate : null,
       child: content,
     );
   }

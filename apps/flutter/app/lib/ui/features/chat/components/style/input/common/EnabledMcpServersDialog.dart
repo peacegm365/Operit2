@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -155,7 +156,7 @@ class _EnabledMcpServersDialogState extends State<_EnabledMcpServersDialog> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(
         context.l10n.uiEnabledMcpServersDialogTitle,
         style: theme.textTheme.titleMedium,
@@ -174,7 +175,7 @@ class _EnabledMcpServersDialogState extends State<_EnabledMcpServersDialog> {
             if (snapshot.connectionState != ConnectionState.done) {
               return const SizedBox(
                 height: 120,
-                child: Center(child: CircularProgressIndicator()),
+                child: Center(child: EditionCircularProgressIndicator()),
               );
             }
             final items = snapshot.requireData;
@@ -209,7 +210,7 @@ class _EnabledMcpServersDialogState extends State<_EnabledMcpServersDialog> {
                     child: ListView.separated(
                       shrinkWrap: true,
                       itemCount: items.length,
-                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      separatorBuilder: (_, _) => const EditionDivider(height: 1),
                       itemBuilder: (context, index) {
                         final item = items[index];
                         final enabled = _enabledStates[item.serverId] ?? true;
@@ -228,13 +229,13 @@ class _EnabledMcpServersDialogState extends State<_EnabledMcpServersDialog> {
                           statusLabel,
                           if (item.description.isNotEmpty) item.description,
                         ];
-                        return ListTile(
+                        return EditionListTile(
                           dense: true,
                           contentPadding: const EdgeInsets.symmetric(
                             horizontal: 4,
                             vertical: 2,
                           ),
-                          leading: Icon(
+                          leading: EditionIcon(
                             Icons.hub_outlined,
                             size: 20,
                             color: item.errorMessage != null
@@ -262,11 +263,11 @@ class _EnabledMcpServersDialogState extends State<_EnabledMcpServersDialog> {
                               ? const SizedBox(
                                   width: 20,
                                   height: 20,
-                                  child: CircularProgressIndicator(
+                                  child: EditionCircularProgressIndicator(
                                     strokeWidth: 2,
                                   ),
                                 )
-                              : Switch(
+                              : EditionSwitch(
                                   value: enabled,
                                   onChanged: (value) =>
                                       unawaited(_toggleServer(item, value)),
@@ -282,11 +283,11 @@ class _EnabledMcpServersDialogState extends State<_EnabledMcpServersDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _openPackageManager,
           child: Text(context.l10n.uiEnabledMcpServersDialogChild2),
         ),
-        FilledButton.tonal(
+        EditionFilledButton.tonal(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(context.l10n.close),
         ),

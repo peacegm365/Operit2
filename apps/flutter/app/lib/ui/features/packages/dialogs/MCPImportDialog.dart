@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -63,8 +64,8 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return AlertDialog(
-      icon: const Icon(Icons.cloud_outlined),
+    return EditionAlertDialog(
+      icon: const EditionIcon(Icons.cloud_outlined),
       title: Text(context.l10n.uiMCPImportDialogTitle),
       content: SizedBox(
         width: 520,
@@ -114,33 +115,33 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
                                 onPick: _pickZip,
                               )
                             else
-                              TextFormField(
+                              EditionTextFormField(
                                 controller: _repoUrlController,
                                 enabled: !_busy,
                                 decoration: InputDecoration(
                                   labelText:
                                       context.l10n.uiMCPImportDialogLabelText,
-                                  prefixIcon: Icon(Icons.link),
+                                  prefixIcon: EditionIcon(Icons.link),
                                 ),
                                 validator: _required,
                               ),
                             const SizedBox(height: 12),
-                            TextFormField(
+                            EditionTextFormField(
                               controller: _pluginIdController,
                               enabled: !_busy,
                               decoration: const InputDecoration(
                                 labelText: 'MCP ID',
-                                prefixIcon: Icon(Icons.tag),
+                                prefixIcon: EditionIcon(Icons.tag),
                               ),
                               validator: _required,
                             ),
                             const SizedBox(height: 12),
-                            TextFormField(
+                            EditionTextFormField(
                               controller: _nameController,
                               enabled: !_busy,
                               decoration: InputDecoration(
                                 labelText: context.l10n.workspaceFileName,
-                                prefixIcon: Icon(Icons.title),
+                                prefixIcon: EditionIcon(Icons.title),
                               ),
                               validator: _required,
                             ),
@@ -160,7 +161,7 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
               ),
               if (_busy) ...<Widget>[
                 const SizedBox(height: 16),
-                LinearProgressIndicator(
+                EditionLinearProgressIndicator(
                   minHeight: 2,
                   color: colorScheme.primary,
                 ),
@@ -170,17 +171,17 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _busy ? null : () => Navigator.of(context).pop(),
           child: Text(context.l10n.close),
         ),
         if (_mode == _MCPImportMode.zip || _mode == _MCPImportMode.github)
-          FilledButton(
+          EditionFilledButton(
             onPressed: _busy ? null : _installPlugin,
             child: Text(context.l10n.localModelsInstall),
           )
         else
-          FilledButton(
+          EditionFilledButton(
             onPressed: _busy
                 ? null
                 : _mode == _MCPImportMode.config
@@ -242,7 +243,7 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
     final jsonConfig = _mergeConfigController.text.trim();
     if (jsonConfig.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(context.l10n.uiMCPImportDialogContent),
           behavior: SnackBarBehavior.floating,
         ),
@@ -256,7 +257,7 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
       }
       return;
     }
@@ -278,7 +279,7 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
       }
       return;
     }
@@ -302,7 +303,7 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
     }
     if (_mode == _MCPImportMode.zip && _zipFile == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(context.l10n.skillImportChooseZip),
           behavior: SnackBarBehavior.floating,
         ),
@@ -428,7 +429,7 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
         _busy = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(error.toString()),
           behavior: SnackBarBehavior.floating,
         ),
@@ -510,13 +511,13 @@ class _MCPImportModeSelector extends StatelessWidget {
     Iterable<(_MCPImportMode, String, IconData)> options, {
     bool showIcons = false,
   }) {
-    return SegmentedButton<_MCPImportMode>(
+    return EditionSegmentedButton<_MCPImportMode>(
       segments: [
         for (final (value, label, icon) in options)
           ButtonSegment(
             value: value,
             label: Text(label, maxLines: 1, softWrap: false),
-            icon: showIcons ? Icon(icon) : null,
+            icon: showIcons ? EditionIcon(icon) : null,
           ),
       ],
       selected: {if (options.any((option) => option.$1 == mode)) mode},
@@ -553,9 +554,9 @@ class _ZipPickerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return OutlinedButton.icon(
+    return EditionOutlinedButton.icon(
       onPressed: enabled ? onPick : null,
-      icon: const Icon(Icons.folder_zip_outlined),
+      icon: const EditionIcon(Icons.folder_zip_outlined),
       label: Align(
         alignment: Alignment.centerLeft,
         child: Text(
@@ -721,7 +722,7 @@ class _JsonMergePane extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
-        TextField(
+        EditionTextField(
           controller: controller,
           enabled: enabled,
           minLines: 8,
@@ -771,16 +772,16 @@ class _FormConfigPane extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        SegmentedButton<bool>(
+        EditionSegmentedButton<bool>(
           segments: <ButtonSegment<bool>>[
             ButtonSegment<bool>(
               value: false,
-              icon: Icon(Icons.terminal_outlined),
+              icon: EditionIcon(Icons.terminal_outlined),
               label: Text(context.l10n.local),
             ),
             ButtonSegment<bool>(
               value: true,
-              icon: Icon(Icons.public_outlined),
+              icon: EditionIcon(Icons.public_outlined),
               label: Text(context.l10n.uiMCPConfigDialogsLabel),
             ),
           ],
@@ -790,23 +791,23 @@ class _FormConfigPane extends StatelessWidget {
               : null,
         ),
         const SizedBox(height: 12),
-        TextFormField(
+        EditionTextFormField(
           controller: serverIdController,
           enabled: enabled,
           decoration: InputDecoration(
             labelText: context.l10n.uiMCPImportDialogLabelText3,
-            prefixIcon: Icon(Icons.tag),
+            prefixIcon: EditionIcon(Icons.tag),
           ),
           validator: _required,
         ),
         const SizedBox(height: 12),
         if (remote) ...<Widget>[
-          TextFormField(
+          EditionTextFormField(
             controller: urlController,
             enabled: enabled,
             decoration: const InputDecoration(
               labelText: 'URL',
-              prefixIcon: Icon(Icons.link),
+              prefixIcon: EditionIcon(Icons.link),
             ),
             validator: _required,
           ),
@@ -834,14 +835,14 @@ class _FormConfigPane extends StatelessWidget {
                 : null,
           ),
           const SizedBox(height: 12),
-          TextFormField(
+          EditionTextFormField(
             controller: bearerTokenController,
             enabled: enabled,
             obscureText: true,
             decoration: const InputDecoration(labelText: 'Bearer Token'),
           ),
           const SizedBox(height: 12),
-          TextFormField(
+          EditionTextFormField(
             controller: headersController,
             enabled: enabled,
             minLines: 2,
@@ -853,17 +854,17 @@ class _FormConfigPane extends StatelessWidget {
             ),
           ),
         ] else ...<Widget>[
-          TextFormField(
+          EditionTextFormField(
             controller: commandController,
             enabled: enabled,
             decoration: InputDecoration(
               labelText: context.l10n.uiMentionSuggestionPanelZh,
-              prefixIcon: Icon(Icons.terminal_outlined),
+              prefixIcon: EditionIcon(Icons.terminal_outlined),
             ),
             validator: _required,
           ),
           const SizedBox(height: 12),
-          TextFormField(
+          EditionTextFormField(
             controller: argsController,
             enabled: enabled,
             minLines: 2,
@@ -875,7 +876,7 @@ class _FormConfigPane extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          TextFormField(
+          EditionTextFormField(
             controller: envController,
             enabled: enabled,
             minLines: 2,

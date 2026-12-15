@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -183,13 +184,13 @@ class _AppDialogHostState extends State<_AppDialogHost> {
       showDialog<void>(
         context: context,
         builder: (context) {
-          return AlertDialog(
+          return EditionAlertDialog(
             title: Text(l10n.settingsWebAccessService),
             content: SingleChildScrollView(
               child: SelectableText(l10n.settingsWebAccessStartFailed(error)),
             ),
             actions: <Widget>[
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(l10n.ok),
               ),

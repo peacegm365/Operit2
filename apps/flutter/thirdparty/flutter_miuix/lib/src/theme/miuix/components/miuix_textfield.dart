@@ -71,6 +71,20 @@ class MiuixTextField extends StatefulWidget {
     this.onChanged,
     this.inputFormatters,
     this.autocorrect = true,
+    this.smartDashesType,
+    this.smartQuotesType,
+    this.maxLength,
+    this.textAlign = TextAlign.start,
+    this.textAlignVertical,
+    this.cursorWidth = 2,
+    this.cursorHeight,
+    this.contentInsertionConfiguration,
+    this.contextMenuBuilder = _defaultMenu,
+    this.expands = false,
+    this.hint,
+    this.hintText,
+    this.hintStyle,
+    this.counterText,
     this.enableSuggestions = true,
     this.enableIMEPersonalizedLearning = true,
     this.label = '',
@@ -99,7 +113,24 @@ class MiuixTextField extends StatefulWidget {
   final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
   final List<TextInputFormatter>? inputFormatters;
-  final bool autocorrect;
+  static Widget _defaultMenu(BuildContext context, EditableTextState state) =>
+      AdaptiveTextSelectionToolbar.editableText(editableTextState: state);
+
+  final bool? autocorrect;
+  final SmartDashesType? smartDashesType;
+  final SmartQuotesType? smartQuotesType;
+  final int? maxLength;
+  final TextAlign textAlign;
+  final TextAlignVertical? textAlignVertical;
+  final double cursorWidth;
+  final double? cursorHeight;
+  final ContentInsertionConfiguration? contentInsertionConfiguration;
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
+  final bool expands;
+  final Widget? hint;
+  final String? hintText;
+  final TextStyle? hintStyle;
+  final String? counterText;
   final bool enableSuggestions;
   final bool enableIMEPersonalizedLearning;
   final String label;
@@ -176,7 +207,7 @@ class _MiuixTextFieldState extends State<MiuixTextField>
   void didUpdateWidget(MiuixTextField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.controller != oldWidget.controller) {
-      oldWidget.controller?.removeListener(_onTextChanged);
+      (oldWidget.controller ?? _internalController)?.removeListener(_onTextChanged);
       if (widget.controller == null && _internalController == null) {
         _internalController = TextEditingController();
       }
@@ -184,11 +215,12 @@ class _MiuixTextFieldState extends State<MiuixTextField>
       _onTextChanged();
     }
     if (widget.focusNode != oldWidget.focusNode) {
-      oldWidget.focusNode?.removeListener(_onFocusChanged);
+      (oldWidget.focusNode ?? _internalFocusNode)?.removeListener(_onFocusChanged);
       if (widget.focusNode == null && _internalFocusNode == null) {
         _internalFocusNode = FocusNode();
       }
       _focusNode.addListener(_onFocusChanged);
+      _onFocusChanged();
     }
   }
 
@@ -209,7 +241,9 @@ class _MiuixTextFieldState extends State<MiuixTextField>
     if (widget.useLabelAsPlaceholder && text.isNotEmpty) {
       return _LabelAnimState.placeholder;
     }
-    if (text.isNotEmpty) return _LabelAnimState.floating;
+    if (text.isNotEmpty || (_focusNode.hasFocus && !widget.useLabelAsPlaceholder)) {
+      return _LabelAnimState.floating;
+    }
     return _LabelAnimState.normal;
   }
 
@@ -222,6 +256,9 @@ class _MiuixTextFieldState extends State<MiuixTextField>
 
   void _onTextChanged() {
     final shouldFloat = _isFloating;
+    if (widget.useLabelAsPlaceholder && widget.label.isNotEmpty && mounted) {
+      setState(() {});
+    }
     if (shouldFloat && _labelController.value != 1.0) {
       _labelController.forward();
     } else if (!shouldFloat && _labelController.value != 0.0) {
@@ -230,6 +267,7 @@ class _MiuixTextFieldState extends State<MiuixTextField>
   }
 
   void _onFocusChanged() {
+    _onTextChanged();
     if (_focusNode.hasFocus) {
       _borderController.forward();
     } else {
@@ -244,12 +282,12 @@ class _MiuixTextFieldState extends State<MiuixTextField>
     final theme = MiuixTheme.of(context);
     final baseStyle = widget.textStyle ?? theme.textStyles.main;
     final textStyle = baseStyle
-        .copyWith(color: theme.colors.onBackground)
+        .copyWith(color: baseStyle.color ?? theme.colors.onBackground)
         .withMiuixWeight(theme.fontWeightAdjustment);
     final cursorColor = widget.cursorColor ?? colors.borderColor;
 
     return AnimatedBuilder(
-      animation: Listenable.merge([_labelController, _borderController]),
+      animation: Listenable.merge([_labelController, _borderController, _focusNode]),
       builder: (context, _) {
         final labelProgress = _labelController.value;
         final borderProgress = _borderController.value;
@@ -286,7 +324,7 @@ class _MiuixTextFieldState extends State<MiuixTextField>
               bottom: widget.insideMargin.bottom,
             ),
             child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
+              crossAxisAlignment: widget.expands ? CrossAxisAlignment.stretch : CrossAxisAlignment.center,
               children: [
                 if (widget.leadingIcon != null) widget.leadingIcon!,
                 Expanded(
@@ -357,13 +395,28 @@ class _MiuixTextFieldState extends State<MiuixTextField>
                 ? 1
                 : widget.maxLines,
             minLines: widget.minLines,
+            expands: widget.expands,
             onChanged: widget.onChanged,
             inputFormatters: widget.inputFormatters,
             autocorrect: widget.autocorrect,
+            smartDashesType: widget.smartDashesType,
+            smartQuotesType: widget.smartQuotesType,
+            maxLength: widget.maxLength,
+            textAlign: widget.textAlign,
+            textAlignVertical: widget.textAlignVertical,
+            cursorWidth: widget.cursorWidth,
+            cursorHeight: widget.cursorHeight,
+            contentInsertionConfiguration: widget.contentInsertionConfiguration,
+            contextMenuBuilder: widget.contextMenuBuilder,
             enableSuggestions: widget.enableSuggestions,
             enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
             onSubmitted: widget.onSubmitted,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
+              hint: widget.label.isEmpty || _focusNode.hasFocus ? widget.hint : null,
+              hintText: widget.label.isEmpty || _focusNode.hasFocus ? widget.hintText : null,
+              hintStyle: widget.hintStyle,
+              counterText: widget.counterText,
+              filled: false,
               isDense: true,
               contentPadding: EdgeInsets.zero,
               border: InputBorder.none,

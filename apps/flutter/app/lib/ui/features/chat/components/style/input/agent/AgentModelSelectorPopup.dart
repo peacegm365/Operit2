@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -117,7 +118,7 @@ class _AgentModelSelectorPopupState extends State<AgentModelSelectorPopup> {
     final chatId = widget.currentChatId;
     if (_isDisallowedChatModel(model.id)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.uiAgentModelSelectorPopupContent)),
+        EditionSnackBar(content: Text(context.l10n.uiAgentModelSelectorPopupContent)),
       );
       return;
     }
@@ -370,7 +371,7 @@ class _AgentModelMenuSectionState extends State<AgentModelMenuSection> {
     final chatId = widget.currentChatId;
     if (_isDisallowedChatModel(model.id)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.uiAgentModelSelectorPopupContent)),
+        EditionSnackBar(content: Text(context.l10n.uiAgentModelSelectorPopupContent)),
       );
       return;
     }
@@ -779,7 +780,7 @@ class _AgentThinkingSliderRowState extends State<AgentThinkingSliderRow>
         height: 40,
         child: Row(
           children: <Widget>[
-            Icon(
+            EditionIcon(
               Icons.psychology,
               size: 16,
               color: on
@@ -1152,7 +1153,7 @@ class _ThinkingNoteRow extends StatelessWidget {
         height: 40,
         child: Row(
           children: <Widget>[
-            Icon(Icons.psychology, size: 16, color: colorScheme.primary),
+            EditionIcon(Icons.psychology, size: 16, color: colorScheme.primary),
             const SizedBox(width: 4),
             Text('${l10n.thinkingLevelLabel}:', style: textTheme.bodySmall),
             const SizedBox(width: 6),
@@ -1199,7 +1200,7 @@ Future<core_proxy.ModelThinkingSettings?> _setChatThinkingLevel(
       level: level,
     );
   } catch (error) {
-    messenger.showSnackBar(SnackBar(content: Text('$failed: $error')));
+    messenger.showSnackBar(EditionSnackBar(content: Text('$failed: $error')));
     return null;
   }
 }
@@ -1344,7 +1345,7 @@ class _ModelSelectorItem extends StatelessWidget {
                     alignment: Alignment.center,
                     child: ThemeComposerTactilePress(
                       pressScale: 0.95,
-                      child: InkWell(
+                      child: EditionInkWell(
                         mouseCursor: SystemMouseCursors.click,
                         borderRadius: BorderRadius.circular(4),
                         hoverColor: colorScheme.primary.withValues(alpha: 0.08),
@@ -1436,7 +1437,7 @@ class AgentModelProviderRow extends StatelessWidget {
       children: <Widget>[
         ThemeComposerTactilePress(
           pressScale: 0.96,
-          child: InkWell(
+          child: EditionInkWell(
             borderRadius: BorderRadius.circular(6),
             hoverColor: colorScheme.onSurface.withValues(alpha: 0.08),
             splashColor: colorScheme.onSurface.withValues(alpha: 0.05),
@@ -1531,7 +1532,7 @@ class AgentModelProviderRow extends StatelessWidget {
                       ),
                       if (selected) ...<Widget>[
                         const SizedBox(width: 4),
-                        Icon(Icons.check, size: 12, color: colorScheme.primary),
+                        EditionIcon(Icons.check, size: 12, color: colorScheme.primary),
                       ],
                     ],
                   ],
@@ -1683,7 +1684,7 @@ class _ModelFamilyRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return ThemeComposerTactilePress(
       pressScale: 0.96,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(5),
         hoverColor: colorScheme.onSurface.withValues(alpha: 0.08),
         splashColor: colorScheme.onSurface.withValues(alpha: 0.05),
@@ -1852,7 +1853,7 @@ class _CurrentModelLine extends StatelessWidget {
             const SizedBox(width: 6),
             ThemeComposerTactilePress(
               pressScale: 0.94,
-              child: InkWell(
+              child: EditionInkWell(
                 borderRadius: BorderRadius.circular(999),
                 hoverColor: colorScheme.primary.withValues(alpha: 0.18),
                 splashColor: colorScheme.primary.withValues(alpha: 0.14),
@@ -1907,7 +1908,7 @@ class _ModelNameRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return ThemeComposerTactilePress(
       pressScale: 0.96,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(5),
         hoverColor: colorScheme.onSurface.withValues(alpha: 0.08),
         splashColor: colorScheme.onSurface.withValues(alpha: 0.05),
@@ -1948,7 +1949,7 @@ class _ModelNameRow extends StatelessWidget {
               ..._modelMetaChips(context, summary),
               if (selected) ...<Widget>[
                 const SizedBox(width: 4),
-                Icon(Icons.check, size: 11, color: colorScheme.primary),
+                EditionIcon(Icons.check, size: 11, color: colorScheme.primary),
               ],
             ],
           ),
@@ -2062,7 +2063,7 @@ class _SettingsHeaderRow extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     return ThemeComposerTactilePress(
       pressScale: 0.985,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: () {
           HapticFeedback.selectionClick();
           onTap();
@@ -2073,7 +2074,7 @@ class _SettingsHeaderRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   icon,
                   size: 16,
                   color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
@@ -2121,13 +2122,13 @@ class _ManageIconButton extends StatelessWidget {
     return SizedBox(
       width: 22,
       height: 22,
-      child: IconButton(
+      child: EditionIconButton(
         onPressed: onPressed,
         padding: EdgeInsets.zero,
         iconSize: 14,
         tooltip: context.l10n.uiAgentModelSelectorPopupChild3,
         visualDensity: VisualDensity.compact,
-        icon: Icon(
+        icon: EditionIcon(
           Icons.settings_outlined,
           color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
@@ -2147,11 +2148,11 @@ class _InfoIconButton extends StatelessWidget {
     return SizedBox(
       width: 24,
       height: 24,
-      child: IconButton(
+      child: EditionIconButton(
         onPressed: onPressed,
         padding: EdgeInsets.zero,
         iconSize: 16,
-        icon: Icon(
+        icon: EditionIcon(
           Icons.info_outline,
           color: Theme.of(
             context,
@@ -2338,7 +2339,7 @@ class _DelayedLoadingSpinnerState extends State<_DelayedLoadingSpinner> {
           duration: const Duration(milliseconds: 140),
           child: const SizedBox.square(
             dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2.2),
+            child: EditionCircularProgressIndicator(strokeWidth: 2.2),
           ),
         ),
       ),
@@ -2534,7 +2535,7 @@ class _AnimatedChevron extends StatelessWidget {
       turns: expanded ? 0.5 : 0.0,
       duration: const Duration(milliseconds: 260),
       curve: Curves.easeOutBack,
-      child: Icon(Icons.keyboard_arrow_down, size: size, color: color),
+      child: EditionIcon(Icons.keyboard_arrow_down, size: size, color: color),
     );
   }
 }

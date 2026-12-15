@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -116,10 +117,10 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
               mode: widget.visualMode,
               onChanged: widget.onVisualModeChanged,
             ),
-            IconButton(
+            EditionIconButton(
               tooltip: l10n.refresh,
               onPressed: widget.pollingSummary ? null : widget.onRefreshPressed,
-              icon: const Icon(Icons.refresh_rounded, size: 14),
+              icon: const EditionIcon(Icons.refresh_rounded, size: 14),
               visualDensity: VisualDensity.compact,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
@@ -128,13 +129,13 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
             MouseRegion(
               onEnter: (_) => setState(() => _hoveringCompact = true),
               onExit: (_) => setState(() => _hoveringCompact = false),
-              child: Tooltip(
+              child: EditionTooltip(
                 message: widget.canCompact
                     ? context.l10n.uiContextUsagePanelMessage
                     : context.l10n.uiContextUsagePanelMessage2,
                 child: Material(
                   color: Colors.transparent,
-                  child: InkWell(
+                  child: EditionInkWell(
                     onTap: widget.canCompact && !widget.compacting
                         ? widget.onCompactPressed
                         : null,
@@ -344,7 +345,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
           children: <Widget>[
             Flexible(
               flex: 3,
-              child: Tooltip(
+              child: EditionTooltip(
                 message: budget.hasCompressionSupplement
                     ? context.l10n.uiContextUsagePanelMessage3(
                         (used).toString(),
@@ -425,7 +426,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                       ],
                     ),
                   ),
-                  Tooltip(
+                  EditionTooltip(
                     message: cachedTokens != null
                         ? context.l10n.uiContextUsagePanelMessage5(
                             (cachedTokens).toString(),
@@ -638,7 +639,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
           ),
           if (breakdownItems.isNotEmpty) ...<Widget>[
             const SizedBox(height: 6),
-            Divider(
+            EditionDivider(
               height: 1,
               color: colors.outlineVariant.withValues(alpha: 0.35),
             ),
@@ -731,7 +732,7 @@ class _ModeOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return InkWell(
+    return EditionInkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(999),
       child: AnimatedContainer(

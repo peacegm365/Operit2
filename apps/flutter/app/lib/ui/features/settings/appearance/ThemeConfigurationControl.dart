@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
@@ -155,7 +156,7 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
         if (state == null) {
           return const Align(
             alignment: Alignment.topCenter,
-            child: LinearProgressIndicator(),
+            child: EditionLinearProgressIndicator(),
           );
         }
         final theme = Theme.of(context);
@@ -230,7 +231,7 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
                               const SizedBox(height: 24),
                             ],
                             if (_busy) ...[
-                              const LinearProgressIndicator(),
+                              const EditionLinearProgressIndicator(),
                               const SizedBox(height: 16),
                             ],
                             if (_error != null) ...[
@@ -422,11 +423,11 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
         title: l10n.settingsAppearanceThemeDeleteTitle,
         expandContent: false,
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.pop(context, false),
             child: Text(l10n.cancel),
           ),
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(
               l10n.delete,
@@ -602,11 +603,11 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
         title: title,
         expandContent: false,
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () {
               if (form.currentState!.validate()) {
                 form.currentState!.save();
@@ -618,7 +619,7 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
         ],
         child: Form(
           key: form,
-          child: TextFormField(
+          child: EditionTextFormField(
             initialValue: initial,
             onSaved: (value) {
               selectedName = value!.trim();

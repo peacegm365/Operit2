@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -30,7 +31,7 @@ class WorkspaceArtifactPicker extends StatelessWidget {
       visualDensity: VisualDensity.standard,
       iconSize: 20,
     );
-    return Dialog(
+    return EditionDialog(
       constraints: const BoxConstraints(maxWidth: 440, maxHeight: 480),
       insetPadding: const EdgeInsets.all(16),
       backgroundColor: theme.colorScheme.surfaceContainerLow,
@@ -57,17 +58,17 @@ class WorkspaceArtifactPicker extends StatelessWidget {
                     ),
                   ),
                   if (onRefresh != null)
-                    IconButton(
+                    EditionIconButton(
                       onPressed: onRefresh,
                       tooltip: context.l10n.refresh,
                       style: headerAction,
-                      icon: const Icon(Icons.refresh),
+                      icon: const EditionIcon(Icons.refresh),
                     ),
-                  IconButton(
+                  EditionIconButton(
                     onPressed: () => Navigator.pop(context),
                     tooltip: closeLabel,
                     style: headerAction,
-                    icon: const Icon(Icons.close),
+                    icon: const EditionIcon(Icons.close),
                   ),
                 ],
               ),
@@ -131,9 +132,9 @@ class WorkspaceArtifactDeviceGroup extends StatelessWidget {
             color: colors.surfaceContainerHigh,
             child: Semantics(
               header: true,
-              child: ListTile(
+              child: EditionListTile(
                 minTileHeight: 36,
-                leading: Icon(
+                leading: EditionIcon(
                   owner.isLocal ? Icons.devices_outlined : Icons.devices_other,
                 ),
                 title: Row(
@@ -191,11 +192,11 @@ class WorkspaceArtifactPrimaryAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
-    return ListTile(
+    return EditionListTile(
       textColor: accent,
       iconColor: accent,
-      leading: Icon(icon),
-      trailing: const Icon(Icons.arrow_outward_rounded),
+      leading: EditionIcon(icon),
+      trailing: const EditionIcon(Icons.arrow_outward_rounded),
       title: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
       onTap: onTap,
     );

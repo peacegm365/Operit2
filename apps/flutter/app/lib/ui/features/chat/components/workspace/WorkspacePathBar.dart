@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -80,7 +81,7 @@ class WorkspacePathBar extends StatelessWidget {
       child: editing
           ? ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 36),
-              child: TextField(
+              child: EditionTextField(
                 controller: controller,
                 autofocus: true,
                 maxLines: 1,
@@ -213,10 +214,10 @@ class _WorkspacePathIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = 36.0;
-    return IconButton(
+    return EditionIconButton(
       tooltip: tooltip,
       onPressed: onPressed,
-      icon: Icon(icon, size: 20),
+      icon: EditionIcon(icon, size: 20),
       visualDensity: VisualDensity.compact,
       style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       padding: EdgeInsets.zero,
@@ -258,7 +259,7 @@ class _WorkspaceScrollablePathContentState
       ),
       child: SizedBox(
         height: 36,
-        child: Scrollbar(
+        child: EditionScrollbar(
           controller: _controller,
           thumbVisibility: false,
           thickness: 2,

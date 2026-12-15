@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -65,7 +66,7 @@ class _ParamItemView extends StatelessWidget {
                   ),
                 ),
               ),
-              IconButton(
+              EditionIconButton(
                 constraints: const BoxConstraints.tightFor(
                   width: 24,
                   height: 24,
@@ -78,7 +79,7 @@ class _ParamItemView extends StatelessWidget {
                     return;
                   }
                 },
-                icon: Icon(
+                icon: EditionIcon(
                   Icons.content_copy,
                   size: 16,
                   color: theme.colorScheme.primary.withValues(alpha: 0.6),

@@ -157,7 +157,7 @@ class _SttProviderTile extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: radius,
         onTap: onOpen,
         child: Padding(
@@ -193,7 +193,7 @@ class _SttProviderTile extends StatelessWidget {
                               child:
                                   rawModelId.isNotEmpty &&
                                       rawModelId != subtitleText
-                                  ? Tooltip(
+                                  ? EditionTooltip(
                                       message: rawModelId,
                                       child: subtitleWidget,
                                     )
@@ -214,7 +214,7 @@ class _SttProviderTile extends StatelessWidget {
               if (current)
                 SettingsActivePill(label: l10n.speechGlobalActive)
               else
-                Icon(
+                EditionIcon(
                   Icons.chevron_right,
                   size: 20,
                   color: colorScheme.onSurfaceVariant,

@@ -1,4 +1,5 @@
 // ignore_for_file: file_names
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../core/host/SelectedFileInput.dart';
@@ -200,7 +201,7 @@ class Operit1SnapshotImportFlowState extends State<Operit1SnapshotImportFlow> {
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (context) => AlertDialog(
+        builder: (context) => EditionAlertDialog(
           title: Text(l10n.snapshotImportResult),
           scrollable: true,
           content: SizedBox(
@@ -227,7 +228,7 @@ class Operit1SnapshotImportFlowState extends State<Operit1SnapshotImportFlow> {
             ),
           ),
           actions: [
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.pop(context),
               child: Text(l10n.onboardingContinue),
             ),
@@ -326,9 +327,9 @@ class OnboardingSnapshotImportPage extends StatelessWidget {
           const SizedBox(height: 16),
           Align(
             alignment: Alignment.centerLeft,
-            child: FilledButton.tonalIcon(
+            child: EditionFilledButton.tonalIcon(
               onPressed: reading || importing ? null : onPickSnapshot,
-              icon: const Icon(Icons.folder_open_rounded),
+              icon: const EditionIcon(Icons.folder_open_rounded),
               label: Text(
                 reading
                     ? l10n.onboardingReadingSnapshot
@@ -353,7 +354,7 @@ class OnboardingSnapshotImportPage extends StatelessWidget {
               '${l10n.onboardingChats}: ${preview.chatCount} · ${l10n.onboardingMessages}: ${preview.messageCount}',
             ),
             if (onSectionsChanged != null) ...[
-              CheckboxListTile(
+              EditionCheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.snapshotImportSelectAll),
                 value: sections.length == snapshotImportSections.length,
@@ -366,7 +367,7 @@ class OnboardingSnapshotImportPage extends StatelessWidget {
                       ),
               ),
               for (final entry in snapshotImportLabels(l10n).entries)
-                CheckboxListTile(
+                EditionCheckboxListTile(
                   contentPadding: EdgeInsets.zero,
                   dense: true,
                   title: Text(entry.value),
@@ -429,7 +430,7 @@ class _Operit1ImportProgressPanel extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 8),
-        LinearProgressIndicator(
+        EditionLinearProgressIndicator(
           value: indeterminate ? null : value,
           minHeight: 6,
         ),

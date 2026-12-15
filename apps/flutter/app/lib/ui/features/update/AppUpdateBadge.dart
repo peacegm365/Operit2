@@ -1,4 +1,5 @@
 // ignore_for_file: file_names
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -95,7 +96,7 @@ class _AppUpdateBadgeState extends State<AppUpdateBadge> {
     child: widget.child,
     builder: (context, child) {
       if (!_controller.visible) return child!;
-      final updateEntry = InkWell(
+      final updateEntry = EditionInkWell(
         key: const ValueKey('app-update-logo'),
         borderRadius: BorderRadius.circular(16),
         onTap: () =>
@@ -120,7 +121,7 @@ class _AppUpdateBadgeState extends State<AppUpdateBadge> {
             child: SizedBox(
               width: 24,
               height: 24,
-              child: IconButton(
+              child: EditionIconButton(
                 key: const ValueKey('app-update-badge'),
                 tooltip: busy
                     ? l10n.appUpdateViewProgress
@@ -141,13 +142,13 @@ class _AppUpdateBadgeState extends State<AppUpdateBadge> {
                 icon: busy
                     ? SizedBox.square(
                         dimension: 14,
-                        child: CircularProgressIndicator(
+                        child: EditionCircularProgressIndicator(
                           strokeWidth: 1.5,
                           value: _controller.progress,
                           color: colors.primary,
                         ),
                       )
-                    : Icon(
+                    : EditionIcon(
                         failed
                             ? Icons.error_outline_rounded
                             : Icons.arrow_circle_up_outlined,

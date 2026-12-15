@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 
 // ignore_for_file: file_names
@@ -53,7 +54,7 @@ class SidebarMoreMenuButton<T> extends StatelessWidget {
     final side = compact ? 20.0 : 24.0;
     return SizedBox.square(
       dimension: side,
-      child: PopupMenuButton<T>(
+      child: EditionPopupMenuButton<T>(
         tooltip: (tooltip ?? context.l10n.localModelsMoreActions),
         padding: EdgeInsets.zero,
         borderRadius: BorderRadius.circular(6),
@@ -100,7 +101,7 @@ Future<T?> showSidebarContextMenu<T>(
   final colors = Theme.of(context).colorScheme;
   final overlay =
       Navigator.of(context).overlay!.context.findRenderObject()! as RenderBox;
-  return showMenu<T>(
+  return showEditionMenu<T>(
     context: context,
     position: RelativeRect.fromRect(
       Rect.fromLTWH(
@@ -140,12 +141,12 @@ List<PopupMenuEntry<T>> buildSidebarMenuItems<T>(
         enabled: action.enabled,
         height: 32,
         padding: const EdgeInsets.symmetric(horizontal: 10),
-        child: Tooltip(
+        child: EditionTooltip(
           message: action.tooltip ?? '',
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(
+              EditionIcon(
                 action.icon,
                 size: 14.5,
                 color: !action.enabled

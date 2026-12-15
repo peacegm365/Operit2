@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -114,7 +115,7 @@ class _OfficialExtensionsScreenState extends State<OfficialExtensionsScreen>
                         tone: StoreNoticeTone.error,
                         title: context.l10n.uiOfficialExtensionsScreenTitle,
                         message: _controller.error,
-                        action: TextButton(
+                        action: EditionTextButton(
                           onPressed: _controller.refresh,
                           child: Text(context.l10n.retry),
                         ),

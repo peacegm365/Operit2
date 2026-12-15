@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -160,7 +161,7 @@ class _ChatInputMenuHostState extends State<ChatInputMenuHost> {
           raw['message'] is String) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(raw['message'] as String)));
+        ).showSnackBar(EditionSnackBar(content: Text(raw['message'] as String)));
         return;
       }
       if (raw is! Map ||
@@ -198,7 +199,7 @@ class _ChatInputMenuHostState extends State<ChatInputMenuHost> {
     } catch (error) {
       if (mounted && generation == _generation) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          EditionSnackBar(
             content: Text(
               context.l10n.uiChatInputMenuHostContent((error).toString()),
             ),

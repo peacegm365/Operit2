@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/foundation.dart' show AsyncCallback;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -63,7 +64,7 @@ class _WorkspaceBrowserDownloadSheetState
                   runSpacing: 4,
                   children: <Widget>[
                     for (final filter in _DownloadFilter.values)
-                      ChoiceChip(
+                      EditionChoiceChip(
                         selected: _filter == filter,
                         label: Text(
                           '${labels[filter]} (${all.where((item) => _matches(item, filter)).length})',
@@ -144,7 +145,7 @@ class _WorkspaceBrowserDownloadSheetState
     final l10n = context.l10n;
     await showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(l10n.openLocation),
         content: SingleChildScrollView(
           child: Column(
@@ -166,14 +167,14 @@ class _WorkspaceBrowserDownloadSheetState
         ),
         actions: <Widget>[
           if (item.runtimePath != null)
-            TextButton(
+            EditionTextButton(
               onPressed: () async {
                 await Clipboard.setData(ClipboardData(text: item.runtimePath!));
                 if (context.mounted) Navigator.of(context).pop();
               },
               child: Text(l10n.workspaceFileCopy),
             ),
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l10n.close),
           ),
@@ -240,9 +241,9 @@ class _DownloadCard extends StatelessWidget {
                   SizedBox(
                     width: 44,
                     height: 44,
-                    child: PopupMenuButton<_DownloadAction>(
+                    child: EditionPopupMenuButton<_DownloadAction>(
                       tooltip: l10n.menu,
-                      icon: const Icon(Icons.more_vert),
+                      icon: const EditionIcon(Icons.more_vert),
                       padding: EdgeInsets.zero,
                       // These constraints size the popup route, never the trigger icon.
                       constraints: const BoxConstraints(
@@ -317,7 +318,7 @@ class _DownloadCard extends StatelessWidget {
               ),
               if (opening || active) ...<Widget>[
                 const SizedBox(height: 8),
-                LinearProgressIndicator(
+                EditionLinearProgressIndicator(
                   value:
                       opening ||
                           item.totalBytes == null ||
@@ -346,22 +347,22 @@ class _DownloadCard extends StatelessWidget {
                 runSpacing: 4,
                 children: <Widget>[
                   if (completed) ...<Widget>[
-                    FilledButton.tonalIcon(
+                    EditionFilledButton.tonalIcon(
                       onPressed: onOpen,
-                      icon: const Icon(Icons.open_in_new, size: 18),
+                      icon: const EditionIcon(Icons.open_in_new, size: 18),
                       label: Text(l10n.openFile),
                     ),
-                    OutlinedButton(
+                    EditionOutlinedButton(
                       onPressed: onSave,
                       child: Text(l10n.browserDownloadSaveToWorkspace),
                     ),
                   ] else if (active)
-                    TextButton(
+                    EditionTextButton(
                       onPressed: opening ? null : onCancel,
                       child: Text(l10n.cancel),
                     )
                   else if (item.canRetry)
-                    TextButton(
+                    EditionTextButton(
                       onPressed: opening ? null : onRetry,
                       child: Text(l10n.retry),
                     ),

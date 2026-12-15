@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/core/host/browser/RuntimeBrowserOwner.dart';
@@ -64,7 +65,7 @@ class _WorkspaceBrowserNativeSurfaceState
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: EditionCircularProgressIndicator());
     }
     return AnimatedBuilder(
       animation: RuntimeBrowserOwner.instance,
@@ -73,7 +74,7 @@ class _WorkspaceBrowserNativeSurfaceState
           widget.sessionId,
         );
         if (tab == null) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: EditionCircularProgressIndicator());
         }
         return RuntimeBrowserOwnerWebView(
           tab: tab,

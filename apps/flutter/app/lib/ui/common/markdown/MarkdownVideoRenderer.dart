@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
@@ -264,7 +265,7 @@ class _MarkdownVideoRendererState extends State<MarkdownVideoRenderer> {
                               return const AspectRatio(
                                 aspectRatio: 16 / 9,
                                 child: Center(
-                                  child: CircularProgressIndicator(),
+                                  child: EditionCircularProgressIndicator(),
                                 ),
                               );
                             }
@@ -278,9 +279,9 @@ class _MarkdownVideoRendererState extends State<MarkdownVideoRenderer> {
                                   child: VideoPlayer(controller),
                                 ),
                                 MessagePressShieldRegion(
-                                  child: IconButton.filledTonal(
+                                  child: EditionIconButton.filledTonal(
                                     onPressed: _togglePlayback,
-                                    icon: Icon(
+                                    icon: EditionIcon(
                                       controller.value.isPlaying
                                           ? Icons.pause
                                           : Icons.play_arrow,
@@ -329,13 +330,13 @@ class _MarkdownMediaFailure extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
     return MessagePressShieldRegion(
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
           child: Row(
             children: <Widget>[
-              Icon(Icons.broken_image_outlined, size: 18, color: color),
+              EditionIcon(Icons.broken_image_outlined, size: 18, color: color),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(

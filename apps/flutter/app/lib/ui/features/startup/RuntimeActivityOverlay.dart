@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -173,12 +174,12 @@ class _RuntimeActivityOverlayState extends State<RuntimeActivityOverlay> {
                                               ).textTheme.titleSmall,
                                             ),
                                           ),
-                                          IconButton(
+                                          EditionIconButton(
                                             tooltip: l10n.pluginLoadingCollapse,
                                             onPressed: () => setState(
                                               () => _expanded = false,
                                             ),
-                                            icon: const Icon(
+                                            icon: const EditionIcon(
                                               Icons.keyboard_arrow_up_rounded,
                                               size: 20,
                                             ),
@@ -201,7 +202,7 @@ class _RuntimeActivityOverlayState extends State<RuntimeActivityOverlay> {
                                         children: [
                                           _ActivityProgress(
                                             activity: primary,
-                                            trailing: TextButton(
+                                            trailing: EditionTextButton(
                                               onPressed: () => unawaited(
                                                 widget.clients.application
                                                     .skipPluginLoading(),
@@ -221,7 +222,7 @@ class _RuntimeActivityOverlayState extends State<RuntimeActivityOverlay> {
                               ),
                             )
                           : IntrinsicWidth(
-                              child: Tooltip(
+                              child: EditionTooltip(
                                 message: l10n.runtimeActivityExpand,
                                 child: GestureDetector(
                                   onPanUpdate: drag,
@@ -244,7 +245,7 @@ class _RuntimeActivityOverlayState extends State<RuntimeActivityOverlay> {
                                               child: Row(
                                                 mainAxisSize: MainAxisSize.min,
                                                 children: [
-                                                  Icon(
+                                                  EditionIcon(
                                                     primary.icon,
                                                     size: 14,
                                                     color: Theme.of(
@@ -282,7 +283,7 @@ class _RuntimeActivityOverlayState extends State<RuntimeActivityOverlay> {
                                                       ),
                                                     ),
                                                   const SizedBox(width: 4),
-                                                  Icon(
+                                                  EditionIcon(
                                                     Icons
                                                         .keyboard_arrow_down_rounded,
                                                     size: 14,
@@ -401,7 +402,7 @@ class _SmoothProgress extends StatelessWidget {
     if (value == null) {
       return operitMiuix
           ? MiuixLinearProgressIndicator(height: minHeight)
-          : LinearProgressIndicator(minHeight: minHeight);
+          : EditionLinearProgressIndicator(minHeight: minHeight);
     }
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: value, end: value),
@@ -411,7 +412,7 @@ class _SmoothProgress extends StatelessWidget {
       curve: Curves.easeOutCubic,
       builder: (context, value, child) => operitMiuix
           ? MiuixLinearProgressIndicator(progress: value, height: minHeight)
-          : LinearProgressIndicator(value: value, minHeight: minHeight),
+          : EditionLinearProgressIndicator(value: value, minHeight: minHeight),
     );
   }
 }
@@ -427,7 +428,7 @@ class _PluginLoadingRow extends StatelessWidget {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
     final failed = item.status == 'failed';
-    return InkWell(
+    return EditionInkWell(
       onTap: failed ? () => _showLogs(context) : null,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -472,17 +473,17 @@ class _PluginLoadingRow extends StatelessWidget {
       'loading' => SizedBox(
         width: 22,
         height: 22,
-        child: CircularProgressIndicator(
+        child: EditionCircularProgressIndicator(
           strokeWidth: 2,
           color: colorScheme.primary,
         ),
       ),
-      'success' => Icon(
+      'success' => EditionIcon(
         Icons.check_circle,
         size: 22,
         color: colorScheme.primary,
       ),
-      'failed' => Icon(Icons.error, size: 22, color: colorScheme.error),
+      'failed' => EditionIcon(Icons.error, size: 22, color: colorScheme.error),
       _ => Container(
         width: 10,
         height: 10,
@@ -517,7 +518,7 @@ class _PluginLoadingRow extends StatelessWidget {
       showDialog<void>(
         context: context,
         builder: (dialogContext) {
-          return AlertDialog(
+          return EditionAlertDialog(
             title: Text(item.displayName),
             content: SingleChildScrollView(
               child: SelectableText(
@@ -527,7 +528,7 @@ class _PluginLoadingRow extends StatelessWidget {
               ),
             ),
             actions: <Widget>[
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
                 child: Text(l10n.cancel),
               ),

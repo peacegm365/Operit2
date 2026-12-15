@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -241,7 +242,7 @@ class StoreStatsStrip extends StatelessWidget {
                   if (index > 0)
                     SizedBox(
                       height: 36,
-                      child: VerticalDivider(
+                      child: EditionVerticalDivider(
                         width: 1,
                         thickness: 1,
                         color: divider,
@@ -296,7 +297,7 @@ class _StatCell extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             if (icon != null) ...<Widget>[
-              Icon(icon, size: 15, color: theme.colorScheme.onSurfaceVariant),
+              EditionIcon(icon, size: 15, color: theme.colorScheme.onSurfaceVariant),
               const SizedBox(width: 4),
             ],
             Flexible(
@@ -416,7 +417,7 @@ class _StoreExpandableTextState extends State<StoreExpandableText> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
             text,
-            TextButton(
+            EditionTextButton(
               onPressed: () => setState(() => _expanded = !_expanded),
               style: SettingsControlStyles.sectionTextButton(),
               child: Text(
@@ -453,7 +454,7 @@ class StoreGroupedList extends StatelessWidget {
       children: <Widget>[
         for (var index = 0; index < children.length; index += 1) ...<Widget>[
           if (showDividers && index > 0)
-            Divider(
+            EditionDivider(
               height: 1,
               thickness: 1,
               indent: 14,
@@ -499,7 +500,7 @@ class StoreRowGlyph extends StatelessWidget {
         color: tint.withValues(alpha: 0.14),
         borderRadius: BorderRadius.circular(8),
       ),
-      child: Icon(icon, size: 18, color: tint),
+      child: EditionIcon(icon, size: 18, color: tint),
     );
   }
 }
@@ -553,7 +554,7 @@ class StoreListRow extends StatelessWidget {
         ],
       );
     }
-    return InkWell(
+    return EditionInkWell(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
@@ -701,7 +702,7 @@ class _StoreInlineConfirmState extends State<StoreInlineConfirm> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: <Widget>[
-                              TextButton(
+                              EditionTextButton(
                                 onPressed: _running
                                     ? null
                                     : () => setState(() => _open = false),
@@ -710,7 +711,7 @@ class _StoreInlineConfirmState extends State<StoreInlineConfirm> {
                                 child: Text(context.l10n.cancel),
                               ),
                               const SizedBox(width: 6),
-                              FilledButton(
+                              EditionFilledButton(
                                 onPressed: _running ? null : _confirm,
                                 style:
                                     SettingsControlStyles.sectionFilledButton()
@@ -729,7 +730,7 @@ class _StoreInlineConfirmState extends State<StoreInlineConfirm> {
                                 child: _running
                                     ? SizedBox.square(
                                         dimension: 16,
-                                        child: CircularProgressIndicator(
+                                        child: EditionCircularProgressIndicator(
                                           strokeWidth: 2,
                                           color: widget.destructive
                                               ? colorScheme.onError
@@ -847,7 +848,7 @@ class StoreNoticeCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Icon(icon, color: foreground, size: 20),
+            EditionIcon(icon, color: foreground, size: 20),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -1116,11 +1117,11 @@ class _StoreCommentTileState extends State<StoreCommentTile> {
                         if (widget.onEdit != null || widget.onDelete != null)
                           SizedBox.square(
                             dimension: 24,
-                            child: PopupMenuButton<String>(
+                            child: EditionPopupMenuButton<String>(
                               tooltip: context.l10n.uiStoreDetailKitTooltip,
                               padding: EdgeInsets.zero,
                               iconSize: 18,
-                              icon: Icon(
+                              icon: EditionIcon(
                                 Icons.more_horiz_rounded,
                                 color: colors.onSurfaceVariant,
                               ),
@@ -1165,14 +1166,14 @@ class _StoreCommentTileState extends State<StoreCommentTile> {
                           ),
                         ),
                         if (widget.onReply != null)
-                          TextButton(
+                          EditionTextButton(
                             key: ValueKey('comment-reply-${comment.id}'),
                             onPressed: widget.onReply,
                             style: actionStyle,
                             child: Text(context.l10n.chatMessageResponse),
                           ),
                         if (hasParent && widget.loadConversation != null)
-                          TextButton(
+                          EditionTextButton(
                             key: ValueKey('comment-parent-${comment.id}'),
                             onPressed: _loading ? null : _toggleConversation,
                             style: actionStyle.copyWith(
@@ -1191,7 +1192,7 @@ class _StoreCommentTileState extends State<StoreCommentTile> {
                         if (_loading)
                           const SizedBox.square(
                             dimension: 12,
-                            child: CircularProgressIndicator(strokeWidth: 1.5),
+                            child: EditionCircularProgressIndicator(strokeWidth: 1.5),
                           ),
                       ],
                     ),

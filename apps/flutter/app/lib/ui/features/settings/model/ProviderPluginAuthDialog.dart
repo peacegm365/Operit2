@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -203,7 +204,7 @@ class _ProviderPluginAuthDialogState extends State<_ProviderPluginAuthDialog> {
     await Clipboard.setData(ClipboardData(text: code));
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(context.l10n.settingsModelProviderAuthCodeCopied),
         ),
       );
@@ -216,7 +217,7 @@ class _ProviderPluginAuthDialogState extends State<_ProviderPluginAuthDialog> {
     final theme = Theme.of(context);
     final session = _session;
     final uri = session == null ? null : Uri.parse(session.url);
-    final dialog = AlertDialog(
+    final dialog = EditionAlertDialog(
       title: Text(l10n.settingsModelProviderAuthTitle(widget.providerName)),
       content: SizedBox(
         width: 480,
@@ -246,18 +247,18 @@ class _ProviderPluginAuthDialogState extends State<_ProviderPluginAuthDialog> {
                           style: theme.textTheme.headlineSmall,
                         ),
                       ),
-                      IconButton(
+                      EditionIconButton(
                         tooltip: l10n.settingsModelProviderAuthCopyCode,
                         onPressed: () => _copyCode(userCode),
-                        icon: const Icon(Icons.content_copy_rounded),
+                        icon: const EditionIcon(Icons.content_copy_rounded),
                       ),
                     ],
                   ),
                 ],
                 const SizedBox(height: 12),
-                OutlinedButton.icon(
+                EditionOutlinedButton.icon(
                   onPressed: () => _openPage(uri),
-                  icon: const Icon(Icons.open_in_new_rounded),
+                  icon: const EditionIcon(Icons.open_in_new_rounded),
                   label: Text(l10n.openInBrowser),
                 ),
                 SelectableText(uri.host, style: theme.textTheme.bodySmall),
@@ -265,7 +266,7 @@ class _ProviderPluginAuthDialogState extends State<_ProviderPluginAuthDialog> {
                 if (widget.deviceCode)
                   Text(l10n.settingsModelProviderAuthPending)
                 else
-                  TextField(
+                  EditionTextField(
                     controller: _code,
                     enabled: !_submitting,
                     autocorrect: false,
@@ -285,14 +286,14 @@ class _ProviderPluginAuthDialogState extends State<_ProviderPluginAuthDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
         if (!_starting && session == null)
-          FilledButton(onPressed: _start, child: Text(l10n.retry)),
+          EditionFilledButton(onPressed: _start, child: Text(l10n.retry)),
         if (!widget.deviceCode && session != null)
-          FilledButton(
+          EditionFilledButton(
             onPressed: _submitting || _code.text.trim().isEmpty
                 ? null
                 : () => _complete(session),

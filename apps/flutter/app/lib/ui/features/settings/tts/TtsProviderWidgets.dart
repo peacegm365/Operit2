@@ -38,7 +38,7 @@ class _SpeechProviderLogo extends StatelessWidget {
           ),
         ),
         alignment: Alignment.center,
-        child: Icon(
+        child: EditionIcon(
           builtinIcon,
           size: size * 0.56,
           color: colorScheme.onSurface,
@@ -162,7 +162,7 @@ class _TtsProviderCard extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: radius,
         onTap: onOpen,
         child: Padding(
@@ -234,7 +234,7 @@ class _TtsProviderCard extends StatelessWidget {
               if (currentProvider)
                 SettingsActivePill(label: l10n.speechGlobalActive)
               else
-                Icon(
+                EditionIcon(
                   Icons.chevron_right,
                   size: 20,
                   color: colorScheme.onSurfaceVariant,

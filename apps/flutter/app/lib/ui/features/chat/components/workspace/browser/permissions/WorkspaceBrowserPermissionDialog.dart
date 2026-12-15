@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_all/webview_all.dart';
 
@@ -19,7 +20,7 @@ class WorkspaceBrowserPermissionDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.browserPermissionRequestTitle),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -32,8 +33,8 @@ class WorkspaceBrowserPermissionDialog extends StatelessWidget {
             runSpacing: 8,
             children: <Widget>[
               for (final type in types)
-                Chip(
-                  avatar: Icon(_iconForType(type), size: 18),
+                EditionChip(
+                  avatar: EditionIcon(_iconForType(type), size: 18),
                   label: Text(_labelForType(l10n, type)),
                 ),
             ],
@@ -41,11 +42,11 @@ class WorkspaceBrowserPermissionDialog extends StatelessWidget {
         ],
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(l10n.deny),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(l10n.allow),
         ),

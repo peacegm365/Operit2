@@ -203,7 +203,7 @@ class _ComposeTextFieldState extends State<_ComposeTextField> {
 
   /// Fills bounded multiline editors while retaining internal text scrolling.
   Widget _buildField({bool expands = false}) {
-    return TextField(
+    return EditionTextField(
       controller: _controller,
       focusNode: _focusNode,
       enabled: widget.enabled,

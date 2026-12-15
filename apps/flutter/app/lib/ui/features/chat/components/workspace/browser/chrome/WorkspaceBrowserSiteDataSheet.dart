@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -42,7 +43,7 @@ class _WorkspaceBrowserSiteDataSheetState
         if (snapshot.connectionState != ConnectionState.done) {
           return const SizedBox(
             height: 96,
-            child: Center(child: CircularProgressIndicator()),
+            child: Center(child: EditionCircularProgressIndicator()),
           );
         }
         if (snapshot.hasError) {
@@ -83,10 +84,10 @@ class _WorkspaceBrowserSiteDataSheetState
               icon: Icons.cookie_outlined,
               title: 'Cookie',
               subtitle: l10n.clearAllWebViewCookies,
-              trailing: IconButton(
+              trailing: EditionIconButton(
                 tooltip: l10n.clearCookies,
                 onPressed: _clearCookies,
-                icon: const Icon(Icons.delete_outline, size: 18),
+                icon: const EditionIcon(Icons.delete_outline, size: 18),
                 visualDensity: VisualDensity.compact,
                 style: const ButtonStyle(
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -105,10 +106,10 @@ class _WorkspaceBrowserSiteDataSheetState
   }
 
   Widget _refreshButton(AppLocalizations l10n) {
-    return IconButton(
+    return EditionIconButton(
       tooltip: l10n.refresh,
       onPressed: _refresh,
-      icon: const Icon(Icons.refresh, size: 18),
+      icon: const EditionIcon(Icons.refresh, size: 18),
       visualDensity: VisualDensity.compact,
       style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       constraints: const BoxConstraints.tightFor(width: 32, height: 32),
@@ -193,10 +194,10 @@ class _StorageSection extends StatelessWidget {
       children: <Widget>[
         WorkspaceBrowserPopupHeader(
           title: title,
-          trailing: IconButton(
+          trailing: EditionIconButton(
             tooltip: l10n.clear,
             onPressed: onClear,
-            icon: const Icon(Icons.delete_outline, size: 18),
+            icon: const EditionIcon(Icons.delete_outline, size: 18),
             visualDensity: VisualDensity.compact,
             constraints: const BoxConstraints.tightFor(width: 32, height: 32),
             padding: EdgeInsets.zero,

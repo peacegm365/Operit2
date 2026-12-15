@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -188,10 +189,10 @@ class _DeviceGroup extends StatelessWidget {
           label: desktop.surface.title,
           onTap: () => Navigator.pop(context, desktop),
         ),
-        ExpansionTile(
+        EditionExpansionTile(
           shape: const Border(),
           collapsedShape: const Border(),
-          leading: const Icon(Icons.monitor_outlined),
+          leading: const EditionIcon(Icons.monitor_outlined),
           title: Text(context.l10n.uiWorkspaceDeviceSurfacePickerTitle2),
           childrenPadding: const EdgeInsetsDirectional.only(
             start: 12,
@@ -205,11 +206,11 @@ class _DeviceGroup extends StatelessWidget {
             ),
           ],
         ),
-        ExpansionTile(
+        EditionExpansionTile(
           shape: const Border(),
           collapsedShape: const Border(),
           controlAffinity: ListTileControlAffinity.trailing,
-          leading: const Icon(Icons.layers_outlined),
+          leading: const EditionIcon(Icons.layers_outlined),
           title: Text(context.l10n.uiWorkspaceDeviceSurfacePickerTitle3),
           childrenPadding: const EdgeInsetsDirectional.only(
             start: 12,
@@ -365,8 +366,8 @@ class _SurfaceTile extends StatelessWidget {
       if (surface.active && !selected)
         context.l10n.uiWorkspaceDeviceSurfacePickerBuild2,
     ].join(' · ');
-    return ListTile(
-      leading: Icon(
+    return EditionListTile(
+      leading: EditionIcon(
         isDeviceDisplaySurface(surface)
             ? Icons.monitor_outlined
             : Icons.web_asset_outlined,
@@ -376,7 +377,7 @@ class _SurfaceTile extends StatelessWidget {
           ? null
           : Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis),
       selected: selected,
-      trailing: selected ? const Icon(Icons.check) : null,
+      trailing: selected ? const EditionIcon(Icons.check) : null,
       onTap: onTap,
     );
   }

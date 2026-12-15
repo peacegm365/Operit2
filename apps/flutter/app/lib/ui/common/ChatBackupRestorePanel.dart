@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 import 'package:flutter/material.dart';
 
@@ -101,16 +102,16 @@ class _ChatBackupRestorePanelState extends State<ChatBackupRestorePanel> {
     try {
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
+        builder: (context) => EditionAlertDialog(
           title: Text(l10n.chatRestoreConfirmTitle),
           content: Text(l10n.chatRestoreConfirmDescription(selected.name)),
           scrollable: true,
           actions: [
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.pop(context, false),
               child: Text(l10n.cancel),
             ),
-            FilledButton(
+            EditionFilledButton(
               onPressed: () => Navigator.pop(context, true),
               child: Text(l10n.chatRestoreAction),
             ),
@@ -146,9 +147,9 @@ class _ChatBackupRestorePanelState extends State<ChatBackupRestorePanel> {
     final theme = Theme.of(context);
     final material = MaterialLocalizations.of(context);
     final source = _source;
-    final restoreButton = FilledButton.icon(
+    final restoreButton = EditionFilledButton.icon(
       onPressed: _busy || _selected == null ? null : _restore,
-      icon: const Icon(Icons.restore),
+      icon: const EditionIcon(Icons.restore),
       label: Text(l10n.chatRestoreSelected),
     );
     final browser = Column(
@@ -165,23 +166,23 @@ class _ChatBackupRestorePanelState extends State<ChatBackupRestorePanel> {
           spacing: 8,
           runSpacing: 4,
           children: [
-            OutlinedButton.icon(
+            EditionOutlinedButton.icon(
               onPressed: _busy || _restored
                   ? null
                   : () => _load(_service.selectRestoreDirectory),
-              icon: const Icon(Icons.folder_open_outlined),
+              icon: const EditionIcon(Icons.folder_open_outlined),
               label: Text(l10n.chatRestoreChooseFolder),
             ),
             if (source != null && !_restored)
-              TextButton.icon(
+              EditionTextButton.icon(
                 onPressed: _busy ? null : () => _load(() async => source),
-                icon: const Icon(Icons.refresh),
+                icon: const EditionIcon(Icons.refresh),
                 label: Text(l10n.chatRestoreRefresh),
               ),
           ],
         ),
         const SizedBox(height: 12),
-        if (_busy && !_confirming) const LinearProgressIndicator(),
+        if (_busy && !_confirming) const EditionLinearProgressIndicator(),
         if (_error != null)
           SelectableText(
             _error!,
@@ -196,7 +197,7 @@ class _ChatBackupRestorePanelState extends State<ChatBackupRestorePanel> {
           Text(l10n.chatRestoreEmpty),
         if (!_restored)
           for (final snapshot in _snapshots)
-            ListTile(
+            EditionListTile(
               contentPadding: const EdgeInsets.symmetric(horizontal: 8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
@@ -205,7 +206,7 @@ class _ChatBackupRestorePanelState extends State<ChatBackupRestorePanel> {
               selected: _selected == snapshot,
               enabled: !_busy,
               onTap: () => setState(() => _selected = snapshot),
-              leading: Icon(
+              leading: EditionIcon(
                 _selected == snapshot
                     ? Icons.radio_button_checked
                     : Icons.radio_button_unchecked,
@@ -225,13 +226,13 @@ class _ChatBackupRestorePanelState extends State<ChatBackupRestorePanel> {
     if (!widget._dialog) return browser;
     return PopScope(
       canPop: !_busy,
-      child: AlertDialog(
+      child: EditionAlertDialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         scrollable: true,
         title: Text(l10n.chatRestoreTitle),
         content: SizedBox(width: 520, child: browser),
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: _busy ? null : () => Navigator.pop(context, _restored),
             child: Text(_restored ? l10n.ok : l10n.cancel),
           ),

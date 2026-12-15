@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -460,7 +461,7 @@ class _WorkspaceInlineDiffState extends State<WorkspaceInlineDiff> {
     if (widget.embedded) {
       list = ConstrainedBox(
         constraints: BoxConstraints(maxHeight: widget.embeddedMaxHeight),
-        child: Scrollbar(controller: _embeddedScrollController, child: list),
+        child: EditionScrollbar(controller: _embeddedScrollController, child: list),
       );
     }
     return _DiffScrollSurface(
@@ -827,7 +828,7 @@ class _DiffScrollSurfaceState extends State<_DiffScrollSurface> {
         if (contentWidth <= constraints.maxWidth) {
           return widget.child;
         }
-        return Scrollbar(
+        return EditionScrollbar(
           controller: _horizontalController,
           thumbVisibility: !widget.embedded,
           trackVisibility: !widget.embedded,
@@ -872,7 +873,7 @@ class _UnchangedGapBar extends StatelessWidget {
       child: Row(
         children: <Widget>[
           Expanded(
-            child: Divider(
+            child: EditionDivider(
               height: 1,
               color: scheme.outlineVariant.withValues(alpha: 0.4),
             ),
@@ -890,7 +891,7 @@ class _UnchangedGapBar extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   _tappable ? Icons.unfold_more : Icons.unfold_less,
                   size: 12,
                   color: _tappable ? scheme.primary : scheme.outline,
@@ -909,7 +910,7 @@ class _UnchangedGapBar extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Divider(
+            child: EditionDivider(
               height: 1,
               color: scheme.outlineVariant.withValues(alpha: 0.4),
             ),
@@ -918,9 +919,9 @@ class _UnchangedGapBar extends StatelessWidget {
       ),
     );
     if (!_tappable) return content;
-    return InkWell(
+    return EditionInkWell(
       onTap: onExpand,
-      child: Tooltip(message: '展开这 $count 行未更改内容', child: content),
+      child: EditionTooltip(message: '展开这 $count 行未更改内容', child: content),
     );
   }
 }
@@ -1499,7 +1500,7 @@ class WorkspaceDiffEmptyState extends StatelessWidget {
                 width: 1.2,
               ),
             ),
-            child: Icon(
+            child: EditionIcon(
               Icons.add,
               size: 16,
               color: theme.colorScheme.outline.withValues(

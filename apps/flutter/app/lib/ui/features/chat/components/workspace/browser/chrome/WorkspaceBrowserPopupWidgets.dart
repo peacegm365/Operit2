@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -78,7 +79,7 @@ class WorkspaceBrowserPopupEmpty extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(icon, size: 24, color: colorScheme.onSurfaceVariant),
+          EditionIcon(icon, size: 24, color: colorScheme.onSurfaceVariant),
           const SizedBox(height: 6),
           Text(
             text,
@@ -119,7 +120,7 @@ class WorkspaceBrowserPopupRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return InkWell(
+    return EditionInkWell(
       onTap: onTap,
       child: ColoredBox(
         color: highlighted
@@ -131,7 +132,7 @@ class WorkspaceBrowserPopupRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             child: Row(
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   icon,
                   size: 18,
                   color: iconColor ?? colorScheme.onSurfaceVariant,

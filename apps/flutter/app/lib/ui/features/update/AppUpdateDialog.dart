@@ -1,4 +1,5 @@
 // ignore_for_file: file_names
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -88,10 +89,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           canPop: false,
           child: OperitDialogScaffold(
             title: l10n.appUpdateUnavailableTitle,
-            icon: const Icon(Icons.info_outline),
+            icon: const EditionIcon(Icons.info_outline),
             maxWidth: 480,
             actions: [
-              FilledButton(
+              EditionFilledButton(
                 onPressed: () {
                   controller.acknowledgeUnavailable();
                   Navigator.of(context).pop();
@@ -167,7 +168,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
         canPop: !preparing && !installing && !validatingBase,
         child: OperitDialogScaffold(
           title: l10n.appUpdateTitle,
-          icon: Icon(
+          icon: EditionIcon(
             failed
                 ? Icons.error_outline_rounded
                 : Icons.system_update_alt_rounded,
@@ -175,17 +176,17 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           maxWidth: 480,
           actions: [
             if (needsBase) ...[
-              TextButton(
+              EditionTextButton(
                 onPressed: () => unawaited(controller.withoutBase()),
                 child: Text(l10n.appUpdateNoOriginalInstaller),
               ),
-              FilledButton(
+              EditionFilledButton(
                 onPressed: () => unawaited(controller.selectBase()),
                 child: Text(l10n.appUpdateChooseInstaller),
               ),
             ],
             if (!needsBase && !validatingBase && !preparing && !installing)
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(
                   selectingSource || downloading || reconstructing
@@ -194,22 +195,22 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 ),
               ),
             if (selectingSource || downloading || reconstructing)
-              TextButton(
+              EditionTextButton(
                 onPressed: controller.cancelDownload,
                 child: Text(l10n.appUpdateCancel),
               ),
             if (failed)
-              TextButton(
+              EditionTextButton(
                 onPressed: () => unawaited(_openReleasePage()),
                 child: Text(l10n.appUpdateOpenRelease),
               ),
             if (permission)
-              FilledButton(
+              EditionFilledButton(
                 onPressed: () => unawaited(controller.confirmInstall()),
                 child: Text(l10n.appUpdateContinueInstall),
               ),
             if (failed || phase == AppUpdatePhase.available)
-              FilledButton(
+              EditionFilledButton(
                 onPressed: () => unawaited(
                   controller.packageReceipt == null
                       ? controller.start()
@@ -222,13 +223,13 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 ),
               ),
             if (awaiting)
-              FilledButton.icon(
+              EditionFilledButton.icon(
                 onPressed: () => unawaited(
                   controller.restartRequired
                       ? controller.restartToInstall()
                       : controller.confirmInstall(),
                 ),
-                icon: Icon(
+                icon: EditionIcon(
                   controller.restartRequired
                       ? Icons.restart_alt
                       : Icons.open_in_new,
@@ -240,9 +241,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 ),
               ),
             if (ready)
-              FilledButton.icon(
+              EditionFilledButton.icon(
                 onPressed: () => unawaited(controller.confirmInstall()),
-                icon: const Icon(Icons.system_update_alt),
+                icon: const EditionIcon(Icons.system_update_alt),
                 label: Text(l10n.appUpdateRestartUpdate),
               ),
           ],
@@ -287,7 +288,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               if (!needsBase)
                 Row(
                   children: [
-                    Icon(
+                    EditionIcon(
                       failed
                           ? Icons.error_outline
                           : awaiting || ready
@@ -315,7 +316,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   preparing ||
                   installing) ...[
                 const SizedBox(height: 14),
-                LinearProgressIndicator(
+                EditionLinearProgressIndicator(
                   value: downloading
                       ? controller.progress
                       : reconstructing
@@ -438,7 +439,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                 _buildDownloadOptions(context),
               if (release.releaseNotes.trim().isNotEmpty) ...[
                 const SizedBox(height: 18),
-                ExpansionTile(
+                EditionExpansionTile(
                   tilePadding: EdgeInsets.zero,
                   title: Text(l10n.appUpdateReleaseNotes),
                   children: [
@@ -471,18 +472,18 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           color: colors.primaryContainer,
           borderRadius: BorderRadius.circular(14),
         ),
-        child: Icon(
+        child: EditionIcon(
           Icons.system_update_alt_rounded,
           color: colors.onPrimaryContainer,
         ),
       ),
       maxWidth: 480,
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton.icon(
+        EditionFilledButton.icon(
           onPressed: widget.controller.changingDownloadOptions
               ? null
               : () {
@@ -495,7 +496,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                     unawaited(controller.start());
                   }
                 },
-          icon: Icon(
+          icon: EditionIcon(
             ready ? Icons.restart_alt : Icons.system_update_alt_rounded,
           ),
           label: Text(ready ? l10n.appUpdateRestartUpdate : l10n.appUpdateNow),
@@ -536,7 +537,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   l10n.appUpdateCurrentVersion,
                   release.currentVersion,
                 ),
-                Icon(
+                EditionIcon(
                   Icons.arrow_forward_rounded,
                   color: colors.onSurfaceVariant,
                   size: 20,
@@ -593,7 +594,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
             controller.phase == AppUpdatePhase.downloading);
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: ExpansionTile(
+      child: EditionExpansionTile(
         key: const ValueKey('app-update-download-options'),
         tilePadding: EdgeInsets.zero,
         childrenPadding: EdgeInsets.zero,
@@ -608,12 +609,12 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           style: theme.textTheme.bodySmall?.copyWith(color: muted),
         ),
         children: [
-          ListTile(
+          EditionListTile(
             contentPadding: EdgeInsets.zero,
             dense: true,
             title: Text(l10n.appUpdateDownloadSource),
             subtitle: Text(_sourceLabel(context, controller.downloadSource)),
-            trailing: const Icon(Icons.chevron_right, size: 20),
+            trailing: const EditionIcon(Icons.chevron_right, size: 20),
             onTap: enabled ? () => unawaited(_chooseDownloadSource()) : null,
           ),
           Align(
@@ -625,10 +626,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           ),
           if (controller.release!.fullAvailable) ...[
             const SizedBox(height: 8),
-            ListTile(
+            EditionListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              leading: Icon(Icons.open_in_new, size: 18, color: muted),
+              leading: EditionIcon(Icons.open_in_new, size: 18, color: muted),
               title: Text(
                 l10n.appUpdateBrowserDownload,
                 style: theme.textTheme.bodySmall?.copyWith(color: muted),
@@ -669,7 +670,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           title: l10n.appUpdateDownloadSource,
           maxWidth: 440,
           actions: [
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(pickerContext).pop(),
               child: Text(l10n.cancel),
             ),
@@ -684,11 +685,11 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               ),
               const SizedBox(height: 12),
               for (final source in <String?>[null, ...sources])
-                ListTile(
+                EditionListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(_sourceLabel(context, source)),
                   trailing: source == widget.controller.downloadSource
-                      ? Icon(
+                      ? EditionIcon(
                           Icons.check,
                           color: Theme.of(context).colorScheme.primary,
                         )
@@ -736,7 +737,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text('$error')));
+    ).showSnackBar(EditionSnackBar(content: Text('$error')));
   }
 
   /// Shows the external-download handoff without pretending the app can track browser progress.
@@ -744,10 +745,10 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
     final l10n = context.l10n;
     return OperitDialogScaffold(
       title: l10n.appUpdateBrowserOpened,
-      icon: const Icon(Icons.open_in_new),
+      icon: const EditionIcon(Icons.open_in_new),
       maxWidth: 480,
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: () {
             setState(() {
               _browserDownloadOpened = false;
@@ -757,7 +758,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
           },
           child: Text(l10n.appUpdateDownloadInApp),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.close),
         ),
@@ -819,7 +820,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text('$error')));
+        ).showSnackBar(EditionSnackBar(content: Text('$error')));
       }
     }
   }

@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -121,7 +123,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
     final isDefault = instance.profileIds.contains(_settings?.defaultProfileId);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(l10n.terminalDistributionUninstall),
         scrollable: true,
         content: Column(
@@ -150,11 +152,11 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
           ],
         ),
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.pop(context, false),
             child: Text(l10n.cancel),
           ),
-          TextButton(
+          EditionTextButton(
             onPressed: isDefault ? null : () => Navigator.pop(context, true),
             style: TextButton.styleFrom(
               foregroundColor: Theme.of(context).colorScheme.error,
@@ -176,15 +178,15 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(l10n.terminalDistributionClearCache),
         content: Text(l10n.terminalDistributionClearCacheDescription),
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.pop(context, false),
             child: Text(l10n.cancel),
           ),
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.terminalDistributionClearCache),
           ),
@@ -316,7 +318,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
     var instanceName = distribution.name;
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(distribution.name),
         scrollable: true,
         content: SizedBox(
@@ -333,7 +335,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
                   Text(distribution.notice),
                 ],
                 const SizedBox(height: 16),
-                TextFormField(
+                EditionTextFormField(
                   initialValue: distribution.name,
                   onChanged: (value) => instanceName = value,
                   decoration: InputDecoration(
@@ -348,11 +350,11 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
           ),
         ),
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () {
               if (form.currentState!.validate()) {
                 Navigator.pop(context, instanceName.trim());
@@ -492,15 +494,15 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
     final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(l10n.terminalProfileDelete),
         content: Text(l10n.terminalProfileDeleteDescription),
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.pop(context, false),
             child: Text(l10n.cancel),
           ),
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.pop(context, true),
             child: Text(l10n.delete),
           ),
@@ -571,7 +573,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
               SelectableText('$_error', style: TextStyle(color: colors.error)),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton(onPressed: _load, child: Text(l10n.retry)),
+                child: EditionTextButton(onPressed: _load, child: Text(l10n.retry)),
               ),
             ],
             if (settings == null && _error == null)
@@ -598,7 +600,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
                 const SizedBox(height: 10),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(4),
-                  child: const LinearProgressIndicator(minHeight: 2.5),
+                  child: const EditionLinearProgressIndicator(minHeight: 2.5),
                 ),
               ],
             ],
@@ -668,7 +670,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
               for (final instance in storage.instances)
                 _installedRow(l10n, storage, instance),
               if (storage.instances.isEmpty)
-                ListTile(title: Text(l10n.terminalDistributionStorageEmpty)),
+                EditionListTile(title: Text(l10n.terminalDistributionStorageEmpty)),
               _distributionSettingsRow(
                 icon: Icons.downloading_outlined,
                 title: l10n.terminalDistributionDownloadCache,
@@ -689,7 +691,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
           const SizedBox(height: 8),
           ClipRRect(
             borderRadius: BorderRadius.circular(4),
-            child: const LinearProgressIndicator(minHeight: 2.5),
+            child: const EditionLinearProgressIndicator(minHeight: 2.5),
           ),
         ],
       ],
@@ -714,7 +716,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
       title: name,
       subtitle: '${_formatMiB(instance.sizeBytes)} MiB',
       actions: [
-        IconButton(
+        EditionIconButton(
           style: SettingsControlStyles.entityIconButton(),
           tooltip: storage.canOpenDirectory
               ? l10n.terminalDistributionOpenDirectory
@@ -725,19 +727,19 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
               ? () => _openInstance(instance)
               : () =>
                     Clipboard.setData(ClipboardData(text: instance.rootfsPath)),
-          icon: Icon(
+          icon: EditionIcon(
             storage.canOpenDirectory
                 ? Icons.folder_open_outlined
                 : Icons.copy_outlined,
           ),
         ),
-        IconButton(
+        EditionIconButton(
           style: SettingsControlStyles.entityIconButton(),
           tooltip: l10n.terminalDistributionUninstall,
           onPressed: _storageControlsBusy || _settings == null
               ? null
               : () => _uninstall(instance),
-          icon: const Icon(Icons.delete_outline),
+          icon: const EditionIcon(Icons.delete_outline),
         ),
       ],
       details: [
@@ -795,7 +797,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
       subtitle: _distributionDetails(distribution),
       actions: [
         if (starting || active)
-          TextButton(
+          EditionTextButton(
             style: SettingsControlStyles.sectionTextButton(),
             onPressed: active && !starting && !cancelling
                 ? () => _cancelInstall(job)
@@ -803,7 +805,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
             child: Text(l10n.cancel),
           )
         else if (canRetry && instanceName != null)
-          FilledButton.tonal(
+          EditionFilledButton.tonal(
             style: SettingsControlStyles.sectionFilledButton(),
             onPressed: _busy ? null : () => _startInstall(id, instanceName),
             child: Text(l10n.retry),
@@ -819,7 +821,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
       details: [
         if (starting || active) ...[
           const SizedBox(height: 10),
-          LinearProgressIndicator(
+          EditionLinearProgressIndicator(
             value: fraction,
             semanticsLabel: status,
             borderRadius: BorderRadius.circular(4),
@@ -850,16 +852,16 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
         ],
         if (error != null) ...[
           const SizedBox(height: 4),
-          TextButton(
+          EditionTextButton(
             style: SettingsControlStyles.sectionTextButton(),
             onPressed: () => showDialog<void>(
               context: context,
-              builder: (context) => AlertDialog(
+              builder: (context) => EditionAlertDialog(
                 title: Text(l10n.terminalInstallFailed),
                 scrollable: true,
                 content: SelectableText(error),
                 actions: [
-                  TextButton(
+                  EditionTextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text(l10n.close),
                   ),
@@ -879,7 +881,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
         flex: 2,
         child: Align(
           alignment: AlignmentDirectional.centerEnd,
-          child: TextButton(
+          child: EditionTextButton(
             style: SettingsControlStyles.sectionTextButton(),
             onPressed: onPressed,
             child: Text(label, textAlign: TextAlign.center),
@@ -905,7 +907,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
         children: [
           Row(
             children: [
-              Icon(icon, color: theme.colorScheme.onSurfaceVariant),
+              EditionIcon(icon, color: theme.colorScheme.onSurfaceVariant),
               const SizedBox(width: 12),
               Expanded(
                 flex: 3,
@@ -983,7 +985,7 @@ class _SatinAddProfileButtonState extends State<_SatinAddProfileButton> {
           ),
           child: Material(
             color: Colors.transparent,
-            child: InkWell(
+            child: EditionInkWell(
               borderRadius: BorderRadius.circular(9),
               onTap: widget.enabled ? widget.onPressed : null,
               child: Padding(
@@ -994,7 +996,7 @@ class _SatinAddProfileButtonState extends State<_SatinAddProfileButton> {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.add_rounded, size: 14.5, color: scheme.primary),
+                    EditionIcon(Icons.add_rounded, size: 14.5, color: scheme.primary),
                     const SizedBox(width: 5),
                     Text(
                       widget.label,
@@ -1036,7 +1038,7 @@ class _SatinRefreshIconButton extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final satin = SettingsSatinPalette.of(theme);
-    return Tooltip(
+    return EditionTooltip(
       message: tooltip,
       child: Opacity(
         opacity: enabled ? 1.0 : 0.45,
@@ -1051,7 +1053,7 @@ class _SatinRefreshIconButton extends StatelessWidget {
           ),
           child: Material(
             color: Colors.transparent,
-            child: InkWell(
+            child: EditionInkWell(
               borderRadius: BorderRadius.circular(9),
               onTap: enabled ? onPressed : null,
               child: Padding(
@@ -1059,7 +1061,7 @@ class _SatinRefreshIconButton extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    EditionIcon(
                       Icons.refresh_rounded,
                       size: 14,
                       color: scheme.onSurfaceVariant,
@@ -1241,7 +1243,7 @@ class _TerminalProfileTileState extends State<_TerminalProfileTile> {
           ),
           child: Material(
             color: Colors.transparent,
-            child: InkWell(
+            child: EditionInkWell(
               borderRadius: BorderRadius.circular(11),
               onTap: widget.busy ? null : widget.onTap,
               child: Padding(
@@ -1305,7 +1307,7 @@ class _TerminalProfileTileState extends State<_TerminalProfileTile> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        IconButton(
+                        EditionIconButton(
                           style: IconButton.styleFrom(
                             minimumSize: const Size(30, 30),
                             fixedSize: const Size(30, 30),
@@ -1317,9 +1319,9 @@ class _TerminalProfileTileState extends State<_TerminalProfileTile> {
                           ),
                           tooltip: widget.editTooltip,
                           onPressed: widget.busy ? null : widget.onEdit,
-                          icon: const Icon(Icons.edit_outlined),
+                          icon: const EditionIcon(Icons.edit_outlined),
                         ),
-                        IconButton(
+                        EditionIconButton(
                           style: IconButton.styleFrom(
                             minimumSize: const Size(30, 30),
                             fixedSize: const Size(30, 30),
@@ -1335,7 +1337,7 @@ class _TerminalProfileTileState extends State<_TerminalProfileTile> {
                           onPressed: widget.busy || active
                               ? null
                               : widget.onDelete,
-                          icon: const Icon(Icons.delete_outline),
+                          icon: const EditionIcon(Icons.delete_outline),
                         ),
                       ],
                     ),
@@ -1423,7 +1425,9 @@ class _TerminalGlyphBadge extends StatelessWidget {
               ? scheme.primary.withValues(alpha: isDark ? 0.18 : 0.12)
               : scheme.onSurface.withValues(alpha: isDark ? 0.055 : 0.05),
         ),
-        child: CustomPaint(
+        child: usesMiuixControls
+            ? MiuixIcon(vector: MiuixIcons.os4.convertFile, tint: fg, size: 22)
+            : CustomPaint(
           painter: _TerminalBadgePainter(
             terminal: terminal,
             terminalType: terminalType,
@@ -1569,7 +1573,7 @@ class _TerminalSettingsRows extends StatelessWidget {
             children: [
               for (final (index, row) in rows.indexed) ...[
                 if (index != 0)
-                  Divider(
+                  EditionDivider(
                     height: 0.8,
                     thickness: 0.8,
                     color: colors.outlineVariant.withValues(alpha: 0.14),
@@ -1761,7 +1765,7 @@ class _TerminalProfileDialogState extends State<_TerminalProfileDialog> {
       ...distributions,
       if (_distribution != null) _distribution!,
     };
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(
         widget.profile == null
             ? l10n.terminalProfileAdd
@@ -1775,7 +1779,7 @@ class _TerminalProfileDialogState extends State<_TerminalProfileDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TextFormField(
+              EditionTextFormField(
                 controller: _name,
                 decoration: InputDecoration(
                   labelText: l10n.terminalProfileName,
@@ -1785,7 +1789,7 @@ class _TerminalProfileDialogState extends State<_TerminalProfileDialog> {
                     : null,
               ),
               const SizedBox(height: 16),
-              DropdownButtonFormField<(TerminalProfileSupport, bool)>(
+              EditionDropdownButtonFormField<(TerminalProfileSupport, bool)>(
                 initialValue: (_implementation, _usesWsl),
                 isExpanded: true,
                 decoration: InputDecoration(
@@ -1821,7 +1825,7 @@ class _TerminalProfileDialogState extends State<_TerminalProfileDialog> {
               if (_usesWsl)
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
-                  child: DropdownButtonFormField<String>(
+                  child: EditionDropdownButtonFormField<String>(
                     initialValue: _distribution,
                     isExpanded: true,
                     decoration: InputDecoration(
@@ -1856,7 +1860,7 @@ class _TerminalProfileDialogState extends State<_TerminalProfileDialog> {
               if (_directoryModes.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
-                  child: DropdownButtonFormField<String>(
+                  child: EditionDropdownButtonFormField<String>(
                     key: ValueKey(_implementation.terminal),
                     initialValue: _directoryMode,
                     isExpanded: true,
@@ -1897,7 +1901,7 @@ class _TerminalProfileDialogState extends State<_TerminalProfileDialog> {
                 Padding(
                   key: ValueKey(field),
                   padding: const EdgeInsets.only(top: 16),
-                  child: TextFormField(
+                  child: EditionTextFormField(
                     controller: _options[field],
                     minLines: 1,
                     maxLines: field == 'arguments' ? 4 : 2,
@@ -1921,11 +1925,11 @@ class _TerminalProfileDialogState extends State<_TerminalProfileDialog> {
         ),
       ),
       actions: [
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.pop(context),
           child: Text(l10n.cancel),
         ),
-        FilledButton(onPressed: _submit, child: Text(l10n.save)),
+        EditionFilledButton(onPressed: _submit, child: Text(l10n.save)),
       ],
     );
   }
@@ -1951,7 +1955,7 @@ class _TerminalProfileDialogState extends State<_TerminalProfileDialog> {
                   Expanded(
                     child: Column(
                       children: [
-                        TextFormField(
+                        EditionTextFormField(
                           initialValue: mount.source,
                           decoration: InputDecoration(
                             labelText: l10n.terminalProfileMountSource,
@@ -1960,7 +1964,7 @@ class _TerminalProfileDialogState extends State<_TerminalProfileDialog> {
                           validator: _validateMountPath,
                         ),
                         const SizedBox(height: 8),
-                        TextFormField(
+                        EditionTextFormField(
                           initialValue: mount.target,
                           decoration: InputDecoration(
                             labelText: l10n.terminalProfileMountTarget,
@@ -1971,17 +1975,17 @@ class _TerminalProfileDialogState extends State<_TerminalProfileDialog> {
                       ],
                     ),
                   ),
-                  IconButton(
+                  EditionIconButton(
                     tooltip: l10n.delete,
                     onPressed: () => setState(() => _mounts.remove(mount)),
-                    icon: const Icon(Icons.remove_circle_outline),
+                    icon: const EditionIcon(Icons.remove_circle_outline),
                   ),
                 ],
               ),
             ),
-          TextButton.icon(
+          EditionTextButton.icon(
             onPressed: () => setState(() => _mounts.add(_MountDraft('', ''))),
-            icon: const Icon(Icons.add, size: 18),
+            icon: const EditionIcon(Icons.add, size: 18),
             label: Text(l10n.terminalProfileAddMount),
           ),
         ],

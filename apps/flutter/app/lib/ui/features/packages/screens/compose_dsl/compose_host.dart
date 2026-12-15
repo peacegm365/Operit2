@@ -61,11 +61,11 @@ class _ComposeHostState extends State<_ComposeHost> {
     if (title == null || (!widget.loading && rootIsDialog)) {
       return content;
     }
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(title),
       content: SizedBox(width: 620, height: 420, child: content),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(MaterialLocalizations.of(context).closeButtonLabel),
         ),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -482,7 +483,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
         ? l10n.settingsUsageDeviceUnknown
         : (widget.devicesById[record.originNodeId]?.deviceName ??
               record.originNodeId);
-    showModalBottomSheet<void>(
+    showEditionModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -619,7 +620,7 @@ class _UsageAttributionSectionState extends State<UsageAttributionSection> {
         color: colors.primaryContainer.withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(7),
       ),
-      child: Icon(icon, size: 14, color: colors.onPrimaryContainer),
+      child: EditionIcon(icon, size: 14, color: colors.onPrimaryContainer),
     );
   }
 

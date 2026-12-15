@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -43,7 +44,7 @@ class SettingsAssetTile extends StatelessWidget {
         children: <Widget>[
           Row(
             children: <Widget>[
-              Icon(icon, size: 20, color: colorScheme.primary),
+              EditionIcon(icon, size: 20, color: colorScheme.primary),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(

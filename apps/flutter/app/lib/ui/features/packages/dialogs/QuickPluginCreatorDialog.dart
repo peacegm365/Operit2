@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -79,7 +80,7 @@ class _QuickPluginCreatorDialogState extends State<QuickPluginCreatorDialog> {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final setupResult = _setupResult;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(context.l10n.uiQuickPluginCreatorDialogTitle),
       content: SizedBox(
         width: 520,
@@ -97,7 +98,7 @@ class _QuickPluginCreatorDialogState extends State<QuickPluginCreatorDialog> {
                 style: TextStyle(color: colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 10),
-              TextField(
+              EditionTextField(
                 controller: _requirementController,
                 minLines: 4,
                 maxLines: 8,
@@ -126,11 +127,11 @@ class _QuickPluginCreatorDialogState extends State<QuickPluginCreatorDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: _confirmRunning ? null : () => Navigator.of(context).pop(),
           child: Text(context.l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _confirmRunning ? null : _confirm,
           child: _confirmRunning
               ? const M3LoadingIndicator(size: 16)

@@ -157,6 +157,17 @@ class _ComposeCanvasPainter extends CustomPainter {
       size.shortestSide,
       base: 24,
     );
+    if (usesMiuixControls) {
+      final vector = editionVector(icon);
+      canvas.save();
+      canvas.translate(_canvasNumber(command['x'], size.width), _canvasNumber(command['y'], size.height));
+      canvas.scale(fontSize / vector.viewport.width, fontSize / vector.viewport.height);
+      MiuixVectorIconPainter(vector,
+        tint: _canvasColor(command['color'] ?? command['tint']) ?? colorScheme.onSurface,
+      ).paint(canvas, vector.viewport);
+      canvas.restore();
+      return;
+    }
     final painter = TextPainter(
       text: TextSpan(
         text: String.fromCharCode(icon.codePoint),

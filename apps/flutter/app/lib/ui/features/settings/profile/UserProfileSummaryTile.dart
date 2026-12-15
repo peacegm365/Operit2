@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -93,7 +94,7 @@ class _UserProfileSummaryTileState extends State<UserProfileSummaryTile> {
               : colorScheme.outlineVariant.withValues(alpha: 0.2),
         ),
         material: true,
-        child: InkWell(
+        child: EditionInkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: widget.onTap,
           child: Padding(
@@ -128,7 +129,7 @@ class _UserProfileSummaryTileState extends State<UserProfileSummaryTile> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Icon(Icons.chevron_right, color: foreground, size: 20),
+                EditionIcon(Icons.chevron_right, color: foreground, size: 20),
               ],
             ),
           ),
@@ -224,7 +225,7 @@ class UserProfileAvatar extends StatelessWidget {
         ),
       ),
       child: normalizedPath == null || normalizedPath.isEmpty
-          ? Icon(
+          ? EditionIcon(
               Icons.person_outline,
               size: size * 0.54,
               color: colorScheme.onSurfaceVariant,

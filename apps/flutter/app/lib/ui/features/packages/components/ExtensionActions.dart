@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -55,7 +56,7 @@ Future<void> showExtensionQuickActions(
   if (pointer != null) {
     final overlay =
         Overlay.of(context).context.findRenderObject()! as RenderBox;
-    action = await showMenu<_QuickAction>(
+    action = await showEditionMenu<_QuickAction>(
       context: context,
       position: RelativeRect.fromRect(
         pointer & const Size(1, 1),
@@ -67,7 +68,7 @@ Future<void> showExtensionQuickActions(
             value: value,
             child: Row(
               children: <Widget>[
-                Icon(icon, size: 18),
+                EditionIcon(icon, size: 18),
                 const SizedBox(width: 12),
                 Text(label),
               ],
@@ -77,7 +78,7 @@ Future<void> showExtensionQuickActions(
     );
   } else {
     unawaited(HapticFeedback.selectionClick());
-    action = await showModalBottomSheet<_QuickAction>(
+    action = await showEditionModalBottomSheet<_QuickAction>(
       context: context,
       showDragHandle: true,
       constraints: const BoxConstraints(maxWidth: 560),
@@ -99,7 +100,7 @@ Future<void> showExtensionQuickActions(
                               title: label,
                               startAction: Padding(
                                 padding: const EdgeInsetsDirectional.only(end: 12),
-                                child: MiuixIcon(icon: icon, size: 22),
+                                child: MiuixIcon(vector: editionVector(icon), size: 22),
                               ),
                               onClick: () => Navigator.of(context).pop(value),
                             ),
@@ -126,8 +127,8 @@ Future<void> showExtensionQuickActions(
               ),
             ),
             for (final (value, icon, label) in items)
-              ListTile(
-                leading: Icon(icon),
+              EditionListTile(
+                leading: EditionIcon(icon),
                 title: Text(label),
                 onTap: () => Navigator.of(context).pop(value),
               ),
@@ -152,7 +153,7 @@ Future<void> showExtensionQuickActions(
       case _QuickAction.copyId:
         await Clipboard.setData(ClipboardData(text: entry.id));
         messenger.showSnackBar(
-          SnackBar(
+          EditionSnackBar(
             content: Text(l10n.extensionQuickIdCopied),
             behavior: SnackBarBehavior.floating,
           ),
@@ -161,7 +162,7 @@ Future<void> showExtensionQuickActions(
   } catch (error, stackTrace) {
     debugPrint('Extension quick action failed: $error\n$stackTrace');
     messenger.showSnackBar(
-      SnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+      EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
     );
   }
 }

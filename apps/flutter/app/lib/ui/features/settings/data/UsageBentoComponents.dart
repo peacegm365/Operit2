@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -392,7 +393,7 @@ class _BentoSegmentItemState<T> extends State<_BentoSegmentItem<T>> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (widget.option.icon != null) ...[
-                    Icon(
+                    EditionIcon(
                       widget.option.icon,
                       size: widget.compact ? 12.5 : 14,
                       color: selected ? colors.primary : fg,
@@ -540,7 +541,7 @@ class _BentoInteractivePillState extends State<BentoInteractivePill> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (widget.icon != null) ...[
-                  Icon(
+                  EditionIcon(
                     widget.icon,
                     size: widget.compact ? 12.5 : 13.5,
                     color: fg,
@@ -561,7 +562,7 @@ class _BentoInteractivePillState extends State<BentoInteractivePill> {
                 ),
                 if (widget.trailingIcon != null) ...[
                   const SizedBox(width: 3),
-                  Icon(
+                  EditionIcon(
                     widget.trailingIcon,
                     size: widget.compact ? 12 : 13,
                     color: fg,
@@ -575,7 +576,7 @@ class _BentoInteractivePillState extends State<BentoInteractivePill> {
     );
 
     if (widget.tooltip != null) {
-      return Tooltip(message: widget.tooltip!, child: pill);
+      return EditionTooltip(message: widget.tooltip!, child: pill);
     }
     return pill;
   }
@@ -764,7 +765,7 @@ class BentoDeltaBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 10, color: color),
+            EditionIcon(icon, size: 10, color: color),
             const SizedBox(width: 3),
           ],
           Text(

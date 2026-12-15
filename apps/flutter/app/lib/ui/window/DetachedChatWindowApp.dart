@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/bridge/ProxyCoreRuntimeBridge.dart';
@@ -81,12 +82,12 @@ class _DetachedChatWindowAppState extends State<DetachedChatWindowApp> {
       initialThemeIsReady: true,
       hostInteractionHostsEnabled: false,
       unconfiguredChildEnabled: true,
-      child: Scaffold(
+      child: EditionScaffold(
         // Desktop windows do not need to reserve space for an on-screen
         // keyboard; large macOS view insets would otherwise collapse chat to
         // the app-bar height while the editor owns focus.
         resizeToAvoidBottomInset: false,
-        appBar: AppBar(
+        appBar: EditionAppBar(
           leading: const SizedBox.shrink(),
           leadingWidth: 48,
           titleSpacing: 8,
@@ -103,7 +104,7 @@ class _DetachedChatWindowAppState extends State<DetachedChatWindowApp> {
       return Center(child: SelectableText(error.toString()));
     }
     if (!_ready) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: EditionCircularProgressIndicator());
     }
     return AIChatEmbed(viewModel: _chatViewModel);
   }

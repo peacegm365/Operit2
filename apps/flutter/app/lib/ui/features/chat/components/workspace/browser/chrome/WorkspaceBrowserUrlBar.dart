@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -120,7 +121,7 @@ class _WorkspaceBrowserUrlBarState extends State<WorkspaceBrowserUrlBar> {
                           ? Row(
                               children: <Widget>[
                                 const SizedBox(width: 11),
-                                Icon(
+                                EditionIcon(
                                   tab.url.startsWith('https://')
                                       ? Icons.lock
                                       : Icons.language,
@@ -129,7 +130,7 @@ class _WorkspaceBrowserUrlBarState extends State<WorkspaceBrowserUrlBar> {
                                 ),
                                 const SizedBox(width: 7),
                                 Expanded(
-                                  child: TextField(
+                                  child: EditionTextField(
                                     controller:
                                         tab.addressController.controller,
                                     focusNode: _focusNode,
@@ -149,10 +150,10 @@ class _WorkspaceBrowserUrlBarState extends State<WorkspaceBrowserUrlBar> {
                                     ),
                                   ),
                                 ),
-                                IconButton(
+                                EditionIconButton(
                                   tooltip: l10n.open,
                                   onPressed: _submit,
-                                  icon: const Icon(Icons.check, size: 20),
+                                  icon: const EditionIcon(Icons.check, size: 20),
                                   style: const ButtonStyle(
                                     tapTargetSize:
                                         MaterialTapTargetSize.shrinkWrap,
@@ -166,7 +167,7 @@ class _WorkspaceBrowserUrlBarState extends State<WorkspaceBrowserUrlBar> {
                                 ),
                               ],
                             )
-                          : InkWell(
+                          : EditionInkWell(
                               borderRadius: BorderRadius.circular(20),
                               onTap: _startEditing,
                               child: Padding(
@@ -176,7 +177,7 @@ class _WorkspaceBrowserUrlBarState extends State<WorkspaceBrowserUrlBar> {
                                 ),
                                 child: Row(
                                   children: <Widget>[
-                                    Icon(
+                                    EditionIcon(
                                       tab.url.startsWith('https://')
                                           ? Icons.lock
                                           : Icons.language,
@@ -195,12 +196,12 @@ class _WorkspaceBrowserUrlBarState extends State<WorkspaceBrowserUrlBar> {
                                             ),
                                       ),
                                     ),
-                                    IconButton(
+                                    EditionIconButton(
                                       tooltip: widget.isBookmarked
                                           ? l10n.removeBookmark
                                           : l10n.addBookmark,
                                       onPressed: widget.onToggleBookmark,
-                                      icon: Icon(
+                                      icon: EditionIcon(
                                         widget.isBookmarked
                                             ? Icons.star
                                             : Icons.star_border,
@@ -317,10 +318,10 @@ class _ToolbarIconButton extends StatelessWidget {
   /// Builds a toolbar button without platform-dependent tap target padding.
   @override
   Widget build(BuildContext context) {
-    return IconButton(
+    return EditionIconButton(
       tooltip: tooltip,
       onPressed: onPressed,
-      icon: Icon(icon, size: 20),
+      icon: EditionIcon(icon, size: 20),
       style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       padding: EdgeInsets.zero,
       visualDensity: VisualDensity.compact,

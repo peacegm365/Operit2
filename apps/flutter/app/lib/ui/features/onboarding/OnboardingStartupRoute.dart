@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
@@ -24,6 +25,7 @@ import 'package:operit2/l10n/AppLocalization.dart';
 import '../../common/StorageDirectorySelectionError.dart';
 import '../../common/DeviceSpaceDiscoveryPanel.dart';
 import '../../common/OperitLogoMark.dart';
+import 'MiuixSetupGuide.dart';
 import '../../common/ModelDisplayName.dart';
 import '../../common/RuntimeBootstrapScreen.dart';
 import '../../common/ChatBackupDirectoryPanel.dart';
@@ -244,6 +246,8 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
 
   late final AnimationController _introAnimationController;
   late final AnimationController _introExitController;
+  late final AnimationController _setupRevealController;
+  final MiuixLayerBackdrop _setupBackdrop = MiuixLayerBackdrop();
 
   static const String _defaultProviderId = 'DEEPSEEK';
 
@@ -359,9 +363,15 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
     WidgetsBinding.instance.addObserver(this);
     _introAnimationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 3000),
+      duration: operitMiuix
+          ? const Duration(milliseconds: 1790)
+          : const Duration(milliseconds: 3000),
     );
-    if (!operitMiuix) _introAnimationController.forward();
+    _introAnimationController.forward();
+    _setupRevealController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    );
     _introExitController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 760),
@@ -390,6 +400,8 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
     _agreementCountdownTimer?.cancel();
     _introAnimationController.dispose();
     _introExitController.dispose();
+    _setupRevealController.dispose();
+    _setupBackdrop.dispose();
     _pageController.dispose();
     _endpointController.dispose();
     _apiKeyController.dispose();
@@ -822,7 +834,13 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
 
   Future<void> _advanceFromIntro() async {
     if (operitMiuix) {
+      if (_setupRevealController.isAnimating ||
+          _setupRevealController.isCompleted) {
+        return;
+      }
       await _animateToPage(_introPageIndex + 1);
+      if (!mounted) return;
+      await _setupRevealController.forward();
       return;
     }
     if (_introExitController.isAnimating) {
@@ -844,6 +862,12 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
 
   Future<void> _returnToIntro() async {
     if (operitMiuix) {
+      if (_setupRevealController.isAnimating) {
+        await _setupRevealController.reverse();
+      } else {
+        _setupRevealController.value = 0;
+      }
+      if (!mounted) return;
       await _animateToPage(_introPageIndex);
       return;
     }
@@ -1124,7 +1148,7 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
       itemBuilder: (context, index) {
         switch (_pages[index]) {
           case _AiSetupPage.intro:
-            if (operitMiuix) return const _MiuixWelcomePage();
+            if (operitMiuix) return const SizedBox.expand();
             return _AiSetupIntroPage(
               animation: _introAnimationController,
               exitAnimation: _introExitController,
@@ -1250,88 +1274,81 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
     );
     if (operitMiuix) {
       final l10n = context.l10n;
-      final theme = MiuixTheme.of(context);
-      return MiuixScaffold(
-        containerColor: theme.colors.background,
-        contentWindowInsets: EdgeInsets.zero,
-        content: (padding) => SafeArea(
-          minimum: const EdgeInsets.symmetric(vertical: 12),
-          child: Padding(
-            padding: padding,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: Column(
+      return MiuixSetupGuide(
+        intro: _introAnimationController.view,
+        transition: _setupRevealController.view,
+        backdrop: _setupBackdrop,
+        title: operitAppDisplayName,
+        tagline: l10n.onboardingTagline,
+        startLabel: l10n.onboardingStart,
+        onStart: canGoForward ? _primaryAction : null,
+        child: Column(
+          children: [
+            if (!introActive)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+                child: Row(
                   children: [
-                    if (!introActive)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
-                        child: Row(
-                          children: [
-                            MiuixGlassIconButton(
-                              onPressed: _chatRestoreBusy || _operit1Busy
-                                  ? null
-                                  : _goToPreviousPage,
-                              tooltip: l10n.onboardingPreviousPage,
-                              child: MiuixIcon(vector: MiuixIcons.os4.back),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    '$_progressLabel  $_currentPage / ${_pageCount - 1}',
-                                    style: theme.textStyles.footnote1.copyWith(
-                                      color: theme.colors.onBackgroundVariant,
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                  const SizedBox(height: 6),
-                                  MiuixLinearProgressIndicator(
-                                    progress: _currentPage / (_pageCount - 1),
-                                    height: 4,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            if (canSkip) ...[
-                              const SizedBox(width: 12),
-                              MiuixTextButton(
-                                l10n.onboardingSkip,
-                                onPressed: widget.onSkip,
-                                minHeight: 38,
-                                insideMargin: const EdgeInsets.symmetric(horizontal: 14),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
+                    MiuixGlassIconButton(
+                      onPressed: _chatRestoreBusy || _operit1Busy
+                          ? null
+                          : _goToPreviousPage,
+                      tooltip: l10n.onboardingPreviousPage,
+                      child: MiuixIcon(vector: MiuixIcons.os4.back),
+                    ),
+                    const SizedBox(width: 16),
                     Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: pages,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '$_progressLabel  $_currentPage / ${_pageCount - 1}',
+                            style: MiuixTheme.of(context).textStyles.footnote1.copyWith(
+                              color: MiuixTheme.of(context).colors.onBackgroundVariant,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+                          MiuixLinearProgressIndicator(
+                            progress: _currentPage / (_pageCount - 1),
+                            height: 4,
+                          ),
+                        ],
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: MiuixTextButton(
-                          introActive ? l10n.onboardingStart : _primaryActionLabel,
-                          onPressed: canGoForward ? _primaryAction : null,
-                          colors: MiuixButtonDefaults.buttonColorsPrimary(context),
-                          minHeight: 54,
-                          cornerRadius: 27,
-                        ),
+                    if (canSkip) ...[
+                      const SizedBox(width: 12),
+                      MiuixTextButton(
+                        l10n.onboardingSkip,
+                        onPressed: widget.onSkip,
+                        minHeight: 38,
+                        insideMargin: const EdgeInsets.symmetric(horizontal: 14),
                       ),
-                    ),
+                    ],
                   ],
                 ),
               ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: pages,
+              ),
             ),
-          ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+              child: SizedBox(
+                width: double.infinity,
+                child: MiuixTextButton(
+                  _primaryActionLabel,
+                  onPressed: canGoForward ? _primaryAction : null,
+                  colors: MiuixButtonDefaults.buttonColorsPrimary(context),
+                  minHeight: 54,
+                  cornerRadius: 27,
+                ),
+              ),
+            ),
+          ],
         ),
       );
     }
@@ -1542,7 +1559,7 @@ class _AiSetupProgressPill extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 5),
-                LinearProgressIndicator(
+                EditionLinearProgressIndicator(
                   value: progress,
                   minHeight: 3,
                   color: color,
@@ -1773,7 +1790,7 @@ class _AiSetupSharedChrome extends StatelessWidget {
                 child: Opacity(
                   opacity: skipOpacity,
                   child: Center(
-                    child: TextButton(
+                    child: EditionTextButton(
                       onPressed: canSkip ? onSkip : null,
                       style: TextButton.styleFrom(
                         minimumSize: const Size(0, 36),
@@ -1793,9 +1810,9 @@ class _AiSetupSharedChrome extends StatelessWidget {
                 ignoring: chromeProgress == 0,
                 child: Opacity(
                   opacity: progressOpacity,
-                  child: IconButton(
+                  child: EditionIconButton(
                     onPressed: currentPage == 0 ? null : onBack,
-                    icon: const Icon(Icons.arrow_back_rounded),
+                    icon: const EditionIcon(Icons.arrow_back_rounded),
                     color: colorScheme.primary,
                     disabledColor: colorScheme.onSurface.withValues(alpha: 0.3),
                     tooltip: l10n.onboardingPreviousPage,
@@ -1829,7 +1846,7 @@ class _AiSetupSharedChrome extends StatelessWidget {
               height: buttonHeight,
               child: Opacity(
                 opacity: bodyProgress,
-                child: FilledButton(
+                child: EditionFilledButton(
                   onPressed: canGoForward ? onPrimary : null,
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -1858,7 +1875,7 @@ class _AiSetupSharedChrome extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 6),
-                        Icon(
+                        EditionIcon(
                           isAgreementPage || isPermissionPage
                               ? Icons.check_rounded
                               : Icons.arrow_forward_rounded,
@@ -1873,48 +1890,6 @@ class _AiSetupSharedChrome extends StatelessWidget {
           ],
         );
       },
-    );
-  }
-}
-
-class _MiuixWelcomePage extends StatelessWidget {
-  const _MiuixWelcomePage();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = MiuixTheme.of(context);
-    final l10n = context.l10n;
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            MiuixCard(
-              cornerRadius: 36,
-              insideMargin: const EdgeInsets.all(22),
-              child: OperitLogoMark(size: 84, color: theme.colors.primary),
-            ),
-            const SizedBox(height: 32),
-            Text(
-              l10n.onboardingWelcome,
-              style: theme.textStyles.body1.copyWith(color: theme.colors.primary),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              operitAppDisplayName,
-              textAlign: TextAlign.center,
-              style: theme.textStyles.title1.copyWith(color: theme.colors.onBackground),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              l10n.onboardingTagline,
-              textAlign: TextAlign.center,
-              style: theme.textStyles.body1.copyWith(color: theme.colors.onBackgroundVariant),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }
@@ -2033,7 +2008,7 @@ class _SetupSectionHeader extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            MiuixIcon(icon: icon, tint: theme.colors.primary, size: 36),
+            MiuixIcon(vector: editionVector(icon), tint: theme.colors.primary, size: 36),
             const SizedBox(height: 14),
             Text(title, style: theme.textStyles.title2.copyWith(color: theme.colors.onBackground)),
             const SizedBox(height: 8),
@@ -2060,7 +2035,7 @@ class _SetupSectionHeader extends StatelessWidget {
                   color: colorScheme.primary.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Icon(icon, color: colorScheme.primary, size: 18),
+                child: EditionIcon(icon, color: colorScheme.primary, size: 18),
               ),
               const SizedBox(width: 10),
               Flexible(
@@ -2251,7 +2226,7 @@ class OnboardingAgreementPage extends StatelessWidget {
           if (i == 6)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 22),
-              child: Divider(),
+              child: EditionDivider(),
             )
           else if (i > 0)
             SizedBox(
@@ -2398,7 +2373,7 @@ class _AiSetupStoragePage extends StatelessWidget {
                       dimension: 18,
                       child: operitMiuix
                           ? MiuixInfiniteProgressIndicator(size: 18)
-                          : CircularProgressIndicator(strokeWidth: 2),
+                          : EditionCircularProgressIndicator(strokeWidth: 2),
                     ),
                     const SizedBox(width: 12),
                     Text(
@@ -2470,32 +2445,32 @@ class _StoragePathField extends StatelessWidget {
         onChanged: onChanged,
         keyboardType: TextInputType.text,
         textInputAction: TextInputAction.done,
-        leadingIcon: MiuixIcon(icon: icon, size: 20),
+        leadingIcon: MiuixIcon(vector: editionVector(icon), size: 20),
         textStyle: TextStyle(
           fontFamily: operitCodeFontFamilyOf(context),
           fontFamilyFallback: operitCodeFontFamilyFallbackOf(context),
           fontSize: 13,
         ),
-        trailingIcon: Tooltip(
+        trailingIcon: EditionTooltip(
           message: l10n.onboardingChooseDirectory(label),
           child: MiuixIconButton(
             onPressed: enabled ? onBrowse : null,
-            child: MiuixIcon(icon: Icons.folder_open_rounded),
+            child: MiuixIcon(vector: editionVector(Icons.folder_open_rounded)),
           ),
         ),
       );
     }
-    return TextField(
+    return EditionTextField(
       controller: controller,
       enabled: enabled,
       onChanged: onChanged,
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: Icon(icon),
-        suffixIcon: IconButton(
+        prefixIcon: EditionIcon(icon),
+        suffixIcon: EditionIconButton(
           onPressed: enabled ? onBrowse : null,
           tooltip: l10n.onboardingChooseDirectory(label),
-          icon: const Icon(Icons.folder_open_rounded),
+          icon: const EditionIcon(Icons.folder_open_rounded),
         ),
         border: const OutlineInputBorder(),
       ),
@@ -2541,7 +2516,7 @@ class _SetupModeTile extends StatelessWidget {
           onClick: onTap,
           startAction: Padding(
             padding: const EdgeInsetsDirectional.only(end: 12),
-            child: MiuixIcon(icon: icon, size: 24),
+            child: MiuixIcon(vector: editionVector(icon), size: 24),
           ),
         ),
       );
@@ -2551,14 +2526,14 @@ class _SetupModeTile extends StatelessWidget {
           ? colorScheme.primaryContainer.withValues(alpha: 0.46)
           : colorScheme.surfaceContainerHighest.withValues(alpha: 0.42),
       borderRadius: BorderRadius.circular(22),
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(22),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: <Widget>[
-              Icon(
+              EditionIcon(
                 icon,
                 size: 24,
                 color: selected
@@ -2590,7 +2565,7 @@ class _SetupModeTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              Icon(
+              EditionIcon(
                 selected
                     ? Icons.check_circle_rounded
                     : Icons.radio_button_unchecked_rounded,
@@ -2683,21 +2658,21 @@ class _AiSetupModelPage extends StatelessWidget {
             ),
           );
         }
-        return AlertDialog(
+        return EditionAlertDialog(
           title: Text(l10n.onboardingEndpoint),
           content: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: ListView.separated(
               shrinkWrap: true,
               itemCount: options.length,
-              separatorBuilder: (context, index) => const Divider(height: 1),
+              separatorBuilder: (context, index) => const EditionDivider(height: 1),
               itemBuilder: (context, index) {
                 final option = options[index];
                 final selected = option.endpoint == selectedEndpoint;
-                return ListTile(
+                return EditionListTile(
                   selected: selected,
                   leading: selected
-                      ? const Icon(Icons.check_rounded)
+                      ? const EditionIcon(Icons.check_rounded)
                       : const SizedBox(width: 24),
                   title: Text(option.endpoint),
                   subtitle: option.label == option.endpoint
@@ -2712,7 +2687,7 @@ class _AiSetupModelPage extends StatelessWidget {
             ),
           ),
           actions: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: Text(l10n.cancel),
             ),
@@ -2782,7 +2757,7 @@ class _AiSetupModelPage extends StatelessWidget {
                           ? null
                           : MiuixIconButton(
                               onPressed: () => _showEndpointOptionsDialog(context, endpointOptions),
-                              child: MiuixIcon(icon: Icons.arrow_drop_down_rounded),
+                              child: MiuixIcon(vector: editionVector(Icons.arrow_drop_down_rounded)),
                             ),
                     ),
                     const SizedBox(height: 12),
@@ -2807,11 +2782,11 @@ class _AiSetupModelPage extends StatelessWidget {
                         : Align(
                             key: const ValueKey<String>('confirm-provider'),
                             alignment: Alignment.centerLeft,
-                            child: FilledButton.tonalIcon(
+                            child: EditionFilledButton.tonalIcon(
                               onPressed: selectedProviderTypeId == null
                                   ? null
                                   : onProviderConfirmed,
-                              icon: const Icon(
+                              icon: const EditionIcon(
                                 Icons.arrow_forward_rounded,
                                 size: 18,
                               ),
@@ -2829,15 +2804,15 @@ class _AiSetupModelPage extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: <Widget>[
                               const SizedBox(height: 12),
-                              TextFormField(
+                              EditionTextFormField(
                                 controller: endpointController,
                                 decoration: InputDecoration(
                                   labelText: l10n.onboardingEndpoint,
                                   suffixIcon: endpointOptions.isEmpty
                                       ? null
-                                      : IconButton(
+                                      : EditionIconButton(
                                           tooltip: l10n.onboardingEndpoint,
-                                          icon: const Icon(
+                                          icon: const EditionIcon(
                                             Icons.arrow_drop_down_rounded,
                                           ),
                                           onPressed: () =>
@@ -2854,7 +2829,7 @@ class _AiSetupModelPage extends StatelessWidget {
                                 validator: (value) => _requiredField(value, l10n),
                               ),
                               const SizedBox(height: 12),
-                              TextFormField(
+                              EditionTextFormField(
                                 controller: apiKeyController,
                                 decoration: const InputDecoration(
                                   labelText: 'API Key',
@@ -2864,16 +2839,16 @@ class _AiSetupModelPage extends StatelessWidget {
                               const SizedBox(height: 16),
                               Align(
                                 alignment: Alignment.centerLeft,
-                                child: FilledButton.tonalIcon(
+                                child: EditionFilledButton.tonalIcon(
                                   onPressed: loadingModels ? null : onLoadModels,
                                   icon: loadingModels
                                       ? const SizedBox.square(
                                           dimension: 18,
-                                          child: CircularProgressIndicator(
+                                          child: EditionCircularProgressIndicator(
                                             strokeWidth: 2,
                                           ),
                                         )
-                                      : const Icon(Icons.sync_rounded, size: 18),
+                                      : const EditionIcon(Icons.sync_rounded, size: 18),
                                   label: Text(
                                     loadingModels
                                         ? l10n.onboardingFetchingModels
@@ -2924,28 +2899,16 @@ class _MiuixSetupField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FormField<String>(
-      initialValue: controller.text,
-      validator: (_) => _requiredField(controller.text, context.l10n),
-      builder: (field) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MiuixTextField(
-            controller: controller,
-            label: label,
-            singleLine: true,
-            obscureText: obscure,
-            keyboardType: obscure ? TextInputType.text : TextInputType.url,
-            trailingIcon: trailing,
-            inputFormatters: obscure ? null : [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
-            autocorrect: false,
-            enableSuggestions: false,
-            onChanged: field.didChange,
-          ),
-          if (field.errorText != null)
-            Text(field.errorText!, style: TextStyle(color: MiuixTheme.of(context).colors.error)),
-        ],
-      ),
+    return EditionTextFormField(
+      controller: controller,
+      decoration: InputDecoration(labelText: label, suffixIcon: trailing),
+      obscureText: obscure,
+      keyboardType: obscure ? TextInputType.text : TextInputType.url,
+      inputFormatters: obscure ? null : [FilteringTextInputFormatter.deny(RegExp(r'\s'))],
+      autocorrect: false,
+      enableSuggestions: false,
+      enableIMEPersonalizedLearning: !obscure,
+      validator: (value) => _requiredField(value ?? '', context.l10n),
     );
   }
 }
@@ -3001,7 +2964,7 @@ class _OnboardingAvailableModelPickerState
             onSelect: (index) => setState(() => _includeHistory = index == 1),
           )
         else
-          SegmentedButton<bool>(
+          EditionSegmentedButton<bool>(
             showSelectedIcon: false,
             segments: <ButtonSegment<bool>>[
               ButtonSegment<bool>(
@@ -3098,38 +3061,56 @@ class _AiSetupPermissionPage extends StatelessWidget {
                 description: l10n.onboardingGrantPermissionsHelp,
               ),
               const SizedBox(height: 22),
-              if (requirements.isEmpty && operitMiuix)
+              if (operitMiuix)
                 MiuixCard(
-                  child: MiuixBasicComponent(
-                    title: l10n.onboardingNoPermissions,
-                    summary: l10n.onboardingNoPermissionsHelp,
+                  child: Column(
+                      children: [
+                        if (requirements.isEmpty)
+                          MiuixBasicComponent(
+                            title: l10n.onboardingNoPermissions,
+                            summary: l10n.onboardingNoPermissionsHelp,
+                          )
+                        else
+                          Column(
+                            children: [
+                              for (final requirement in requirements)
+                                _PermissionTile(
+                                  requirement: requirement,
+                                  requesting: requesting,
+                                  onTap: () => onRequest(requirement.id),
+                                ),
+                            ],
+                          ),
+                      ],
                   ),
                 )
-              else if (requirements.isEmpty)
-                Card(
-                  elevation: 0,
-                  color: colorScheme.surfaceContainerHighest,
-                  child: ListTile(
-                    leading: const Icon(Icons.check_circle_rounded),
-                    title: Text(l10n.onboardingNoPermissions),
-                    subtitle: Text(l10n.onboardingNoPermissionsHelp),
+              else ...[
+                if (requirements.isEmpty)
+                  EditionCard(
+                    elevation: 0,
+                    color: colorScheme.surfaceContainerHighest,
+                    child: EditionListTile(
+                      leading: const EditionIcon(Icons.check_circle_rounded),
+                      title: Text(l10n.onboardingNoPermissions),
+                      subtitle: Text(l10n.onboardingNoPermissionsHelp),
+                    ),
                   ),
-                ),
-              for (final requirement in requirements)
-                _PermissionTile(
-                  requirement: requirement,
-                  requesting: requesting,
-                  onTap: () => onRequest(requirement.id),
-                ),
+                for (final requirement in requirements)
+                  _PermissionTile(
+                    requirement: requirement,
+                    requesting: requesting,
+                    onTap: () => onRequest(requirement.id),
+                  ),
+              ],
               if (operitMiuix)
                 MiuixTextButton(
                   l10n.onboardingRefreshPermissions,
                   onPressed: requesting ? null : onRefresh,
                 )
               else
-                TextButton.icon(
+                EditionTextButton.icon(
                   onPressed: requesting ? null : onRefresh,
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const EditionIcon(Icons.refresh_rounded),
                   label: Text(l10n.onboardingRefreshPermissions),
                 ),
               if (errorText != null)
@@ -3176,8 +3157,10 @@ class _PermissionTile extends StatelessWidget {
     if (operitMiuix) {
       return Padding(
         padding: const EdgeInsets.only(bottom: 10),
-        child: MiuixCard(
-          child: MiuixBasicComponent(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            MiuixBasicComponent(
             title: requirement.isRequired
                 ? requirement.title
                 : '${requirement.title} · ${l10n.onboardingOptional}',
@@ -3185,7 +3168,7 @@ class _PermissionTile extends StatelessWidget {
             startAction: Padding(
               padding: const EdgeInsetsDirectional.only(end: 12),
               child: MiuixIcon(
-                icon: granted ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
+                vector: editionVector(granted ? Icons.check_circle_rounded : Icons.radio_button_unchecked),
                 tint: granted ? colorScheme.primary : colorScheme.onSurfaceVariant,
               ),
             ),
@@ -3199,17 +3182,18 @@ class _PermissionTile extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      );
+        ],
+      ),
+    );
     }
-    return Card(
+    return EditionCard(
       elevation: 0,
       color: granted
           ? colorScheme.primaryContainer
           : colorScheme.surfaceContainerHighest,
       margin: const EdgeInsets.only(bottom: 10),
-      child: ListTile(
-        leading: Icon(
+      child: EditionListTile(
+        leading: EditionIcon(
           granted ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
           color: granted ? colorScheme.primary : colorScheme.onSurfaceVariant,
         ),
@@ -3228,7 +3212,7 @@ class _PermissionTile extends StatelessWidget {
           ],
         ),
         subtitle: Text(requirement.description),
-        trailing: TextButton(
+        trailing: EditionTextButton(
           onPressed: request,
           child: Text(_requirementButtonLabel(requirement, l10n)),
         ),

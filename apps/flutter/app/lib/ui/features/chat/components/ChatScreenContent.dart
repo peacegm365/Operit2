@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -612,7 +613,7 @@ class ChatScreenContent extends StatelessWidget {
     }
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ).showSnackBar(EditionSnackBar(content: Text(message)));
   }
 
   /// Resolves the message timestamps eligible for multi-select actions.
@@ -646,7 +647,7 @@ class ChatScreenContent extends StatelessWidget {
         return;
       }
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(
+        EditionSnackBar(
           content: Text(l10n.chatCopyFailed(error.message ?? error.code)),
         ),
       );
@@ -659,17 +660,17 @@ class ChatScreenContent extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) {
-        return AlertDialog(
+        return EditionAlertDialog(
           title: Text(l10n.chatMessageDeleteConfirmTitle),
           content: Text(
             l10n.chatSelectionDeleteConfirm(selectedMessageTimestamps.length),
           ),
           actions: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(context).pop(false),
               child: Text(l10n.cancel),
             ),
-            FilledButton(
+            EditionFilledButton(
               onPressed: () => Navigator.of(context).pop(true),
               child: Text(l10n.delete),
             ),
@@ -689,13 +690,13 @@ class ChatScreenContent extends StatelessWidget {
       context: context,
       barrierDismissible: false,
       builder: (context) {
-        return AlertDialog(
+        return EditionAlertDialog(
           content: Row(
             children: <Widget>[
               const SizedBox(
                 width: 22,
                 height: 22,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
+                child: EditionCircularProgressIndicator(strokeWidth: 2.5),
               ),
               const SizedBox(width: 14),
               Flexible(child: Text(l10n.chatShareImageGenerating)),
@@ -731,7 +732,7 @@ class ChatScreenContent extends StatelessWidget {
       }
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.chatShareImageFailed(error.toString()))),
+        EditionSnackBar(content: Text(l10n.chatShareImageFailed(error.toString()))),
       );
     }
   }

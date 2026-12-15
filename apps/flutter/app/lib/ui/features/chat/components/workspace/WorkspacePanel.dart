@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -732,7 +733,7 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
   }) {
     if (_session.dirtyPluginFiles.contains(tab)) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(content: Text(context.l10n.workspacePluginUnsavedChanges)),
+        EditionSnackBar(content: Text(context.l10n.workspacePluginUnsavedChanges)),
       );
       return;
     }
@@ -1576,9 +1577,9 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final item in terminalInfo.types)
-                      ListTile(
+                      EditionListTile(
                         enabled: item.available,
-                        leading: const Icon(Icons.terminal),
+                        leading: const EditionIcon(Icons.terminal),
                         title: Text(TerminalLabels.runtimeName(l10n, item)),
                         subtitle: Text(
                           TerminalLabels.interpreter(l10n, item.terminalType),
@@ -2138,11 +2139,11 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
       }
       final shared = await showDialog<bool>(
         context: context,
-        builder: (_) => SimpleDialog(
+        builder: (_) => EditionSimpleDialog(
           title: const Text('创建内部工作区'),
           children: [
             for (final shared in missing)
-              SimpleDialogOption(
+              EditionSimpleDialogOption(
                 onPressed: () => Navigator.of(context).pop(shared),
                 child: Text(shared ? '共享工作区' : '非共享工作区'),
               ),
@@ -2450,7 +2451,7 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
       if (mounted) {
         ScaffoldMessenger.maybeOf(
           context,
-        )?.showSnackBar(SnackBar(content: Text('$error')));
+        )?.showSnackBar(EditionSnackBar(content: Text('$error')));
       }
     }
   }
@@ -2459,15 +2460,15 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
     final l10n = context.l10n;
     return await showDialog<bool>(
           context: context,
-          builder: (dialogContext) => AlertDialog(
+          builder: (dialogContext) => EditionAlertDialog(
             title: Text(l10n.workspaceUnsavedChangesTitle),
             content: Text(l10n.workspacePluginUnsavedChanges),
             actions: [
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
                 child: Text(l10n.cancel),
               ),
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.pop(dialogContext, true),
                 child: Text(l10n.workspaceDiscardChanges),
               ),

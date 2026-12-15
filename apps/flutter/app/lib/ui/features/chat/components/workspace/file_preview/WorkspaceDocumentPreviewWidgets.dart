@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -102,12 +103,12 @@ class _WorkspaceSpreadsheetPreviewState
       0,
       (value, row) => row.length > value ? row.length : value,
     );
-    return Scrollbar(
+    return EditionScrollbar(
       controller: _horizontalController,
       child: SingleChildScrollView(
         controller: _horizontalController,
         scrollDirection: Axis.horizontal,
-        child: Scrollbar(
+        child: EditionScrollbar(
           controller: _verticalController,
           child: SingleChildScrollView(
             controller: _verticalController,

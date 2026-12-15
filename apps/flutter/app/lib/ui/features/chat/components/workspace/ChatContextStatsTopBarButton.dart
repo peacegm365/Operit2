@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -517,7 +518,7 @@ class _ChatContextStatsTopBarButtonState
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 2),
       child: Center(
-        child: MenuAnchor(
+        child: EditionMenuAnchor(
           controller: _menuController,
           alignmentOffset: const Offset(0, 4),
           onOpen: () {
@@ -583,7 +584,7 @@ class _ChatContextStatsTopBarButtonState
                         onRefreshPressed: _loadAllData,
                         pollingSummary: _pollingSummary,
                       ),
-                      const Divider(height: 12),
+                      const EditionDivider(height: 12),
                       DecentralizedFiberTopologyPanel(
                         topology: _topology,
                         topologyFailed: _topologyFailed,

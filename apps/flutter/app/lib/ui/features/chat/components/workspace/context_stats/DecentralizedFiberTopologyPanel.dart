@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -263,9 +264,9 @@ class _DecentralizedFiberTopologyPanelState
             const SizedBox(width: 6),
             Flexible(
               flex: 0,
-              child: Tooltip(
+              child: EditionTooltip(
                 message: context.l10n.uiDecentralizedFiberTopologyPanelMessage,
-                child: InkWell(
+                child: EditionInkWell(
                   onTap: widget.onDisplayModeCycle,
                   borderRadius: BorderRadius.circular(999),
                   child: Container(
@@ -297,10 +298,10 @@ class _DecentralizedFiberTopologyPanelState
                 ),
               ),
             ),
-            IconButton(
+            EditionIconButton(
               tooltip: context.l10n.deviceSpaceAddDevice,
               onPressed: widget.onAddDevice,
-              icon: const Icon(Icons.add_rounded, size: 16),
+              icon: const EditionIcon(Icons.add_rounded, size: 16),
               color: colors.onSurfaceVariant,
               padding: EdgeInsets.zero,
               constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
@@ -329,7 +330,7 @@ class _DecentralizedFiberTopologyPanelState
         ],
         if (widget.switchError case final error?) ...<Widget>[
           const SizedBox(height: 6),
-          Tooltip(
+          EditionTooltip(
             message: error,
             child: Text(
               error,
@@ -761,14 +762,14 @@ class _DecentralizedFiberTopologyPanelState
       selected: isExecuting,
       enabled: canSelect,
       onTap: canSelect ? () => widget.onSelectDevice(local) : null,
-      child: Tooltip(
+      child: EditionTooltip(
         message: context.l10n.uiDecentralizedFiberTopologyPanelMessage2(
           (local.deviceName).toString(),
         ),
         child: MouseRegion(
           onEnter: (_) => _setHovered(local.deviceId),
           onExit: (_) => _clearHovered(local.deviceId),
-          child: InkWell(
+          child: EditionInkWell(
             onTap: canSelect ? () => widget.onSelectDevice(local) : null,
             borderRadius: BorderRadius.circular(10),
             child: AnimatedContainer(
@@ -804,7 +805,7 @@ class _DecentralizedFiberTopologyPanelState
                   if (isSwitching)
                     const M3LoadingIndicator(size: 14)
                   else
-                    Icon(
+                    EditionIcon(
                       devicePlatformIcon(local.platform),
                       size: 15,
                       color: isExecuting
@@ -921,12 +922,12 @@ class _DecentralizedFiberTopologyPanelState
       selected: isExecuting,
       enabled: canSelect,
       onTap: canSelect ? () => widget.onSelectDevice(device) : null,
-      child: Tooltip(
+      child: EditionTooltip(
         message: '${device.deviceName} · $connection',
         child: MouseRegion(
           onEnter: (_) => _setHovered(device.deviceId),
           onExit: (_) => _clearHovered(device.deviceId),
-          child: InkWell(
+          child: EditionInkWell(
             onTap: canSelect ? () => widget.onSelectDevice(device) : null,
             borderRadius: BorderRadius.circular(9),
             child: AnimatedContainer(
@@ -987,7 +988,7 @@ class _DecentralizedFiberTopologyPanelState
                     ),
                   ),
                   const SizedBox(width: 5.5),
-                  Icon(
+                  EditionIcon(
                     devicePlatformIcon(device.platform),
                     size: 13.5,
                     color: isBrokenExec
@@ -1578,7 +1579,7 @@ class _OnlineSummaryPill extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final hasOnline = onlineCount > 0;
-    return Tooltip(
+    return EditionTooltip(
       message: context.l10n.uiDecentralizedFiberTopologyPanelMessage3(
         (onlineCount).toString(),
         (totalCount).toString(),

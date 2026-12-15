@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -543,7 +544,7 @@ class _ChatSidebarTabHostState extends State<ChatSidebarTabHost> {
                             child: Semantics(
                               selected: entry.id == _selectedId,
                               button: true,
-                              child: InkWell(
+                              child: EditionInkWell(
                                 key:
                                     entry.id ==
                                         UserPreferencesManager

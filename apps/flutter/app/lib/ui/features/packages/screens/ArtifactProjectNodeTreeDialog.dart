@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -37,7 +38,7 @@ class ArtifactVersionListDialog extends StatelessWidget {
     final versions = _versionAssets(entry);
     final latestVersionId = entry.latestVersion?.id ?? '';
 
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Row(
         children: <Widget>[
           Expanded(
@@ -47,8 +48,8 @@ class ArtifactVersionListDialog extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          IconButton(
-            icon: const Icon(Icons.close),
+          EditionIconButton(
+            icon: const EditionIcon(Icons.close),
             onPressed: () => Navigator.of(context).pop(),
           ),
         ],
@@ -69,19 +70,19 @@ class ArtifactVersionListDialog extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 8),
                 itemCount: versions.length,
                 separatorBuilder: (context, index) =>
-                    const Divider(height: 1, indent: 72),
+                    const EditionDivider(height: 1, indent: 72),
                 itemBuilder: (context, index) {
                   final version = versions[index];
                   final isLatest =
                       version.versionId == latestVersionId ||
                       (latestVersionId.isEmpty && index == 0);
 
-                  return ListTile(
+                  return EditionListTile(
                     contentPadding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 4,
                     ),
-                    leading: Icon(
+                    leading: EditionIcon(
                       isLatest ? Icons.check_circle : Icons.circle_outlined,
                       color: isLatest
                           ? colorScheme.primary

@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -119,7 +121,7 @@ class ModelSettingsPanelState extends State<ModelSettingsPanel>
         return;
       }
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.settingsModelChatAutoGlmWarning)),
+        EditionSnackBar(content: Text(l10n.settingsModelChatAutoGlmWarning)),
       );
       return;
     }
@@ -368,7 +370,7 @@ mixin _ModelSettingsActions<T extends StatefulWidget> on State<T> {
     final l10n = context.l10n;
     if (modelId.toLowerCase().contains('autoglm')) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.settingsModelChatAutoGlmWarning)),
+        EditionSnackBar(content: Text(l10n.settingsModelChatAutoGlmWarning)),
       );
       return;
     }
@@ -395,7 +397,7 @@ mixin _ModelSettingsActions<T extends StatefulWidget> on State<T> {
           null) {
         final l10n = context.l10n;
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
+          EditionSnackBar(
             content: Text(
               l10n.settingsModelProviderUnavailable(provider.providerTypeId),
             ),
@@ -1143,7 +1145,7 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
       context: context,
       builder: (dialogContext) {
         final l10n = dialogContext.l10n;
-        return AlertDialog(
+        return EditionAlertDialog(
           title: Text(l10n.settingsModelApiEndpoint),
           content: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
@@ -1152,14 +1154,14 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
               height: (options.length * 64.0).clamp(64.0, 360.0),
               child: ListView.separated(
                 itemCount: options.length,
-                separatorBuilder: (context, index) => const Divider(height: 1),
+                separatorBuilder: (context, index) => const EditionDivider(height: 1),
                 itemBuilder: (context, index) {
                   final option = options[index];
                   final selected = option.endpoint == selectedEndpoint;
-                  return ListTile(
+                  return EditionListTile(
                     selected: selected,
                     leading: selected
-                        ? const Icon(Icons.check_rounded)
+                        ? const EditionIcon(Icons.check_rounded)
                         : const SizedBox(width: 24),
                     title: Text(option.endpoint),
                     subtitle: option.label == option.endpoint
@@ -1178,7 +1180,7 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
             ),
           ),
           actions: <Widget>[
-            TextButton(
+            EditionTextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
               child: Text(l10n.cancel),
             ),
@@ -1294,7 +1296,7 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
       final availableHeight =
           MediaQuery.sizeOf(context).height -
           MediaQuery.viewInsetsOf(context).bottom;
-      return AlertDialog(
+      return EditionAlertDialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         title: Text(
           editing
@@ -1320,7 +1322,7 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
           ),
         ),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () {
               if (_selectedProviderTypeId == null) {
                 Navigator.of(context).pop();
@@ -1337,18 +1339,18 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
     final endpointOptions = _selectedEndpointOptions;
     final requiresAuthSelection =
         selectedCatalog.pluginPackageName != null && _authMethodId == null;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Row(
         children: <Widget>[
           if (!editing)
-            IconButton(
+            EditionIconButton(
               tooltip: l10n.back,
               onPressed: _keyTesting || _pluginAuthBusy
                   ? null
                   : () => setState(() {
                       _selectingProvider = true;
                     }),
-              icon: const Icon(Icons.arrow_back_rounded),
+              icon: const EditionIcon(Icons.arrow_back_rounded),
             ),
           Expanded(
             child: Text(
@@ -1387,12 +1389,12 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Semantics(
                     button: true,
-                    child: InkWell(
+                    child: EditionInkWell(
                       borderRadius: BorderRadius.circular(12),
                       onTap: _keyTesting || _pluginAuthBusy
                           ? null
                           : () => setState(() => _selectingProvider = true),
-                      child: InputDecorator(
+                      child: EditionInputDecorator(
                         decoration: InputDecoration(
                           labelText: l10n.settingsModelProviderType,
                         ),
@@ -1432,7 +1434,7 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
                                 overflow: TextOverflow.ellipsis,
                               ),
                             ),
-                            const Icon(Icons.unfold_more_rounded, size: 20),
+                            const EditionIcon(Icons.unfold_more_rounded, size: 20),
                           ],
                         ),
                       ),
@@ -1450,12 +1452,12 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
                     FilteringTextInputFormatter.deny(RegExp(r'\s')),
                   ],
                   suffixIcon: _isCodexProvider
-                      ? const Icon(Icons.lock_outline, size: 20)
+                      ? const EditionIcon(Icons.lock_outline, size: 20)
                       : (endpointOptions.isEmpty
                             ? null
-                            : IconButton(
+                            : EditionIconButton(
                                 tooltip: l10n.settingsModelApiEndpoint,
-                                icon: const Icon(Icons.arrow_drop_down_rounded),
+                                icon: const EditionIcon(Icons.arrow_drop_down_rounded),
                                 onPressed: _pluginAuthBusy
                                     ? null
                                     : _showEndpointOptionsDialog,
@@ -1466,7 +1468,7 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
                         requiresAuthSelection))
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: DropdownButtonFormField<String>(
+                    child: EditionDropdownButtonFormField<String>(
                       key: ValueKey(selectedCatalog.providerTypeId),
                       initialValue: _authMethodId,
                       isExpanded: true,
@@ -1512,7 +1514,7 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
                       children: <Widget>[
-                        Icon(
+                        EditionIcon(
                           Icons.lock_open_outlined,
                           size: 18,
                           color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -1557,7 +1559,7 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
                       color: Colors.transparent,
                     ),
                   ),
-                  child: ExpansionTile(
+                  child: EditionExpansionTile(
                     controller: _advancedController,
                     maintainState: true,
                     tilePadding: EdgeInsets.zero,
@@ -1605,24 +1607,24 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
       ),
       actions: <Widget>[
         if (editing)
-          TextButton.icon(
+          EditionTextButton.icon(
             onPressed: () =>
                 Navigator.of(context).pop(const _ProviderEditDeleteResult()),
-            icon: const Icon(Icons.delete_outline),
+            icon: const EditionIcon(Icons.delete_outline),
             label: Text(l10n.delete),
           ),
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
         if (_interactiveAuthKind != null)
-          FilledButton.tonal(
+          EditionFilledButton.tonal(
             onPressed: _keyTesting || _pluginAuthBusy
                 ? null
                 : () => _save(authorize: true),
             child: Text(l10n.settingsModelProviderSaveAndSignIn),
           ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: _keyTesting || _pluginAuthBusy ? null : _save,
           child: Text(l10n.save),
         ),
@@ -1680,7 +1682,7 @@ class _AvailableModelDialog extends StatefulWidget {
         future: initialLoad,
         builder: (context, snapshot) {
           if (snapshot.connectionState != ConnectionState.done) {
-            return const Dialog(
+            return const EditionDialog(
               child: SizedBox(width: 320, height: 240, child: M3LoadingPane()),
             );
           }
@@ -1756,6 +1758,22 @@ class _LucideIcon extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final effectiveColor = color ?? Theme.of(context).colorScheme.onSurface;
+    if (usesMiuixControls) {
+      final vector = switch (svg) {
+        _kSvgClose => MiuixIcons.os4.close,
+        _kSvgCheck => MiuixIcons.os4.ok,
+        _kSvgChevronDown => MiuixIcons.os4.expandMore,
+        _kSvgSearch => MiuixIcons.os4.search,
+        _kSvgLayers => MiuixIcons.os4.layers,
+        _kSvgSparkles => MiuixIcons.os4.aiScan,
+        _kSvgHistory => MiuixIcons.os4.recent,
+        _kSvgCheckSquare => MiuixIcons.os4.markAsRead,
+        _kSvgCloudOff => MiuixIcons.os4.insufficientCloudStorageSpace,
+        _kSvgSearchX => MiuixIcons.basic.searchCleanup,
+        _ => MiuixIcons.os4.gridView,
+      };
+      return MiuixIcon(vector: vector, size: size, tint: effectiveColor);
+    }
     return SvgPicture.string(
       svg,
       width: size,
@@ -1780,9 +1798,13 @@ class _ModernCheckbox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      return MiuixCheckbox(value: partial ? null : checked, enabled: onTap != null,
+        onChanged: onTap == null ? null : (_) => onTap!());
+    }
     final colorScheme = Theme.of(context).colorScheme;
     final filled = checked || partial;
-    return InkWell(
+    return EditionInkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),
       child: Container(
@@ -1808,7 +1830,7 @@ class _ModernCheckbox extends StatelessWidget {
               )
             : (partial
                   ? Center(
-                      child: Icon(
+                      child: EditionIcon(
                         Icons.remove_rounded,
                         size: 14,
                         color: colorScheme.onPrimary,
@@ -1929,7 +1951,7 @@ class _SliderOptionItem extends StatelessWidget {
 
     return Material(
       color: Colors.transparent,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(8),
         child: Center(
@@ -2146,7 +2168,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
     final dialogWidth = (viewport.width - 32).clamp(320.0, 560.0).toDouble();
     final dialogHeight = (viewport.height - 48).clamp(320.0, 600.0).toDouble();
 
-    return Dialog(
+    return EditionDialog(
       insetPadding: const EdgeInsets.all(16),
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -2185,14 +2207,14 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                       ),
                     ),
                   ),
-                  TextButton(
+                  EditionTextButton(
                     style: SettingsControlStyles.sectionTextButton(),
                     onPressed: () => Navigator.of(
                       context,
                     ).pop(const _AvailableModelCustom()),
                     child: Text(l10n.settingsModelAddManual),
                   ),
-                  IconButton(
+                  EditionIconButton(
                     tooltip: MaterialLocalizations.of(
                       context,
                     ).closeButtonTooltip,
@@ -2207,7 +2229,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                 ],
               ),
             ),
-            const Divider(height: 1),
+            const EditionDivider(height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
               child: Column(
@@ -2225,7 +2247,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                         ),
                       ),
                     ),
-                    child: TextField(
+                    child: EditionTextField(
                       controller: _searchController,
                       style: textTheme.bodyMedium,
                       textAlignVertical: TextAlignVertical.center,
@@ -2256,7 +2278,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                           ),
                         ),
                         suffixIcon: _searchController.text.isNotEmpty
-                            ? IconButton(
+                            ? EditionIconButton(
                                 icon: _LucideIcon(
                                   _kSvgClose,
                                   size: 14,
@@ -2305,7 +2327,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                               ),
                             ),
                           ),
-                          child: InkWell(
+                          child: EditionInkWell(
                             onTap: () => _toggleSelectAll(filteredModels),
                             borderRadius: BorderRadius.circular(10),
                             child: Padding(
@@ -2398,7 +2420,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                       },
                     ),
             ),
-            const Divider(height: 1),
+            const EditionDivider(height: 1),
             Padding(
               padding: const EdgeInsets.fromLTRB(18, 12, 16, 12),
               child: Row(
@@ -2418,7 +2440,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                       ),
                     ),
                   ),
-                  TextButton(
+                  EditionTextButton(
                     onPressed: () => Navigator.of(context).pop(),
                     style: TextButton.styleFrom(
                       visualDensity: VisualDensity.compact,
@@ -2433,7 +2455,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                     child: Text(l10n.cancel),
                   ),
                   const SizedBox(width: 10),
-                  FilledButton(
+                  EditionFilledButton(
                     onPressed: _selectedModelIds.isEmpty
                         ? null
                         : () => Navigator.of(
@@ -2502,7 +2524,7 @@ class _AvailableModelItemCard extends StatelessWidget {
           ),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
@@ -2671,7 +2693,7 @@ class _CatalogStatusLine extends StatelessWidget {
     final color = failed ? colorScheme.error : colorScheme.onSurfaceVariant;
     return Row(
       children: <Widget>[
-        Icon(
+        EditionIcon(
           failed ? Icons.error_outline : Icons.info_outline,
           size: 14,
           color: color,
@@ -2694,7 +2716,7 @@ class _CatalogStatusLine extends StatelessWidget {
             child: M3LoadingIndicator(size: 14),
           )
         else
-          TextButton(
+          EditionTextButton(
             onPressed: onRetry,
             style: TextButton.styleFrom(
               visualDensity: VisualDensity.compact,
@@ -2765,7 +2787,7 @@ class _TextInputDialogState extends State<_TextInputDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(widget.title),
       content: Form(
         key: _formKey,
@@ -2778,11 +2800,11 @@ class _TextInputDialogState extends State<_TextInputDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(onPressed: _save, child: Text(l10n.save)),
+        EditionFilledButton(onPressed: _save, child: Text(l10n.save)),
       ],
     );
   }
@@ -2875,7 +2897,7 @@ class _ProviderCard extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: radius,
         onTap: onOpen,
         child: Padding(
@@ -2939,7 +2961,7 @@ class _ProviderCard extends StatelessWidget {
               if (chatProvider)
                 SettingsActivePill(label: l10n.settingsModelCurrentMain)
               else
-                Icon(
+                EditionIcon(
                   Icons.chevron_right,
                   size: 20,
                   color: colorScheme.onSurfaceVariant,
@@ -3090,7 +3112,7 @@ class _CapsuleActionButton extends StatelessWidget {
       color: backgroundColor,
       shape: StadiumBorder(side: BorderSide(color: borderColor)),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         customBorder: const StadiumBorder(),
         child: Padding(
@@ -3110,7 +3132,7 @@ class _CapsuleActionButton extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
               ] else if (icon != null) ...<Widget>[
-                Icon(icon, size: 14, color: foregroundColor),
+                EditionIcon(icon, size: 14, color: foregroundColor),
                 const SizedBox(width: 4),
               ],
               Flexible(
@@ -3126,7 +3148,7 @@ class _CapsuleActionButton extends StatelessWidget {
               ),
               if (trailingIcon != null) ...<Widget>[
                 const SizedBox(width: 3),
-                Icon(trailingIcon, size: 14, color: foregroundColor),
+                EditionIcon(trailingIcon, size: 14, color: foregroundColor),
               ],
             ],
           ),
@@ -3135,7 +3157,7 @@ class _CapsuleActionButton extends StatelessWidget {
     );
 
     if (tooltip != null) {
-      button = Tooltip(message: tooltip!, child: button);
+      button = EditionTooltip(message: tooltip!, child: button);
     }
     return button;
   }
@@ -3872,7 +3894,7 @@ class _ProviderDetailScreenState extends State<_ProviderDetailScreen>
     final colorScheme = Theme.of(context).colorScheme;
     final provider = _provider;
     if (provider == null) {
-      return const Dialog(
+      return const EditionDialog(
         child: SizedBox(
           width: 420,
           height: 220,
@@ -3913,7 +3935,7 @@ class _ProviderDetailScreenState extends State<_ProviderDetailScreen>
     } else {
       addAction = null;
     }
-    return Dialog(
+    return EditionDialog(
       constraints: BoxConstraints(maxWidth: dialogWidth),
       insetPadding: const EdgeInsets.all(16),
       child: SizedBox(
@@ -3960,7 +3982,7 @@ class _ProviderDetailScreenState extends State<_ProviderDetailScreen>
                             : () => _deleteProvider(provider),
                       ),
                       const SizedBox(width: 4),
-                      IconButton(
+                      EditionIconButton(
                         tooltip: MaterialLocalizations.of(
                           context,
                         ).closeButtonTooltip,
@@ -3986,7 +4008,7 @@ class _ProviderDetailScreenState extends State<_ProviderDetailScreen>
                     ],
                   ),
                 ),
-                const Divider(height: 1),
+                const EditionDivider(height: 1),
                 if (supportsInventory ||
                     supportsManual ||
                     provider.models.isNotEmpty)
@@ -4350,7 +4372,7 @@ class _DialogToastState extends State<_DialogToast> {
               ),
               child: Material(
                 type: MaterialType.transparency,
-                child: InkWell(
+                child: EditionInkWell(
                   customBorder: const StadiumBorder(),
                   onTap: _dismiss,
                   child: Padding(
@@ -4358,7 +4380,7 @@ class _DialogToastState extends State<_DialogToast> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
-                        Icon(
+                        EditionIcon(
                           _error
                               ? Icons.error_outline_rounded
                               : Icons.check_circle_outline_rounded,
@@ -4402,7 +4424,7 @@ Future<bool?> _confirmDeleteModels(
     builder: (context) {
       final l10n = context.l10n;
       final theme = Theme.of(context);
-      return AlertDialog(
+      return EditionAlertDialog(
         title: Text(l10n.settingsModelDeleteModelsTitle(count)),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -4424,11 +4446,11 @@ Future<bool?> _confirmDeleteModels(
           ],
         ),
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(false),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () => Navigator.of(context).pop(true),
             child: Text(l10n.delete),
           ),
@@ -4689,7 +4711,7 @@ class _ProviderModelItem extends StatelessWidget {
                 ? Column(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Divider(
+                      EditionDivider(
                         height: 1,
                         thickness: 0.8,
                         color: colorScheme.outlineVariant.withValues(
@@ -4766,7 +4788,7 @@ class _ProviderModelTile extends StatelessWidget {
       color: highlighted
           ? colorScheme.primary.withValues(alpha: isDark ? 0.08 : 0.05)
           : Colors.transparent,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: selecting ? onToggleChecked : onToggleSettings,
         onLongPress: selecting ? null : onStartSelecting,
         child: Padding(
@@ -4801,7 +4823,7 @@ class _ProviderModelTile extends StatelessWidget {
                           const SizedBox(width: 6),
                         ],
                         Flexible(
-                          child: Tooltip(
+                          child: EditionTooltip(
                             message: model.id,
                             child: Text(
                               modelDisplayName(
@@ -4846,7 +4868,7 @@ class _ProviderModelTile extends StatelessWidget {
                 ),
               if (!selecting) ...<Widget>[
                 const SizedBox(width: 6),
-                IconButton(
+                EditionIconButton(
                   tooltip: isExpanded ? l10n.commonCollapse : l10n.commonExpand,
                   style: IconButton.styleFrom(
                     hoverColor: colorScheme.surfaceContainerHighest.withValues(
@@ -5043,7 +5065,7 @@ class _TestStatusDotState extends State<_TestStatusDot>
       case _ModelTestPhase.testing:
         mark = SizedBox.square(
           dimension: 10,
-          child: CircularProgressIndicator(
+          child: EditionCircularProgressIndicator(
             strokeWidth: 1.6,
             color: colorScheme.primary,
           ),
@@ -5094,7 +5116,7 @@ class _TestStatusDotState extends State<_TestStatusDot>
                 _hovered = false;
                 _hideSoon();
               },
-              child: InkResponse(
+              child: EditionInkResponse(
                 onTap: _finished ? _toggle : null,
                 radius: 14,
                 child: SizedBox.square(
@@ -5285,7 +5307,7 @@ class _TestResultBubbleState extends State<_TestResultBubble> {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Icon(
+                    EditionIcon(
                       passed
                           ? Icons.check_circle_rounded
                           : restricted
@@ -5306,12 +5328,12 @@ class _TestResultBubbleState extends State<_TestResultBubble> {
                       ),
                     ),
                     if (failures.isNotEmpty)
-                      IconButton(
+                      EditionIconButton(
                         tooltip: l10n.settingsModelCopyError,
                         onPressed: () => unawaited(_copy(failures.join('\n'))),
                         icon: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 160),
-                          child: Icon(
+                          child: EditionIcon(
                             _copied ? Icons.check_rounded : Icons.copy_rounded,
                             key: ValueKey<bool>(_copied),
                             size: 14,
@@ -5340,7 +5362,7 @@ class _TestResultBubbleState extends State<_TestResultBubble> {
                         children: <Widget>[
                           Padding(
                             padding: const EdgeInsets.only(top: 1),
-                            child: Icon(
+                            child: EditionIcon(
                               item.success
                                   ? Icons.check_rounded
                                   : connectionTestRestriction(item.error) !=
@@ -6113,7 +6135,7 @@ class _ModelInlineSettingsFormState extends State<_ModelInlineSettingsForm> {
         width: 96,
       ),
       const SizedBox(width: 16),
-      Tooltip(
+      EditionTooltip(
         message: l10n.settingsModelSummaryThresholdDescription,
         child: _SettingsRowLabel(l10n.settingsModelSummaryThreshold),
       ),
@@ -6289,7 +6311,7 @@ class _ModelCardMenu extends StatelessWidget {
         height: 40,
         child: Row(
           children: <Widget>[
-            Icon(
+            EditionIcon(
               icon,
               size: 17,
               color: destructive ? color : colorScheme.onSurfaceVariant,
@@ -6307,7 +6329,7 @@ class _ModelCardMenu extends StatelessWidget {
       );
     }
 
-    return PopupMenuButton<_ModelCardAction>(
+    return EditionPopupMenuButton<_ModelCardAction>(
       tooltip: l10n.settingsModelMoreActions,
       position: PopupMenuPosition.under,
       padding: EdgeInsets.zero,
@@ -6319,7 +6341,7 @@ class _ModelCardMenu extends StatelessWidget {
         visualDensity: VisualDensity.compact,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
-      icon: Icon(
+      icon: EditionIcon(
         Icons.more_horiz_rounded,
         size: 18,
         color: colorScheme.onSurfaceVariant,
@@ -6436,7 +6458,7 @@ class _ModelThinkingControl extends StatelessWidget {
             if (settings.source ==
                 core_proxy.ThinkingSpecSource.unknown) ...<Widget>[
               const SizedBox(width: 4),
-              TextButton(
+              EditionTextButton(
                 onPressed: onDescribe,
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
@@ -6463,7 +6485,7 @@ class _ModelThinkingControl extends StatelessWidget {
     final hint = _hint(l10n);
     return Align(
       alignment: AlignmentDirectional.centerStart,
-      child: hint == null ? segments : Tooltip(message: hint, child: segments),
+      child: hint == null ? segments : EditionTooltip(message: hint, child: segments),
     );
   }
 }
@@ -6593,7 +6615,7 @@ class _ThinkingSegment extends StatelessWidget {
         width: width,
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(
+          child: EditionInkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(6),
             child: Center(
@@ -6630,7 +6652,7 @@ class _ThinkingSegment extends StatelessWidget {
       ),
     );
     if (budget != null) {
-      segment = Tooltip(message: '$budget tokens', child: segment);
+      segment = EditionTooltip(message: '$budget tokens', child: segment);
     }
     return segment;
   }
@@ -6680,7 +6702,7 @@ class _ThinkingLevelPill extends StatelessWidget {
         side: BorderSide(color: border, width: selected ? 1.0 : 0.6),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -6714,7 +6736,7 @@ class _ThinkingLevelPill extends StatelessWidget {
         ),
       ),
     );
-    return tooltip == null ? pill : Tooltip(message: tooltip!, child: pill);
+    return tooltip == null ? pill : EditionTooltip(message: tooltip!, child: pill);
   }
 }
 
@@ -6858,7 +6880,7 @@ class _ThinkingDescribeDialogState extends State<_ThinkingDescribeDialog> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.settingsModelThinkingDescribeTitle),
       content: SizedBox(
         width: 420,
@@ -6964,11 +6986,11 @@ class _ThinkingDescribeDialogState extends State<_ThinkingDescribeDialog> {
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(onPressed: _save, child: Text(l10n.save)),
+        EditionFilledButton(onPressed: _save, child: Text(l10n.save)),
       ],
     );
   }
@@ -6990,7 +7012,7 @@ class _ThinkingKindOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    return InkWell(
+    return EditionInkWell(
       borderRadius: BorderRadius.circular(8),
       onTap: onTap,
       child: Padding(
@@ -6999,7 +7021,7 @@ class _ThinkingKindOption extends StatelessWidget {
           children: <Widget>[
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 160),
-              child: Icon(
+              child: EditionIcon(
                 selected
                     ? Icons.radio_button_checked
                     : Icons.radio_button_unchecked,
@@ -7049,7 +7071,7 @@ class _ThinkingTurnOffSwitch extends StatelessWidget {
           Expanded(
             child: Text(label, style: Theme.of(context).textTheme.bodySmall),
           ),
-          Switch(value: value, onChanged: onChanged),
+          EditionSwitch(value: value, onChanged: onChanged),
         ],
       ),
     );
@@ -7065,7 +7087,7 @@ class _ThinkingBudgetField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return EditionTextField(
       controller: controller,
       keyboardType: TextInputType.number,
       inputFormatters: <TextInputFormatter>[
@@ -7115,7 +7137,7 @@ class _CapabilityToggleChip extends StatelessWidget {
     final foreground = checked
         ? colorScheme.primary
         : colorScheme.onSurfaceVariant;
-    return Tooltip(
+    return EditionTooltip(
       message: tooltip,
       child: Semantics(
         toggled: checked,
@@ -7132,7 +7154,7 @@ class _CapabilityToggleChip extends StatelessWidget {
           ),
           child: Material(
             type: MaterialType.transparency,
-            child: InkWell(
+            child: EditionInkWell(
               onTap: () => onChanged(!checked),
               borderRadius: BorderRadius.circular(7),
               child: Padding(
@@ -7140,7 +7162,7 @@ class _CapabilityToggleChip extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Icon(icon, size: 14, color: foreground),
+                    EditionIcon(icon, size: 14, color: foreground),
                     const SizedBox(width: 6),
                     Text(
                       title,
@@ -7206,7 +7228,7 @@ class _ModernNumberField extends StatelessWidget {
     );
     // Even padding centers the digits in the same height as the chips beside them.
     final verticalPadding = (_settingsControlHeight(context) - 18) / 2;
-    return TextField(
+    return EditionTextField(
       controller: controller,
       focusNode: focusNode,
       style: theme.textTheme.bodyMedium?.copyWith(
@@ -7270,7 +7292,7 @@ class _TestModelPillButton extends StatelessWidget {
         ),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onPressed,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4.5),
@@ -7283,7 +7305,7 @@ class _TestModelPillButton extends StatelessWidget {
                   child: Center(child: M3LoadingIndicator(size: 12)),
                 )
               else
-                Icon(
+                EditionIcon(
                   Icons.speed_rounded,
                   size: 13.5,
                   color: colorScheme.primary,
@@ -7454,7 +7476,7 @@ class _CapabilityCapsule extends StatelessWidget {
       ),
     };
 
-    return Tooltip(
+    return EditionTooltip(
       message: tooltip,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
@@ -7564,10 +7586,10 @@ class _FunctionMappingGroupsState extends State<_FunctionMappingGroups> {
                 ),
               ),
               const Spacer(),
-              TextButton.icon(
+              EditionTextButton.icon(
                 onPressed: widget.onFollowAll,
                 style: SettingsControlStyles.sectionTextButton(),
-                icon: const Icon(Icons.link, size: 16),
+                icon: const EditionIcon(Icons.link, size: 16),
                 label: Text(l10n.settingsModelFunctionFollowChatAll),
               ),
             ],
@@ -7598,14 +7620,14 @@ class _FunctionMappingGroupsState extends State<_FunctionMappingGroups> {
         Material(
           color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.22),
           borderRadius: BorderRadius.circular(8),
-          child: InkWell(
+          child: EditionInkWell(
             borderRadius: BorderRadius.circular(8),
             onTap: () => setState(() => _showAdvanced = !_showAdvanced),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               child: Row(
                 children: <Widget>[
-                  Icon(
+                  EditionIcon(
                     _showAdvanced
                         ? Icons.keyboard_arrow_up
                         : Icons.keyboard_arrow_down,
@@ -7720,12 +7742,12 @@ class _FunctionMappingRow extends StatelessWidget {
     );
     final description = _functionTypeDescription(l10n, functionType);
 
-    return Tooltip(
+    return EditionTooltip(
       message: description,
       waitDuration: const Duration(milliseconds: 500),
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: onSelect,
           borderRadius: BorderRadius.circular(8),
           child: Padding(
@@ -7783,7 +7805,7 @@ class _FunctionMappingRow extends StatelessWidget {
                           ),
                           if (warning != null) ...<Widget>[
                             const SizedBox(width: 6),
-                            Icon(
+                            EditionIcon(
                               Icons.warning_amber_outlined,
                               size: 13,
                               color: colorScheme.error,
@@ -7805,7 +7827,7 @@ class _FunctionMappingRow extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Icon(
+                EditionIcon(
                   Icons.chevron_right,
                   size: 18,
                   color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
@@ -7835,7 +7857,7 @@ class _FollowChatBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          Icon(Icons.link, size: 10, color: colorScheme.primary),
+          EditionIcon(Icons.link, size: 10, color: colorScheme.primary),
           const SizedBox(width: 3),
           Text(
             l10n.settingsModelFunctionFollowChat,
@@ -7985,7 +8007,7 @@ class _FunctionModelSelectorDialogState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     if (widget.summaries.isEmpty) {
-      return AlertDialog(
+      return EditionAlertDialog(
         title: Text(
           l10n.settingsModelFunctionMappingsSelect(
             _functionTypeTitle(l10n, widget.functionType),
@@ -7993,7 +8015,7 @@ class _FunctionModelSelectorDialogState
         ),
         content: SizedBox(width: 420, child: Text(l10n.noData)),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l10n.cancel),
           ),
@@ -8001,7 +8023,7 @@ class _FunctionModelSelectorDialogState
       );
     }
     final groups = _filteredGroups();
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(
         l10n.settingsModelFunctionMappingsSelect(
           _functionTypeTitle(l10n, widget.functionType),
@@ -8012,10 +8034,10 @@ class _FunctionModelSelectorDialogState
         height: 520,
         child: Column(
           children: <Widget>[
-            TextField(
+            EditionTextField(
               controller: _searchController,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
+                prefixIcon: const EditionIcon(Icons.search),
                 labelText: l10n.search,
               ),
               onChanged: (_) => setState(() {}),
@@ -8070,7 +8092,7 @@ class _FunctionModelSelectorDialogState
         ),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
@@ -8094,14 +8116,14 @@ class _FollowChatQuickOption extends StatelessWidget {
           ? colorScheme.primaryContainer.withValues(alpha: 0.24)
           : colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
       borderRadius: BorderRadius.circular(10),
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(10),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           child: Row(
             children: <Widget>[
-              Icon(Icons.link, size: 20, color: colorScheme.primary),
+              EditionIcon(Icons.link, size: 20, color: colorScheme.primary),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(
@@ -8124,7 +8146,7 @@ class _FollowChatQuickOption extends StatelessWidget {
                 ),
               ),
               if (selected)
-                Icon(Icons.check_circle, size: 20, color: colorScheme.primary),
+                EditionIcon(Icons.check_circle, size: 20, color: colorScheme.primary),
             ],
           ),
         ),
@@ -8208,7 +8230,7 @@ class _FunctionModelOptionTile extends StatelessWidget {
       opacity: enabled ? 1 : 0.45,
       child: Material(
         type: MaterialType.transparency,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: enabled ? onTap : null,
           borderRadius: BorderRadius.circular(8),
           child: Padding(
@@ -8217,7 +8239,7 @@ class _FunctionModelOptionTile extends StatelessWidget {
               children: <Widget>[
                 SizedBox(
                   width: 24,
-                  child: Icon(
+                  child: EditionIcon(
                     selected ? Icons.check_circle : Icons.circle_outlined,
                     size: 20,
                     color: selected
@@ -8230,7 +8252,7 @@ class _FunctionModelOptionTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
-                      Tooltip(
+                      EditionTooltip(
                         message: summary.modelId,
                         child: Text(
                           modelDisplayName(
@@ -8250,7 +8272,7 @@ class _FunctionModelOptionTile extends StatelessWidget {
                           if (!enabled &&
                               unsupportedReason != null) ...<Widget>[
                             const SizedBox(width: 6),
-                            Icon(
+                            EditionIcon(
                               Icons.warning_amber_outlined,
                               size: 13,
                               color: colorScheme.error,
@@ -8305,11 +8327,11 @@ class _ProviderConfigErrorDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(title),
       content: Text(message),
       actions: <Widget>[
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.ok),
         ),
@@ -8377,7 +8399,7 @@ class _AddProviderModelErrorDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(title ?? l10n.settingsModelAddModel),
       content: SizedBox(
         width: 520,
@@ -8387,7 +8409,7 @@ class _AddProviderModelErrorDialog extends StatelessWidget {
       ),
       actions: <Widget>[
         if (showCustomAction)
-          TextButton(
+          EditionTextButton(
             onPressed:
                 onCustom ??
                 () => Navigator.of(
@@ -8395,7 +8417,7 @@ class _AddProviderModelErrorDialog extends StatelessWidget {
                 ).pop(_AddProviderModelErrorAction.custom),
             child: Text(l10n.settingsModelCustomModel),
           ),
-        FilledButton(
+        EditionFilledButton(
           onPressed:
               onDismiss ??
               () => Navigator.of(
@@ -8420,11 +8442,11 @@ Future<void> _showDeleteBlocked(
       .join(' · ');
   return showDialog<void>(
     context: context,
-    builder: (context) => AlertDialog(
+    builder: (context) => EditionAlertDialog(
       title: Text(l10n.delete),
       content: Text(message(names)),
       actions: [
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.ok),
         ),
@@ -8459,17 +8481,17 @@ class _DeleteProviderConfirmDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    return AlertDialog(
+    return EditionAlertDialog(
       title: Text(l10n.delete),
       content: Text(
         l10n.settingsModelDeleteProviderConfirm(providerName, modelCount),
       ),
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(false),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () => Navigator.of(context).pop(true),
           child: Text(l10n.settingsModelDeleteProviderConfirmAction),
         ),
@@ -8528,7 +8550,7 @@ class _ProviderPluginAuthField extends StatelessWidget {
                   )
                 else if (error == null)
                   Text(l10n.loading),
-                FilledButton.tonal(
+                EditionFilledButton.tonal(
                   onPressed: busy ? null : onLogin,
                   child: Text(
                     signedIn
@@ -8537,10 +8559,10 @@ class _ProviderPluginAuthField extends StatelessWidget {
                   ),
                 ),
                 if (signedIn)
-                  IconButton(
+                  EditionIconButton(
                     tooltip: l10n.settingsModelProviderAuthSignOut,
                     onPressed: busy ? null : onLogout,
-                    icon: const Icon(Icons.logout_rounded),
+                    icon: const EditionIcon(Icons.logout_rounded),
                   ),
               ],
             ),
@@ -8585,7 +8607,7 @@ class _CodexLoginField extends StatelessWidget {
                       : l10n.settingsModelCodexSignedOut,
                 ),
               ),
-              FilledButton.tonal(
+              EditionFilledButton.tonal(
                 onPressed: onLogin,
                 child: Text(l10n.settingsModelCodexLogin),
               ),
@@ -8632,7 +8654,7 @@ class _DialogTextField extends StatelessWidget {
     final textStyle = Theme.of(context).textTheme.bodyMedium;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: TextFormField(
+      child: EditionTextFormField(
         controller: controller,
         style: textStyle,
         onChanged: onChanged,

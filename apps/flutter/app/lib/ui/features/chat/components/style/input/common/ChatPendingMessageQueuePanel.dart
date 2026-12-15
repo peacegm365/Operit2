@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -59,7 +60,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
             ),
           ),
           clipBehavior: Clip.antiAlias,
-          child: InkWell(
+          child: EditionInkWell(
             key: const ValueKey("chat.pending-queue.header"),
             onTap: onExpandedChange == null
                 ? null
@@ -69,7 +70,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Icon(
+                  EditionIcon(
                     Icons.schedule_rounded,
                     size: 13,
                     color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
@@ -84,7 +85,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 3),
-                  Icon(
+                  EditionIcon(
                     Icons.keyboard_arrow_up_rounded,
                     size: 15,
                     color: colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
@@ -115,7 +116,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            InkWell(
+            EditionInkWell(
               key: const ValueKey("chat.pending-queue.header"),
               onTap: onExpandedChange == null
                   ? null
@@ -124,7 +125,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(12, 6, 10, 5),
                 child: Row(
                   children: <Widget>[
-                    Icon(
+                    EditionIcon(
                       Icons.schedule_rounded,
                       size: 13,
                       color: colorScheme.onSurfaceVariant.withValues(
@@ -142,7 +143,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
                         ),
                       ),
                     ),
-                    Icon(
+                    EditionIcon(
                       Icons.keyboard_arrow_down_rounded,
                       size: 16,
                       color: colorScheme.onSurfaceVariant.withValues(
@@ -153,7 +154,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
                 ),
               ),
             ),
-            Divider(
+            EditionDivider(
               height: 1,
               thickness: 0.6,
               color: colorScheme.outlineVariant.withValues(alpha: 0.2),
@@ -251,7 +252,7 @@ class _PendingQueueMessageTile extends StatelessWidget {
           ),
           const SizedBox(width: 6),
           if (item.attachments.isNotEmpty) ...<Widget>[
-            Icon(Icons.attach_file_rounded, size: 13, color: defaultIconColor),
+            EditionIcon(Icons.attach_file_rounded, size: 13, color: defaultIconColor),
             const SizedBox(width: 2),
             Text(
               '${item.attachments.length}',
@@ -322,12 +323,12 @@ class _QueueIconActionState extends State<_QueueIconAction> {
         ? (widget.hoverColor ?? theme.colorScheme.onSurface)
         : widget.color;
 
-    return Tooltip(
+    return EditionTooltip(
       message: widget.tooltip,
       child: MouseRegion(
         onEnter: (_) => setState(() => _isHovered = true),
         onExit: (_) => setState(() => _isHovered = false),
-        child: InkResponse(
+        child: EditionInkResponse(
           onTap: widget.onTap,
           radius: 13,
           child: Container(
@@ -342,7 +343,7 @@ class _QueueIconActionState extends State<_QueueIconAction> {
               borderRadius: BorderRadius.circular(5),
             ),
             child: Center(
-              child: Icon(widget.icon, size: 14, color: activeColor),
+              child: EditionIcon(widget.icon, size: 14, color: activeColor),
             ),
           ),
         ),

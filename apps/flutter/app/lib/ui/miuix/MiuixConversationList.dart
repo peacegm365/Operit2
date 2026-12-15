@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -84,7 +85,7 @@ class MiuixConversationList extends StatelessWidget {
                     cornerRadius: 20,
                     insideMargin: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     leadingIcon: MiuixIcon(vector: MiuixIcons.os4.search, size: 20),
-                    trailingIcon: search.text.isEmpty ? null : IconButton(
+                    trailingIcon: search.text.isEmpty ? null : EditionIconButton(
                       tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
                       onPressed: search.clear,
                       icon: MiuixIcon(vector: MiuixIcons.os4.close, size: 18),

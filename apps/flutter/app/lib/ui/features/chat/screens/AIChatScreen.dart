@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -200,7 +201,7 @@ class _BoundAIChatEmbedState extends State<_BoundAIChatEmbed> {
           return Center(child: SelectableText(snapshot.error.toString()));
         }
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: EditionCircularProgressIndicator());
         }
         return _AIChatSurface(
           viewModel: _viewModel,
@@ -1166,7 +1167,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
     );
     return showDialog<void>(
       context: context,
-      builder: (dialogContext) => Dialog(
+      builder: (dialogContext) => EditionDialog(
         backgroundColor: Colors.transparent,
         elevation: 0,
         insetPadding: const EdgeInsets.all(24),
@@ -1245,7 +1246,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
     final useEnglish = _useEnglishSlashCommands();
     return showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
+      builder: (dialogContext) => EditionAlertDialog(
         title: Text(title),
         content: SizedBox(
           width: 520,
@@ -1260,14 +1261,14 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
           ),
         ),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () {
               unawaited(Clipboard.setData(ClipboardData(text: content)));
               _showLocalToast(context.l10n.attachmentCopied);
             },
             child: Text(context.l10n.workspaceFileCopy),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
             child: Text(l10n.close),
           ),
@@ -2977,7 +2978,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       await showDialog<void>(
         context: context,
         builder: (context) {
-          return AlertDialog(
+          return EditionAlertDialog(
             title: Text(
               mode == WorkspaceChangeConfirmMode.rollback
                   ? context.l10n.chatCannotRollback
@@ -2985,7 +2986,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
             ),
             content: Text(context.l10n.chatWorkspaceSnapshotOverwritten),
             actions: <Widget>[
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.of(context).pop(),
                 child: Text(context.l10n.settingsRuntimePairingRevokedConfirm),
               ),

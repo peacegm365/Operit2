@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -73,7 +74,7 @@ class CollapsedDrawerContent extends StatelessWidget {
       if (context.mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -156,7 +157,7 @@ class CollapsedDrawerContent extends StatelessWidget {
                 ),
               ),
               if (pluginEntries.isNotEmpty) ...<Widget>[
-                Divider(
+                EditionDivider(
                   height: 12,
                   indent: 14,
                   endIndent: 14,
@@ -326,7 +327,7 @@ class ConversationSearchField extends StatelessWidget {
       appearance: appearance,
       color: appearance.buttonContainerColor,
       borderRadius: shape,
-      child: TextField(
+      child: EditionTextField(
         controller: controller,
         minLines: 1,
         maxLines: 1,
@@ -339,7 +340,7 @@ class ConversationSearchField extends StatelessWidget {
           hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
             color: appearance.itemColor.withValues(alpha: 0.62),
           ),
-          prefixIcon: Icon(
+          prefixIcon: EditionIcon(
             Icons.search,
             size: 20,
             color: appearance.itemColor.withValues(alpha: 0.72),
@@ -673,7 +674,7 @@ class PluginNavigationDrawerItem extends StatelessWidget {
             ? appearance.selectedContainerColor
             : Colors.transparent,
         borderRadius: shape,
-        child: InkWell(
+        child: EditionInkWell(
           borderRadius: shape,
           onTap: onClick,
           child: Padding(
@@ -692,7 +693,7 @@ class PluginNavigationDrawerItem extends StatelessWidget {
                         : appearance.buttonContainerColor,
                   ),
                   alignment: Alignment.center,
-                  child: Icon(entry.icon, size: 17, color: contentColor),
+                  child: EditionIcon(entry.icon, size: 17, color: contentColor),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -1082,7 +1083,7 @@ class _DraggingConversationItem extends StatelessWidget {
             ),
             if (history.pinned) ...<Widget>[
               const SizedBox(width: 6),
-              Icon(
+              EditionIcon(
                 Icons.push_pin,
                 size: 13,
                 color: appearance.selectedContentColor.withValues(alpha: 0.65),
@@ -1090,7 +1091,7 @@ class _DraggingConversationItem extends StatelessWidget {
             ],
             if (history.locked) ...<Widget>[
               const SizedBox(width: 6),
-              Icon(
+              EditionIcon(
                 Icons.lock,
                 size: 13,
                 color: appearance.selectedContentColor.withValues(alpha: 0.65),
@@ -1130,7 +1131,7 @@ class _SwipeActionBackground extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Icon(icon, color: Colors.white, size: 18),
+              EditionIcon(icon, color: Colors.white, size: 18),
               const SizedBox(width: 6),
               Text(
                 label,
@@ -1175,13 +1176,13 @@ class _RoundDrawerButton extends StatelessWidget {
             ? appearance.selectedContainerColor
             : Colors.transparent,
         borderRadius: BorderRadius.circular(20),
-        child: IconButton(
+        child: EditionIconButton(
           onPressed: onClick,
           tooltip: tooltip,
           padding: EdgeInsets.zero,
           constraints: const BoxConstraints.tightFor(width: 40, height: 40),
           iconSize: 20,
-          icon: Icon(
+          icon: EditionIcon(
             icon,
             color: selected
                 ? appearance.selectedContentColor

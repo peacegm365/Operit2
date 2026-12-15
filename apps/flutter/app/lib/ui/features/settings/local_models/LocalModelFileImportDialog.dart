@@ -187,15 +187,15 @@ class _LocalModelFileImportDialogState
       canPop: !locked,
       child: OperitDialogScaffold(
         title: l10n.localModelsImportFromDevice,
-        icon: const Icon(Icons.file_upload_outlined),
+        icon: const EditionIcon(Icons.file_upload_outlined),
         expandContent: false,
         maxWidth: 460,
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: locked ? null : () => Navigator.of(context).pop(),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: !locked && hasFiles && _name.text.trim().isNotEmpty
                 ? _importFiles
                 : null,
@@ -211,7 +211,7 @@ class _LocalModelFileImportDialogState
               runSpacing: 6,
               children: [
                 for (final engine in widget.engines)
-                  ChoiceChip(
+                  EditionChoiceChip(
                     label: Text(
                       engine == core_proxy.LocalEngineKind.llamaCpp
                           ? 'GGUF · llama.cpp'
@@ -233,7 +233,7 @@ class _LocalModelFileImportDialogState
             _buildFileTile(context, locked: locked),
             if (hasFiles) ...[
               const SizedBox(height: 16),
-              TextField(
+              EditionTextField(
                 controller: _name,
                 enabled: !locked,
                 onChanged: (_) => setState(() {}),
@@ -253,7 +253,7 @@ class _LocalModelFileImportDialogState
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
+                  EditionIcon(
                     Icons.info_outline,
                     size: 16,
                     color: colors.onSurfaceVariant,
@@ -303,7 +303,7 @@ class _LocalModelFileImportDialogState
         side: BorderSide(color: colors.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: locked ? null : _pickFiles,
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -316,7 +316,7 @@ class _LocalModelFileImportDialogState
                   color: colors.primaryContainer,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: Icon(
+                child: EditionIcon(
                   hasFiles
                       ? Icons.description_outlined
                       : Icons.folder_open_outlined,
@@ -349,14 +349,14 @@ class _LocalModelFileImportDialogState
               if (_picking)
                 const SizedBox.square(
                   dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
+                  child: EditionCircularProgressIndicator(strokeWidth: 2),
                 )
               else if (!locked)
-                Tooltip(
+                EditionTooltip(
                   message: hasFiles
                       ? l10n.localModelsImportChangeFiles
                       : l10n.selectFile,
-                  child: Icon(
+                  child: EditionIcon(
                     hasFiles
                         ? Icons.drive_folder_upload_outlined
                         : Icons.chevron_right,
@@ -384,7 +384,7 @@ class _LocalModelFileImportDialogState
       children: [
         Semantics(liveRegion: true, child: Text(phase, style: style)),
         const SizedBox(height: 8),
-        LinearProgressIndicator(value: progress, semanticsLabel: phase),
+        EditionLinearProgressIndicator(value: progress, semanticsLabel: phase),
         const SizedBox(height: 6),
         Text(
           '${_formatBytes(_copiedBytes)} / ${_formatBytes(_totalBytes)}',

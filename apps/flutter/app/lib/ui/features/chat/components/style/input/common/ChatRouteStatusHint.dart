@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import '../../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
     as core;
@@ -77,14 +78,14 @@ class _ChatRouteStatusHintState extends State<ChatRouteStatusHint> {
       final accepted = await showDialog<bool>(
         context: context,
         builder: (dialogContext) {
-          return AlertDialog(
+          return EditionAlertDialog(
             content: Text(l10n.chatRouteClaimHostPrompt),
             actions: <Widget>[
-              TextButton(
+              EditionTextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
                 child: Text(l10n.chatRouteClaimHostNo),
               ),
-              FilledButton(
+              EditionFilledButton(
                 onPressed: () => Navigator.of(dialogContext).pop(true),
                 child: Text(l10n.chatRouteClaimHostYes),
               ),
@@ -100,7 +101,7 @@ class _ChatRouteStatusHintState extends State<ChatRouteStatusHint> {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(
         context,
-      )?.showSnackBar(SnackBar(content: Text('$error')));
+      )?.showSnackBar(EditionSnackBar(content: Text('$error')));
     } finally {
       _claimInFlight = false;
     }

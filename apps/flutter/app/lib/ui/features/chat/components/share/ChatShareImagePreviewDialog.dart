@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -41,15 +42,15 @@ class _ChatShareImagePreviewDialogState
       showCloseButton: true,
       onClose: widget.onDismiss,
       actions: <Widget>[
-        OutlinedButton.icon(
+        EditionOutlinedButton.icon(
           onPressed: _busy ? null : _saveImage,
-          icon: const Icon(Icons.save_alt),
+          icon: const EditionIcon(Icons.save_alt),
           label: Text(l10n.chatShareSaveFile),
         ),
         Builder(
-          builder: (buttonContext) => FilledButton.icon(
+          builder: (buttonContext) => EditionFilledButton.icon(
             onPressed: _busy ? null : () => _shareImage(buttonContext),
-            icon: const Icon(Icons.share_outlined),
+            icon: const EditionIcon(Icons.share_outlined),
             label: Text(l10n.chatShareImage),
           ),
         ),
@@ -126,6 +127,6 @@ class _ChatShareImagePreviewDialogState
   void _showMessage(String message) {
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(SnackBar(content: Text(message)));
+    ).showSnackBar(EditionSnackBar(content: Text(message)));
   }
 }

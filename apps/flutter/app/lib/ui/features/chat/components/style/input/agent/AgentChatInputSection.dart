@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -1234,7 +1235,7 @@ class _InputBody extends StatelessWidget {
                     ),
                   ),
                   child: Center(
-                    child: Icon(
+                    child: EditionIcon(
                       Icons.attach_file,
                       color: colorScheme.primary.withValues(alpha: 0.9),
                     ),
@@ -1303,7 +1304,7 @@ class _AttachmentChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (_isAttachmentImage(attachment.mimeType)) {
-      return Tooltip(
+      return EditionTooltip(
         message: attachment.fileName,
         child: SizedBox(
           width: 52,
@@ -1317,7 +1318,7 @@ class _AttachmentChip extends StatelessWidget {
                   ),
                   borderRadius: BorderRadius.circular(12),
                   clipBehavior: Clip.antiAlias,
-                  child: InkWell(
+                  child: EditionInkWell(
                     onTap: onPreviewAttachment == null
                         ? null
                         : () => onPreviewAttachment!(attachment),
@@ -1344,7 +1345,7 @@ class _AttachmentChip extends StatelessWidget {
       );
     }
 
-    return Tooltip(
+    return EditionTooltip(
       message: attachment.fileName,
       child: Material(
         color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.7),
@@ -1353,7 +1354,7 @@ class _AttachmentChip extends StatelessWidget {
           side: BorderSide(color: colorScheme.outline.withValues(alpha: 0.5)),
         ),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: EditionInkWell(
           onTap: onPreviewAttachment == null
               ? null
               : () => onPreviewAttachment!(attachment),
@@ -1364,7 +1365,7 @@ class _AttachmentChip extends StatelessWidget {
               children: <Widget>[
                 Padding(
                   padding: const EdgeInsets.only(left: 6),
-                  child: Icon(
+                  child: EditionIcon(
                     _attachmentIcon(attachment.mimeType),
                     size: 14,
                     color: colorScheme.primary,
@@ -1411,15 +1412,15 @@ class _AttachmentRemoveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
+    return EditionTooltip(
       message: tooltip,
-      child: InkResponse(
+      child: EditionInkResponse(
         onTap: onTap,
         radius: 8,
         containedInkWell: true,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(3, 2, 5, 2),
-          child: Icon(Icons.close, size: 10, color: color),
+          child: EditionIcon(Icons.close, size: 10, color: color),
         ),
       ),
     );
@@ -1438,20 +1439,20 @@ class _AttachmentImageRemoveButton extends StatelessWidget {
   /// Builds the overlaid remove button for an image attachment preview.
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
+    return EditionTooltip(
       message: tooltip,
       child: Material(
         color: Colors.black.withValues(alpha: 0.55),
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
-        child: InkResponse(
+        child: EditionInkResponse(
           onTap: onTap,
           radius: 9,
           containedInkWell: true,
           child: const SizedBox(
             width: 18,
             height: 18,
-            child: Icon(Icons.close, size: 10, color: Colors.white),
+            child: EditionIcon(Icons.close, size: 10, color: Colors.white),
           ),
         ),
       ),
@@ -1514,8 +1515,8 @@ class _IconTapTarget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (operitMiuix && (imageAsset == null || imageAsset!.isEmpty)) {
-      return Tooltip(
+    if (operitMiuix) {
+      return EditionTooltip(
         message: tooltip,
         child: MiuixIconButton(
           minWidth: targetSize,
@@ -1525,7 +1526,7 @@ class _IconTapTarget extends StatelessWidget {
           child: AnimatedRotation(
             turns: active ? activeTurns : 0,
             duration: const Duration(milliseconds: 180),
-            child: iconWidget ?? MiuixIcon(icon: icon, size: size, tint: color),
+            child: MiuixIcon(vector: editionVector(icon), size: size, tint: color),
           ),
         ),
       );
@@ -1572,14 +1573,14 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (operitMiuix && !processing && (imageAsset == null || imageAsset!.isEmpty)) {
+    if (operitMiuix && !processing) {
       final colors = MiuixTheme.of(context).colors;
       return MiuixGlassIconButton(
         onPressed: onPressed,
         tooltip: tooltip.isEmpty ? null : tooltip,
         size: 34,
         fill: colors.onSurface,
-        child: MiuixIcon(icon: icon, size: 21, tint: colors.surface),
+        child: MiuixIcon(vector: editionVector(icon), size: 21, tint: colors.surface),
       );
     }
     return ThemeComposerActionButton(

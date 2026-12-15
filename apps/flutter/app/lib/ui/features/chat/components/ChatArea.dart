@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 
 import 'dart:async';
@@ -1549,7 +1550,7 @@ class _MessageVariantSwitcher extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          IconButton(
+          EditionIconButton(
             tooltip: context.l10n.chatPreviousVariant,
             visualDensity: VisualDensity.compact,
             onPressed: hasPrevious
@@ -1560,7 +1561,7 @@ class _MessageVariantSwitcher extends StatelessWidget {
                     );
                   }
                 : null,
-            icon: const Icon(Icons.arrow_back, size: 18),
+            icon: const EditionIcon(Icons.arrow_back, size: 18),
           ),
           Text(
             '${message.selectedVariantIndex + 1} / ${message.variantCount}',
@@ -1568,7 +1569,7 @@ class _MessageVariantSwitcher extends StatelessWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          IconButton(
+          EditionIconButton(
             tooltip: context.l10n.chatNextVariant,
             visualDensity: VisualDensity.compact,
             onPressed: hasNext
@@ -1579,7 +1580,7 @@ class _MessageVariantSwitcher extends StatelessWidget {
                     );
                   }
                 : null,
-            icon: const Icon(Icons.arrow_forward, size: 18),
+            icon: const EditionIcon(Icons.arrow_forward, size: 18),
           ),
         ],
       ),
@@ -1673,7 +1674,7 @@ class _SelectableMessageFrame extends StatelessWidget {
         Positioned(
           left: 6,
           top: 6,
-          child: Icon(
+          child: EditionIcon(
             selected ? Icons.check_circle : Icons.radio_button_unchecked,
             size: 18,
             color: selected

@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import '../fonts/operit_font_weight.dart';
 import 'package:flutter/material.dart';
 
@@ -83,7 +84,7 @@ class ThemeConversationStatusHandle extends StatelessWidget {
         ? appearance.selectedContentColor.withValues(alpha: 0.70)
         : appearance.itemColor.withValues(alpha: hovered ? 0.65 : 0.30);
     final activeColor = appearance.statusAvailableColor;
-    return Tooltip(
+    return EditionTooltip(
       message: Localizations.maybeLocaleOf(context)?.languageCode == 'ru'
           ? (isRunning ? 'Выполняется' : 'Перетащить чат')
           : (isRunning ? '正在运行' : '拖动对话'),
@@ -143,7 +144,7 @@ class ThemeHistorySectionHeader extends StatelessWidget {
           top: 8,
           bottom: 4,
         ),
-        child: InkWell(
+        child: EditionInkWell(
           borderRadius: BorderRadius.circular(8),
           onTap: onToggleExpanded,
           child: Padding(
@@ -161,7 +162,7 @@ class ThemeHistorySectionHeader extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 9),
-                Icon(
+                EditionIcon(
                   Icons.work_outline,
                   size: 15,
                   color: appearance.itemColor.withValues(alpha: 0.82),
@@ -181,7 +182,7 @@ class ThemeHistorySectionHeader extends StatelessWidget {
                 const SizedBox(width: 8),
                 _ThemeHistoryCountBadge(count: count, appearance: appearance),
                 const SizedBox(width: 6),
-                Icon(
+                EditionIcon(
                   expanded ? Icons.expand_less : Icons.expand_more,
                   size: 18,
                   color: appearance.itemColor.withValues(alpha: 0.70),
@@ -200,7 +201,7 @@ class ThemeHistorySectionHeader extends StatelessWidget {
         top: 10,
         bottom: 5,
       ),
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onToggleExpanded,
         child: Row(
@@ -214,7 +215,7 @@ class ThemeHistorySectionHeader extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: avatar == null
-                  ? Icon(fallbackIcon, size: 14, color: appearance.itemColor)
+                  ? EditionIcon(fallbackIcon, size: 14, color: appearance.itemColor)
                   : ClipOval(child: avatar),
             ),
             const SizedBox(width: 8),
@@ -252,7 +253,7 @@ class ThemeHistorySectionHeader extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(
+            EditionIcon(
               expanded ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
               size: 23,
               color: appearance.itemColor.withValues(alpha: 0.78),
@@ -299,7 +300,7 @@ class ThemeHistoryGroupHeader extends StatelessWidget {
           : const EdgeInsetsDirectional.fromSTEB(12, 6, 8, 6),
       child: Row(
         children: <Widget>[
-          Icon(
+          EditionIcon(
             Icons.folder_outlined,
             size: workspaceStyle ? 14 : 16,
             color: workspaceStyle
@@ -326,7 +327,7 @@ class ThemeHistoryGroupHeader extends StatelessWidget {
           ),
           if (pinned) ...<Widget>[
             const SizedBox(width: 4),
-            Icon(
+            EditionIcon(
               Icons.push_pin_rounded,
               size: 12,
               color: appearance.itemColor.withValues(
@@ -341,7 +342,7 @@ class ThemeHistoryGroupHeader extends StatelessWidget {
             child: IgnorePointer(ignoring: !showActions, child: action),
           ),
           const SizedBox(width: 2),
-          Icon(
+          EditionIcon(
             expanded
                 ? (workspaceStyle ? Icons.expand_less : Icons.keyboard_arrow_up)
                 : (workspaceStyle
@@ -377,7 +378,7 @@ class ThemeHistoryGroupHeader extends StatelessWidget {
               ? Colors.transparent
               : appearance.buttonContainerColor,
           borderRadius: shape,
-          child: InkWell(
+          child: EditionInkWell(
             borderRadius: shape,
             onTap: onToggleExpanded,
             child: child,
@@ -451,7 +452,7 @@ class ThemeConversationRow extends StatelessWidget {
         appearance: appearance,
         color: containerColor,
         borderRadius: itemShape,
-        child: InkWell(
+        child: EditionInkWell(
           borderRadius: itemShape,
           onTap: onTap,
           onLongPress: onLongPress,
@@ -488,7 +489,7 @@ class ThemeConversationRow extends StatelessWidget {
                 ],
                 if (pinned) ...<Widget>[
                   const SizedBox(width: 5),
-                  Icon(
+                  EditionIcon(
                     Icons.push_pin_rounded,
                     size: 12,
                     color: titleColor.withValues(alpha: 0.60),
@@ -496,7 +497,7 @@ class ThemeConversationRow extends StatelessWidget {
                 ],
                 if (locked) ...<Widget>[
                   const SizedBox(width: 5),
-                  Icon(
+                  EditionIcon(
                     Icons.lock_rounded,
                     size: 12,
                     color: titleColor.withValues(alpha: 0.60),
@@ -586,7 +587,7 @@ class ThemeHistoryMoreGlyph extends StatelessWidget {
     width: side,
     height: side,
     child: Center(
-      child: Icon(
+      child: EditionIcon(
         Icons.more_horiz_rounded,
         size: compact ? 14 : 16,
         color: color,

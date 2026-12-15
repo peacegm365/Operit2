@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -236,45 +237,45 @@ class _DrawerContentState extends State<DrawerContent> {
     final chatId = history.id;
     if (chatId.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(context.l10n.uiDrawerContentContent)),
+        EditionSnackBar(content: Text(context.l10n.uiDrawerContentContent)),
       );
       return;
     }
     final choice = await showDialog<_WorkspaceBindingChoice>(
       context: context,
-      builder: (context) => SimpleDialog(
+      builder: (context) => EditionSimpleDialog(
         title: Text(context.l10n.uiDrawerContentTitle),
         children: <Widget>[
           if (_workspaces.any(
             (workspace) =>
                 workspace.id.isNotEmpty && workspace.id != history.workspaceId,
           ))
-            SimpleDialogOption(
+            EditionSimpleDialogOption(
               onPressed: () =>
                   Navigator.of(context).pop(_WorkspaceBindingChoice.existing),
-              child: ListTile(
+              child: EditionListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.folder_special_outlined),
+                leading: EditionIcon(Icons.folder_special_outlined),
                 title: Text(context.l10n.uiDrawerContentTitle2),
                 subtitle: Text(context.l10n.uiDrawerContentSubtitle),
               ),
             ),
-          SimpleDialogOption(
+          EditionSimpleDialogOption(
             onPressed: () =>
                 Navigator.of(context).pop(_WorkspaceBindingChoice.folder),
-            child: ListTile(
+            child: EditionListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.folder_open_outlined),
+              leading: EditionIcon(Icons.folder_open_outlined),
               title: Text(context.l10n.uiDrawerContentTitle3),
               subtitle: Text(context.l10n.uiDrawerContentSubtitle2),
             ),
           ),
-          SimpleDialogOption(
+          EditionSimpleDialogOption(
             onPressed: () =>
                 Navigator.of(context).pop(_WorkspaceBindingChoice.create),
-            child: ListTile(
+            child: EditionListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.create_new_folder_outlined),
+              leading: EditionIcon(Icons.create_new_folder_outlined),
               title: Text(context.l10n.uiDrawerContentTitle4),
               subtitle: Text(context.l10n.uiDrawerContentSubtitle3),
             ),
@@ -375,7 +376,7 @@ class _DrawerContentState extends State<DrawerContent> {
         setState(() => _errorMessage = error.toString());
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -390,7 +391,7 @@ class _DrawerContentState extends State<DrawerContent> {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
       }
     }
   }
@@ -917,14 +918,14 @@ class _DrawerContentState extends State<DrawerContent> {
     nested: false,
     childToggle: childCount == 0
         ? null
-        : Tooltip(
+        : EditionTooltip(
             message: childrenExpanded
                 ? context.l10n.uiDrawerContentMessage
                 : context.l10n.uiDrawerContentMessage2((childCount).toString()),
             child: SizedBox(
               width: 20,
               height: 20,
-              child: InkWell(
+              child: EditionInkWell(
                 key: ValueKey('chat-children:${history.id}'),
                 borderRadius: BorderRadius.circular(6),
                 onTap: () => setState(() {
@@ -932,7 +933,7 @@ class _DrawerContentState extends State<DrawerContent> {
                     _expandedChatBranches.add(history.id);
                   }
                 }),
-                child: Icon(
+                child: EditionIcon(
                   childrenExpanded
                       ? Icons.keyboard_arrow_up
                       : Icons.keyboard_arrow_down,
@@ -995,12 +996,12 @@ class _DrawerContentState extends State<DrawerContent> {
               appearance: widget.appearance,
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(8),
-              child: IconButton(
+              child: EditionIconButton(
                 tooltip: widget.conversationsOnly
                     ? context.l10n.uiDrawerContentTooltip
                     : context.l10n.uiDrawerContentTooltip2,
                 onPressed: onCollapse,
-                icon: Icon(
+                icon: EditionIcon(
                   Icons.chevron_left,
                   size: 20,
                   color: widget.appearance.itemColor.withValues(alpha: 0.82),
@@ -1284,7 +1285,7 @@ class _WorkspaceCreateBar extends StatelessWidget {
         child: Row(
           children: [
             Expanded(
-              child: InkWell(
+              child: EditionInkWell(
                 key: const ValueKey('workspace-create-chat'),
                 borderRadius: BorderRadius.circular(17),
                 hoverColor: contentColor.withValues(alpha: 0.08),
@@ -1296,7 +1297,7 @@ class _WorkspaceCreateBar extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: <Widget>[
-                      Icon(Icons.add_rounded, size: 17, color: contentColor),
+                      EditionIcon(Icons.add_rounded, size: 17, color: contentColor),
                       const SizedBox(width: 6),
                       Flexible(
                         child: Text(
@@ -1396,7 +1397,7 @@ class _WorkspaceHeader extends StatelessWidget {
       top: flat ? 0 : 8,
       bottom: flat ? 0 : 4,
     ),
-    child: InkWell(
+    child: EditionInkWell(
       borderRadius: BorderRadius.circular(8),
       onTap: onToggleExpanded,
       child: Padding(
@@ -1409,7 +1410,7 @@ class _WorkspaceHeader extends StatelessWidget {
         child: Row(
           children: <Widget>[
             if (!unbound && !flat) ...<Widget>[
-              Icon(
+              EditionIcon(
                 Icons.folder_outlined,
                 size: 15,
                 color: appearance.itemColor.withValues(alpha: 0.82),
@@ -1417,7 +1418,7 @@ class _WorkspaceHeader extends StatelessWidget {
               const SizedBox(width: 7),
             ],
             Expanded(
-              child: Tooltip(
+              child: EditionTooltip(
                 message: subtitle?.trim().isNotEmpty == true
                     ? subtitle!
                     : label,
@@ -1435,7 +1436,7 @@ class _WorkspaceHeader extends StatelessWidget {
             ),
             if (pinned) ...<Widget>[
               const SizedBox(width: 4),
-              Icon(
+              EditionIcon(
                 Icons.push_pin_rounded,
                 size: 13,
                 color: appearance.itemColor.withValues(alpha: 0.65),
@@ -1450,7 +1451,7 @@ class _WorkspaceHeader extends StatelessWidget {
               canDelete: onDelete != null,
             ),
             const SizedBox(width: 4),
-            Icon(
+            EditionIcon(
               expanded ? Icons.expand_less : Icons.expand_more,
               size: 18,
               color: appearance.itemColor.withValues(alpha: 0.70),
@@ -1533,7 +1534,7 @@ class _HistoryLimitButton extends StatelessWidget {
     if (flat) {
       return Padding(
         padding: const EdgeInsetsDirectional.only(start: 28.5, end: 12),
-        child: TextButton(
+        child: EditionTextButton(
           onPressed: onClick,
           style: TextButton.styleFrom(
             padding: EdgeInsets.zero,
@@ -1557,7 +1558,7 @@ class _HistoryLimitButton extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 3),
-              Icon(icon, size: 14),
+              EditionIcon(icon, size: 14),
             ],
           ),
         ),
@@ -1569,9 +1570,9 @@ class _HistoryLimitButton extends StatelessWidget {
         end: 12,
         top: 2,
       ),
-      child: TextButton.icon(
+      child: EditionTextButton.icon(
         onPressed: onClick,
-        icon: Icon(
+        icon: EditionIcon(
           icon,
           size: 18,
           color: appearance.itemColor.withValues(alpha: 0.72),

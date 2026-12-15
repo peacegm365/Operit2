@@ -1,5 +1,7 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -121,7 +123,7 @@ class _ToolSettingsPanelState extends State<ToolSettingsPanel>
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            SnackBar(
+            EditionSnackBar(
               content: Text(l10n.settingsToolsAuthorizationFailed(message)),
             ),
           );
@@ -492,7 +494,12 @@ class _PermissionModeInsightTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(9),
                 color: accent.withValues(alpha: isDark ? 0.16 : 0.12),
               ),
-              child: CustomPaint(
+              child: usesMiuixControls ? MiuixIcon(vector: switch (mode) {
+                core_proxy.AiPermissionMode.disabled => MiuixIcons.os4.clear,
+                core_proxy.AiPermissionMode.readOnly => MiuixIcons.os4.show,
+                core_proxy.AiPermissionMode.workspaceWrite => MiuixIcons.os4.edit,
+                core_proxy.AiPermissionMode.full => MiuixIcons.os4.blocklist,
+              }, tint: accent, size: 22) : CustomPaint(
                 painter: _PermissionModeGlyphPainter(mode: mode, color: accent),
               ),
             ),
@@ -642,7 +649,7 @@ class _HostAuthorizationList extends StatelessWidget {
                   borderRadius: BorderRadius.circular(9),
                   color: scheme.primary.withValues(alpha: 0.12),
                 ),
-                child: Icon(
+                child: EditionIcon(
                   Icons.check_rounded,
                   size: 16,
                   color: scheme.primary,
@@ -722,7 +729,7 @@ class _HostAuthorizationTile extends StatelessWidget {
                 borderRadius: BorderRadius.circular(9),
                 color: statusColor.withValues(alpha: isDark ? 0.15 : 0.11),
               ),
-              child: Icon(
+              child: EditionIcon(
                 _statusIcon(requirement.status),
                 size: 16.5,
                 color: statusColor,
@@ -809,7 +816,7 @@ class _HostAuthorizationTile extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 10),
-            FilledButton.tonal(
+            EditionFilledButton.tonal(
               style: FilledButton.styleFrom(
                 minimumSize: const Size(0, 32),
                 padding: const EdgeInsets.symmetric(
@@ -881,7 +888,7 @@ class _TimeoutSettingTileState extends State<_TimeoutSettingTile> {
     final isDark = theme.brightness == Brightness.dark;
     final satin = SettingsSatinPalette.of(theme);
 
-    return Tooltip(
+    return EditionTooltip(
       message: widget.editTooltip,
       child: MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -911,7 +918,7 @@ class _TimeoutSettingTileState extends State<_TimeoutSettingTile> {
           ),
           child: Material(
             color: Colors.transparent,
-            child: InkWell(
+            child: EditionInkWell(
               borderRadius: BorderRadius.circular(11),
               onTap: widget.onTap,
               child: Padding(
@@ -927,7 +934,9 @@ class _TimeoutSettingTileState extends State<_TimeoutSettingTile> {
                           alpha: isDark ? 0.14 : 0.10,
                         ),
                       ),
-                      child: CustomPaint(
+                      child: usesMiuixControls
+                          ? MiuixIcon(vector: MiuixIcons.os4.timer, tint: scheme.primary, size: 22)
+                          : CustomPaint(
                         painter: _TimerDialGlyphPainter(color: scheme.primary),
                       ),
                     ),
@@ -1003,7 +1012,7 @@ class _TimeoutSettingTileState extends State<_TimeoutSettingTile> {
                               ),
                             ),
                             const SizedBox(width: 4),
-                            Icon(
+                            EditionIcon(
                               Icons.edit_outlined,
                               size: 12,
                               color: _hovered
@@ -1318,7 +1327,7 @@ class _AdvancedHostSummary extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            Divider(
+            EditionDivider(
               height: 0.8,
               thickness: 0.8,
               color: scheme.outlineVariant.withValues(alpha: 0.14),
@@ -1607,16 +1616,16 @@ class _NumberInputDialogState extends State<_NumberInputDialog> {
     final l10n = context.l10n;
     return OperitDialogScaffold(
       title: widget.title,
-      icon: const Icon(Icons.timer_outlined),
+      icon: const EditionIcon(Icons.timer_outlined),
       maxWidth: 400,
       expandContent: false,
       showCloseButton: true,
       actions: <Widget>[
-        TextButton(
+        EditionTextButton(
           onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.cancel),
         ),
-        FilledButton(
+        EditionFilledButton(
           onPressed: () {
             if (!_formKey.currentState!.validate()) {
               return;
@@ -1628,7 +1637,7 @@ class _NumberInputDialogState extends State<_NumberInputDialog> {
       ],
       child: Form(
         key: _formKey,
-        child: TextFormField(
+        child: EditionTextFormField(
           controller: _controller,
           autofocus: true,
           keyboardType: TextInputType.number,

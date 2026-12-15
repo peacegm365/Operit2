@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:typed_data';
 import 'dart:convert';
 
@@ -192,7 +193,7 @@ class _WorkspaceBytesPreviewState extends State<_WorkspaceBytesPreview> {
       builder: (context, snapshot) {
         final l10n = context.l10n;
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: EditionCircularProgressIndicator());
         }
         if (snapshot.hasError) {
           return WorkspaceOpenOnlyPreviewBody(

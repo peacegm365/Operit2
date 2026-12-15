@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -39,7 +40,7 @@ class HiddenUserMessagePlaceholder extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: Row(
               children: <Widget>[
-                Expanded(child: Divider(color: dividerColor, thickness: 1)),
+                Expanded(child: EditionDivider(color: dividerColor, thickness: 1)),
                 const SizedBox(width: 8),
                 Flexible(
                   flex: 8,
@@ -54,7 +55,7 @@ class HiddenUserMessagePlaceholder extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: Divider(color: dividerColor, thickness: 1)),
+                Expanded(child: EditionDivider(color: dividerColor, thickness: 1)),
               ],
             ),
           ),
@@ -68,11 +69,11 @@ class HiddenUserMessagePlaceholder extends StatelessWidget {
     final l10n = context.l10n;
     return showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(l10n.hiddenUserMessage),
         content: SingleChildScrollView(child: Text(message.displayText)),
         actions: <Widget>[
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(l10n.close),
           ),

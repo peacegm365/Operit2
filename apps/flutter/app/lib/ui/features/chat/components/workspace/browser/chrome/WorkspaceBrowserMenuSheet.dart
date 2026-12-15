@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -103,11 +104,11 @@ class _WorkspaceBrowserMenuSheetState extends State<WorkspaceBrowserMenuSheet> {
             future: _menuCommandsFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState != ConnectionState.done) {
-                return const LinearProgressIndicator();
+                return const EditionLinearProgressIndicator();
               }
               if (snapshot.hasError) {
-                return ListTile(
-                  leading: const Icon(Icons.error_outline),
+                return EditionListTile(
+                  leading: const EditionIcon(Icons.error_outline),
                   title: Text(context.l10n.uiWorkspaceBrowserMenuSheetTitle),
                   subtitle: Text('${snapshot.error}'),
                   textColor: Theme.of(context).colorScheme.error,
@@ -193,7 +194,7 @@ class _MenuActionRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Row(
           children: <Widget>[
-            Icon(icon, size: 17, color: colorScheme.onSurfaceVariant),
+            EditionIcon(icon, size: 17, color: colorScheme.onSurfaceVariant),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -205,10 +206,10 @@ class _MenuActionRow extends StatelessWidget {
                 ),
               ),
             ),
-            IconButton(
+            EditionIconButton(
               tooltip: context.l10n.zoomOut,
               onPressed: onZoomOut,
-              icon: const Icon(Icons.remove, size: 18),
+              icon: const EditionIcon(Icons.remove, size: 18),
               visualDensity: VisualDensity.compact,
               style: const ButtonStyle(
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -233,10 +234,10 @@ class _MenuActionRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 4),
-            IconButton(
+            EditionIconButton(
               tooltip: context.l10n.zoomIn,
               onPressed: onZoomIn,
-              icon: const Icon(Icons.add, size: 18),
+              icon: const EditionIcon(Icons.add, size: 18),
               visualDensity: VisualDensity.compact,
               style: const ButtonStyle(
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -270,7 +271,7 @@ class _MenuTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return InkWell(
+    return EditionInkWell(
       onTap: onTap,
       child: ColoredBox(
         color: selected
@@ -282,7 +283,7 @@ class _MenuTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: <Widget>[
-                Icon(
+                EditionIcon(
                   icon,
                   size: 17,
                   color: selected

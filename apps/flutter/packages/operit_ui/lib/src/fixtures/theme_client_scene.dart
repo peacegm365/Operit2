@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import '../model/theme_preference_defaults.dart';
@@ -81,7 +82,7 @@ class ThemeClientScene extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxWidth < themeTabletBreakpoint;
-        return Scaffold(
+        return EditionScaffold(
           body: compact
               ? _PreviewChatSurface(
                   snapshot: snapshot,
@@ -677,7 +678,7 @@ class _PreviewBubble extends StatelessWidget {
         child: SizedBox.square(
           dimension: themeBubbleAvatarSize,
           child: Center(
-            child: Icon(
+            child: EditionIcon(
               user ? Icons.person : Icons.assistant,
               size: 22,
               color: user ? scheme.onPrimary : scheme.onTertiaryContainer,

@@ -90,7 +90,7 @@ extension _NativeWorkspaceGroups on _DrawerContentState {
         _showGroupError(error);
         ScaffoldMessenger.of(
           context,
-        ).showSnackBar(SnackBar(content: Text(error.toString())));
+        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
       }
     } finally {
       _groupMutationPending = false;
@@ -105,9 +105,9 @@ extension _NativeWorkspaceGroups on _DrawerContentState {
     var value = name;
     return showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => EditionAlertDialog(
         title: Text(title),
-        content: TextFormField(
+        content: EditionTextFormField(
           initialValue: name,
           autofocus: true,
           decoration: InputDecoration(
@@ -121,11 +121,11 @@ extension _NativeWorkspaceGroups on _DrawerContentState {
           },
         ),
         actions: [
-          TextButton(
+          EditionTextButton(
             onPressed: () => Navigator.pop(context),
             child: Text(AppLocalizationContext.current.cancel),
           ),
-          FilledButton(
+          EditionFilledButton(
             onPressed: () {
               if (value.trim().isNotEmpty) Navigator.pop(context, value.trim());
             },
@@ -358,7 +358,7 @@ class _GroupSectionHeaderState extends State<_GroupSectionHeader> {
                 appearance: appearance,
                 color: Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
-                child: InkWell(
+                child: EditionInkWell(
                   borderRadius: BorderRadius.circular(8),
                   onTap: widget.onToggleExpanded,
                   child: Padding(
@@ -370,7 +370,7 @@ class _GroupSectionHeaderState extends State<_GroupSectionHeader> {
                     ),
                     child: Row(
                       children: <Widget>[
-                        Icon(
+                        EditionIcon(
                           Icons.folder_outlined,
                           size: widget.compact ? 13 : 14,
                           color: appearance.itemColor.withValues(
@@ -395,7 +395,7 @@ class _GroupSectionHeaderState extends State<_GroupSectionHeader> {
                         ),
                         if (widget.pinned) ...<Widget>[
                           const SizedBox(width: 4),
-                          Icon(
+                          EditionIcon(
                             Icons.push_pin_rounded,
                             size: 12,
                             color: appearance.itemColor.withValues(alpha: 0.65),
@@ -460,7 +460,7 @@ class _GroupSectionHeaderState extends State<_GroupSectionHeader> {
                           ),
                         ),
                         const SizedBox(width: 2),
-                        Icon(
+                        EditionIcon(
                           widget.expanded
                               ? Icons.expand_less
                               : Icons.expand_more,

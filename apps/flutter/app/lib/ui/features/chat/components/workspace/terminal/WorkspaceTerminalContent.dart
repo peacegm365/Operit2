@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -126,7 +127,7 @@ class _WorkspaceTerminalContentState extends State<WorkspaceTerminalContent> {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: <Widget>[
-                  Icon(
+                  EditionIcon(
                     Icons.terminal_outlined,
                     size: 42,
                     color: theme.colorScheme.error,
@@ -147,9 +148,9 @@ class _WorkspaceTerminalContentState extends State<WorkspaceTerminalContent> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  FilledButton.icon(
+                  EditionFilledButton.icon(
                     onPressed: _restartSession,
-                    icon: const Icon(Icons.refresh),
+                    icon: const EditionIcon(Icons.refresh),
                     label: Text(context.l10n.retry),
                   ),
                 ],
@@ -179,7 +180,7 @@ class _WorkspaceTerminalContentState extends State<WorkspaceTerminalContent> {
                 removeTop: true,
                 removeRight: true,
                 removeBottom: true,
-                child: Scrollbar(
+                child: EditionScrollbar(
                   controller: _scrollController,
                   thumbVisibility: true,
                   child: TerminalPinchZoom(
@@ -561,7 +562,7 @@ class _TerminalShortcutButtonState extends State<_TerminalShortcutButton> {
             Positioned.fill(
               child: Material(
                 color: background,
-                child: InkWell(
+                child: EditionInkWell(
                   onTap: widget.onPressed,
                   child: Center(
                     child: FittedBox(

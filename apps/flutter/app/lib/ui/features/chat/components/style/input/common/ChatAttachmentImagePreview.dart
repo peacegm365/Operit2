@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import '../../../../../../../core/runtime/RuntimeFileBytes.dart';
 import '../../../../../../../core/runtime/RuntimeFileRetry.dart';
 import 'dart:convert';
@@ -119,7 +120,7 @@ class _AttachmentImageBytesState extends State<_AttachmentImageBytes> {
           return ColoredBox(
             color: colorScheme.surfaceContainerHighest,
             child: Center(
-              child: Icon(
+              child: EditionIcon(
                 Icons.broken_image_outlined,
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -129,7 +130,7 @@ class _AttachmentImageBytesState extends State<_AttachmentImageBytes> {
         return Center(
           child: SizedBox.square(
             dimension: 18,
-            child: CircularProgressIndicator(
+            child: EditionCircularProgressIndicator(
               strokeWidth: 2,
               color: colorScheme.primary,
             ),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 
@@ -108,7 +109,7 @@ class _TtsFloatingPanelState extends State<TtsFloatingPanel> {
               children: <Widget>[
                 Row(
                   children: <Widget>[
-                    Icon(
+                    EditionIcon(
                       Icons.graphic_eq,
                       size: 18,
                       color: Theme.of(context).colorScheme.primary,
@@ -122,10 +123,10 @@ class _TtsFloatingPanelState extends State<TtsFloatingPanel> {
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
                     ),
-                    IconButton(
+                    EditionIconButton(
                       tooltip: l10n.close,
                       visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.close, size: 18),
+                      icon: const EditionIcon(Icons.close, size: 18),
                       onPressed: controller.dismiss,
                     ),
                   ],
@@ -161,11 +162,11 @@ class _TtsFloatingPanelState extends State<TtsFloatingPanel> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: <Widget>[
-                    IconButton.filledTonal(
+                    EditionIconButton.filledTonal(
                       tooltip: state.phase == TtsPlaybackPhase.paused
                           ? l10n.resume
                           : l10n.pause,
-                      icon: Icon(
+                      icon: EditionIcon(
                         state.phase == TtsPlaybackPhase.paused
                             ? Icons.play_arrow
                             : Icons.pause,
@@ -178,9 +179,9 @@ class _TtsFloatingPanelState extends State<TtsFloatingPanel> {
                           : null,
                     ),
                     const SizedBox(width: 8),
-                    IconButton.filledTonal(
+                    EditionIconButton.filledTonal(
                       tooltip: l10n.stop,
-                      icon: const Icon(Icons.stop, size: 18),
+                      icon: const EditionIcon(Icons.stop, size: 18),
                       onPressed:
                           state.phase == TtsPlaybackPhase.playing ||
                               state.phase == TtsPlaybackPhase.paused ||

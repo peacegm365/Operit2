@@ -1,3 +1,4 @@
+import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -34,7 +35,7 @@ class StoreMarketGetButton extends StatelessWidget {
     } catch (error, stackTrace) {
       debugPrint('Failed to install market entry: $error\n$stackTrace');
       messenger.showSnackBar(
-        SnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+        EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
       );
     }
   }
@@ -70,11 +71,11 @@ class _MarketStats extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        Icon(Icons.download_rounded, size: 14, color: foreground),
+        EditionIcon(Icons.download_rounded, size: 14, color: foreground),
         const SizedBox(width: 3),
         Text(storeCompactCount(marketEntryDownloads(entry)), style: style),
         const SizedBox(width: 10),
-        Icon(Icons.favorite_rounded, size: 13, color: foreground),
+        EditionIcon(Icons.favorite_rounded, size: 13, color: foreground),
         const SizedBox(width: 3),
         Text(storeCompactCount(marketEntryLikes(entry)), style: style),
       ],
@@ -298,7 +299,7 @@ class StoreAppRow extends StatelessWidget {
     final footer = this.footer;
     return Material(
       type: MaterialType.transparency,
-      child: InkWell(
+      child: EditionInkWell(
         onTap: onTap,
         borderRadius: storeCardRadius,
         child: Padding(
@@ -436,7 +437,7 @@ class StoreFeaturedBanner extends StatelessWidget {
         borderRadius: radius,
         child: Material(
           type: MaterialType.transparency,
-          child: InkWell(
+          child: EditionInkWell(
             onTap: () => openMarketEntryDetail(entry),
             child: Stack(
               children: <Widget>[

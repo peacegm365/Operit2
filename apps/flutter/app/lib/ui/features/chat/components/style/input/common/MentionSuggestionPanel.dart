@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -553,7 +554,7 @@ class _MentionSuggestionPanelState extends State<MentionSuggestionPanel> {
     if (showPackageSection) {
       if (children.isNotEmpty) {
         children.add(
-          Divider(
+          EditionDivider(
             height: 12,
             color: colorScheme.outlineVariant.withValues(alpha: 0.32),
           ),
@@ -620,7 +621,7 @@ class _MentionSuggestionPanelState extends State<MentionSuggestionPanel> {
 
     if (_showsWorkspaceSuggestions) {
       children.add(
-        Divider(
+        EditionDivider(
           height: 12,
           color: colorScheme.outlineVariant.withValues(alpha: 0.32),
         ),
@@ -719,7 +720,7 @@ class _MentionSuggestionLoadingRow extends StatelessWidget {
         child: SizedBox(
           width: 16,
           height: 16,
-          child: CircularProgressIndicator(strokeWidth: 2),
+          child: EditionCircularProgressIndicator(strokeWidth: 2),
         ),
       ),
     );
@@ -767,7 +768,7 @@ class _MentionSuggestionCommandRow extends StatelessWidget {
           ? colors.primaryContainer.withValues(alpha: 0.42)
           : Colors.transparent,
       borderRadius: BorderRadius.circular(10),
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Padding(
@@ -850,7 +851,7 @@ class _MentionSuggestionPackageRow extends StatelessWidget {
           ? colors.primaryContainer.withValues(alpha: 0.42)
           : Colors.transparent,
       borderRadius: BorderRadius.circular(10),
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Padding(
@@ -858,7 +859,7 @@ class _MentionSuggestionPackageRow extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
-              Icon(
+              EditionIcon(
                 Icons.auto_awesome,
                 size: 14,
                 color: _mentionPackageColor(option.kind, colors),
@@ -924,14 +925,14 @@ class _MentionSuggestionFileRow extends StatelessWidget {
           ? colors.primaryContainer.withValues(alpha: 0.42)
           : Colors.transparent,
       borderRadius: BorderRadius.circular(10),
-      child: InkWell(
+      child: EditionInkWell(
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
           child: Row(
             children: <Widget>[
-              Icon(
+              EditionIcon(
                 entry.isDirectory ? Icons.folder : Icons.description,
                 size: 14,
                 color: entry.isDirectory ? colors.secondary : colors.primary,

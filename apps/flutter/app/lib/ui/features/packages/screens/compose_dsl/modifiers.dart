@@ -461,7 +461,7 @@ Widget _withModifier(
       case 'clickable':
         final actionId = _actionId(args.firstOrNull);
         if (actionId != null) {
-          current = InkWell(onTap: () => onAction(actionId), child: current);
+          current = EditionInkWell(onTap: () => onAction(actionId), child: current);
         }
         break;
     }

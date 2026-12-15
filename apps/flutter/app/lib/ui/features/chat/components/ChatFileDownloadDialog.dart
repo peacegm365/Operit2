@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
@@ -23,17 +24,17 @@ class ChatFileDownloadDialog extends StatelessWidget {
     final colors = theme.colorScheme;
     final megabytes = (downloadBytes / 1000000).toStringAsFixed(2);
     final narrow = MediaQuery.sizeOf(context).width < 480;
-    final download = FilledButton.icon(
+    final download = EditionFilledButton.icon(
       onPressed: () => Navigator.of(context).pop(true),
-      icon: const Icon(Icons.download_rounded, size: 18),
+      icon: const EditionIcon(Icons.download_rounded, size: 18),
       label: Text(l10n.chatFileDownloadConfirm),
       style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
     );
-    final later = TextButton(
+    final later = EditionTextButton(
       onPressed: () => Navigator.of(context).pop(false),
       child: Text(l10n.chatFileDownloadLater),
     );
-    return Dialog(
+    return EditionDialog(
       insetPadding: EdgeInsets.symmetric(
         horizontal: narrow ? 20 : 40,
         vertical: 24,
@@ -55,7 +56,7 @@ class ChatFileDownloadDialog extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(10),
-                      child: Icon(
+                      child: EditionIcon(
                         Icons.cloud_download_outlined,
                         color: colors.onPrimaryContainer,
                         size: 24,
@@ -171,7 +172,7 @@ class _Detail extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: Icon(
+          child: EditionIcon(
             icon,
             size: 19,
             color: theme.colorScheme.onSurfaceVariant,
