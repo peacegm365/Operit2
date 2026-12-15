@@ -1372,7 +1372,7 @@ class _DateRangePickerDialogState extends State<_DateRangePickerDialog> {
     final initial = endpoint == _DateRangeEndpoint.start
         ? _customRange.start
         : _customRange.end;
-    final picked = await showDatePicker(
+    final picked = await showEditionDatePicker(
       context: context,
       initialDate: initial,
       firstDate: DateTime(2020),

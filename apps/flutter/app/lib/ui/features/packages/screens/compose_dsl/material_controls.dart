@@ -552,9 +552,12 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
     final foregroundColor = _color(context, props['contentColor']);
     final shape = _shapeBorder(
       props['shape'],
-      defaultBorderRadius: BorderRadius.zero,
-    );
+      defaultBorderRadius: BorderRadius.circular(28),
+    ) ?? const StadiumBorder();
     if (operitMiuix) {
+      final child = _hasSlot('content')
+          ? _slotColumn('content')
+          : EditionIcon(_iconData(_string(props['icon'])));
       if (type == 'ExtendedFloatingActionButton') {
         return MiuixFloatingActionButton(
           onPressed: onPressed,
@@ -578,6 +581,9 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
         child: child,
       );
     }
+    final child = _hasSlot('content')
+        ? _slotColumn('content')
+        : EditionIcon(_iconData(_string(props['icon'])));
     if (type == 'ExtendedFloatingActionButton') {
       return FloatingActionButton.extended(
         heroTag: null,
@@ -589,9 +595,6 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
         label: _slotRow('content', useChildren: true),
       );
     }
-    final child = _hasSlot('content')
-        ? _slotColumn('content')
-        : EditionIcon(_iconData(_string(props['icon'])));
     if (type == 'SmallFloatingActionButton') {
       return FloatingActionButton.small(
         heroTag: null,

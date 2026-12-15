@@ -58,6 +58,64 @@ class _TopBarState extends State<AppBar> {
   }
 }
 
+Future<DateTime?> showEditionDatePicker<T>({
+  required BuildContext context,
+ required DateTime initialDate,
+  required DateTime firstDate,
+  required DateTime lastDate,
+}) {
+  if (!_miuix) {
+    return showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+  }
+  var selected = initialDate;
+  final localizations = MaterialLocalizations.of(context);
+  final navigator = Navigator.of(context);
+  return showGeneralDialog<DateTime>(
+    context: context,
+    barrierLabel: localizations.dialogLabel,
+    barrierColor: Colors.black54,
+    transitionDuration: Duration.zero,
+    pageBuilder: (context, _, __) => MiuixPopupScope(
+      establishRoot: true,
+      child: MiuixPopupHost(
+        child: MiuixOverlayDialog(
+          show: true,
+          renderInRootScaffold: false,
+          onDismissRequest: () => navigator.pop(),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              MiuixDatePicker(
+                initialDate: initialDate,
+                currentDate: initialDate,
+                firstDate: firstDate,
+                lastDate: lastDate,
+                onDateChanged: (value) => selected = value,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  MiuixTextButton(localizations.cancelButtonLabel,
+                      onPressed: () => navigator.pop()),
+                  const SizedBox(width: 8),
+                  MiuixTextButton(localizations.okButtonLabel,
+                      onPressed: () => navigator.pop(selected)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 Future<T?> showEditionModalBottomSheet<T>({
   required BuildContext context, required WidgetBuilder builder,
   bool useRootNavigator = false, bool isScrollControlled = false, bool useSafeArea = false,

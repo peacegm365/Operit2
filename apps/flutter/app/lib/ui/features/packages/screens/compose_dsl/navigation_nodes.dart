@@ -46,10 +46,9 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
                       items[index],
                       selected: index == selectedIndex,
                     ),
-                    label:
-                        _plainTextFrom(items[index], 'label') ??
-                        _string(items[index].props['label']) ??
-                        ''),
+                    label: _plainTextFrom(items[index], 'label') ??
+                        _string(items[index].props['label']),
+                ),
               ],
       );
     }
@@ -93,6 +92,7 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
         )
         .toList(growable: false);
     final header = _slotChildren('header');
+    final selectedIndex = _selectedIndex(items, props['selectedIndex']);
     if (operitMiuix) {
       final railItems = items.isEmpty
           ? <_ComposeProgramNode>[]
@@ -126,10 +126,9 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
                       railItems[index],
                       selected: index == selectedIndex,
                     ),
-                    label:
-                        _plainTextFrom(railItems[index], 'label') ??
-                        _string(railItems[index].props['label']) ??
-                        ''),
+                    label: _plainTextFrom(railItems[index], 'label') ??
+                        _string(railItems[index].props['label']),
+                ),
               ],
         ),
       );
