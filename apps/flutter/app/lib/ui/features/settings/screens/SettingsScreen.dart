@@ -325,6 +325,17 @@ class _SettingsSidebarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      return ThemeTopBarChrome(
+        topPadding: topPadding,
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        contentColor: Colors.transparent,
+        contentForeground: foregroundColor,
+        navigationIcon: canGoBack ? Icons.arrow_back : null,
+        navigationTooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        onNavigationPressed: onGoBack,
+      );
+    }
     return SizedBox(
       height: topPadding + ThemeTopBarChrome.toolbarHeight,
       child: Padding(

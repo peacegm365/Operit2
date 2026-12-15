@@ -781,7 +781,7 @@ class _ComposeProgramExecutorState extends State<_ComposeProgramExecutor> {
           ),
         );
       case 'SelectionContainer':
-        return SelectionArea(child: _slotOrChildren('content'));
+        return EditionSelectionArea(child: _slotOrChildren('content'));
       case 'DisableSelection':
         return _slotOrChildren('content');
       case 'ProvideTextStyle':

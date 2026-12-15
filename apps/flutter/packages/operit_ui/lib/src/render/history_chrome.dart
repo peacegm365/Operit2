@@ -1,6 +1,7 @@
 import 'package:operit_ui/edition_controls.dart';
 import '../fonts/operit_font_weight.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
 
 import 'drawer_chrome.dart';
 
@@ -95,16 +96,22 @@ class ThemeConversationStatusHandle extends StatelessWidget {
               : null,
           width: width,
           height: height,
-          child: CustomPaint(
-            size: Size(width, height),
-            painter: isRunning && animation != null
-                ? _ThemeMarqueeDotsPainter(
-                    animation: animation!,
-                    activeColor: activeColor,
-                    dimColor: restingColor.withValues(alpha: 0.18),
-                  )
-                : _ThemeStaticDotsPainter(color: restingColor),
-          ),
+          child: usesMiuixControls
+              ? FittedBox(
+                  child: isRunning
+                      ? MiuixInfiniteProgressIndicator(color: activeColor, size: 20)
+                      : MiuixIcon(vector: MiuixIcons.os4.menu, size: 16, tint: restingColor),
+                )
+              : CustomPaint(
+                size: Size(width, height),
+                painter: isRunning && animation != null
+                    ? _ThemeMarqueeDotsPainter(
+                        animation: animation!,
+                        activeColor: activeColor,
+                        dimColor: restingColor.withValues(alpha: 0.18),
+                      )
+                    : _ThemeStaticDotsPainter(color: restingColor),
+              ),
         ),
       ),
     );

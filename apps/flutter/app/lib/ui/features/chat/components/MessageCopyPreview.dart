@@ -189,7 +189,7 @@ class _SelectableCopyText extends StatelessWidget {
   /// Builds a scrollable text area with native selection support.
   @override
   Widget build(BuildContext context) {
-    return SelectionArea(
+    return EditionSelectionArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.only(bottom: 8),
         child: SizedBox(

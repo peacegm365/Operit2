@@ -100,6 +100,51 @@ class ThemeTopBarChrome extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final navIcon = navigationIcon;
+    if (usesMiuixControls) {
+      final theme = MiuixTheme.of(context);
+      return ThemeGlassSurface(
+        color: contentColor,
+        layer: ThemeGlassSurfaceLayer.panel,
+        surfaceStyle: surfaceStyle,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(12, topPadding, 12, 0),
+          child: SizedBox(
+            height: toolbarHeight,
+            child: LayoutBuilder(builder: (context, bounds) {
+              return Row(children: [
+                if (navIcon != null) ...[
+                  MiuixGlassIconButton(
+                    onPressed: onNavigationPressed,
+                    tooltip: navigationTooltip,
+                    child: MiuixIcon(vector: editionVector(navIcon), size: 22),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: DefaultTextStyle.merge(
+                    style: theme.textStyles.title3.copyWith(color: contentForeground),
+                    child: title,
+                  ),
+                ),
+                if (actions.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(maxWidth: bounds.maxWidth * 0.45),
+                    child: MiuixGlassPanel(
+                      fill: theme.colors.surface,
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+                      ),
+                    ),
+                  ),
+                ],
+              ]);
+            }),
+          ),
+        ),
+      );
+    }
     final navigationIconWidget = navIcon != null
         ? EditionIcon(navIcon, color: contentForeground)
         : null;

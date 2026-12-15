@@ -5,6 +5,7 @@ import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:operit_ui/operit_ui.dart';
@@ -202,9 +203,7 @@ class _AgentModelSelectorPopupState extends State<AgentModelSelectorPopup> {
   @override
   Widget build(BuildContext context) {
     final transition = widget.transitionAnimation;
-    final popupContainerColor = ThemeComposerPopupSurface.surfaceColorOf(
-      Theme.of(context),
-    );
+    final popupContainerColor = ThemeComposerPopupSurface.surfaceColorOf(context);
 
     Widget buildBody() {
       return ConstrainedBox(
@@ -810,192 +809,209 @@ class _AgentThinkingSliderRowState extends State<AgentThinkingSliderRow>
               ),
             ),
             const SizedBox(width: 6),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final trackWidth = constraints.maxWidth;
-                  final travel = trackWidth - 25;
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapUp: (details) =>
-                        _applyPosition(details.localPosition.dx, trackWidth),
-                    onHorizontalDragStart: (details) {
-                      setState(() {
-                        _dragging = true;
-                      });
-                      _applyPosition(details.localPosition.dx, trackWidth);
-                    },
-                    onHorizontalDragUpdate: (details) {
-                      if (_dragging) {
+            if (usesMiuixControls)
+              Expanded(
+                child: MiuixSlider(
+                  key: AgentThinkingSliderRow.trackKey,
+                  value: _stop.toDouble(),
+                  max: last.toDouble(),
+                  steps: last - 1,
+                  showKeyPoints: true,
+                  onValueChanged: (value) {
+                    final next = value.round();
+                    if (_stop == next) return;
+                    setState(() => _stop = next);
+                    widget.onChanged(next);
+                  },
+                ),
+              )
+            else
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final trackWidth = constraints.maxWidth;
+                    final travel = trackWidth - 25;
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapUp: (details) =>
+                          _applyPosition(details.localPosition.dx, trackWidth),
+                      onHorizontalDragStart: (details) {
+                        setState(() {
+                          _dragging = true;
+                        });
                         _applyPosition(details.localPosition.dx, trackWidth);
-                      }
-                    },
-                    onHorizontalDragEnd: (_) => _finishDrag(),
-                    onHorizontalDragCancel: _finishDrag,
-                    child: Center(
-                      child: AnimatedBuilder(
-                        animation: _animations,
-                        builder: (context, child) {
-                          final progress = _morph.value;
-                          final fraction = _position.value;
-                          final fillReveal = _fillRevealCurve.transform(
-                            progress,
-                          );
-                          final switchSlide = _switchSlideCurve.transform(
-                            progress,
-                          );
-                          final switchOpacity =
-                              1 - _switchFadeCurve.transform(progress);
-                          final tickOpacity = _tickRevealCurve.transform(
-                            progress,
-                          );
-                          final thumbOpacity = _thumbFadeCurve.transform(
-                            progress,
-                          );
-                          final thumbScale = _thumbScaleCurve.transform(
-                            progress,
-                          );
-                          final thumbLeft = 3 + fraction * travel;
-                          // At the final stop the gradient reaches the inner end
-                          // of the pill. Position changes share the knob's value.
-                          final fillWidth =
-                              (19 + fraction * (travel + 3)) * fillReveal;
-                          return Container(
-                            key: AgentThinkingSliderRow.trackKey,
-                            height: 21,
-                            width: double.infinity,
-                            decoration: BoxDecoration(
-                              color: colorScheme.surfaceContainerHighest,
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                width: 1.5,
-                                color: Color.lerp(
-                                  colorScheme.outline,
-                                  Colors.transparent,
-                                  fillReveal,
-                                )!,
+                      },
+                      onHorizontalDragUpdate: (details) {
+                        if (_dragging) {
+                          _applyPosition(details.localPosition.dx, trackWidth);
+                        }
+                      },
+                      onHorizontalDragEnd: (_) => _finishDrag(),
+                      onHorizontalDragCancel: _finishDrag,
+                      child: Center(
+                        child: AnimatedBuilder(
+                          animation: _animations,
+                          builder: (context, child) {
+                            final progress = _morph.value;
+                            final fraction = _position.value;
+                            final fillReveal = _fillRevealCurve.transform(
+                              progress,
+                            );
+                            final switchSlide = _switchSlideCurve.transform(
+                              progress,
+                            );
+                            final switchOpacity =
+                                1 - _switchFadeCurve.transform(progress);
+                            final tickOpacity = _tickRevealCurve.transform(
+                              progress,
+                            );
+                            final thumbOpacity = _thumbFadeCurve.transform(
+                              progress,
+                            );
+                            final thumbScale = _thumbScaleCurve.transform(
+                              progress,
+                            );
+                            final thumbLeft = 3 + fraction * travel;
+                            // At the final stop the gradient reaches the inner end
+                            // of the pill. Position changes share the knob's value.
+                            final fillWidth =
+                                (19 + fraction * (travel + 3)) * fillReveal;
+                            return Container(
+                              key: AgentThinkingSliderRow.trackKey,
+                              height: 21,
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                color: colorScheme.surfaceContainerHighest,
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  width: 1.5,
+                                  color: Color.lerp(
+                                    colorScheme.outline,
+                                    Colors.transparent,
+                                    fillReveal,
+                                  )!,
+                                ),
                               ),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(999),
-                              child: Stack(
-                                clipBehavior: Clip.none,
-                                children: <Widget>[
-                                  Positioned(
-                                    left: 0,
-                                    top: 0,
-                                    bottom: 0,
-                                    child: Container(
-                                      width: fillWidth,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(
-                                          999,
-                                        ),
-                                        gradient: LinearGradient(
-                                          begin: Alignment.centerLeft,
-                                          end: Alignment.centerRight,
-                                          colors: <Color>[
-                                            colorScheme.primary.withValues(
-                                              alpha: 0.30,
-                                            ),
-                                            colorScheme.primary.withValues(
-                                              alpha: 0.92,
-                                            ),
-                                          ],
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(999),
+                                child: Stack(
+                                  clipBehavior: Clip.none,
+                                  children: <Widget>[
+                                    Positioned(
+                                      left: 0,
+                                      top: 0,
+                                      bottom: 0,
+                                      child: Container(
+                                        width: fillWidth,
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                            999,
+                                          ),
+                                          gradient: LinearGradient(
+                                            begin: Alignment.centerLeft,
+                                            end: Alignment.centerRight,
+                                            colors: <Color>[
+                                              colorScheme.primary.withValues(
+                                                alpha: 0.30,
+                                              ),
+                                              colorScheme.primary.withValues(
+                                                alpha: 0.92,
+                                              ),
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  // Preserve the half-width switch block. Its
-                                  // slide leads the dissolve and knob reveal;
-                                  // closing plays the same timeline in reverse.
-                                  Positioned.fill(
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 2,
-                                        vertical: 3,
-                                      ),
-                                      child: Align(
-                                        alignment: Alignment(
-                                          -1 + switchSlide * 2,
-                                          0,
+                                    // Preserve the half-width switch block. Its
+                                    // slide leads the dissolve and knob reveal;
+                                    // closing plays the same timeline in reverse.
+                                    Positioned.fill(
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 2,
+                                          vertical: 3,
                                         ),
-                                        child: Opacity(
-                                          opacity: switchOpacity,
-                                          child: FractionallySizedBox(
-                                            widthFactor: 0.5,
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                color: colorScheme.primary
-                                                    .withValues(alpha: 0.55),
-                                                borderRadius:
-                                                    BorderRadius.circular(5),
+                                        child: Align(
+                                          alignment: Alignment(
+                                            -1 + switchSlide * 2,
+                                            0,
+                                          ),
+                                          child: Opacity(
+                                            opacity: switchOpacity,
+                                            child: FractionallySizedBox(
+                                              widthFactor: 0.5,
+                                              child: Container(
+                                                decoration: BoxDecoration(
+                                                  color: colorScheme.primary
+                                                      .withValues(alpha: 0.55),
+                                                  borderRadius:
+                                                      BorderRadius.circular(5),
+                                                ),
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                  for (var j = 0; j <= last; j++)
-                                    Positioned(
-                                      left: 11 + (j / last) * travel - 2,
-                                      // Centered in the 18px border-inset track.
-                                      top: 7,
-                                      child: Opacity(
-                                        opacity: tickOpacity,
-                                        child: Container(
-                                          width: 4,
-                                          height: 4,
-                                          decoration: BoxDecoration(
-                                            color: j / last <= fraction
-                                                ? colorScheme.onSurfaceVariant
-                                                : colorScheme.outlineVariant,
-                                            shape: BoxShape.circle,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  // The knob emerges after the switch starts
-                                  // dissolving, and stays in place as it closes.
-                                  Positioned(
-                                    key: AgentThinkingSliderRow.thumbKey,
-                                    left: thumbLeft,
-                                    top: 1,
-                                    child: AnimatedScale(
-                                      scale: _dragging ? 1.14 : 1.0,
-                                      duration: const Duration(
-                                        milliseconds: 120,
-                                      ),
-                                      curve: Curves.easeOutCubic,
-                                      child: Transform.scale(
-                                        scale: thumbScale,
+                                    for (var j = 0; j <= last; j++)
+                                      Positioned(
+                                        left: 11 + (j / last) * travel - 2,
+                                        // Centered in the 18px border-inset track.
+                                        top: 7,
                                         child: Opacity(
-                                          opacity: thumbOpacity,
+                                          opacity: tickOpacity,
                                           child: Container(
-                                            width: 16,
-                                            height: 16,
+                                            width: 4,
+                                            height: 4,
                                             decoration: BoxDecoration(
-                                              color:
-                                                  colorScheme.onSurfaceVariant,
+                                              color: j / last <= fraction
+                                                  ? colorScheme.onSurfaceVariant
+                                                  : colorScheme.outlineVariant,
                                               shape: BoxShape.circle,
                                             ),
                                           ),
                                         ),
                                       ),
+                                    // The knob emerges after the switch starts
+                                    // dissolving, and stays in place as it closes.
+                                    Positioned(
+                                      key: AgentThinkingSliderRow.thumbKey,
+                                      left: thumbLeft,
+                                      top: 1,
+                                      child: AnimatedScale(
+                                        scale: _dragging ? 1.14 : 1.0,
+                                        duration: const Duration(
+                                          milliseconds: 120,
+                                        ),
+                                        curve: Curves.easeOutCubic,
+                                        child: Transform.scale(
+                                          scale: thumbScale,
+                                          child: Opacity(
+                                            opacity: thumbOpacity,
+                                            child: Container(
+                                              width: 16,
+                                              height: 16,
+                                              decoration: BoxDecoration(
+                                                color:
+                                                    colorScheme.onSurfaceVariant,
+                                                shape: BoxShape.circle,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
-            ),
           ],
         ),
       ),

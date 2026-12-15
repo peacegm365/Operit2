@@ -2399,6 +2399,14 @@ class _SlidingSegmentedTrackState extends State<_SlidingSegmentedTrack>
     unawaited(_controller.animateWith(simulation));
   }
 
+  void _select(int index) {
+    if (index != _targetIndex || index != widget.selectedIndex) {
+      HapticFeedback.selectionClick();
+    }
+    if (index != _targetIndex) _animateToIndex(index);
+    if (index != widget.selectedIndex) widget.onSelected(index);
+  }
+
   void _handleDragStart() {
     _dragging = true;
     _controller.stop();
@@ -2456,6 +2464,64 @@ class _SlidingSegmentedTrackState extends State<_SlidingSegmentedTrack>
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      final colors = MiuixTheme.of(context).colors;
+      return MiuixCard(
+        cornerRadius: 18,
+        insideMargin: const EdgeInsets.all(3),
+        colors: MiuixCardColors(
+          color: colors.secondaryContainer,
+          contentColor: colors.onSurface,
+        ),
+        child: LayoutBuilder(builder: (context, constraints) {
+          final slotWidth = constraints.maxWidth / widget.itemCount;
+          return GestureDetector(
+            onHorizontalDragStart: (_) => _handleDragStart(),
+            onHorizontalDragUpdate: (d) => _handleDragUpdate(d, slotWidth),
+            onHorizontalDragEnd: (d) => _handleDragEnd(d, slotWidth),
+            onHorizontalDragCancel: _handleDragCancel,
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) => Stack(
+                children: [
+                  Positioned(
+                    left: _controller.value * slotWidth,
+                    width: slotWidth,
+                    top: 0,
+                    bottom: 0,
+                    child: MiuixSurface(
+                      cornerRadius: 15,
+                      color: colors.surfaceContainer,
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                  Row(children: [
+                    for (var i = 0; i < widget.itemCount; i++)
+                      Expanded(
+                        child: Semantics(
+                          selected: i == widget.selectedIndex,
+                          button: true,
+                          child: MiuixPressable(
+                            borderRadius: BorderRadius.circular(15),
+                            onPressed: () => _select(i),
+                            child: SizedBox(
+                              height: widget.height,
+                              child: Center(
+                                child: widget.itemBuilder(context, i,
+                                    (1 - (_controller.value - i).abs()).clamp(0.0, 1.0)),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ]),
+                ],
+              ),
+            ),
+          );
+        }),
+      );
+    }
     const innerPad = 2.5;
     const borderWidth = 1.0;
     final innerHeight = widget.height - innerPad * 2 - borderWidth * 2;
@@ -2547,18 +2613,7 @@ class _SlidingSegmentedTrackState extends State<_SlidingSegmentedTrack>
                           for (var index = 0; index < widget.itemCount; index++)
                             Expanded(
                               child: _SegmentTapScaler(
-                                onTap: () {
-                                  if (index != _targetIndex ||
-                                      index != widget.selectedIndex) {
-                                    HapticFeedback.selectionClick();
-                                  }
-                                  if (index != _targetIndex) {
-                                    _animateToIndex(index);
-                                  }
-                                  if (index != widget.selectedIndex) {
-                                    widget.onSelected(index);
-                                  }
-                                },
+                                onTap: () => _select(index),
                                 child: widget.itemBuilder(
                                   context,
                                   index,

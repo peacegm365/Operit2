@@ -1034,7 +1034,7 @@ class _QuickInputTileCardState extends State<_QuickInputTileCard>
       alpha: isDark ? 0.34 : 0.48,
     );
     final hoverBorder = colorScheme.primary.withValues(alpha: 0.46);
-    final cardSurface = ThemeComposerPopupSurface.surfaceColorOf(theme);
+    final cardSurface = ThemeComposerPopupSurface.surfaceColorOf(context);
 
     Widget card = MouseRegion(
       onEnter: (_) => _setHovered(true),

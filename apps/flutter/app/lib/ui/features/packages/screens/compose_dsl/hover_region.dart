@@ -110,12 +110,13 @@ class _ComposeActivityDotsState extends State<_ComposeActivityDots>
   @override
   void initState() {
     super.initState();
-    if (_bool(widget.props['running'])) _animation.repeat();
+    if (!operitMiuix && _bool(widget.props['running'])) _animation.repeat();
   }
 
   @override
   void didUpdateWidget(_ComposeActivityDots oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (operitMiuix) return;
     if (_bool(widget.props['running'])) {
       if (!_animation.isAnimating) _animation.repeat();
     } else {
@@ -125,7 +126,7 @@ class _ComposeActivityDotsState extends State<_ComposeActivityDots>
 
   @override
   void dispose() {
-    _animation.dispose();
+    if (!operitMiuix) _animation.dispose();
     super.dispose();
   }
 
@@ -151,18 +152,24 @@ class _ComposeActivityDotsState extends State<_ComposeActivityDots>
       child: SizedBox(
         width: 10,
         height: 13.5,
-        child: AnimatedBuilder(
-          animation: _animation,
-          builder: (_, _) => CustomPaint(
-            painter: running
-                ? _ComposeMarqueeDotsPainter(
-                    progress: _animation.value,
-                    activeColor: active,
-                    dimColor: resting.withValues(alpha: 0.18),
-                  )
-                : _ComposeStaticDotsPainter(color: resting),
-          ),
-        ),
+        child: operitMiuix
+            ? FittedBox(
+                child: running
+                    ? MiuixInfiniteProgressIndicator(color: active, size: 20)
+                    : MiuixIcon(vector: MiuixIcons.os4.menu, size: 16, tint: resting),
+              )
+            : AnimatedBuilder(
+              animation: _animation,
+              builder: (_, _) => CustomPaint(
+                painter: running
+                    ? _ComposeMarqueeDotsPainter(
+                        progress: _animation.value,
+                        activeColor: active,
+                        dimColor: resting.withValues(alpha: 0.18),
+                      )
+                    : _ComposeStaticDotsPainter(color: resting),
+              ),
+            ),
       ),
     );
   }

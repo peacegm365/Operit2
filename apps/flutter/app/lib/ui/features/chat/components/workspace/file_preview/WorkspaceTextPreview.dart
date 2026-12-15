@@ -427,7 +427,7 @@ class _WorkspaceTextPreviewState extends State<WorkspaceTextPreview> {
                       ),
                       if (_showMarkdown)
                         // Let viewport drags win before mouse text selection.
-                        SelectionArea(
+                        EditionSelectionArea(
                           child: CodeEditor(
                             key: _viewportKey,
                             identity: _document,

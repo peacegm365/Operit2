@@ -1,6 +1,7 @@
 // ignore_for_file: file_names
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
+import 'package:operit_ui/edition_controls.dart';
 
 /// Shares the surrounding Markdown selection or owns a standalone text region.
 class MarkdownSelectionArea extends StatelessWidget {
@@ -13,6 +14,6 @@ class MarkdownSelectionArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       SelectionContainer.maybeOf(context) == null
-      ? SelectionArea(child: child)
+      ? EditionSelectionArea(child: child)
       : child;
 }

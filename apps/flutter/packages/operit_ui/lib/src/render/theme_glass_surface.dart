@@ -2,6 +2,7 @@ import '../../edition_controls.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
 
 import '../model/theme_surface_style.dart';
 import 'liquid_glass.dart';
@@ -92,6 +93,33 @@ class ThemeGlassSurface extends StatelessWidget {
   /// Builds the configured opaque or frosted surface.
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      final normal = surfaceStyle == ThemeSurfaceStyle.normal;
+      final glass = !normal && enableBackdropFilter && clip;
+      final fill = normal
+          ? color
+          : color.withValues(alpha: transparentAlpha ?? _styleForLayer(layer).alpha);
+      final decorated = DecoratedBox(
+        decoration: BoxDecoration(
+          color: glass ? null : fill,
+          borderRadius: borderRadius,
+          border: border,
+          boxShadow: shadows,
+        ),
+        child: child,
+      );
+      if (glass) {
+        return MiuixGlassPanel(
+          shape: MiuixGlassShape(borderRadius: borderRadius),
+          fill: fill,
+          shadow: null,
+          child: decorated,
+        );
+      }
+      return _clipIfNeeded(
+        MiuixSurface(color: Colors.transparent, child: decorated),
+      );
+    }
     final content = material
         ? EditionSurface(color: Colors.transparent, child: child)
         : child;

@@ -405,6 +405,25 @@ Widget editionSelectionToolbar({
     ? MiuixSelectionToolbar(anchors: anchors, buttonItems: buttonItems)
     : AdaptiveTextSelectionToolbar.buttonItems(anchors: anchors, buttonItems: buttonItems);
 
+class EditionSelectionArea extends StatelessWidget {
+  const EditionSelectionArea({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_miuix) return SelectionArea(child: child);
+    return SelectableRegion(
+      selectionControls: materialTextSelectionHandleControls,
+      contextMenuBuilder: (context, state) => MiuixSelectionToolbar(
+        anchors: state.contextMenuAnchors,
+        buttonItems: state.contextMenuButtonItems,
+      ),
+      child: child,
+    );
+  }
+}
+
 class EditionSelectableText extends StatelessWidget {
   const EditionSelectableText(this.data, {
     super.key,
@@ -423,12 +442,7 @@ class EditionSelectableText extends StatelessWidget {
     if (!_miuix) {
       return SelectableText(data, style: style, textAlign: textAlign, maxLines: maxLines);
     }
-    return SelectableRegion(
-      selectionControls: materialTextSelectionHandleControls,
-      contextMenuBuilder: (context, state) => MiuixSelectionToolbar(
-        anchors: state.contextMenuAnchors,
-        buttonItems: state.contextMenuButtonItems,
-      ),
+    return EditionSelectionArea(
       child: Text(data, style: style, textAlign: textAlign, maxLines: maxLines),
     );
   }

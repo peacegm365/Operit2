@@ -1021,18 +1021,33 @@ class ThemeComposerPopupSurface extends StatelessWidget {
   final Widget child;
   final Animation<double>? transitionAnimation;
 
-  /// Resolves the shared popup surface color for the active [theme].
-  static Color surfaceColorOf(ThemeData theme) =>
-      theme.brightness == Brightness.dark
-      ? theme.colorScheme.surfaceContainerHigh
-      : theme.colorScheme.surface;
+  static Color surfaceColorOf(BuildContext context) {
+    if (usesMiuixControls) {
+      return MiuixTheme.of(context).colors.surfaceContainer;
+    }
+    final theme = Theme.of(context);
+    return theme.brightness == Brightness.dark
+        ? theme.colorScheme.surfaceContainerHigh
+        : theme.colorScheme.surface;
+  }
 
   @override
   Widget build(BuildContext context) {
+    final surfaceColor = surfaceColorOf(context);
+    if (usesMiuixControls) {
+      // InputMenuPopupTransition already anchors, scales and fades the pane.
+      return MiuixGlassPanel(
+        shape: const MiuixGlassShape(cornerRadius: MiuixListPopupDefaults.cornerRadius),
+        fill: surfaceColor,
+        child: MiuixContentColor(
+          color: MiuixTheme.of(context).colors.onSurfaceContainer,
+          child: child,
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final isDark = theme.brightness == Brightness.dark;
-    final surfaceColor = surfaceColorOf(theme);
     final restBorderColor = colorScheme.outlineVariant.withValues(
       alpha: isDark ? 0.68 : 0.80,
     );

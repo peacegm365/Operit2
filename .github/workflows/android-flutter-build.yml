@@ -237,6 +237,12 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Test Miuix selection and plugin icons
+        if: github.event_name == 'push' || inputs.miuix
+        working-directory: apps/flutter/app
+        shell: pwsh
+        run: fvm flutter test --no-pub --flavor miuix test/miuix_controls_test.dart
+
       - name: Upload Android module artifact
         if: ${{ github.event_name == 'workflow_dispatch' && !inputs.miuix }}
         uses: actions/upload-artifact@v4

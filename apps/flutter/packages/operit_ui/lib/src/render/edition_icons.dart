@@ -51,8 +51,13 @@ MiuixVectorIcon editionVector(IconData? icon) {
         Icons.auto_awesome_rounded || Icons.auto_fix_high ||
         Icons.auto_fix_high_outlined || Icons.face_retouching_natural_outlined ||
         Icons.lightbulb || Icons.psychology || Icons.psychology_outlined ||
-        Icons.smart_toy_outlined => symbols.aiScan,
+        Icons.smart_toy || Icons.smart_toy_outlined => symbols.aiScan,
     Icons.alarm => symbols.alarm,
+    Icons.call => symbols.answer,
+    Icons.difference_outlined => symbols.verticalSplit,
+    Icons.picture_in_picture => symbols.horizontalSplit,
+    Icons.pets => _paw,
+    Icons.sports_esports => _gamepad,
     Icons.add_photo_alternate_outlined => symbols.album,
     Icons.filter_none => symbols.all,
     Icons.login_rounded => symbols.answer,
@@ -82,10 +87,10 @@ MiuixVectorIcon editionVector(IconData? icon) {
     Icons.stop || Icons.stop_rounded => symbols.close2,
     Icons.cloud_done_outlined || Icons.cloud_outlined ||
         Icons.cloud_queue_outlined || Icons.cloud_sync_rounded => symbols.cloudFill,
-    Icons.discord_rounded || Icons.forum_outlined => symbols.community,
+    Icons.discord_rounded || Icons.forum || Icons.forum_outlined => symbols.community,
     Icons.group_add_outlined || Icons.person || Icons.person_outline ||
         Icons.person_outline_rounded || Icons.person_rounded => symbols.contacts,
-    Icons.badge_outlined => symbols.contactsBook,
+    Icons.badge || Icons.badge_outlined => symbols.contactsBook,
     Icons.account_circle_outlined || Icons.face || Icons.sentiment_satisfied => symbols.contactsCircle,
     Icons.code || Icons.code_outlined || Icons.code_rounded ||
         Icons.data_array_outlined || Icons.data_object ||
@@ -96,7 +101,7 @@ MiuixVectorIcon editionVector(IconData? icon) {
         Icons.file_copy || Icons.folder_copy_outlined ||
         Icons.folder_copy_rounded => symbols.copy,
     Icons.tag || Icons.tag_outlined || Icons.tag_rounded => symbols.coupon,
-    Icons.add_comment_outlined || Icons.edit_note || Icons.edit_note_outlined ||
+    Icons.post_add || Icons.add_comment_outlined || Icons.edit_note || Icons.edit_note_outlined ||
         Icons.edit_note_rounded || Icons.rate_review_outlined => symbols.create,
     Icons.content_cut => symbols.cut,
     Icons.delete || Icons.delete_outline || Icons.delete_outline_rounded ||
@@ -107,7 +112,7 @@ MiuixVectorIcon editionVector(IconData? icon) {
         Icons.download_rounded || Icons.downloading_outlined ||
         Icons.downloading_rounded || Icons.file_download_outlined ||
         Icons.save_alt || Icons.vertical_align_bottom_outlined => symbols.download,
-    Icons.build_outlined || Icons.edit || Icons.edit_outlined => symbols.edit,
+    Icons.build || Icons.build_outlined || Icons.edit || Icons.edit_outlined => symbols.edit,
     Icons.alternate_email_rounded || Icons.mail_outline_rounded => symbols.email,
     Icons.expand_less || Icons.expand_less_rounded || Icons.keyboard_arrow_up ||
         Icons.keyboard_arrow_up_rounded || Icons.unfold_less ||
@@ -133,7 +138,7 @@ MiuixVectorIcon editionVector(IconData? icon) {
         Icons.open_in_browser_outlined || Icons.open_in_new ||
         Icons.open_in_new_rounded => symbols.forward,
     Icons.apps_rounded || Icons.category_outlined ||
-        Icons.dashboard_customize_outlined || Icons.dashboard_outlined ||
+        Icons.dashboard || Icons.dashboard_customize_outlined || Icons.dashboard_outlined ||
         Icons.extension || Icons.extension_off_outlined ||
         Icons.extension_outlined || Icons.extension_rounded ||
         Icons.grid_view_outlined || Icons.widgets || Icons.widgets_outlined => symbols.gridView,
@@ -153,7 +158,7 @@ MiuixVectorIcon editionVector(IconData? icon) {
         Icons.link || Icons.link_off || Icons.link_off_outlined ||
         Icons.link_off_rounded || Icons.link_outlined || Icons.link_rounded => symbols.link,
     Icons.analytics || Icons.checklist_rounded || Icons.density_small_outlined ||
-        Icons.list || Icons.list_alt || Icons.segment ||
+        Icons.format_list_numbered || Icons.list || Icons.list_alt || Icons.segment ||
         Icons.table_chart_outlined => symbols.listView,
     Icons.gps_fixed || Icons.location_on || Icons.location_on_outlined ||
         Icons.my_location_rounded || Icons.track_changes => symbols.location,
@@ -166,8 +171,8 @@ MiuixVectorIcon editionVector(IconData? icon) {
     Icons.radio_button_unchecked || Icons.radio_button_unchecked_rounded ||
         Icons.toggle_off_outlined => symbols.markAsUnread,
     Icons.cookie_outlined || Icons.developer_board_outlined || Icons.dns_outlined ||
-        Icons.memory_outlined || Icons.memory_rounded => symbols.memoryFunction,
-    Icons.keyboard_outlined || Icons.menu => symbols.menu,
+        Icons.memory || Icons.memory_outlined || Icons.memory_rounded => symbols.memoryFunction,
+    Icons.keyboard || Icons.keyboard_outlined || Icons.menu => symbols.menu,
     Icons.commit_outlined => symbols.merge,
     Icons.chat_bubble_outline || Icons.chat_bubble_outline_rounded ||
         Icons.chat_outlined || Icons.comment_outlined => symbols.messages,
@@ -189,7 +194,7 @@ MiuixVectorIcon editionVector(IconData? icon) {
     Icons.movie_creation_outlined || Icons.video_file_outlined ||
         Icons.videocam_outlined => symbols.movie,
     Icons.audio_file_outlined || Icons.graphic_eq || Icons.graphic_eq_outlined ||
-        Icons.piano_outlined => symbols.music,
+        Icons.music_note || Icons.piano_outlined => symbols.music,
     Icons.article_outlined || Icons.notes || Icons.notes_outlined ||
         Icons.summarize => symbols.notes,
     Icons.fact_check_outlined => symbols.notesFill,
@@ -205,7 +210,7 @@ MiuixVectorIcon editionVector(IconData? icon) {
     Icons.camera_alt || Icons.photo_camera_outlined => symbols.photos,
     Icons.push_pin || Icons.push_pin_outlined || Icons.push_pin_rounded => symbols.pin,
     Icons.play_arrow || Icons.play_arrow_outlined || Icons.play_arrow_rounded ||
-        Icons.play_circle_outline || Icons.play_circle_outline_rounded ||
+        Icons.play_circle || Icons.play_circle_outline || Icons.play_circle_outline_rounded ||
         Icons.smart_display_outlined => symbols.play,
     Icons.ads_click || Icons.pan_tool_outlined || Icons.touch_app_outlined => symbols.promotions,
     Icons.font_download_outlined || Icons.format_size_outlined ||
@@ -218,14 +223,14 @@ MiuixVectorIcon editionVector(IconData? icon) {
         Icons.query_stats_outlined || Icons.show_chart_rounded ||
         Icons.speed_outlined || Icons.speed_rounded => symbols.recording,
     Icons.redo => symbols.redo,
-    Icons.cached_outlined || Icons.loop_rounded || Icons.refresh ||
+    Icons.cached_outlined || Icons.loop || Icons.loop_rounded || Icons.refresh ||
         Icons.refresh_outlined || Icons.refresh_rounded || Icons.repeat_outlined ||
         Icons.sync || Icons.sync_rounded => symbols.refresh,
     Icons.remove || Icons.remove_circle_outline ||
         Icons.remove_circle_outline_rounded || Icons.remove_rounded ||
         Icons.space_bar || Icons.space_bar_outlined => symbols.remove,
     Icons.person_off_outlined || Icons.person_remove_outlined => symbols.removeContact,
-    Icons.swap_horiz_rounded || Icons.swipe_outlined => symbols.replace,
+    Icons.swap_horiz_rounded || Icons.swipe || Icons.swipe_outlined => symbols.replace,
     Icons.keyboard_return_rounded || Icons.reply || Icons.reply_rounded => symbols.reply,
     Icons.error || Icons.error_outline || Icons.error_outline_rounded ||
         Icons.error_rounded || Icons.report_gmailerrorred_rounded ||
@@ -266,10 +271,10 @@ MiuixVectorIcon editionVector(IconData? icon) {
         Icons.brightness_auto_outlined || Icons.color_lens_outlined ||
         Icons.format_color_fill_outlined || Icons.light_mode ||
         Icons.light_mode_outlined || Icons.opacity_outlined ||
-        Icons.palette_outlined || Icons.rounded_corner_outlined ||
+        Icons.palette || Icons.palette_outlined || Icons.rounded_corner_outlined ||
         Icons.style_outlined => symbols.theme,
     Icons.timer_outlined => symbols.timer,
-    Icons.language || Icons.language_rounded || Icons.translate_outlined ||
+    Icons.language || Icons.language_rounded || Icons.translate || Icons.translate_outlined ||
         Icons.translate_rounded => symbols.translate,
     Icons.crop_outlined || Icons.straighten_outlined => symbols.trim,
     Icons.tune || Icons.tune_outlined || Icons.tune_rounded => symbols.tune,
@@ -279,7 +284,7 @@ MiuixVectorIcon editionVector(IconData? icon) {
     Icons.new_releases_outlined || Icons.system_update_alt ||
         Icons.system_update_alt_rounded || Icons.update => symbols.update,
     Icons.cloud_upload || Icons.cloud_upload_outlined ||
-        Icons.file_upload_outlined || Icons.publish_rounded => symbols.uploadCloud,
+        Icons.file_upload || Icons.file_upload_outlined || Icons.publish_rounded => symbols.uploadCloud,
     Icons.view_column => symbols.verticalSplit,
     Icons.music_off || Icons.volume_off_outlined => symbols.volumeOff,
     Icons.volume_up || Icons.volume_up_outlined => symbols.volumeUp,
@@ -290,3 +295,55 @@ MiuixVectorIcon editionVector(IconData? icon) {
     _ => symbols.gridView,
   };
 }
+
+// Plugin commands without a matching symbol in the bundled OS4 set.
+final _paw = MiuixVectorIcon(
+  name: 'paw',
+  viewport: const Size.square(24),
+  intrinsicSize: const Size.square(24),
+  paths: [
+    MiuixVectorPath(
+      build: () => Path()
+        ..addOval(const Rect.fromLTWH(2, 8, 4, 5.5))
+        ..addOval(const Rect.fromLTWH(6.5, 3, 4.5, 6))
+        ..addOval(const Rect.fromLTWH(13, 3, 4.5, 6))
+        ..addOval(const Rect.fromLTWH(18, 8, 4, 5.5))
+        ..moveTo(12, 11)
+        ..cubicTo(8, 11, 2, 20, 8, 21)
+        ..quadraticBezierTo(12, 20, 16, 21)
+        ..cubicTo(22, 20, 16, 11, 12, 11)
+        ..close(),
+    ),
+  ],
+);
+
+final _gamepad = MiuixVectorIcon(
+  name: 'gamepad',
+  viewport: const Size.square(24),
+  intrinsicSize: const Size.square(24),
+  paths: [
+    MiuixVectorPath(
+      style: PaintingStyle.stroke,
+      strokeWidth: 1.9,
+      strokeCap: StrokeCap.round,
+      build: () => Path()
+        ..moveTo(8, 6)
+        ..lineTo(16, 6)
+        ..cubicTo(21, 6, 21, 12, 22, 16)
+        ..cubicTo(22.5, 20, 19, 21, 15.5, 16)
+        ..lineTo(8.5, 16)
+        ..cubicTo(5, 21, 1.5, 20, 2, 16)
+        ..cubicTo(3, 12, 3, 6, 8, 6)
+        ..close()
+        ..moveTo(6, 11)
+        ..lineTo(10, 11)
+        ..moveTo(8, 9)
+        ..lineTo(8, 13),
+    ),
+    MiuixVectorPath(
+      build: () => Path()
+        ..addOval(const Rect.fromLTWH(14, 11, 2.2, 2.2))
+        ..addOval(const Rect.fromLTWH(16.5, 8.5, 2.2, 2.2)),
+    ),
+  ],
+);

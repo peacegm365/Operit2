@@ -2258,7 +2258,7 @@ class OnboardingAgreementPage extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
-          child: SelectionArea(
+          child: EditionSelectionArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[

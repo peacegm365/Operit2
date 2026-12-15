@@ -35,7 +35,7 @@ class MarkdownFootnoteScope extends InheritedWidget {
           content: SizedBox(
             width: 480,
             child: SingleChildScrollView(
-              child: SelectionArea(child: definitionBuilder(definition)),
+              child: EditionSelectionArea(child: definitionBuilder(definition)),
             ),
           ),
           actions: [

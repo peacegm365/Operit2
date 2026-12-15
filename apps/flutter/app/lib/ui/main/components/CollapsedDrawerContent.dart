@@ -5,6 +5,7 @@ import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:operit_ui/operit_ui.dart';
 
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -107,87 +108,106 @@ class CollapsedDrawerContent extends StatelessWidget {
     final darkThemeActive = theme.isDark(context);
     final topPadding = MediaQuery.paddingOf(context).top;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final mark = AppUpdateBadge(
+      showIndicator: false,
+      child: OperitLogoMark(size: 34, color: appearance.statusAvailableColor),
+    );
+    final primary = <Widget>[
+      Padding(
+        padding: _collapsedItemPadding,
+        child: Center(
+          child: _RoundDrawerButton(
+            selected:
+                selectedRouteId ==
+                ScreenRouteRegistry.routeIdOf(
+                  ScreenRouteRegistry.aiChat,
+                ),
+            appearance: appearance,
+            icon: Icons.chat_bubble_outline,
+            tooltip: l10n.aiChat,
+            onClick: onConversationNavigationPressed,
+          ),
+        ),
+      ),
+      Padding(
+        padding: _collapsedItemPadding,
+        child: Center(
+          child: _RoundDrawerButton(
+            selected: false,
+            appearance: appearance,
+            icon: Icons.add_comment_outlined,
+            tooltip: context.l10n.uiCollapsedDrawerContentTooltip,
+            onClick: () => unawaited(_createConversation(context)),
+          ),
+        ),
+      ),
+      if (pluginEntries.isNotEmpty) ...<Widget>[
+        EditionDivider(
+          height: 12,
+          indent: 14,
+          endIndent: 14,
+          color: appearance.dividerColor,
+        ),
+        for (var index = 0; index < pluginEntries.length; index++)
+          Padding(
+            padding: _collapsedItemPadding,
+            child: Center(
+              child: _DockedPluginRoundButton(
+                entry: pluginEntries[index],
+                insertionIndex: index,
+                selected:
+                    selectedRouteId == pluginEntries[index].routeId,
+                appearance: appearance,
+                onClick: () =>
+                    onNavigationEntrySelected(pluginEntries[index]),
+              ),
+            ),
+          ),
+        if (pluginEntries.isNotEmpty)
+          SidebarDockEndDropTarget(
+            controller: SidebarDockScope.maybeOf(context),
+            location: SidebarDockLocation.primary,
+            height: 18,
+          ),
+      ],
+    ];
     return Column(
       children: <Widget>[
         Expanded(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: <Widget>[
-              SizedBox(
-                height: topPadding + ThemeTopBarChrome.toolbarHeight,
-                child: Padding(
-                  padding: EdgeInsets.only(top: topPadding),
-                  child: Center(
-                    child: AppUpdateBadge(
-                      showIndicator: false,
-                      child: OperitLogoMark(
-                        size: 34,
-                        color: appearance.statusAvailableColor,
+          child: usesMiuixControls
+              ? SafeArea(
+                  bottom: false,
+                  child: LayoutBuilder(builder: (context, constraints) {
+                    final colors = MiuixTheme.of(context).colors;
+                    return MiuixNavigationRail(
+                      minWidth: constraints.maxWidth,
+                      defaultWindowInsetsPadding: false,
+                      showDivider: false,
+                      colors: MiuixNavigationRailColors(
+                        background: Colors.transparent,
+                        content: appearance.itemColor,
+                        indicator: colors.primaryContainer,
+                        divider: colors.dividerLine,
+                      ),
+                      header: mark,
+                      children: primary,
+                    );
+                  }),
+                )
+              : ListView(
+                  padding: EdgeInsets.zero,
+                  children: [
+                    SizedBox(
+                      height: topPadding + ThemeTopBarChrome.toolbarHeight,
+                      child: Padding(
+                        padding: EdgeInsets.only(top: topPadding),
+                        child: Center(child: mark),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    ...primary,
+                  ],
                 ),
-              ),
-              const SizedBox(height: 8),
-              Padding(
-                padding: _collapsedItemPadding,
-                child: Center(
-                  child: _RoundDrawerButton(
-                    selected:
-                        selectedRouteId ==
-                        ScreenRouteRegistry.routeIdOf(
-                          ScreenRouteRegistry.aiChat,
-                        ),
-                    appearance: appearance,
-                    icon: Icons.chat_bubble_outline,
-                    tooltip: l10n.aiChat,
-                    onClick: onConversationNavigationPressed,
-                  ),
-                ),
-              ),
-              Padding(
-                padding: _collapsedItemPadding,
-                child: Center(
-                  child: _RoundDrawerButton(
-                    selected: false,
-                    appearance: appearance,
-                    icon: Icons.add_comment_outlined,
-                    tooltip: context.l10n.uiCollapsedDrawerContentTooltip,
-                    onClick: () => unawaited(_createConversation(context)),
-                  ),
-                ),
-              ),
-              if (pluginEntries.isNotEmpty) ...<Widget>[
-                EditionDivider(
-                  height: 12,
-                  indent: 14,
-                  endIndent: 14,
-                  color: appearance.dividerColor,
-                ),
-                for (var index = 0; index < pluginEntries.length; index++)
-                  Padding(
-                    padding: _collapsedItemPadding,
-                    child: Center(
-                      child: _DockedPluginRoundButton(
-                        entry: pluginEntries[index],
-                        insertionIndex: index,
-                        selected:
-                            selectedRouteId == pluginEntries[index].routeId,
-                        appearance: appearance,
-                        onClick: () =>
-                            onNavigationEntrySelected(pluginEntries[index]),
-                      ),
-                    ),
-                  ),
-                if (pluginEntries.isNotEmpty)
-                  SidebarDockEndDropTarget(
-                    controller: SidebarDockScope.maybeOf(context),
-                    location: SidebarDockLocation.primary,
-                    height: 18,
-                  ),
-              ],
-            ],
-          ),
         ),
         Padding(
           padding: EdgeInsets.only(bottom: bottomPadding + 12),
@@ -1064,12 +1084,19 @@ class _DraggingConversationItem extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            CustomPaint(
-              size: const Size(14, 18),
-              painter: _StaticDotsPainter(
-                color: appearance.selectedContentColor.withValues(alpha: 0.72),
+            if (usesMiuixControls)
+              MiuixIcon(
+                vector: MiuixIcons.os4.menu,
+                size: 16,
+                tint: appearance.selectedContentColor.withValues(alpha: 0.72),
+              )
+            else
+              CustomPaint(
+                size: const Size(14, 18),
+                painter: _StaticDotsPainter(
+                  color: appearance.selectedContentColor.withValues(alpha: 0.72),
+                ),
               ),
-            ),
             const SizedBox(width: 8),
             Flexible(
               child: Text(
@@ -1168,6 +1195,24 @@ class _RoundDrawerButton extends StatelessWidget {
   /// Builds the compact plugin drag source and reorder drop target.
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      final colors = MiuixTheme.of(context).colors;
+      return Semantics(
+        selected: selected,
+        child: MiuixGlassIconButton(
+          size: 42,
+          onPressed: onClick,
+          tooltip: tooltip,
+          semanticLabel: tooltip,
+          fill: selected ? colors.primaryContainer : colors.surfaceContainer,
+          child: MiuixIcon(
+            vector: editionVector(icon),
+            size: 22,
+            tint: selected ? colors.onPrimaryContainer : appearance.itemColor,
+          ),
+        ),
+      );
+    }
     return SizedBox(
       width: 40,
       height: 40,
