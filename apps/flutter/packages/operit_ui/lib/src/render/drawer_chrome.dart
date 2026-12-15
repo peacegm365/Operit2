@@ -73,7 +73,7 @@ class ThemeBottomThemeToggleButton extends StatelessWidget {
             color: appearance.dividerColor.withValues(alpha: 0.35),
             width: 1,
           ),
-          child: Material(
+          child: EditionSurface(
             color: Colors.transparent,
             borderRadius: shape,
             child: EditionInkWell(
@@ -230,7 +230,7 @@ class ThemeBottomSidebarAction extends StatelessWidget {
         color: backgroundColor,
         borderRadius: shape,
         border: Border.all(color: borderColor, width: 1),
-        child: Material(
+        child: EditionSurface(
           color: Colors.transparent,
           borderRadius: shape,
           child: EditionInkWell(

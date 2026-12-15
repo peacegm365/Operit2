@@ -854,7 +854,7 @@ class _PreviewComposerState extends State<_PreviewComposer> {
           expandTooltip: '展开输入',
           collapseTooltip: '收起输入',
         ),
-        attachment: Material(
+        attachment: EditionSurface(
           color: (snapshot.inputAttachmentAsset?.isNotEmpty ?? false)
               ? Colors.transparent
               : scheme.surfaceContainerHighest,

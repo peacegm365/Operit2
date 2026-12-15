@@ -60,7 +60,7 @@ class OperitDialogScaffold extends StatelessWidget {
           maxWidth: maxWidth,
           maxHeight: maxHeight ?? double.infinity,
         ),
-        child: Material(
+        child: EditionSurface(
           color: Colors.transparent,
           shape: shape,
           clipBehavior: Clip.antiAlias,

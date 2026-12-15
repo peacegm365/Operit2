@@ -135,7 +135,7 @@ class _WorkspaceDeviceSurfaceContentState
     setState(() => _standalone = true);
     _visibilityChanged();
     await Navigator.of(context, rootNavigator: true).push<void>(
-      MaterialPageRoute(
+      editionPageRoute(
         builder: (context) => _DeviceSurfaceViewer(
           controller: _controller,
           title: _title,
@@ -734,7 +734,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
   Future<void> _settings() async {
     controller.releaseInput();
     final previousWidth = controller.maxWidth;
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, update) => EditionAlertDialog(
@@ -1069,7 +1069,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
           (controller.controlling ||
               controller.connectingControl ||
               (controller.presenter != null && controller.error == null));
-      return Material(
+      return EditionSurface(
         color: theme.colorScheme.surface.withValues(alpha: 0.75),
         child: SafeArea(
           top: false,
@@ -1224,7 +1224,7 @@ class _DeviceSurfaceViewerState extends State<_DeviceSurfaceViewer>
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(16),
-                      child: SelectableText(controller.error!),
+                      child: EditionSelectableText(controller.error!),
                     ),
                     EditionTextButton(
                       onPressed: controller.retry,

@@ -21,7 +21,7 @@ class ParamVisualizer extends StatelessWidget {
   Widget build(BuildContext context) {
     final params = _parseParams(xmlContent);
     if (params.isEmpty) {
-      return SelectableText(
+      return EditionSelectableText(
         xmlContent,
         style: Theme.of(context).textTheme.bodyMedium,
       );
@@ -88,7 +88,7 @@ class _ParamItemView extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 4),
-          SelectableText(
+          EditionSelectableText(
             param.value,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurface,

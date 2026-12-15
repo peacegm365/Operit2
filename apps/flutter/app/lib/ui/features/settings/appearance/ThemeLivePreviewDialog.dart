@@ -40,7 +40,7 @@ class ThemeLivePreviewDialog extends StatefulWidget {
     bool isActive = false,
     String? applyLabel,
   }) {
-    return showDialog<bool>(
+    return showEditionDialog<bool>(
       context: context,
       builder: (context) => ThemeLivePreviewDialog(
         title: title,
@@ -338,7 +338,7 @@ class _ShowcaseSegmentPill extends StatelessWidget {
         ? scheme.outlineVariant.withValues(alpha: isDark ? 0.35 : 0.45)
         : Colors.transparent;
 
-    return Material(
+    return EditionSurface(
       color: fill,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(7.5),

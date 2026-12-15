@@ -471,7 +471,7 @@ class _ClassicChatInputSectionState extends State<ClassicChatInputSection>
     final canSendMessage = hasDraftText || widget.attachments.isNotEmpty;
     final showCancelAction = processing && !hasDraftText;
     final showQueueAction = processing && hasDraftText;
-    return Material(
+    return EditionSurface(
       color: Colors.transparent,
       child: Align(
         alignment: Alignment.bottomCenter,
@@ -737,7 +737,7 @@ class _ClassicInputBody extends StatelessWidget {
       ),
       attachment: KeyedSubtree(
         key: attachmentKey,
-        child: Material(
+        child: EditionSurface(
           color:
               (OperitTheme.of(
                     context,
@@ -1011,7 +1011,7 @@ class _ClassicAttachmentChip extends StatelessWidget {
           child: Stack(
             children: <Widget>[
               Positioned.fill(
-                child: Material(
+                child: EditionSurface(
                   color: colorScheme.surfaceContainerHighest.withValues(
                     alpha: 0.7,
                   ),
@@ -1046,7 +1046,7 @@ class _ClassicAttachmentChip extends StatelessWidget {
 
     return EditionTooltip(
       message: attachment.fileName,
-      child: Material(
+      child: EditionSurface(
         color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.7),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(13),
@@ -1141,7 +1141,7 @@ class _ClassicAttachmentImageRemoveButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return EditionTooltip(
       message: tooltip,
-      child: Material(
+      child: EditionSurface(
         color: Colors.black.withValues(alpha: 0.55),
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,

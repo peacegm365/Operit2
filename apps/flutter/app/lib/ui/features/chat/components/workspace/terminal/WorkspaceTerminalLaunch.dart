@@ -27,7 +27,7 @@ Future<void> launchWorkspaceTerminal({
         child: SafeArea(
           child: IgnorePointer(
             child: Center(
-              child: Material(
+              child: EditionSurface(
                 elevation: 4,
                 borderRadius: BorderRadius.circular(8),
                 child: Padding(
@@ -74,14 +74,14 @@ Future<void> launchWorkspaceTerminal({
     if (!context.mounted) {
       return;
     }
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(
           AppLocalizationContext.current.uiWorkspaceTerminalContentChildren,
         ),
         scrollable: true,
-        content: SelectableText('$terminal / $terminalType\n\n$error'),
+        content: EditionSelectableText('$terminal / $terminalType\n\n$error'),
         actions: <Widget>[
           EditionTextButton(
             onPressed: () => Navigator.of(context).pop(),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -36,8 +37,8 @@ Future<void> openWebThemeStudio(BuildContext context) async {
     // Surface the URL directly below when no browser handler is available.
   }
   if (!context.mounted) return;
-  ScaffoldMessenger.of(context).showSnackBar(
-    EditionSnackBar(content: SelectableText(operitThemeStudioUri.toString())),
+  AppNoticeMessenger.of(context).showSnackBar(
+    AppSnackNotice(content: EditionSelectableText(operitThemeStudioUri.toString())),
   );
 }
 
@@ -84,7 +85,7 @@ class ThemeActiveHeroStage extends StatelessWidget {
     return Semantics(
       selected: true,
       container: true,
-      child: Material(
+      child: EditionSurface(
         color: cardSurface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(18),
@@ -248,7 +249,7 @@ class _HeroArtworkPane extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
             child: BackdropFilter(
               filter: ui.ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: Material(
+              child: EditionSurface(
                 color: pillBg,
                 shape: StadiumBorder(
                   side: BorderSide(color: pillBorder, width: 0.8),
@@ -496,7 +497,7 @@ class _HeroUnifiedActionBarState extends State<_HeroUnifiedActionBar>
                   return Row(
                     children: [
                       Expanded(
-                        child: Material(
+                        child: EditionSurface(
                           color: satin.primaryFill,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(9),
@@ -609,7 +610,7 @@ class _HeroUnifiedActionBarState extends State<_HeroUnifiedActionBar>
                         message: _expanded
                             ? l10n.close
                             : l10n.settingsAppearanceThemeMore,
-                        child: Material(
+                        child: EditionSurface(
                           color: satin.secondaryFill,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(9),
@@ -693,7 +694,7 @@ class _UnifiedSecondaryAction extends StatelessWidget {
       message: tooltip,
       child: Opacity(
         opacity: enabled ? 1.0 : 0.55,
-        child: Material(
+        child: EditionSurface(
           color: fillColor,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(radius),
@@ -816,7 +817,7 @@ class _ModeVisualChip extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      child: Material(
+      child: EditionSurface(
         color: bg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -952,7 +953,7 @@ class ThemeGalleryPosterCard extends StatelessWidget {
     return Semantics(
       selected: false,
       container: true,
-      child: Material(
+      child: EditionSurface(
         color: scheme.surfaceContainerLow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -986,7 +987,7 @@ class ThemeGalleryPosterCard extends StatelessWidget {
                         right: 8,
                         child: EditionTooltip(
                           message: l10n.settingsAppearanceLivePreviewTitle,
-                          child: Material(
+                          child: EditionSurface(
                             color:
                                 (isDark
                                         ? const Color(0xFF0F1219)
@@ -1147,7 +1148,7 @@ class ThemeCreateCanvasCard extends StatelessWidget {
         radius: 16,
         strokeWidth: 1.3,
       ),
-      child: Material(
+      child: EditionSurface(
         color: fillColor,
         borderRadius: BorderRadius.circular(16),
         clipBehavior: Clip.antiAlias,
@@ -1340,7 +1341,7 @@ class ThemePluginShelfSection extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         if (templates.isEmpty)
-          Material(
+          EditionSurface(
             color: scheme.surfaceContainerLow.withValues(
               alpha: isDark ? 0.55 : 0.78,
             ),
@@ -1470,7 +1471,7 @@ class _PluginTemplateCard extends StatelessWidget {
     final previewSnapshot = thumbnail?.snapshot;
     final satin = ThemeSatinPalette.of(theme);
 
-    return Material(
+    return EditionSurface(
       color: scheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),

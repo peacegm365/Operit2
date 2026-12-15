@@ -38,7 +38,7 @@ Future<generated.CoreSpace?> showSpaceJoinRequest(
   required GeneratedCoreProxyClients clients,
   required String deviceId,
   required String deviceName,
-}) => showDialog<generated.CoreSpace>(
+}) => showEditionDialog<generated.CoreSpace>(
   context: context,
   builder: (_) => SpaceJoinProgressDialog(
     clients: clients,
@@ -51,7 +51,7 @@ Future<generated.CoreSpace?> showSpaceJoinProgress(
   BuildContext context, {
   required GeneratedCoreProxyClients clients,
   required generated.SpaceJoinRequest request,
-}) => showDialog<generated.CoreSpace>(
+}) => showEditionDialog<generated.CoreSpace>(
   context: context,
   builder: (_) => SpaceJoinProgressDialog(clients: clients, request: request),
 );
@@ -374,7 +374,7 @@ Future<void> showSpaceJoinApproval(
   required generated.SpaceJoinRequest request,
 }) async {
   if (!request.canApprove || request.reviewerDeviceId == null) return;
-  await showDialog<void>(
+  await showEditionDialog<void>(
     context: context,
     builder: (_) => SpaceJoinApprovalDialog(clients: clients, request: request),
   );

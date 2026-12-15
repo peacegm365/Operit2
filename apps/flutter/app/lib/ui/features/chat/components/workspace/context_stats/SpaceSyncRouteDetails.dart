@@ -105,7 +105,7 @@ class SyncRouteMarker extends StatelessWidget {
         expanded: expanded,
         onTap: onPressed,
         excludeSemantics: true,
-        child: Material(
+        child: EditionSurface(
           color: colors.surfaceContainer,
           shape: StadiumBorder(
             side: BorderSide(color: color.withValues(alpha: 0.5)),
@@ -280,7 +280,7 @@ class _SpaceSyncRouteDetailsState extends State<SpaceSyncRouteDetails> {
             if (_showRawError)
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(8, 5, 8, 0),
-                child: SelectableText(raw, style: theme.textTheme.bodySmall),
+                child: EditionSelectableText(raw, style: theme.textTheme.bodySmall),
               ),
           ],
         ],

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -611,9 +612,9 @@ class ChatScreenContent extends StatelessWidget {
     if (!context.mounted) {
       return;
     }
-    ScaffoldMessenger.of(
+    AppNoticeMessenger.of(
       context,
-    ).showSnackBar(EditionSnackBar(content: Text(message)));
+    ).showSnackBar(AppSnackNotice(content: Text(message)));
   }
 
   /// Resolves the message timestamps eligible for multi-select actions.
@@ -646,8 +647,8 @@ class ChatScreenContent extends StatelessWidget {
       if (!context.mounted) {
         return;
       }
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.maybeOf(context)?.showSnackBar(
+        AppSnackNotice(
           content: Text(l10n.chatCopyFailed(error.message ?? error.code)),
         ),
       );
@@ -657,7 +658,7 @@ class ChatScreenContent extends StatelessWidget {
   /// Confirms deletion of the selected messages.
   Future<void> _confirmDeleteSelected(BuildContext context) async {
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (context) {
         return EditionAlertDialog(
@@ -686,7 +687,7 @@ class ChatScreenContent extends StatelessWidget {
   /// Generates and previews a share image for the selected messages.
   Future<void> _generateShareImage(BuildContext context) async {
     final l10n = context.l10n;
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (context) {
@@ -716,7 +717,7 @@ class ChatScreenContent extends StatelessWidget {
         return;
       }
       Navigator.of(context).pop();
-      showDialog<void>(
+      showEditionDialog<void>(
         context: context,
         builder: (context) {
           return ChatShareImagePreviewDialog(
@@ -731,8 +732,8 @@ class ChatScreenContent extends StatelessWidget {
         return;
       }
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.chatShareImageFailed(error.toString()))),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.chatShareImageFailed(error.toString()))),
       );
     }
   }

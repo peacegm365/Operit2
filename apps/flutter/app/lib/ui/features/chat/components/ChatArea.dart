@@ -1624,7 +1624,7 @@ class _StatusMessage extends StatelessWidget {
     final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: SelectableText(
+      child: EditionSelectableText(
         isError ? apiErrorText(text, context.l10n) : text,
         style: theme.textTheme.bodySmall?.copyWith(
           color: isError

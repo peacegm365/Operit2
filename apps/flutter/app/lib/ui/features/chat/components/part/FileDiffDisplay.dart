@@ -63,7 +63,7 @@ class FileDiffDisplay extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             if (showHeader)
-              Material(
+              EditionSurface(
                 color: Colors.transparent,
                 child: EditionInkWell(
                   onTap: onToggleExpand,

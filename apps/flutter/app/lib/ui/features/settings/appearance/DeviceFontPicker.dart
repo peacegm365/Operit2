@@ -17,7 +17,7 @@ Future<PreparedDeviceFont?> showDeviceFontPicker(
   final catalog = fonts.listFamilies();
   catalog
       .ignore(); // The route subscribes on its first frame; errors remain on this future.
-  return showDialog<PreparedDeviceFont>(
+  return showEditionDialog<PreparedDeviceFont>(
     context: context,
     builder: (context) => DeviceFontPicker(
       service: fonts,

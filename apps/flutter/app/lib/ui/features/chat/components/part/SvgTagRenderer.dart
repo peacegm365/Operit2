@@ -48,7 +48,7 @@ class SvgTagRenderer extends StatelessWidget {
         child: MessagePressShieldRegion(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () => showDialog<void>(
+            onTap: () => showEditionDialog<void>(
               context: context,
               useSafeArea: false,
               builder: (_) =>

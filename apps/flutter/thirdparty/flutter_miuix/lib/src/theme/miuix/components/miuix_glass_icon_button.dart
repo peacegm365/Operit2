@@ -2,6 +2,7 @@
 // 源自 compose-miuix-ui/miuix 的 GlassTopAppBar.kt、GlassPress.kt。
 // SPDX-License-Identifier: Apache-2.0
 import 'package:flutter/material.dart';
+import 'miuix_tooltip.dart';
 import '../blur/miuix_backdrop.dart';
 import '../foundation/miuix_content_color.dart';
 import '../glass/miuix_glass_decoration.dart';
@@ -229,7 +230,15 @@ class _MiuixGlassIconButtonState extends State<MiuixGlassIconButton> {
       button = MiuixGlassAnchor(anchor: widget.anchor!, child: button);
     }
     if (widget.tooltip != null) {
-      button = Tooltip(message: widget.tooltip!, child: button);
+      button = Semantics(
+        tooltip: widget.tooltip,
+        child: MiuixTooltipBox(
+          tooltip: (context, scope) => MiuixPlainTooltip(
+            scope: scope, child: Text(widget.tooltip!),
+          ),
+          child: button,
+        ),
+      );
     }
     return button;
   }

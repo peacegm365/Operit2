@@ -121,7 +121,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
     final l10n = context.l10n;
     final profiles = _instanceProfiles(instance);
     final isDefault = instance.profileIds.contains(_settings?.defaultProfileId);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(l10n.terminalDistributionUninstall),
@@ -132,7 +132,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
           children: [
             Text(l10n.terminalDistributionUninstallDescription),
             const SizedBox(height: 12),
-            SelectableText(instance.rootfsPath),
+            EditionSelectableText(instance.rootfsPath),
             if (profiles.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
@@ -176,7 +176,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
   /// Clears resumable download files only after explaining that future downloads start again.
   Future<void> _clearCache() async {
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(l10n.terminalDistributionClearCache),
@@ -316,7 +316,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
     final l10n = context.l10n;
     final form = GlobalKey<FormState>();
     var instanceName = distribution.name;
-    final name = await showDialog<String>(
+    final name = await showEditionDialog<String>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(distribution.name),
@@ -460,7 +460,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
       final support = await widget.clients.servicesRuntimeTerminalService
           .terminalProfileSupport();
       if (!mounted) return;
-      final profile = await showDialog<TerminalProfile>(
+      final profile = await showEditionDialog<TerminalProfile>(
         context: context,
         builder: (context) =>
             _TerminalProfileDialog(profile: existing, support: support),
@@ -492,7 +492,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
   /// Deletes a non-default profile after explaining that its running sessions stay open.
   Future<void> _delete(TerminalProfile profile) async {
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(l10n.terminalProfileDelete),
@@ -570,7 +570,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
           ),
           children: [
             if (_error != null) ...[
-              SelectableText('$_error', style: TextStyle(color: colors.error)),
+              EditionSelectableText('$_error', style: TextStyle(color: colors.error)),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: EditionTextButton(onPressed: _load, child: Text(l10n.retry)),
@@ -615,7 +615,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
               if (_progressError != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: SelectableText(
+                  child: EditionSelectableText(
                     '$_progressError',
                     style: TextStyle(color: colors.error),
                   ),
@@ -650,13 +650,13 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
         if (_storageError != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: SelectableText(
+            child: EditionSelectableText(
               '$_storageError',
               style: TextStyle(color: theme.colorScheme.error),
             ),
           ),
         if (storage != null) ...[
-          SelectableText(
+          EditionSelectableText(
             storage.directory,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
@@ -744,7 +744,7 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
       ],
       details: [
         const SizedBox(height: 6),
-        SelectableText(
+        EditionSelectableText(
           instance.rootfsPath,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
@@ -854,12 +854,12 @@ class _TerminalProfilesSettingsState extends State<TerminalProfilesSettings> {
           const SizedBox(height: 4),
           EditionTextButton(
             style: SettingsControlStyles.sectionTextButton(),
-            onPressed: () => showDialog<void>(
+            onPressed: () => showEditionDialog<void>(
               context: context,
               builder: (context) => EditionAlertDialog(
                 title: Text(l10n.terminalInstallFailed),
                 scrollable: true,
-                content: SelectableText(error),
+                content: EditionSelectableText(error),
                 actions: [
                   EditionTextButton(
                     onPressed: () => Navigator.pop(context),
@@ -983,7 +983,7 @@ class _SatinAddProfileButtonState extends State<_SatinAddProfileButton> {
               width: 0.85,
             ),
           ),
-          child: Material(
+          child: EditionSurface(
             color: Colors.transparent,
             child: EditionInkWell(
               borderRadius: BorderRadius.circular(9),
@@ -1051,7 +1051,7 @@ class _SatinRefreshIconButton extends StatelessWidget {
               width: 0.8,
             ),
           ),
-          child: Material(
+          child: EditionSurface(
             color: Colors.transparent,
             child: EditionInkWell(
               borderRadius: BorderRadius.circular(9),
@@ -1241,7 +1241,7 @@ class _TerminalProfileTileState extends State<_TerminalProfileTile> {
                   ]
                 : const [],
           ),
-          child: Material(
+          child: EditionSurface(
             color: Colors.transparent,
             child: EditionInkWell(
               borderRadius: BorderRadius.circular(11),
@@ -1567,7 +1567,7 @@ class _TerminalSettingsRows extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(11),
-        child: Material(
+        child: EditionSurface(
           color: Colors.transparent,
           child: Column(
             children: [

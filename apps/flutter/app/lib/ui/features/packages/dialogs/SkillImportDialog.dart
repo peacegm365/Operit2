@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
@@ -262,8 +263,8 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
       return;
     }
     if (_mode == _SkillImportMode.zip && _zipFile == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(l10n.skillImportChooseZip),
           behavior: SnackBarBehavior.floating,
         ),
@@ -339,8 +340,8 @@ class _SkillImportDialogState extends State<SkillImportDialog> {
       setState(() {
         _busy = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(error is StateError ? error.message : error.toString()),
           behavior: SnackBarBehavior.floating,
         ),

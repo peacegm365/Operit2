@@ -320,12 +320,7 @@ class _MiuixDialogContent extends StatelessWidget {
       ),
     );
 
-    // 兜底 Material：MiuixPopupHost 路径已在 _MiuixHostedEntry 中包过 Material，
-    // 但本组件也可能被其它路径（如自定义 Overlay/Navigator）直接渲染，缺 Material
-    // 祖先时 Text 会出现黄色双下划线。这里用 transparency 类型不引入额外背景，
-    // 仅保证 DefaultTextStyle / TextTheme 可用。
-    return Material(
-      type: MaterialType.transparency,
+    return DefaultTextStyle.merge(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onDismissRequest,

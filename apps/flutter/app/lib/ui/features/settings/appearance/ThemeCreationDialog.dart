@@ -395,7 +395,7 @@ class _ThemeCreationDialogState extends State<ThemeCreationDialog> {
         child: Semantics(
           selected: selected,
           button: true,
-          child: Material(
+          child: EditionSurface(
             color: selected
                 ? scheme.primaryContainer.withValues(alpha: 0.34)
                 : scheme.surfaceContainerLow,

@@ -1,3 +1,4 @@
+import '../../edition_controls.dart';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -92,7 +93,7 @@ class ThemeGlassSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = material
-        ? Material(color: Colors.transparent, child: child)
+        ? EditionSurface(color: Colors.transparent, child: child)
         : child;
     if (surfaceStyle == ThemeSurfaceStyle.normal) {
       return _clipIfNeeded(

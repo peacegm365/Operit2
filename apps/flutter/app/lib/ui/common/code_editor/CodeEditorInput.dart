@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
@@ -401,7 +402,7 @@ class CodeEditorInputState extends State<CodeEditorInput>
 
   /// Builds clipboard actions at real selection endpoints without an EditableText.
   Widget _buildContextMenu(BuildContext context) =>
-      AdaptiveTextSelectionToolbar.buttonItems(
+      editionSelectionToolbar(
         anchors: TextSelectionToolbarAnchors.fromSelection(
           renderBox: renderEditable,
           selectionEndpoints: renderEditable.getEndpointsForSelection(

@@ -1,3 +1,4 @@
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
@@ -319,13 +320,13 @@ class ExtensionEnableSwitch extends StatelessWidget {
   }
 
   Future<void> _toggle(BuildContext context, bool value) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = AppNoticeMessenger.of(context);
     try {
       await controller.setEnabled(entry, value);
     } catch (error, stackTrace) {
       debugPrint('Failed to toggle extension: $error\n$stackTrace');
       messenger.showSnackBar(
-        EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+        AppSnackNotice(content: Text('$error'), behavior: SnackBarBehavior.floating),
       );
     }
   }

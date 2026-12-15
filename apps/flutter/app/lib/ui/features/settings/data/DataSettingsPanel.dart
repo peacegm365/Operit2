@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -131,16 +132,16 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(
+      AppNoticeMessenger.of(
         context,
-      ).showSnackBar(EditionSnackBar(content: Text(l10n.settingsDataStorageChanged)));
+      ).showSnackBar(AppSnackNotice(content: Text(l10n.settingsDataStorageChanged)));
       _reload();
     } catch (error) {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.settingsDataStorageChangeError('$error'))),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.settingsDataStorageChangeError('$error'))),
       );
     } finally {
       if (mounted) {
@@ -323,7 +324,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
         final key = GlobalKey<Operit1SnapshotImportFlowState>();
         var busy = false;
         var ready = false;
-        await showDialog<void>(
+        await showEditionDialog<void>(
           context: context,
           barrierDismissible: false,
           builder: (dialogContext) => StatefulBuilder(
@@ -413,8 +414,8 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
       if (savedPath == null || !mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(
             exported.isPartial
                 ? l10n.settingsDataLogsExportPartial(savedPath)
@@ -432,8 +433,8 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
         );
       }
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          EditionSnackBar(content: Text(l10n.settingsDataLogsExportError('$error'))),
+        AppNoticeMessenger.of(context).showSnackBar(
+          AppSnackNotice(content: Text(l10n.settingsDataLogsExportError('$error'))),
         );
       }
     } finally {
@@ -484,7 +485,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
       );
       if (file == null || !mounted) return;
       final confirmed = await _confirmTransfer(
-        () => showDialog<bool>(
+        () => showEditionDialog<bool>(
           context: context,
           builder: (context) => EditionAlertDialog(
             title: Text(title),
@@ -667,7 +668,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
                 ),
                 const SizedBox(width: 5),
                 Flexible(
-                  child: SelectableText(
+                  child: EditionSelectableText(
                     directory.label,
                     style: TextStyle(
                       fontSize: 12,
@@ -721,7 +722,7 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                child: SelectableText(
+                child: EditionSelectableText(
                   service.directorySelectionFailed || service.needsDirectory
                       ? l10n.chatBackupDirectoryUnavailable
                       : service.error!,
@@ -839,9 +840,9 @@ class _DataSettingsPanelState extends State<DataSettingsPanel> {
 
   /// Shows application feedback for completed or failed operations.
   void _showMessage(String message) {
-    ScaffoldMessenger.of(
+    AppNoticeMessenger.of(
       context,
-    ).showSnackBar(EditionSnackBar(content: Text(message)));
+    ).showSnackBar(AppSnackNotice(content: Text(message)));
   }
 
   /// Shows a tactile satin action tile with feedback next to the action.
@@ -1156,7 +1157,7 @@ class _SatinDataActionTileState extends State<_SatinDataActionTile> {
       onExit: (_) {
         if (_hovered) setState(() => _hovered = false);
       },
-      child: Material(
+      child: EditionSurface(
         color: Colors.transparent,
         child: EditionInkWell(
           borderRadius: radius,
@@ -1520,7 +1521,7 @@ class _SatinStoragePathTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 2),
-                  SelectableText(
+                  EditionSelectableText(
                     path,
                     style: TextStyle(
                       fontSize: 12,
@@ -1724,7 +1725,7 @@ class _StorageLocationConfirmDialog extends StatelessWidget {
     required BuildContext context,
     required RuntimeStoragePaths paths,
   }) {
-    return showDialog<bool>(
+    return showEditionDialog<bool>(
       context: context,
       builder: (context) => _StorageLocationConfirmDialog(paths: paths),
     );
@@ -1778,7 +1779,7 @@ class _StorageLocationEditDialog extends StatefulWidget {
     required BuildContext context,
     required RuntimeStoragePaths initialPaths,
   }) {
-    return showDialog<RuntimeStoragePaths>(
+    return showEditionDialog<RuntimeStoragePaths>(
       context: context,
       builder: (context) =>
           _StorageLocationEditDialog(initialPaths: initialPaths),
@@ -1954,7 +1955,7 @@ class _RawSnapshotRestoreDialog extends StatelessWidget {
     required RawSnapshotManifest manifest,
     required int byteCount,
   }) {
-    return showDialog<bool>(
+    return showEditionDialog<bool>(
       context: context,
       builder: (context) =>
           _RawSnapshotRestoreDialog(manifest: manifest, byteCount: byteCount),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 
@@ -558,8 +559,8 @@ class _GeneralAttachmentViewer extends StatelessWidget {
                               Clipboard.setData(
                                 ClipboardData(text: attachment.content),
                               );
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                EditionSnackBar(
+                              AppNoticeMessenger.of(context).showSnackBar(
+                                AppSnackNotice(
                                   content: Text(l10n.attachmentCopied),
                                   duration: Duration(seconds: 1),
                                 ),
@@ -580,7 +581,7 @@ class _GeneralAttachmentViewer extends StatelessWidget {
                       child: Row(
                         children: <Widget>[
                           Expanded(
-                            child: SelectableText(
+                            child: EditionSelectableText(
                               l10n.attachmentLocationPath(
                                 attachment.fileLocation!,
                               ),
@@ -641,7 +642,7 @@ class _GeneralAttachmentViewer extends StatelessWidget {
             color: colorScheme.outlineVariant.withValues(alpha: 0.3),
           ),
         ),
-        child: SelectableText(
+        child: EditionSelectableText(
           attachment.content,
           style: theme.textTheme.bodySmall?.copyWith(
             color: colorScheme.onSurface,

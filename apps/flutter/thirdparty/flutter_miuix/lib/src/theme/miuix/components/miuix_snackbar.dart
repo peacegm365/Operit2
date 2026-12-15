@@ -425,7 +425,7 @@ class _MiuixSnackbarHostItemState extends State<_MiuixSnackbarHostItem>
                   : 1.0;
               return SizeTransition(
                 sizeFactor: _controller,
-                alignment: AlignmentDirectional.topCenter,
+                axisAlignment: -1,
                 child: Opacity(
                   opacity: opacity,
                   child: Transform.translate(
@@ -518,8 +518,7 @@ class MiuixSnackbar extends StatelessWidget {
         color: effectiveColors.contentColor,
         // 提供 Material 祖先：MiuixSurface 不提供 DefaultTextStyle，
         // 不包 Material 会导致内部 MiuixText 出现黄色下划线。
-        child: Material(
-          type: MaterialType.transparency,
+        child: DefaultTextStyle.merge(
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(

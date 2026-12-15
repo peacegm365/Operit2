@@ -828,7 +828,7 @@ class _ComposeDslWebViewState extends State<ComposeDslWebView> {
             left: 12,
             right: 12,
             bottom: 12,
-            child: Material(
+            child: EditionSurface(
               color: Theme.of(context).colorScheme.errorContainer,
               borderRadius: BorderRadius.circular(8),
               child: Padding(

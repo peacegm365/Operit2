@@ -276,7 +276,7 @@ class _WorkspaceUserscriptSheetState extends State<WorkspaceUserscriptSheet> {
     if (!mounted) {
       return;
     }
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (context) {
         return _UserscriptInstallPreviewDialog(preview: preview);

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../edition_controls.dart';
 import '../model/theme_preference_snapshot.dart';
 import 'theme_data.dart';
 
@@ -10,7 +11,7 @@ class ThemeRenderStack extends StatelessWidget {
 
   final List<Widget> children;
 
-  /// Keeps sibling MaterialApp groups out of reading-order sorting above their localizations.
+  /// Keeps sibling application groups out of reading-order sorting above their localizations.
   @override
   Widget build(BuildContext context) {
     return FocusTraversalGroup(
@@ -24,7 +25,7 @@ class ThemeRenderStack extends StatelessWidget {
   }
 }
 
-/// Same Material rendering entry for the application and the standalone preview.
+/// Shared rendering entry for the application and the standalone preview.
 /// The caller owns lifecycle, localization, environment, and the prepared fonts.
 class ThemeRenderRoot extends StatelessWidget {
   const ThemeRenderRoot({
@@ -61,9 +62,8 @@ class ThemeRenderRoot extends StatelessWidget {
   /// Sets ambient text typography as well as Material component typography.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return EditionApp(
       title: title,
-      debugShowCheckedModeBanner: false,
       theme: buildOperitThemeData(
         lightColorScheme,
         themePreferenceSnapshot,
@@ -81,7 +81,7 @@ class ThemeRenderRoot extends StatelessWidget {
       localizationsDelegates: localizationsDelegates,
       locale: locale,
       supportedLocales: supportedLocales,
-      builder: (context, child) => DefaultTextStyle(
+      builder: usesMiuixControls ? builder : (context, child) => DefaultTextStyle(
         style: Theme.of(context).textTheme.bodyMedium!,
         child: builder(context, child),
       ),

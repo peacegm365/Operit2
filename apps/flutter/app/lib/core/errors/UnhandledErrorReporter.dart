@@ -119,7 +119,7 @@ class _UnhandledErrorHostState extends State<UnhandledErrorHost> {
     final report = UnhandledErrorReporter.pendingError.value;
     try {
       if (report != null) {
-        await showDialog<void>(
+        await showEditionDialog<void>(
           context: context,
           builder: (context) => UnhandledErrorDialog(report: report),
         );
@@ -204,8 +204,7 @@ class StartupErrorApplication extends StatelessWidget {
   /// Builds a diagnostic screen without claiming the application is usable.
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
+    return EditionApp(
       title: 'Operit2',
       home: EditionScaffold(
         body: SafeArea(
@@ -267,7 +266,7 @@ class _ErrorDetails extends StatelessWidget {
       ),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
-        child: SelectableText(
+        child: EditionSelectableText(
           report.details,
           style: theme.textTheme.bodySmall?.copyWith(
             fontFamily: 'OperitTerminalMono',

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
@@ -66,8 +67,8 @@ class _ChatToolPermissionPanelState extends State<ChatToolPermissionPanel> {
       if (mounted &&
           widget.request.requestId == request.requestId &&
           widget.request.chatId == request.chatId) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          EditionSnackBar(content: Text('${context.l10n.failed}: $error')),
+        AppNoticeMessenger.of(context).showSnackBar(
+          AppSnackNotice(content: Text('${context.l10n.failed}: $error')),
         );
         setState(() {
           _submitting = false;
@@ -322,7 +323,7 @@ class _ChatToolPermissionParameters extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       flex: 3,
-                      child: SelectableText(
+                      child: EditionSelectableText(
                         parameter.value,
                         style: theme.textTheme.bodySmall?.copyWith(
                           height: 1.25,

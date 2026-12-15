@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -165,7 +166,7 @@ class _AdaptiveSidePanelState extends State<AdaptiveSidePanel> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
             // Primary menus must use this pane's bounds, not the full window.
-            Expanded(child: Overlay.wrap(child: content)),
+            Expanded(child: EditionOverlay(child: content)),
             AnimatedContainer(
               duration: _animationDuration,
               curve: Curves.easeOutCubic,

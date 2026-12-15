@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -42,9 +43,9 @@ class AccessLinksSettingsPanel extends StatelessWidget {
           // 无可用浏览器时保留可复制的网页地址；不启动本地替代服务。
         }
         if (!context.mounted) return;
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: SelectableText(uri.toString())));
+        ).showSnackBar(AppSnackNotice(content: EditionSelectableText(uri.toString())));
       },
     );
   }

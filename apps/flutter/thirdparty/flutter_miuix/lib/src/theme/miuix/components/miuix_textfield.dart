@@ -6,11 +6,13 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show TextInputFormatter;
+import 'package:flutter/services.dart' show TextInputFormatter, LengthLimitingTextInputFormatter;
 
 import '../foundation/miuix_squircle.dart';
 import '../theme/miuix_text_styles.dart';
 import '../theme/miuix_theme.dart';
+import 'miuix_card.dart';
+import 'miuix_button.dart';
 
 /// TextField 颜色配置。对应 Kotlin `TextFieldColors`。
 @immutable
@@ -79,7 +81,7 @@ class MiuixTextField extends StatefulWidget {
     this.cursorWidth = 2,
     this.cursorHeight,
     this.contentInsertionConfiguration,
-    this.contextMenuBuilder = _defaultMenu,
+    this.contextMenuBuilder = MiuixSelectionToolbar.editable,
     this.expands = false,
     this.hint,
     this.hintText,
@@ -113,8 +115,6 @@ class MiuixTextField extends StatefulWidget {
   final FocusNode? focusNode;
   final ValueChanged<String>? onChanged;
   final List<TextInputFormatter>? inputFormatters;
-  static Widget _defaultMenu(BuildContext context, EditableTextState state) =>
-      AdaptiveTextSelectionToolbar.editableText(editableTextState: state);
 
   final bool? autocorrect;
   final SmartDashesType? smartDashesType;
@@ -168,7 +168,24 @@ class MiuixTextField extends StatefulWidget {
 }
 
 class _MiuixTextFieldState extends State<MiuixTextField>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin
+    implements TextSelectionGestureDetectorBuilderDelegate {
+  @override
+  final editableTextKey = GlobalKey<EditableTextState>();
+  @override
+  bool get forcePressEnabled => false;
+  @override
+  bool get selectionEnabled => widget.enabled && !(widget.readOnly && widget.obscureText);
+  late final _gestures = TextSelectionGestureDetectorBuilder(delegate: this);
+  bool _showHandles = false;
+
+  void _selectionChanged(TextSelection selection, SelectionChangedCause? cause) {
+    final visible = selectionEnabled && _gestures.shouldShowSelectionToolbar &&
+        cause != SelectionChangedCause.keyboard &&
+        (!selection.isCollapsed || (!widget.readOnly && _controller.text.isNotEmpty));
+    if (visible != _showHandles) setState(() => _showHandles = visible);
+  }
+
   late final AnimationController _labelController;
   late final AnimationController _borderController;
 
@@ -302,7 +319,7 @@ class _MiuixTextFieldState extends State<MiuixTextField>
           behavior: HitTestBehavior.opaque,
           onTap: widget.enabled
               ? () {
-                  if (!_focusNode.hasFocus) _focusNode.requestFocus();
+                  editableTextKey.currentState?.requestKeyboard();
                 }
               : null,
           child: DecoratedBox(
@@ -372,58 +389,86 @@ class _MiuixTextFieldState extends State<MiuixTextField>
       labelProgress,
     )!;
 
-    return Stack(
-      alignment: Alignment.topLeft,
+    final hint = widget.hint ?? (widget.hintText == null ? null : Text(widget.hintText!));
+    final align = AlignmentDirectional(
+      switch (widget.textAlign) {
+        TextAlign.center => 0,
+        TextAlign.end => 1,
+        TextAlign.left => Directionality.of(context) == TextDirection.ltr ? -1 : 1,
+        TextAlign.right => Directionality.of(context) == TextDirection.ltr ? 1 : -1,
+        _ => -1,
+      },
+      widget.textAlignVertical?.y ?? (widget.expands ? -1 : 0),
+    );
+    final editor = _gestures.buildGestureDetector(
+      behavior: HitTestBehavior.translucent,
+      child: EditableText(
+        key: editableTextKey,
+        rendererIgnoresPointer: true,
+        controller: _controller,
+        focusNode: _focusNode,
+        readOnly: widget.readOnly || !widget.enabled,
+        autofocus: widget.enabled && widget.autofocus,
+        style: textStyle,
+        cursorColor: cursorColor,
+        backgroundCursorColor: labelColor,
+        selectionColor: DefaultSelectionStyle.of(context).selectionColor ??
+            cursorColor.withValues(alpha: .32),
+        selectionControls: selectionEnabled ? materialTextSelectionHandleControls : null,
+        enableInteractiveSelection: selectionEnabled,
+        showSelectionHandles: _showHandles,
+        onSelectionChanged: _selectionChanged,
+        keyboardType: widget.keyboardType,
+        textInputAction: widget.textInputAction,
+        textCapitalization: widget.textCapitalization,
+        obscureText: widget.obscureText,
+        maxLines: widget.singleLine || widget.obscureText ? 1 : widget.maxLines,
+        minLines: widget.minLines,
+        expands: widget.expands,
+        onChanged: widget.onChanged,
+        inputFormatters: [
+          ...?widget.inputFormatters,
+          if (widget.maxLength case final int limit when limit > 0)
+            LengthLimitingTextInputFormatter(limit),
+        ],
+        autocorrect: widget.autocorrect,
+        smartDashesType: widget.smartDashesType,
+        smartQuotesType: widget.smartQuotesType,
+        textAlign: widget.textAlign,
+        cursorWidth: widget.cursorWidth,
+        cursorHeight: widget.cursorHeight,
+        contentInsertionConfiguration: widget.contentInsertionConfiguration,
+        contextMenuBuilder: widget.contextMenuBuilder,
+        enableSuggestions: widget.enableSuggestions,
+        enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
+        onSubmitted: widget.onSubmitted,
+      ),
+    );
+    final area = Stack(
+      alignment: align,
+      fit: widget.expands ? StackFit.expand : StackFit.loose,
       children: [
-        // 输入框：Floating 时下移，腾出标签空间
+        if (hint != null && (widget.label.isEmpty || _focusNode.hasFocus))
+          Positioned.fill(
+            top: floatOffset,
+            child: IgnorePointer(
+              child: ValueListenableBuilder<TextEditingValue>(
+                valueListenable: _controller,
+                builder: (context, value, child) => value.text.isEmpty
+                    ? Align(alignment: align, child: child)
+                    : const SizedBox.shrink(),
+                child: DefaultTextStyle(
+                  style: textStyle.copyWith(color: labelColor).merge(widget.hintStyle),
+                  child: hint,
+                ),
+              ),
+            ),
+          ),
         Padding(
           padding: EdgeInsets.only(top: floatOffset),
-          child: TextField(
-            controller: _controller,
-            focusNode: _focusNode,
-            enabled: widget.enabled,
-            readOnly: widget.readOnly,
-            autofocus: widget.autofocus,
-            style: textStyle,
-            cursorColor: cursorColor,
-            keyboardType: widget.keyboardType,
-            textInputAction: widget.textInputAction,
-            textCapitalization: widget.textCapitalization,
-            obscureText: widget.obscureText,
-            // obscureText 时 Flutter 强制要求 maxLines=1；singleLine 也强制单行。
-            maxLines: (widget.singleLine || widget.obscureText)
-                ? 1
-                : widget.maxLines,
-            minLines: widget.minLines,
-            expands: widget.expands,
-            onChanged: widget.onChanged,
-            inputFormatters: widget.inputFormatters,
-            autocorrect: widget.autocorrect,
-            smartDashesType: widget.smartDashesType,
-            smartQuotesType: widget.smartQuotesType,
-            maxLength: widget.maxLength,
-            textAlign: widget.textAlign,
-            textAlignVertical: widget.textAlignVertical,
-            cursorWidth: widget.cursorWidth,
-            cursorHeight: widget.cursorHeight,
-            contentInsertionConfiguration: widget.contentInsertionConfiguration,
-            contextMenuBuilder: widget.contextMenuBuilder,
-            enableSuggestions: widget.enableSuggestions,
-            enableIMEPersonalizedLearning: widget.enableIMEPersonalizedLearning,
-            onSubmitted: widget.onSubmitted,
-            decoration: InputDecoration(
-              hint: widget.label.isEmpty || _focusNode.hasFocus ? widget.hint : null,
-              hintText: widget.label.isEmpty || _focusNode.hasFocus ? widget.hintText : null,
-              hintStyle: widget.hintStyle,
-              counterText: widget.counterText,
-              filled: false,
-              isDense: true,
-              contentPadding: EdgeInsets.zero,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
-            ),
+          child: ExcludeFocus(
+            excluding: !widget.enabled,
+            child: IgnorePointer(ignoring: !widget.enabled, child: editor),
           ),
         ),
         // 标签：Floating 时上移。必须 IgnorePointer——RenderParagraph 参与命中
@@ -444,6 +489,84 @@ class _MiuixTextFieldState extends State<MiuixTextField>
             ),
           ),
       ],
+    );
+    if (widget.counterText == '' ||
+        (widget.maxLength == null && widget.counterText == null)) return area;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        if (widget.expands) Expanded(child: area) else area,
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _controller,
+          builder: (context, value, _) {
+            final limit = widget.maxLength;
+            final length = value.text.characters.length;
+            return Text(
+              widget.counterText ?? (limit == -1 ? '$length' : '$length / $limit'),
+              style: MiuixTheme.of(context).textStyles.footnote1.copyWith(color: labelColor),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// Uses Flutter's selection endpoints and actions, including custom paste handlers.
+class MiuixSelectionToolbar extends StatelessWidget {
+  const MiuixSelectionToolbar({
+    super.key,
+    required this.anchors,
+    required this.buttonItems,
+  });
+
+  final TextSelectionToolbarAnchors anchors;
+  final List<ContextMenuButtonItem> buttonItems;
+
+  static Widget editable(BuildContext context, EditableTextState state) =>
+      MiuixSelectionToolbar(
+        anchors: state.contextMenuAnchors,
+        buttonItems: state.contextMenuButtonItems,
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    if (buttonItems.isEmpty) return const SizedBox.shrink();
+    final safe = MediaQuery.paddingOf(context);
+    final origin = Offset(safe.left + 8, safe.top + 8);
+    final above = anchors.primaryAnchor - origin;
+    final below = (anchors.secondaryAnchor ?? anchors.primaryAnchor) - origin;
+    return TextFieldTapRegion(
+      child: Padding(
+        padding: safe + const EdgeInsets.all(8),
+        child: CustomSingleChildLayout(
+          delegate: TextSelectionToolbarLayoutDelegate(
+            anchorAbove: above,
+            anchorBelow: below,
+          ),
+          child: MiuixCard(
+            cornerRadius: 24,
+            insideMargin: const EdgeInsets.all(4),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final item in buttonItems)
+                    MiuixTextButton(
+                      AdaptiveTextSelectionToolbar.getButtonLabel(context, item),
+                      onPressed: item.onPressed,
+                      minWidth: 0,
+                      minHeight: 38,
+                      insideMargin: const EdgeInsets.symmetric(horizontal: 12),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

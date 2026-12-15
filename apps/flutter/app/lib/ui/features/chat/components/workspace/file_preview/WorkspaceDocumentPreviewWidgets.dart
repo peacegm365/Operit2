@@ -130,7 +130,7 @@ class _WorkspaceSpreadsheetPreviewState
                         (index) => DataCell(
                           ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 260),
-                            child: SelectableText(
+                            child: EditionSelectableText(
                               index < row.length ? row[index] : '',
                               maxLines: 3,
                             ),

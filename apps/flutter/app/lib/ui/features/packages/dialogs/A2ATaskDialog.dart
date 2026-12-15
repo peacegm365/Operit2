@@ -118,7 +118,7 @@ class _A2ATaskDialogState extends State<A2ATaskDialog> {
               if (_result.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 16),
-                  child: SelectableText(_result),
+                  child: EditionSelectableText(_result),
                 ),
             ],
           ),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
@@ -88,7 +89,7 @@ class AppearanceSettingsPanel extends StatelessWidget {
       clients: clients,
       onAppearanceChanged: OperitTheme.of(context).reloadTheme,
       onEdit: (name) => Navigator.of(context).push<void>(
-        MaterialPageRoute<void>(
+        editionPageRoute<void>(
           builder: (context) => ThemeGlassSurfaceGroup(
             child: _AppearanceThemeEditor(themeName: name),
           ),
@@ -244,7 +245,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
   ) async {
     final l10n = context.l10n;
 
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (dialogContext) => OperitDialogScaffold(
         title: l10n.settingsAppearanceResetTheme,
@@ -472,7 +473,7 @@ class _AppearanceThemeEditorState extends State<_AppearanceThemeEditor>
         ),
       );
     } else {
-      pinnedPreviewArea = Material(
+      pinnedPreviewArea = EditionSurface(
         color: scheme.surfaceContainerHighest.withValues(alpha: 0.35),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
@@ -1921,7 +1922,7 @@ class _EditorHeaderActionButton extends StatelessWidget {
 
     return EditionTooltip(
       message: tooltip,
-      child: Material(
+      child: EditionSurface(
         color: accent ? satin.primaryFill : satin.secondaryFill,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(9),
@@ -2005,7 +2006,7 @@ class _StudioBridgeFooterState extends State<_StudioBridgeFooter> {
         cursor: SystemMouseCursors.click,
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
-        child: Material(
+        child: EditionSurface(
           color: _hovered
               ? satin.primaryFill.withValues(alpha: 0.72)
               : satin.trackFill.withValues(alpha: 0.75),
@@ -2911,7 +2912,7 @@ Future<Uint8List?> _showThemeImageCropDialog(
     sourceImage.dispose();
     return null;
   }
-  return showDialog<Uint8List>(
+  return showEditionDialog<Uint8List>(
     context: context,
     builder: (dialogContext) {
       return _ThemeImageCropDialog(
@@ -3471,8 +3472,8 @@ Future<ThemeAssetImport?> _selectThemeFont() async {
 
 void _showFontImportError(BuildContext context, Object error) {
   final l10n = context.l10n;
-  ScaffoldMessenger.of(context).showSnackBar(
-    EditionSnackBar(content: Text(l10n.settingsAppearanceThemeConfigFailed('$error'))),
+  AppNoticeMessenger.of(context).showSnackBar(
+    AppSnackNotice(content: Text(l10n.settingsAppearanceThemeConfigFailed('$error'))),
   );
 }
 
@@ -3603,8 +3604,8 @@ Future<void> _pickBubbleImage(
     if (!context.mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      EditionSnackBar(
+    AppNoticeMessenger.of(context).showSnackBar(
+      AppSnackNotice(
         content: Text(l10n.settingsAppearanceBubbleImageImportFailed('$error')),
       ),
     );
@@ -3931,7 +3932,7 @@ Future<void> _showBubbleImageAdjustDialog(
             ? colorScheme.onPrimaryContainer
             : colorScheme.onSurface
       : Color(previewTextColorValue);
-  final result = await showDialog<BubbleImageStyle>(
+  final result = await showEditionDialog<BubbleImageStyle>(
     context: context,
     useSafeArea: false,
     builder: (dialogContext) {
@@ -4764,7 +4765,7 @@ class _FontSpecimenCardState extends State<_FontSpecimenCard> {
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: Material(
+      child: EditionSurface(
         color: widget.selected
             ? satin.primaryFill
             : (_hovered
@@ -4923,7 +4924,7 @@ class _SatinFontAssetTileState extends State<_SatinFontAssetTile> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: Material(
+      child: EditionSurface(
         color: satin.trackFill,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),
@@ -4989,7 +4990,7 @@ class _SatinFontAssetTileState extends State<_SatinFontAssetTile> {
                 const SizedBox(width: 5),
                 EditionTooltip(
                   message: widget.clearTooltip ?? '',
-                  child: Material(
+                  child: EditionSurface(
                     color: satin.secondaryFill,
                     shape: CircleBorder(
                       side: BorderSide(
@@ -5164,7 +5165,7 @@ class _ColorPresetTileState extends State<_ColorPresetTile> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: Material(
+      child: EditionSurface(
         color: widget.selected
             ? satin.primaryFill
             : (_hovered
@@ -5724,7 +5725,7 @@ class _MessageColorPresetPillState extends State<_MessageColorPresetPill> {
       child: MouseRegion(
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
-        child: Material(
+        child: EditionSurface(
           color: widget.selected ? satin.primaryFill : satin.trackFill,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -6007,7 +6008,7 @@ class _CompactColorChipCardState extends State<_CompactColorChipCard> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: Material(
+      child: EditionSurface(
         color: _hovered
             ? satin.primaryFill.withValues(alpha: 0.48)
             : satin.secondaryFill.withValues(alpha: 0.72),
@@ -6232,7 +6233,7 @@ class _BubbleColorChipTile extends StatelessWidget {
     final scheme = theme.colorScheme;
     final satin = ThemeSatinPalette.of(theme);
 
-    return Material(
+    return EditionSurface(
       color: satin.trackFill,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(9.5),
@@ -6307,7 +6308,7 @@ Future<Color?> _showSingleColorPickerDialog(
   BuildContext context, {
   required String title,
   required Color initialColor,
-}) => showDialog<Color>(
+}) => showEditionDialog<Color>(
   context: context,
   builder: (_) => _ColorPickerDialog(title: title, initialColor: initialColor),
 );
@@ -7795,7 +7796,7 @@ class _SatinToggleChipState extends State<_SatinToggleChip> {
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: Material(
+      child: EditionSurface(
         color: widget.value
             ? satin.primaryFill
             : (_hovered
@@ -8614,7 +8615,7 @@ class _BackgroundMediaSelector extends StatelessWidget {
                     right: 7,
                     child: EditionTooltip(
                       message: disableTooltip,
-                      child: Material(
+                      child: EditionSurface(
                         color: Colors.black.withValues(alpha: 0.56),
                         shape: CircleBorder(
                           side: BorderSide(
@@ -8905,7 +8906,7 @@ class _BackgroundMediaPickTileState extends State<_BackgroundMediaPickTile> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: Material(
+      child: EditionSurface(
         color: _hovered
             ? satin.primaryFill.withValues(alpha: 0.45)
             : satin.trackFill,
@@ -9007,7 +9008,7 @@ class _MediaDockChip extends StatelessWidget {
     final scheme = theme.colorScheme;
     final satin = ThemeSatinPalette.of(theme);
 
-    return Material(
+    return EditionSurface(
       color: emphasized ? satin.primaryFill : satin.secondaryFill,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(7),
@@ -9069,7 +9070,7 @@ class _MediaSwitchPill extends StatelessWidget {
     final scheme = theme.colorScheme;
     final satin = ThemeSatinPalette.of(theme);
 
-    return Material(
+    return EditionSurface(
       color: active ? satin.primaryFill : Colors.transparent,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(7),
@@ -9372,7 +9373,7 @@ class _SidebarBackgroundEditor extends StatelessWidget {
                                 right: 7,
                                 child: EditionTooltip(
                                   message: disableTooltip,
-                                  child: Material(
+                                  child: EditionSurface(
                                     color: Colors.black.withValues(alpha: 0.52),
                                     shape: CircleBorder(
                                       side: BorderSide(
@@ -9529,7 +9530,7 @@ class _SidebarColorPickTileState extends State<_SidebarColorPickTile> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: Material(
+      child: EditionSurface(
         color: satin.trackFill,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(11),
@@ -9597,7 +9598,7 @@ class _SidebarColorPickTileState extends State<_SidebarColorPickTile> {
                     const SizedBox(width: 4),
                     EditionTooltip(
                       message: widget.resetTooltip,
-                      child: Material(
+                      child: EditionSurface(
                         color: satin.secondaryFill,
                         shape: CircleBorder(
                           side: BorderSide(
@@ -9767,7 +9768,7 @@ class _SidebarColorDockChip extends StatelessWidget {
     final scheme = theme.colorScheme;
     final satin = ThemeSatinPalette.of(theme);
 
-    return Material(
+    return EditionSurface(
       color: satin.secondaryFill,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(7),

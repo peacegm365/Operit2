@@ -1148,12 +1148,8 @@ class _MiuixHostedEntryState extends State<_MiuixHostedEntry>
         _enterTransition.build(
           context,
           _contentController,
-          // 包一层 Material 提供 DefaultTextStyle / TextTheme，避免内容里的
-          // MiuixText、MiuixTextButton 等因找不到 Material 祖先而出现黄色下划线。
-          // 用 transparency 类型不引入额外背景色，对话框自身的背景由内容负责。
           SizedBox.expand(
-            child: Material(
-              type: MaterialType.transparency,
+            child: DefaultTextStyle.merge(
               child: MiuixPopupTransitionScope(
                 dimAnimation: _dimController,
                 contentAnimation: _contentController,

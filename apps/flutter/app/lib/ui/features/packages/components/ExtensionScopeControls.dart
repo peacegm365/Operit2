@@ -6,7 +6,7 @@ import 'package:operit2/l10n/AppLocalization.dart';
 
 /// Asks where a new extension should live and explains shared configuration.
 Future<String?> chooseExtensionScope(BuildContext context) =>
-    showDialog<String>(
+    showEditionDialog<String>(
       context: context,
       builder: (context) => EditionSimpleDialog(
         title: Text(context.l10n.extensionScopeChoose),

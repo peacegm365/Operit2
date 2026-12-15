@@ -1,3 +1,4 @@
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
@@ -212,7 +213,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
 
   void _showEditCommentDialog(core_proxy.MarketComment comment) {
     final editController = TextEditingController(text: comment.body);
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       builder: (dialogContext) {
         var saving = false;
@@ -379,7 +380,7 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
       }
       await Navigator.of(
         context,
-      ).push(MaterialPageRoute<void>(builder: (context) => screen));
+      ).push(editionPageRoute<void>(builder: (context) => screen));
     } catch (error, stackTrace) {
       debugPrint('Failed to open version publish: $error\n$stackTrace');
       _showError(error);
@@ -417,8 +418,8 @@ class _MarketEntryDetailScreenState extends State<MarketEntryDetailScreen> {
 
   void _showError(Object error) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+    AppNoticeMessenger.of(context).showSnackBar(
+      AppSnackNotice(content: Text('$error'), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -1166,7 +1167,7 @@ class _LikeButton extends StatelessWidget {
           ),
         ),
       ),
-      child: Material(
+      child: EditionSurface(
         type: MaterialType.transparency,
         child: EditionInkWell(
           customBorder: const StadiumBorder(),

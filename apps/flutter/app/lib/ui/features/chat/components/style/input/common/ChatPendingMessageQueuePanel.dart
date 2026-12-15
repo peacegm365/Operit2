@@ -49,7 +49,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Padding(
         padding: EdgeInsets.only(left: floating ? 22 : 12),
-        child: Material(
+        child: EditionSurface(
           key: const ValueKey("chat.pending-queue.surface"),
           color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.85),
           shape: RoundedRectangleBorder(
@@ -101,7 +101,7 @@ class ChatPendingMessageQueuePanel extends StatelessWidget {
     // Expanded: Full-width attached drawer shelf directly joined to the input box
     final drawerContent = Padding(
       padding: EdgeInsets.symmetric(horizontal: floating ? 8 : 0),
-      child: Material(
+      child: EditionSurface(
         key: const ValueKey("chat.pending-queue.surface"),
         color: colorScheme.surfaceContainerHigh.withValues(alpha: 0.95),
         shape: RoundedRectangleBorder(

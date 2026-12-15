@@ -357,7 +357,7 @@ class _SatinSegmentItem extends StatelessWidget {
               ? scheme.onSurfaceVariant
               : scheme.onSurface.withValues(alpha: 0.78));
 
-    return Material(
+    return EditionSurface(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(compact ? 6.5 : 7.8),
       clipBehavior: Clip.antiAlias,
@@ -621,7 +621,7 @@ class _SatinSwitchTileState extends State<SatinSwitchTile> {
             width: 0.85,
           ),
         ),
-        child: Material(
+        child: EditionSurface(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(10.5),
           clipBehavior: Clip.antiAlias,

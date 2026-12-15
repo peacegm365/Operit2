@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'dart:ui' as ui;
@@ -120,10 +121,10 @@ class _ToolSettingsPanelState extends State<ToolSettingsPanel>
         final message = error is PlatformException
             ? error.message ?? error.code
             : error.toString();
-        ScaffoldMessenger.of(context)
+        AppNoticeMessenger.of(context)
           ..hideCurrentSnackBar()
           ..showSnackBar(
-            EditionSnackBar(
+            AppSnackNotice(
               content: Text(l10n.settingsToolsAuthorizationFailed(message)),
             ),
           );
@@ -916,7 +917,7 @@ class _TimeoutSettingTileState extends State<_TimeoutSettingTile> {
               width: 0.8,
             ),
           ),
-          child: Material(
+          child: EditionSurface(
             color: Colors.transparent,
             child: EditionInkWell(
               borderRadius: BorderRadius.circular(11),
@@ -1585,7 +1586,7 @@ class _NumberInputDialog extends StatefulWidget {
     required String label,
     required int initialValue,
   }) {
-    return showDialog<int>(
+    return showEditionDialog<int>(
       context: context,
       builder: (context) => _NumberInputDialog(
         title: title,

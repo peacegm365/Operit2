@@ -231,7 +231,7 @@ class _StorePressableState extends State<StorePressable> {
             color: widget.highlight ? colors.primaryContainer : widget.color ?? colors.surface,
             contentColor: colors.onSurface,
           ),
-          child: Material(type: MaterialType.transparency, child: widget.child),
+          child: EditionSurface(type: MaterialType.transparency, child: widget.child),
         ),
       );
     }
@@ -400,7 +400,7 @@ class StoreGetButton extends StatelessWidget {
             : background,
         shape: const StadiumBorder(),
       ),
-      child: Material(
+      child: EditionSurface(
         type: MaterialType.transparency,
         child: EditionInkWell(
           customBorder: const StadiumBorder(),
@@ -576,7 +576,7 @@ class StoreFilterChip extends StatelessWidget {
                 : colorScheme.outlineVariant.withValues(alpha: 0.72),
           ),
         ),
-        child: Material(
+        child: EditionSurface(
           type: MaterialType.transparency,
           child: EditionInkWell(
             borderRadius: radius,
@@ -696,7 +696,7 @@ class StoreSegmentedTabs extends StatelessWidget {
                     child: Semantics(
                       selected: index == selectedIndex,
                       button: true,
-                      child: Material(
+                      child: EditionSurface(
                         type: MaterialType.transparency,
                         child: EditionInkWell(
                           borderRadius: BorderRadius.circular(8),

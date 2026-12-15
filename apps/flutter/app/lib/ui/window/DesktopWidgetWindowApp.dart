@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/AppToastHost.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:desktop_widgets/desktop_widgets.dart';
 import 'package:flutter/material.dart';
@@ -102,8 +103,7 @@ class _DesktopWidgetWindowAppState extends State<DesktopWidgetWindowApp> {
 
   /// Applies committed language changes without replacing the plugin session.
   Widget _buildWindow(AppLanguage language) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
+    return EditionApp(
       color: Colors.transparent,
       locale: language.locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -113,8 +113,11 @@ class _DesktopWidgetWindowAppState extends State<DesktopWidgetWindowApp> {
         scaffoldBackgroundColor: Colors.transparent,
         canvasColor: Colors.transparent,
       ),
+      builder: usesMiuixControls
+          ? (context, child) => AppToastHost(child: child!)
+          : null,
       home: UnhandledErrorHost(
-        child: Material(
+        child: EditionSurface(
           type: MaterialType.transparency,
           child: Builder(
             builder: (context) => GestureDetector(

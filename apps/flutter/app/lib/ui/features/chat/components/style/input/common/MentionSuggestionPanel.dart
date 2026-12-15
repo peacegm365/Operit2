@@ -763,7 +763,7 @@ class _MentionSuggestionCommandRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Material(
+    return EditionSurface(
       color: selected
           ? colors.primaryContainer.withValues(alpha: 0.42)
           : Colors.transparent,
@@ -846,7 +846,7 @@ class _MentionSuggestionPackageRow extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final subtitle = buildMentionPackageSubtitle(context.l10n, option);
-    return Material(
+    return EditionSurface(
       color: selected
           ? colors.primaryContainer.withValues(alpha: 0.42)
           : Colors.transparent,
@@ -920,7 +920,7 @@ class _MentionSuggestionFileRow extends StatelessWidget {
     final colors = theme.colorScheme;
     final title = _workspaceEntryTitle(entry);
     final detail = _workspaceEntryParentPath(entry.relativePath);
-    return Material(
+    return EditionSurface(
       color: selected
           ? colors.primaryContainer.withValues(alpha: 0.42)
           : Colors.transparent,

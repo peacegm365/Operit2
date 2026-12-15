@@ -53,7 +53,7 @@ class _RemoteAnnouncementHostState extends State<RemoteAnnouncementHost> {
       final announcement = await _clients.servicesRemoteAnnouncementService
           .fetchDisplayableAnnouncement();
       if (!mounted || announcement == null) return;
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (context) => RemoteAnnouncementDialog(
@@ -160,7 +160,7 @@ class _RemoteAnnouncementDialogState extends State<RemoteAnnouncementDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SelectableText(announcement.body),
+        EditionSelectableText(announcement.body),
         if (_error case final error?) ...[
           const SizedBox(height: 16),
           Text(

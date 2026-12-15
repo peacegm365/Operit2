@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -141,7 +142,7 @@ Future<void> showExtensionQuickActions(
   if (action == null || !context.mounted) {
     return;
   }
-  final messenger = ScaffoldMessenger.of(context);
+  final messenger = AppNoticeMessenger.of(context);
   try {
     switch (action) {
       case _QuickAction.open:
@@ -153,7 +154,7 @@ Future<void> showExtensionQuickActions(
       case _QuickAction.copyId:
         await Clipboard.setData(ClipboardData(text: entry.id));
         messenger.showSnackBar(
-          EditionSnackBar(
+          AppSnackNotice(
             content: Text(l10n.extensionQuickIdCopied),
             behavior: SnackBarBehavior.floating,
           ),
@@ -162,7 +163,7 @@ Future<void> showExtensionQuickActions(
   } catch (error, stackTrace) {
     debugPrint('Extension quick action failed: $error\n$stackTrace');
     messenger.showSnackBar(
-      EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+      AppSnackNotice(content: Text('$error'), behavior: SnackBarBehavior.floating),
     );
   }
 }

@@ -1,4 +1,5 @@
 // ignore_for_file: file_names
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -26,7 +27,7 @@ Future<void> showAppUpdateDialog(
   selectedController.markUpdatePrompted();
   _dialogOpen = true;
   try {
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (_) => AppUpdateDialog(
@@ -418,7 +419,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               ],
               if (controller.error != null) ...[
                 const SizedBox(height: 10),
-                SelectableText(
+                EditionSelectableText(
                   controller.error!,
                   style: TextStyle(color: colors.error),
                 ),
@@ -445,7 +446,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
                   children: [
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: SelectableText(release.releaseNotes),
+                      child: EditionSelectableText(release.releaseNotes),
                     ),
                   ],
                 ),
@@ -564,7 +565,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
               constraints: const BoxConstraints(maxHeight: 180),
               child: SingleChildScrollView(
                 primary: false,
-                child: SelectableText(notes, style: theme.textTheme.bodyMedium),
+                child: EditionSelectableText(notes, style: theme.textTheme.bodyMedium),
               ),
             ),
           ],
@@ -664,7 +665,7 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       final sources = await widget.controller.downloadSources();
       if (!mounted) return;
       final l10n = context.l10n;
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         builder: (pickerContext) => OperitDialogScaffold(
           title: l10n.appUpdateDownloadSource,
@@ -735,9 +736,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
   /// Leaves launch and catalog errors in the current dialog for another attempt.
   void _showDownloadError(Object error) {
     if (!mounted) return;
-    ScaffoldMessenger.of(
+    AppNoticeMessenger.of(
       context,
-    ).showSnackBar(EditionSnackBar(content: Text('$error')));
+    ).showSnackBar(AppSnackNotice(content: Text('$error')));
   }
 
   /// Shows the external-download handoff without pretending the app can track browser progress.
@@ -818,9 +819,9 @@ class _AppUpdateDialogState extends State<AppUpdateDialog> {
       if (!opened) throw StateError(l10n.appUpdateOpenReleaseFailed);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: Text('$error')));
+        ).showSnackBar(AppSnackNotice(content: Text('$error')));
       }
     }
   }

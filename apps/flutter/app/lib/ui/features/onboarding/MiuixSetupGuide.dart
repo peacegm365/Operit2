@@ -84,8 +84,6 @@ class MiuixSetupGuide extends StatelessWidget {
                               opacity: t,
                               child: Transform.scale(
                                 alignment: Alignment.bottomCenter,
-
-
                                 scale: .88 + .12 * t,
                                 child: pages,
                               ),

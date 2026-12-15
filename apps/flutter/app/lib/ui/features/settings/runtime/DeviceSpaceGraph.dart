@@ -490,7 +490,7 @@ class _DeviceSpaceGraphState extends State<DeviceSpaceGraph>
   Future<void> _disconnect(generated.RuntimeDeviceSpaceDevice device) async {
     if (_disconnecting || widget.busy) return;
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(l10n.settingsRuntimeDisconnectConnectionTitle),
@@ -516,11 +516,11 @@ class _DeviceSpaceGraphState extends State<DeviceSpaceGraph>
       if (mounted) _closeDetails();
     } catch (error) {
       if (!mounted) return;
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         builder: (context) => EditionAlertDialog(
           title: Text(l10n.settingsRuntimeDisconnectConnectionFailed),
-          content: SelectableText(error.toString()),
+          content: EditionSelectableText(error.toString()),
           actions: <Widget>[
             EditionTextButton(
               onPressed: () => Navigator.of(context).pop(),
@@ -570,7 +570,7 @@ class _GraphDeviceNode extends StatefulWidget {
 
 class _GraphDeviceNodeState extends State<_GraphDeviceNode>
     with SingleTickerProviderStateMixin {
-  final GlobalKey<TooltipState> _tooltip = GlobalKey<TooltipState>();
+  final GlobalKey<EditionTooltipState> _tooltip = GlobalKey<EditionTooltipState>();
   late final AnimationController _elevation = AnimationController(
     vsync: this,
     value: widget.selected ? 1 : 0.35,
@@ -653,7 +653,7 @@ class _GraphDeviceNodeState extends State<_GraphDeviceNode>
           duration: duration,
           curve: Curves.easeOutCubic,
           scale: _pressed ? 0.95 : (highlighted ? 1.055 : 1),
-          child: Material(
+          child: EditionSurface(
             type: MaterialType.transparency,
             child: EditionInkWell(
               onTap: widget.onTap,

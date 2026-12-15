@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 
@@ -239,9 +240,9 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
       }
       if (!mounted) return false;
       setState(() => _updateFields(applied));
-      ScaffoldMessenger.of(
+      AppNoticeMessenger.of(
         context,
-      ).showSnackBar(EditionSnackBar(content: Text(l10n.settingsPeerApplied)));
+      ).showSnackBar(AppSnackNotice(content: Text(l10n.settingsPeerApplied)));
       return true;
     } catch (error) {
       if (mounted) setState(() => _error = error.toString());
@@ -549,7 +550,7 @@ class _PeerListenerSettingsState extends State<PeerListenerSettings> {
             if (_error != null)
               Padding(
                 padding: const EdgeInsets.all(12),
-                child: SelectableText(
+                child: EditionSelectableText(
                   _error!,
                   style: TextStyle(color: colors.error),
                 ),

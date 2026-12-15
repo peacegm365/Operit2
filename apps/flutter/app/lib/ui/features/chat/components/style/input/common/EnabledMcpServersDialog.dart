@@ -20,7 +20,7 @@ Future<void> showEnabledMcpServersDialog({
   required BuildContext context,
   required GeneratedCoreProxyClients clients,
 }) {
-  return showDialog<void>(
+  return showEditionDialog<void>(
     context: context,
     builder: (context) => _EnabledMcpServersDialog(clients: clients),
   );
@@ -167,7 +167,7 @@ class _EnabledMcpServersDialogState extends State<_EnabledMcpServersDialog> {
           future: _future,
           builder: (context, snapshot) {
             if (snapshot.hasError) {
-              return SelectableText(
+              return EditionSelectableText(
                 snapshot.error.toString(),
                 style: TextStyle(color: colorScheme.error),
               );

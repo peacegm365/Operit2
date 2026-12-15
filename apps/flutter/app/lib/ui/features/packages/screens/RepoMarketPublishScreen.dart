@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 
@@ -196,8 +197,8 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
       if (formatVer.isEmpty) context.l10n.uiRepoMarketPublishScreenPublish5,
     ];
     if (missing.isNotEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(
             context.l10n.uiRepoMarketPublishScreenContent(
               (missing.join('、')).toString(),
@@ -251,7 +252,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
       if (!mounted) {
         return;
       }
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         builder: (context) => EditionAlertDialog(
           title: Text(
@@ -259,7 +260,7 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
                 ? context.l10n.uiRepoMarketPublishScreenTitle
                 : context.l10n.uiRepoMarketPublishScreenTitle2,
           ),
-          content: SelectableText(
+          content: EditionSelectableText(
             'Entry ID: ${response.entryId}\n'
             'Version ID: ${response.versionId}\n\n'
             '+expr+',
@@ -280,8 +281,8 @@ class _RepoMarketPublishScreenState extends State<RepoMarketPublishScreen> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(error.toString()),
           behavior: SnackBarBehavior.floating,
         ),

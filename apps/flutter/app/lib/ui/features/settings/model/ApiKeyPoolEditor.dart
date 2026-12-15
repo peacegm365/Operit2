@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
@@ -93,7 +94,7 @@ class _ApiKeyPoolEditorState extends State<ApiKeyPoolEditor> {
     final name = TextEditingController(text: entry?.name);
     final keyText = TextEditingController(text: entry?.key);
     final form = GlobalKey<FormState>();
-    final route = DialogRoute<bool>(
+    final route = editionDialogRoute<bool>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(
@@ -222,9 +223,9 @@ class _ApiKeyPoolEditorState extends State<ApiKeyPoolEditor> {
       }
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+        ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
       }
     } finally {
       if (mounted) {
@@ -245,9 +246,9 @@ class _ApiKeyPoolEditorState extends State<ApiKeyPoolEditor> {
       ]);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+        ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
       }
     }
   }

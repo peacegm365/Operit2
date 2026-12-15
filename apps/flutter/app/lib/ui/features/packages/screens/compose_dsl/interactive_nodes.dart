@@ -79,7 +79,7 @@ extension _ComposeInteractiveNodes on _ComposeProgramExecutorState {
             context,
             SizedBox(
               width: math.max(anchorWidth, 160),
-              child: Material(
+              child: EditionSurface(
                 color:
                     _color(context, props['containerColor']) ??
                     theme.colorScheme.surfaceContainerHigh,

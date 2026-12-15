@@ -30,7 +30,7 @@ class StoreDetailScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    return EditionSurface(
       type: MaterialType.transparency,
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -404,7 +404,7 @@ class _StoreExpandableTextState extends State<StoreExpandableText> {
           duration: motion.emphasized,
           curve: ExtensionMotion.enter,
           alignment: Alignment.topCenter,
-          child: SelectableText(
+          child: EditionSelectableText(
             widget.text,
             style: style,
             maxLines: _expanded || !overflows ? null : widget.maxLines,
@@ -467,7 +467,7 @@ class StoreGroupedList extends StatelessWidget {
     );
     if (operitMiuix) {
       return MiuixCard(
-        child: Material(type: MaterialType.transparency, child: content),
+        child: EditionSurface(type: MaterialType.transparency, child: content),
       );
     }
     return OperitGlassSurface(
@@ -787,7 +787,7 @@ class StoreInfoTable extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: SelectableText(
+                  child: EditionSelectableText(
                     item.value,
                     style: theme.textTheme.bodySmall,
                   ),
@@ -863,7 +863,7 @@ class StoreNoticeCard extends StatelessWidget {
                   ),
                   if (message != null && message.trim().isNotEmpty) ...<Widget>[
                     const SizedBox(height: 4),
-                    SelectableText(
+                    EditionSelectableText(
                       message,
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: foreground.withValues(alpha: 0.86),

@@ -118,7 +118,7 @@ class WorkspaceArtifactDeviceGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Material(
+    return EditionSurface(
       color: colors.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(10),
@@ -233,7 +233,7 @@ class WorkspaceArtifactPickerStatus extends StatelessWidget {
             ),
           ),
           if (failure != null)
-            SelectableText('$failure', style: theme.textTheme.bodySmall),
+            EditionSelectableText('$failure', style: theme.textTheme.bodySmall),
         ],
       ),
     );

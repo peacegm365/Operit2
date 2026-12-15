@@ -560,7 +560,7 @@ class _TerminalShortcutButtonState extends State<_TerminalShortcutButton> {
           alignment: Alignment.center,
           children: [
             Positioned.fill(
-              child: Material(
+              child: EditionSurface(
                 color: background,
                 child: EditionInkWell(
                   onTap: widget.onPressed,

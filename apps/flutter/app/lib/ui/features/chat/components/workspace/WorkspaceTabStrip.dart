@@ -340,7 +340,7 @@ Widget _buildTabDragSource(
     return LongPressDraggable<SidebarDockDragPayload>(
       maxSimultaneousDrags: 1,
       data: SidebarDockDragPayload(entryId: tab.pluginEntryId!),
-      feedback: Material(
+      feedback: EditionSurface(
         elevation: 8,
         child: Opacity(opacity: 0.92, child: child),
       ),
@@ -351,7 +351,7 @@ Widget _buildTabDragSource(
   return LongPressDraggable<WorkspaceTabDragPayload>(
     maxSimultaneousDrags: 1,
     data: WorkspaceTabDragPayload(tab: tab),
-    feedback: Material(
+    feedback: EditionSurface(
       elevation: 8,
       child: Opacity(opacity: 0.92, child: child),
     ),
@@ -390,7 +390,7 @@ class _TermuxWorkspaceTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textColor = selected ? primaryTextColor : secondaryTextColor;
-    return Material(
+    return EditionSurface(
       color: selected ? selectedBackgroundColor : backgroundColor,
       borderRadius: BorderRadius.circular(12),
       child: EditionInkWell(
@@ -491,7 +491,7 @@ class _WorkspaceTabButton extends StatelessWidget {
         ? (isDark ? const Color(0xFF383838) : theme.colorScheme.outlineVariant)
         : Colors.transparent;
 
-    return Material(
+    return EditionSurface(
       color: backgroundColor,
       borderRadius: BorderRadius.circular(5),
       child: EditionInkWell(

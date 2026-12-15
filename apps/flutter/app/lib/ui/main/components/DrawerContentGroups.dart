@@ -88,9 +88,9 @@ extension _NativeWorkspaceGroups on _DrawerContentState {
     } catch (error) {
       if (mounted) {
         _showGroupError(error);
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+        ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
       }
     } finally {
       _groupMutationPending = false;
@@ -103,7 +103,7 @@ extension _NativeWorkspaceGroups on _DrawerContentState {
     String? labelText,
   }) async {
     var value = name;
-    return showDialog<String>(
+    return showEditionDialog<String>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(title),

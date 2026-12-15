@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -123,7 +124,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
   }
 
   void _showSnack(String text) {
-    ScaffoldMessenger.of(context).showSnackBar(EditionSnackBar(content: Text(text)));
+    AppNoticeMessenger.of(context).showSnackBar(AppSnackNotice(content: Text(text)));
   }
 
   String _checkinSummary(
@@ -1339,7 +1340,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
         : 'USD';
 
     try {
-      final action = await showDialog<String>(
+      final action = await showEditionDialog<String>(
         context: context,
         builder: (context) => StatefulBuilder(
           builder: (context, setDialogState) => EditionAlertDialog(
@@ -1454,7 +1455,7 @@ class _UsageQuotaCenterSectionState extends State<UsageQuotaCenterSection> {
     );
 
     try {
-      final saved = await showDialog<bool>(
+      final saved = await showEditionDialog<bool>(
         context: context,
         builder: (context) => StatefulBuilder(
           builder: (context, setDialogState) => EditionAlertDialog(

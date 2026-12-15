@@ -838,8 +838,8 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
           _setupRevealController.isCompleted) {
         return;
       }
-      await _animateToPage(_introPageIndex + 1);
-      if (!mounted) return;
+      // Switch the hidden PageView once. Its onPageChanged still starts the agreement timer.
+      _pageController.jumpToPage(_introPageIndex + 1);
       await _setupRevealController.forward();
       return;
     }
@@ -862,13 +862,9 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
 
   Future<void> _returnToIntro() async {
     if (operitMiuix) {
-      if (_setupRevealController.isAnimating) {
-        await _setupRevealController.reverse();
-      } else {
-        _setupRevealController.value = 0;
-      }
-      if (!mounted) return;
-      await _animateToPage(_introPageIndex);
+      if (_setupRevealController.isAnimating) return;
+      await _setupRevealController.reverse();
+      if (mounted) _pageController.jumpToPage(_introPageIndex);
       return;
     }
     if (_introExitController.isAnimating) {
@@ -1274,7 +1270,7 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
     );
     if (operitMiuix) {
       final l10n = context.l10n;
-      return MiuixSetupGuide(
+      final guide = MiuixSetupGuide(
         intro: _introAnimationController.view,
         transition: _setupRevealController.view,
         backdrop: _setupBackdrop,
@@ -1351,10 +1347,19 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
           ],
         ),
       );
+      return PopScope<Object?>(
+        canPop: introActive,
+        onPopInvokedWithResult: (didPop, result) {
+          if (!didPop && !introActive && !_setupRevealController.isAnimating) {
+            unawaited(_goToPreviousPage());
+          }
+        },
+        child: EditionScaffold(body: guide),
+      );
     }
     final showChrome = !introActive;
 
-    return Material(
+    return EditionSurface(
       color: colorScheme.surface,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 420),
@@ -2521,7 +2526,7 @@ class _SetupModeTile extends StatelessWidget {
         ),
       );
     }
-    return Material(
+    return EditionSurface(
       color: selected
           ? colorScheme.primaryContainer.withValues(alpha: 0.46)
           : colorScheme.surfaceContainerHighest.withValues(alpha: 0.42),
@@ -2634,7 +2639,7 @@ class _AiSetupModelPage extends StatelessWidget {
     }
     final selectedEndpoint = endpointController.text.trim();
     final l10n = context.l10n;
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (dialogContext) {
         if (operitMiuix) {

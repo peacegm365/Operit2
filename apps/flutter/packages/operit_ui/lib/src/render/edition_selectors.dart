@@ -1,21 +1,60 @@
 part of '../../edition_controls.dart';
 
-class EditionSwitch extends Switch {
-  const EditionSwitch({super.key, required super.value, required super.onChanged,
-    super.trackColor, super.thumbColor, super.materialTapTargetSize});
+class EditionSwitch extends StatelessWidget {
+  const EditionSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.trackColor,
+    this.thumbColor,
+    this.materialTapTargetSize,
+  });
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final WidgetStateProperty<Color?>? trackColor;
+  final WidgetStateProperty<Color?>? thumbColor;
+  final MaterialTapTargetSize? materialTapTargetSize;
 
   @override
-  Widget build(BuildContext context) => !_miuix ? super.build(context) : MiuixSwitch(
+  Widget build(BuildContext context) => !_miuix ? Switch(
+        value: value,
+        onChanged: onChanged,
+        trackColor: trackColor,
+        thumbColor: thumbColor,
+        materialTapTargetSize: materialTapTargetSize,
+      ) : MiuixSwitch(
     value: value, enabled: onChanged != null, onChanged: onChanged,
   );
 }
 
-class EditionSwitchListTile extends SwitchListTile {
-  const EditionSwitchListTile({super.key, super.title, super.subtitle, super.secondary,
-    super.contentPadding, required super.value, required super.onChanged});
+class EditionSwitchListTile extends StatelessWidget {
+  const EditionSwitchListTile({
+    super.key,
+    this.title,
+    this.subtitle,
+    this.secondary,
+    this.contentPadding,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final Widget? title;
+  final Widget? subtitle;
+  final Widget? secondary;
+  final EdgeInsetsGeometry? contentPadding;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
 
   @override
-  Widget build(BuildContext context) => !_miuix ? super.build(context) : MergeSemantics(
+  Widget build(BuildContext context) => !_miuix ? SwitchListTile(
+        title: title,
+        subtitle: subtitle,
+        secondary: secondary,
+        contentPadding: contentPadding,
+        value: value,
+        onChanged: onChanged,
+      ) : MergeSemantics(
     child: EditionListTile(
       title: title, subtitle: subtitle, leading: secondary, contentPadding: contentPadding,
       enabled: onChanged != null, onTap: onChanged == null ? null : () => onChanged!(!value),
@@ -24,28 +63,56 @@ class EditionSwitchListTile extends SwitchListTile {
   );
 }
 
-class EditionCheckbox extends Checkbox {
-  const EditionCheckbox({super.key, required super.value, required super.onChanged});
+class EditionCheckbox extends StatelessWidget {
+  const EditionCheckbox({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final bool? value;
+  final ValueChanged<bool?>? onChanged;
 
   @override
-  State<Checkbox> createState() => _miuix ? _CheckboxState() : super.createState();
-}
-
-class _CheckboxState extends State<Checkbox> {
-  @override
-  Widget build(BuildContext context) => Semantics(
-    checked: widget.value, enabled: widget.onChanged != null,
-    child: MiuixCheckbox(value: widget.value, enabled: widget.onChanged != null,
-      onChanged: widget.onChanged),
+  Widget build(BuildContext context) {
+    if (!_miuix) {
+      return Checkbox(
+        value: value,
+        onChanged: onChanged,
+      );
+    }
+    return Semantics(
+    checked: value, enabled: onChanged != null,
+    child: MiuixCheckbox(value: value, enabled: onChanged != null,
+      onChanged: onChanged),
   );
+  }
 }
 
-class EditionCheckboxListTile extends CheckboxListTile {
-  const EditionCheckboxListTile({super.key, super.title, super.dense, super.contentPadding,
-    required super.value, required super.onChanged});
+class EditionCheckboxListTile extends StatelessWidget {
+  const EditionCheckboxListTile({
+    super.key,
+    this.title,
+    this.dense,
+    this.contentPadding,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final Widget? title;
+  final bool? dense;
+  final EdgeInsetsGeometry? contentPadding;
+  final bool? value;
+  final ValueChanged<bool?>? onChanged;
 
   @override
-  Widget build(BuildContext context) => !_miuix ? super.build(context) : MergeSemantics(
+  Widget build(BuildContext context) => !_miuix ? CheckboxListTile(
+        title: title,
+        dense: dense,
+        contentPadding: contentPadding,
+        value: value,
+        onChanged: onChanged,
+      ) : MergeSemantics(
     child: EditionListTile(
       title: title, contentPadding: contentPadding, dense: dense,
       enabled: onChanged != null, onTap: onChanged == null ? null : () => onChanged!(value != true),
@@ -54,16 +121,29 @@ class EditionCheckboxListTile extends CheckboxListTile {
   );
 }
 
-class EditionRadio<T> extends Radio<T> {
-  const EditionRadio({super.key, required super.value, super.enabled});
+class EditionRadio<T> extends StatefulWidget {
+  const EditionRadio({
+    super.key,
+    required this.value,
+    this.enabled,
+  });
+
+  final T value;
+  final bool? enabled;
 
   @override
-  State<Radio<T>> createState() => _miuix ? _RadioState<T>() : super.createState();
+  State<EditionRadio<T>> createState() => _RadioState<T>();
 }
 
-class _RadioState<T> extends State<Radio<T>> {
+class _RadioState<T> extends State<EditionRadio<T>> {
   @override
   Widget build(BuildContext context) {
+    if (!_miuix) {
+      return Radio<T>(
+        value: widget.value,
+        enabled: widget.enabled,
+      );
+    }
     final group = RadioGroup.maybeOf<T>(context);
     final selected = group?.groupValue == widget.value;
     final enabled = widget.enabled != false && group != null;
@@ -75,16 +155,32 @@ class _RadioState<T> extends State<Radio<T>> {
   }
 }
 
-class EditionRadioListTile<T> extends RadioListTile<T> {
-  const EditionRadioListTile({super.key, required super.value, super.title, super.contentPadding});
+class EditionRadioListTile<T> extends StatefulWidget {
+  const EditionRadioListTile({
+    super.key,
+    required this.value,
+    this.title,
+    this.contentPadding,
+  });
+
+  final T value;
+  final Widget? title;
+  final EdgeInsetsGeometry? contentPadding;
 
   @override
-  State<RadioListTile<T>> createState() => _miuix ? _RadioTileState<T>() : super.createState();
+  State<EditionRadioListTile<T>> createState() => _RadioTileState<T>();
 }
 
-class _RadioTileState<T> extends State<RadioListTile<T>> {
+class _RadioTileState<T> extends State<EditionRadioListTile<T>> {
   @override
   Widget build(BuildContext context) {
+    if (!_miuix) {
+      return RadioListTile<T>(
+        value: widget.value,
+        title: widget.title,
+        contentPadding: widget.contentPadding,
+      );
+    }
     final group = RadioGroup.maybeOf<T>(context);
     return MergeSemantics(child: EditionListTile(
       title: widget.title, contentPadding: widget.contentPadding,
@@ -94,19 +190,47 @@ class _RadioTileState<T> extends State<RadioListTile<T>> {
   }
 }
 
-class EditionSlider extends Slider {
-  const EditionSlider({super.key, required super.value, required super.onChanged,
-    super.min, super.max, super.divisions, super.label, super.onChangeEnd});
+class EditionSlider extends StatefulWidget {
+  const EditionSlider({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.min = 0.0,
+    this.max = 1.0,
+    this.divisions,
+    this.label,
+    this.onChangeEnd,
+  });
+
+  final double value;
+  final ValueChanged<double>? onChanged;
+  final double min;
+  final double max;
+  final int? divisions;
+  final String? label;
+  final ValueChanged<double>? onChangeEnd;
 
   @override
-  State<Slider> createState() => _miuix ? _SliderState() : super.createState();
+  State<EditionSlider> createState() => _SliderState();
 }
 
-class _SliderState extends State<Slider> {
+class _SliderState extends State<EditionSlider> {
   double? _pending;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) {
+    if (!_miuix) {
+      return Slider(
+        value: widget.value,
+        onChanged: widget.onChanged,
+        min: widget.min,
+        max: widget.max,
+        divisions: widget.divisions,
+        label: widget.label,
+        onChangeEnd: widget.onChangeEnd,
+      );
+    }
+    return Semantics(
     value: widget.label, slider: true,
     child: MiuixSlider(
       value: widget.value, min: widget.min, max: widget.max,
@@ -122,26 +246,45 @@ class _SliderState extends State<Slider> {
       },
     ),
   );
+  }
 }
 
-class EditionRangeSlider extends RangeSlider {
-  EditionRangeSlider({super.key, required super.values, required super.onChanged, super.labels});
+class EditionRangeSlider extends StatefulWidget {
+  const EditionRangeSlider({
+    super.key,
+    required this.values,
+    required this.onChanged,
+    this.labels,
+  });
+
+  final RangeValues values;
+  final ValueChanged<RangeValues>? onChanged;
+  final RangeLabels? labels;
 
   @override
-  State<RangeSlider> createState() => _miuix ? _RangeState() : super.createState();
+  State<EditionRangeSlider> createState() => _RangeState();
 }
 
-class _RangeState extends State<RangeSlider> {
+class _RangeState extends State<EditionRangeSlider> {
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) {
+    if (!_miuix) {
+      return RangeSlider(
+        values: widget.values,
+        onChanged: widget.onChanged,
+        labels: widget.labels,
+      );
+    }
+    return Semantics(
     value: widget.labels == null ? null : '${widget.labels!.start} – ${widget.labels!.end}',
     child: MiuixRangeSlider(
       startValue: widget.values.start, endValue: widget.values.end,
-      min: widget.min, max: widget.max, enabled: widget.onChanged != null,
+      min: 0, max: 1, enabled: widget.onChanged != null,
       onValueChanged: widget.onChanged == null ? null : (range) =>
           widget.onChanged!(RangeValues(range.$1, range.$2)),
     ),
   );
+  }
 }
 
 Widget _chip(BuildContext context, {
@@ -173,27 +316,111 @@ Widget _chip(BuildContext context, {
   return tooltip == null ? result : EditionTooltip(message: tooltip, child: result);
 }
 
-class EditionChoiceChip extends ChoiceChip {
-  const EditionChoiceChip({super.key, required super.label, required super.selected,
-    super.onSelected, super.avatar, super.backgroundColor, super.labelStyle, super.side,
-    super.shape, super.showCheckmark, super.visualDensity});
+class EditionChoiceChip extends StatelessWidget {
+  const EditionChoiceChip({
+    super.key,
+    required this.label,
+    required this.selected,
+    this.onSelected,
+    this.avatar,
+    this.backgroundColor,
+    this.labelStyle,
+    this.side,
+    this.shape,
+    this.showCheckmark,
+    this.visualDensity,
+  });
+
+  final Widget label;
+  final bool selected;
+  final ValueChanged<bool>? onSelected;
+  final Widget? avatar;
+  final Color? backgroundColor;
+  final TextStyle? labelStyle;
+  final BorderSide? side;
+  final OutlinedBorder? shape;
+  final bool? showCheckmark;
+  final VisualDensity? visualDensity;
 
   @override
-  Widget build(BuildContext context) => !_miuix ? super.build(context) : _chip(context,
+  Widget build(BuildContext context) => !_miuix ? ChoiceChip(
+        label: label,
+        selected: selected,
+        onSelected: onSelected,
+        avatar: avatar,
+        backgroundColor: backgroundColor,
+        labelStyle: labelStyle,
+        side: side,
+        shape: shape,
+        showCheckmark: showCheckmark,
+        visualDensity: visualDensity,
+      ) : _chip(context,
     label: label, avatar: avatar, selected: selected, labelStyle: labelStyle,
     enabled: onSelected != null, background: backgroundColor,
     onPressed: () => onSelected?.call(!selected),
   );
 }
 
-class EditionFilterChip extends FilterChip {
-  const EditionFilterChip({super.key, required super.label, super.selected, required super.onSelected,
-    super.avatar, super.backgroundColor, super.disabledColor, super.elevation, super.labelPadding,
-    super.labelStyle, super.materialTapTargetSize, super.padding, super.selectedColor, super.shape,
-    super.showCheckmark, super.side, super.tooltip, super.visualDensity});
+class EditionFilterChip extends StatelessWidget {
+  const EditionFilterChip({
+    super.key,
+    required this.label,
+    this.selected = false,
+    required this.onSelected,
+    this.avatar,
+    this.backgroundColor,
+    this.disabledColor,
+    this.elevation,
+    this.labelPadding,
+    this.labelStyle,
+    this.materialTapTargetSize,
+    this.padding,
+    this.selectedColor,
+    this.shape,
+    this.showCheckmark,
+    this.side,
+    this.tooltip,
+    this.visualDensity,
+  });
+
+  final Widget label;
+  final bool selected;
+  final ValueChanged<bool>? onSelected;
+  final Widget? avatar;
+  final Color? backgroundColor;
+  final Color? disabledColor;
+  final double? elevation;
+  final EdgeInsetsGeometry? labelPadding;
+  final TextStyle? labelStyle;
+  final MaterialTapTargetSize? materialTapTargetSize;
+  final EdgeInsetsGeometry? padding;
+  final Color? selectedColor;
+  final OutlinedBorder? shape;
+  final bool? showCheckmark;
+  final BorderSide? side;
+  final String? tooltip;
+  final VisualDensity? visualDensity;
 
   @override
-  Widget build(BuildContext context) => !_miuix ? super.build(context) : _chip(context,
+  Widget build(BuildContext context) => !_miuix ? FilterChip(
+        label: label,
+        selected: selected,
+        onSelected: onSelected,
+        avatar: avatar,
+        backgroundColor: backgroundColor,
+        disabledColor: disabledColor,
+        elevation: elevation,
+        labelPadding: labelPadding,
+        labelStyle: labelStyle,
+        materialTapTargetSize: materialTapTargetSize,
+        padding: padding,
+        selectedColor: selectedColor,
+        shape: shape,
+        showCheckmark: showCheckmark,
+        side: side,
+        tooltip: tooltip,
+        visualDensity: visualDensity,
+      ) : _chip(context,
     label: label, avatar: avatar, selected: selected, labelStyle: labelStyle,
     background: backgroundColor, disabledColor: disabledColor, selectedColor: selectedColor,
     padding: padding, tooltip: tooltip, enabled: onSelected != null,
@@ -201,28 +428,100 @@ class EditionFilterChip extends FilterChip {
   );
 }
 
-class EditionChip extends Chip {
-  const EditionChip({super.key, required super.label, super.avatar, super.visualDensity});
+class EditionChip extends StatelessWidget {
+  const EditionChip({
+    super.key,
+    required this.label,
+    this.avatar,
+    this.visualDensity,
+  });
+
+  final Widget label;
+  final Widget? avatar;
+  final VisualDensity? visualDensity;
+
   @override
-  Widget build(BuildContext context) => !_miuix ? super.build(context) : _chip(context, label: label, avatar: avatar);
+  Widget build(BuildContext context) => !_miuix ? Chip(
+        label: label,
+        avatar: avatar,
+        visualDensity: visualDensity,
+      ) : _chip(context, label: label, avatar: avatar);
 }
 
-class EditionActionChip extends ActionChip {
-  const EditionActionChip({super.key, required super.label, super.labelStyle, super.onPressed,
-    super.backgroundColor, super.disabledColor, super.elevation, super.shape});
+class EditionActionChip extends StatelessWidget {
+  const EditionActionChip({
+    super.key,
+    required this.label,
+    this.labelStyle,
+    this.onPressed,
+    this.backgroundColor,
+    this.disabledColor,
+    this.elevation,
+    this.shape,
+  });
+
+  final Widget label;
+  final TextStyle? labelStyle;
+  final VoidCallback? onPressed;
+  final Color? backgroundColor;
+  final Color? disabledColor;
+  final double? elevation;
+  final OutlinedBorder? shape;
+
   @override
-  Widget build(BuildContext context) => !_miuix ? super.build(context) : _chip(context,
+  Widget build(BuildContext context) => !_miuix ? ActionChip(
+        label: label,
+        labelStyle: labelStyle,
+        onPressed: onPressed,
+        backgroundColor: backgroundColor,
+        disabledColor: disabledColor,
+        elevation: elevation,
+        shape: shape,
+      ) : _chip(context,
     label: label, labelStyle: labelStyle, onPressed: onPressed, enabled: onPressed != null,
     background: backgroundColor, disabledColor: disabledColor,
   );
 }
 
-class EditionInputChip extends InputChip {
-  const EditionInputChip({super.key, required super.label, super.labelStyle, super.onPressed,
-    super.selected, super.selectedColor, super.backgroundColor, super.disabledColor,
-    super.deleteIcon, super.onDeleted, super.shape});
+class EditionInputChip extends StatelessWidget {
+  const EditionInputChip({
+    super.key,
+    required this.label,
+    this.labelStyle,
+    this.onPressed,
+    this.selected = false,
+    this.selectedColor,
+    this.backgroundColor,
+    this.disabledColor,
+    this.deleteIcon,
+    this.onDeleted,
+    this.shape,
+  });
+
+  final Widget label;
+  final TextStyle? labelStyle;
+  final VoidCallback? onPressed;
+  final bool selected;
+  final Color? selectedColor;
+  final Color? backgroundColor;
+  final Color? disabledColor;
+  final Widget? deleteIcon;
+  final VoidCallback? onDeleted;
+  final OutlinedBorder? shape;
+
   @override
-  Widget build(BuildContext context) => !_miuix ? super.build(context) : _chip(context,
+  Widget build(BuildContext context) => !_miuix ? InputChip(
+        label: label,
+        labelStyle: labelStyle,
+        onPressed: onPressed,
+        selected: selected,
+        selectedColor: selectedColor,
+        backgroundColor: backgroundColor,
+        disabledColor: disabledColor,
+        deleteIcon: deleteIcon,
+        onDeleted: onDeleted,
+        shape: shape,
+      ) : _chip(context,
     label: label, labelStyle: labelStyle, selected: selected, onPressed: onPressed,
     background: backgroundColor, selectedColor: selectedColor, disabledColor: disabledColor,
     enabled: onPressed != null || onDeleted != null,
@@ -233,15 +532,29 @@ class EditionInputChip extends InputChip {
   );
 }
 
-class EditionSegmentedButton<T> extends SegmentedButton<T> {
-  const EditionSegmentedButton({super.key, required super.segments, required super.selected,
-    super.onSelectionChanged, super.emptySelectionAllowed, super.showSelectedIcon, super.style});
+class EditionSegmentedButton<T> extends StatefulWidget {
+  const EditionSegmentedButton({
+    super.key,
+    required this.segments,
+    required this.selected,
+    this.onSelectionChanged,
+    this.emptySelectionAllowed = false,
+    this.showSelectedIcon = true,
+    this.style,
+  });
+
+  final List<ButtonSegment<T>> segments;
+  final Set<T> selected;
+  final ValueChanged<Set<T>>? onSelectionChanged;
+  final bool emptySelectionAllowed;
+  final bool showSelectedIcon;
+  final ButtonStyle? style;
 
   @override
-  State<SegmentedButton<T>> createState() => _miuix ? _SegmentState<T>() : super.createState();
+  State<EditionSegmentedButton<T>> createState() => _SegmentState<T>();
 }
 
-class _SegmentState<T> extends State<SegmentedButton<T>> {
+class _SegmentState<T> extends State<EditionSegmentedButton<T>> {
   void _select(ButtonSegment<T> item) {
     if (!item.enabled) return;
     if (widget.selected.contains(item.value)) {
@@ -253,6 +566,16 @@ class _SegmentState<T> extends State<SegmentedButton<T>> {
 
   @override
   Widget build(BuildContext context) {
+    if (!_miuix) {
+      return SegmentedButton<T>(
+        segments: widget.segments,
+        selected: widget.selected,
+        onSelectionChanged: widget.onSelectionChanged,
+        emptySelectionAllowed: widget.emptySelectionAllowed,
+        showSelectedIcon: widget.showSelectedIcon,
+        style: widget.style,
+      );
+    }
     final items = widget.segments;
     final selected = items.indexWhere((item) => widget.selected.contains(item.value));
     if (selected >= 0 && !widget.emptySelectionAllowed && widget.onSelectionChanged != null &&
@@ -271,22 +594,41 @@ class _SegmentState<T> extends State<SegmentedButton<T>> {
   }
 }
 
-class EditionTabBar extends TabBar {
-  const EditionTabBar({super.key, required super.tabs, super.controller, super.isScrollable,
-    super.labelColor, super.labelPadding, super.onTap});
+class EditionTabBar extends StatelessWidget {
+  const EditionTabBar({
+    super.key,
+    required this.tabs,
+    this.controller,
+    this.isScrollable = false,
+    this.labelColor,
+    this.labelPadding,
+    this.onTap,
+  });
 
-  @override
-  State<TabBar> createState() => _miuix ? _TabState() : super.createState();
-}
+  final List<Widget> tabs;
+  final TabController? controller;
+  final bool isScrollable;
+  final Color? labelColor;
+  final EdgeInsetsGeometry? labelPadding;
+  final ValueChanged<int>? onTap;
 
-class _TabState extends State<TabBar> {
   @override
   Widget build(BuildContext context) {
-    final controller = widget.controller ?? DefaultTabController.of(context);
-    final tabs = widget.tabs;
+    if (!_miuix) {
+      return TabBar(
+        tabs: this.tabs,
+        controller: this.controller,
+        isScrollable: isScrollable,
+        labelColor: labelColor,
+        labelPadding: labelPadding,
+        onTap: onTap,
+      );
+    }
+    final controller = this.controller ?? DefaultTabController.of(context);
+    final tabs = this.tabs;
     void select(int index) {
       controller.animateTo(index);
-      widget.onTap?.call(index);
+      onTap?.call(index);
     }
     return ListenableBuilder(listenable: controller, builder: (context, _) {
       if (tabs.every((tab) => tab is Tab && tab.text != null && tab.icon == null)) {
@@ -298,7 +640,7 @@ class _TabState extends State<TabBar> {
       final row = Row(mainAxisSize: MainAxisSize.min, children: [
         for (var i = 0; i < tabs.length; i++) _chip(context,
           label: tabs[i], selected: i == controller.index, onPressed: () => select(i),
-          padding: widget.labelPadding ?? const EdgeInsets.symmetric(horizontal: 12)),
+          padding: labelPadding ?? const EdgeInsets.symmetric(horizontal: 12)),
       ]);
       return SingleChildScrollView(scrollDirection: Axis.horizontal, child: row);
     });

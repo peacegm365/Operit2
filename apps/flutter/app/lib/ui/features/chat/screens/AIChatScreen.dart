@@ -198,7 +198,7 @@ class _BoundAIChatEmbedState extends State<_BoundAIChatEmbed> {
       future: _binding,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return Center(child: SelectableText(snapshot.error.toString()));
+          return Center(child: EditionSelectableText(snapshot.error.toString()));
         }
         if (snapshot.connectionState != ConnectionState.done) {
           return const Center(child: EditionCircularProgressIndicator());
@@ -1165,7 +1165,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       280.0,
       440.0,
     );
-    return showDialog<void>(
+    return showEditionDialog<void>(
       context: context,
       builder: (dialogContext) => EditionDialog(
         backgroundColor: Colors.transparent,
@@ -1244,7 +1244,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
   }) {
     final l10n = context.l10n;
     final useEnglish = _useEnglishSlashCommands();
-    return showDialog<void>(
+    return showEditionDialog<void>(
       context: context,
       builder: (dialogContext) => EditionAlertDialog(
         title: Text(title),
@@ -1253,7 +1253,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 400),
             child: SingleChildScrollView(
-              child: SelectableText(
+              child: EditionSelectableText(
                 content,
                 style: Theme.of(dialogContext).textTheme.bodyMedium,
               ),
@@ -2181,7 +2181,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
   }
 
   void _previewAttachment(AttachmentInfo attachment) {
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       barrierColor: Colors.transparent,
       builder: (dialogContext) => AttachmentViewerDialog(
@@ -2900,7 +2900,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
     if (chatId == null) {
       return;
     }
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       builder: (context) {
         return MessageEditorDialog(
@@ -2975,7 +2975,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
     }
     final workspaceChanges = changes;
     if (workspaceChanges == null) {
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         builder: (context) {
           return EditionAlertDialog(
@@ -2996,7 +2996,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
       );
       return;
     }
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (context) {
         return WorkspaceChangeConfirmDialog(
@@ -3149,7 +3149,7 @@ class _AIChatSurfaceState extends State<_AIChatSurface> {
         return;
       }
       _fileSyncPromptedChats.add(chatId);
-      final accepted = await showDialog<bool>(
+      final accepted = await showEditionDialog<bool>(
         context: context,
         builder: (_) => ChatFileDownloadDialog(
           downloadBytes: summary.downloadBytes,

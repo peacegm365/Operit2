@@ -132,7 +132,7 @@ class FloatingWindowFrameState extends State<FloatingWindowFrame> {
 
   @override
   Widget build(BuildContext context) {
-    final toolbar = Material(
+    final toolbar = EditionSurface(
       color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.45),
       borderRadius: BorderRadius.circular(24),
       child: Row(

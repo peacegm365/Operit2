@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
@@ -120,8 +121,8 @@ class ModelSettingsPanelState extends State<ModelSettingsPanel>
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.settingsModelChatAutoGlmWarning)),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.settingsModelChatAutoGlmWarning)),
       );
       return;
     }
@@ -369,8 +370,8 @@ mixin _ModelSettingsActions<T extends StatefulWidget> on State<T> {
   Future<void> _selectChatModel(String providerId, String modelId) async {
     final l10n = context.l10n;
     if (modelId.toLowerCase().contains('autoglm')) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.settingsModelChatAutoGlmWarning)),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.settingsModelChatAutoGlmWarning)),
       );
       return;
     }
@@ -396,8 +397,8 @@ mixin _ModelSettingsActions<T extends StatefulWidget> on State<T> {
       if (_findProviderCatalogEntry(catalogEntries, provider.providerTypeId) ==
           null) {
         final l10n = context.l10n;
-        ScaffoldMessenger.of(context).showSnackBar(
-          EditionSnackBar(
+        AppNoticeMessenger.of(context).showSnackBar(
+          AppSnackNotice(
             content: Text(
               l10n.settingsModelProviderUnavailable(provider.providerTypeId),
             ),
@@ -777,7 +778,7 @@ class _ProviderEditorDialog extends StatefulWidget {
     required GeneratedCoreProxyClients clients,
     core_proxy.ProviderProfile? provider,
   }) {
-    return showDialog<_ProviderEditResult>(
+    return showEditionDialog<_ProviderEditResult>(
       context: context,
       builder: (context) => _ProviderEditorDialog(
         catalogEntries: catalogEntries,
@@ -1141,7 +1142,7 @@ class _ProviderEditorDialogState extends State<_ProviderEditorDialog> {
       return;
     }
     final selectedEndpoint = _draftEndpoint;
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (dialogContext) {
         final l10n = dialogContext.l10n;
@@ -1676,7 +1677,7 @@ class _AvailableModelDialog extends StatefulWidget {
     required String providerName,
     required Future<_AvailableModelsReload> Function() onRetryCatalog,
   }) {
-    return showDialog<_AvailableModelSelection>(
+    return showEditionDialog<_AvailableModelSelection>(
       context: context,
       builder: (context) => FutureBuilder<_AvailableModelsReload>(
         future: initialLoad,
@@ -1949,7 +1950,7 @@ class _SliderOptionItem extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
-    return Material(
+    return EditionSurface(
       color: Colors.transparent,
       child: EditionInkWell(
         onTap: onTap,
@@ -2315,7 +2316,7 @@ class _AvailableModelDialogState extends State<_AvailableModelDialog> {
                       ),
                       if (filteredModels.isNotEmpty) ...<Widget>[
                         const SizedBox(width: 10),
-                        Material(
+                        EditionSurface(
                           color: colorScheme.surfaceContainerHighest.withValues(
                             alpha: 0.35,
                           ),
@@ -2511,7 +2512,7 @@ class _AvailableModelItemCard extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: Material(
+      child: EditionSurface(
         color: selected
             ? colorScheme.primaryContainer.withValues(alpha: 0.22)
             : colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
@@ -2755,7 +2756,7 @@ class _TextInputDialog extends StatefulWidget {
     required String label,
     String? Function(String? value)? validator,
   }) {
-    return showDialog<String>(
+    return showEditionDialog<String>(
       context: context,
       builder: (context) =>
           _TextInputDialog(title: title, label: label, validator: validator),
@@ -2884,7 +2885,7 @@ class _ProviderCard extends StatelessWidget {
       displayedSummary?.capabilities,
     );
     final radius = BorderRadius.circular(12);
-    return Material(
+    return EditionSurface(
       color: chatProvider
           ? colorScheme.primaryContainer.withValues(alpha: 0.16)
           : colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
@@ -3108,7 +3109,7 @@ class _CapsuleActionButton extends StatelessWidget {
       borderColor = colorScheme.outlineVariant.withValues(alpha: 0.35);
     }
 
-    Widget button = Material(
+    Widget button = EditionSurface(
       color: backgroundColor,
       shape: StadiumBorder(side: BorderSide(color: borderColor)),
       clipBehavior: Clip.antiAlias,
@@ -3195,7 +3196,7 @@ class _ProviderDetailScreen extends StatefulWidget {
     required ModelSettingsData initialData,
     required GeneratedCoreProxyClients clients,
   }) {
-    return showDialog<void>(
+    return showEditionDialog<void>(
       context: context,
       builder: (context) => _ProviderDetailScreen(
         providerId: providerId,
@@ -3408,6 +3409,14 @@ class _ProviderDetailScreenState extends State<_ProviderDetailScreen>
 
   /// Shows a short message over the bottom of the list.
   void _notify(String message, {bool error = false}) {
+    if (usesMiuixControls) {
+      if (!mounted) return;
+      AppNoticeMessenger.of(context).showSnackBar(AppSnackNotice(
+        content: Text(message),
+        duration: Duration(milliseconds: error ? 4200 : 2600),
+      ));
+      return;
+    }
     _toastKey.currentState?.show(message, error: error);
   }
 
@@ -4073,12 +4082,13 @@ class _ProviderDetailScreenState extends State<_ProviderDetailScreen>
                 ),
               ],
             ),
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 16,
-              child: _DialogToast(key: _toastKey),
-            ),
+            if (!usesMiuixControls)
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 16,
+                child: _DialogToast(key: _toastKey),
+              ),
           ],
         ),
       ),
@@ -4370,7 +4380,7 @@ class _DialogToastState extends State<_DialogToast> {
                   ),
                 ],
               ),
-              child: Material(
+              child: EditionSurface(
                 type: MaterialType.transparency,
                 child: EditionInkWell(
                   customBorder: const StadiumBorder(),
@@ -4419,7 +4429,7 @@ Future<bool?> _confirmDeleteModels(
   int count,
   Set<String> kept,
 ) {
-  return showDialog<bool>(
+  return showEditionDialog<bool>(
     context: context,
     builder: (context) {
       final l10n = context.l10n;
@@ -4784,7 +4794,7 @@ class _ProviderModelTile extends StatelessWidget {
     final isDark = theme.brightness == Brightness.dark;
     final contextLabel = _formatContextLength(summary.context.maxContextTokens);
 
-    return Material(
+    return EditionSurface(
       color: highlighted
           ? colorScheme.primary.withValues(alpha: isDark ? 0.08 : 0.05)
           : Colors.transparent,
@@ -5274,7 +5284,7 @@ class _TestResultBubbleState extends State<_TestResultBubble> {
       height: 1.35,
       color: colorScheme.onSurfaceVariant,
     );
-    return Material(
+    return EditionSurface(
       type: MaterialType.transparency,
       child: Container(
         constraints: const BoxConstraints(minWidth: 180, maxWidth: 300),
@@ -5395,7 +5405,7 @@ class _TestResultBubbleState extends State<_TestResultBubble> {
                                   ),
                                 ),
                                 if (!item.success && item.error != null)
-                                  SelectableText(
+                                  EditionSelectableText(
                                     apiErrorText(item.error!, l10n),
                                     style: detailStyle,
                                   ),
@@ -5408,7 +5418,7 @@ class _TestResultBubbleState extends State<_TestResultBubble> {
                 if (result.error != null)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(top: 6, end: 6),
-                    child: SelectableText(
+                    child: EditionSelectableText(
                       apiErrorText(result.error!, l10n),
                       style: detailStyle,
                     ),
@@ -6613,7 +6623,7 @@ class _ThinkingSegment extends StatelessWidget {
       selected: selected,
       child: SizedBox(
         width: width,
-        child: Material(
+        child: EditionSurface(
           type: MaterialType.transparency,
           child: EditionInkWell(
             onTap: onTap,
@@ -6695,7 +6705,7 @@ class _ThinkingLevelPill extends StatelessWidget {
     final textColor = selected
         ? colorScheme.primary
         : colorScheme.onSurfaceVariant;
-    final pill = Material(
+    final pill = EditionSurface(
       color: background,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(6),
@@ -6753,7 +6763,7 @@ class _ThinkingDescribeDialog extends StatefulWidget {
     required BuildContext context,
     required core_proxy.ModelThinkingSpec initial,
   }) {
-    return showDialog<core_proxy.ModelThinkingSpec>(
+    return showEditionDialog<core_proxy.ModelThinkingSpec>(
       context: context,
       builder: (context) => _ThinkingDescribeDialog(initial: initial),
     );
@@ -7152,7 +7162,7 @@ class _CapabilityToggleChip extends StatelessWidget {
               side: BorderSide(color: border, width: checked ? 0.9 : 0.6),
             ),
           ),
-          child: Material(
+          child: EditionSurface(
             type: MaterialType.transparency,
             child: EditionInkWell(
               onTap: () => onChanged(!checked),
@@ -7283,7 +7293,7 @@ class _TestModelPillButton extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
+    return EditionSurface(
       color: colorScheme.primary.withValues(alpha: isDark ? 0.12 : 0.06),
       shape: StadiumBorder(
         side: BorderSide(
@@ -7617,7 +7627,7 @@ class _FunctionMappingGroupsState extends State<_FunctionMappingGroups> {
             onSelect: () => widget.onSelectFunction(functionType, widget.data),
           ),
         const SizedBox(height: 4),
-        Material(
+        EditionSurface(
           color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.22),
           borderRadius: BorderRadius.circular(8),
           child: EditionInkWell(
@@ -7745,7 +7755,7 @@ class _FunctionMappingRow extends StatelessWidget {
     return EditionTooltip(
       message: description,
       waitDuration: const Duration(milliseconds: 500),
-      child: Material(
+      child: EditionSurface(
         type: MaterialType.transparency,
         child: EditionInkWell(
           onTap: onSelect,
@@ -7942,7 +7952,7 @@ class _FunctionModelSelectorDialog extends StatefulWidget {
     required core_proxy.FunctionModelBinding chatBinding,
     required bool followsChat,
   }) {
-    return showDialog<_FunctionModelSelectionResult>(
+    return showEditionDialog<_FunctionModelSelectionResult>(
       context: context,
       builder: (context) => _FunctionModelSelectorDialog(
         clients: clients,
@@ -8111,7 +8121,7 @@ class _FollowChatQuickOption extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final colorScheme = Theme.of(context).colorScheme;
-    return Material(
+    return EditionSurface(
       color: selected
           ? colorScheme.primaryContainer.withValues(alpha: 0.24)
           : colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
@@ -8228,7 +8238,7 @@ class _FunctionModelOptionTile extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     return Opacity(
       opacity: enabled ? 1 : 0.45,
-      child: Material(
+      child: EditionSurface(
         type: MaterialType.transparency,
         child: EditionInkWell(
           onTap: enabled ? onTap : null,
@@ -8317,7 +8327,7 @@ class _ProviderConfigErrorDialog extends StatelessWidget {
     required String title,
     required String message,
   }) {
-    return showDialog<void>(
+    return showEditionDialog<void>(
       context: context,
       builder: (context) =>
           _ProviderConfigErrorDialog(title: title, message: message),
@@ -8366,7 +8376,7 @@ class _AddProviderModelErrorDialog extends StatelessWidget {
     bool showCustomAction = false,
     String? title,
   }) {
-    return showDialog<_AddProviderModelErrorAction>(
+    return showEditionDialog<_AddProviderModelErrorAction>(
       context: context,
       builder: (context) => _AddProviderModelErrorDialog(
         errorDetails: errorDetails,
@@ -8440,7 +8450,7 @@ Future<void> _showDeleteBlocked(
   final names = functions
       .map((type) => _functionTypeTitle(l10n, type))
       .join(' · ');
-  return showDialog<void>(
+  return showEditionDialog<void>(
     context: context,
     builder: (context) => EditionAlertDialog(
       title: Text(l10n.delete),
@@ -8469,7 +8479,7 @@ class _DeleteProviderConfirmDialog extends StatelessWidget {
     required String providerName,
     required int modelCount,
   }) {
-    return showDialog<bool>(
+    return showEditionDialog<bool>(
       context: context,
       builder: (context) => _DeleteProviderConfirmDialog(
         providerName: providerName,

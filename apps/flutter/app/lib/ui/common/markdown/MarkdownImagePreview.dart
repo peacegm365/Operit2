@@ -98,7 +98,7 @@ class _MarkdownImagePreviewState extends State<MarkdownImagePreview> {
             right: 0,
             child: SafeArea(
               child: Center(
-                child: Material(
+                child: EditionSurface(
                   color: Colors.black54,
                   borderRadius: BorderRadius.circular(24),
                   child: Row(

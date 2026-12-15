@@ -2,49 +2,178 @@ part of '../../edition_controls.dart';
 
 // Keep the original constructors for standard builds, including icon alignment.
 // The Miuix branch renders the same action and label with Miuix interaction.
-class EditionTextButton extends TextButton {
-  const EditionTextButton({super.key, required super.onPressed, super.style, required super.child});
-  EditionTextButton.icon({super.key, required super.onPressed, super.style, super.icon, super.iconAlignment, required super.label}) : super.icon();
+class EditionTextButton extends StatelessWidget {
+  const EditionTextButton({
+    super.key,
+    required this.onPressed,
+    this.style,
+    required this.child,
+  }) : icon = null, iconAlignment = null;
+  const EditionTextButton.icon({
+    super.key,
+    required this.onPressed,
+    this.style,
+    this.icon,
+    this.iconAlignment,
+    required Widget label,
+  }) : child = label;
 
-  @override
-  State<ButtonStyleButton> createState() => _miuix ? _ActionState() : super.createState();
-}
+  final VoidCallback? onPressed;
+  final ButtonStyle? style;
+  final Widget child;
+  final Widget? icon;
+  final IconAlignment? iconAlignment;
 
-class EditionFilledButton extends FilledButton {
-  const EditionFilledButton({super.key, required super.onPressed, super.style, required super.child}) : primary = true;
-  EditionFilledButton.icon({super.key, required super.onPressed, super.style, super.icon, required super.label}) : primary = true, super.icon();
-  const EditionFilledButton.tonal({super.key, required super.onPressed, super.style, required super.child}) : primary = false, super.tonal();
-  EditionFilledButton.tonalIcon({super.key, required super.onPressed, super.style, super.icon, required super.label}) : primary = false, super.tonalIcon();
-
-  final bool primary;
-
-  @override
-  State<ButtonStyleButton> createState() => _miuix ? _ActionState() : super.createState();
-}
-
-class EditionOutlinedButton extends OutlinedButton {
-  const EditionOutlinedButton({super.key, required super.onPressed, super.style, required super.child});
-  EditionOutlinedButton.icon({super.key, required super.onPressed, super.style, super.icon, required super.label}) : super.icon();
-
-  @override
-  State<ButtonStyleButton> createState() => _miuix ? _ActionState() : super.createState();
-}
-
-class _ActionState extends State<ButtonStyleButton> {
   @override
   Widget build(BuildContext context) {
-    final action = widget;
-    final plain = action is TextButton;
-    final style = action.style;
-    final states = <WidgetState>{if (!action.enabled) WidgetState.disabled};
+    if (!_miuix) {
+      if (icon != null) return TextButton.icon(
+        onPressed: onPressed,
+        style: style,
+        icon: icon,
+        iconAlignment: iconAlignment,
+        label: child,
+      );
+      return TextButton(
+        onPressed: onPressed,
+        style: style,
+        child: child,
+      );
+    }
+    return _action(context, onPressed: onPressed, style: style, icon: icon, child: child,
+      plain: true, iconAlignment: iconAlignment,
+    );
+  }
+}
+
+class EditionOutlinedButton extends StatelessWidget {
+  const EditionOutlinedButton({
+    super.key,
+    required this.onPressed,
+    this.style,
+    required this.child,
+  }) : icon = null;
+  const EditionOutlinedButton.icon({
+    super.key,
+    required this.onPressed,
+    this.style,
+    this.icon,
+    required Widget label,
+  }) : child = label;
+
+  final VoidCallback? onPressed;
+  final ButtonStyle? style;
+  final Widget child;
+  final Widget? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_miuix) {
+      if (icon != null) return OutlinedButton.icon(
+        onPressed: onPressed,
+        style: style,
+        icon: icon,
+        label: child,
+      );
+      return OutlinedButton(
+        onPressed: onPressed,
+        style: style,
+        child: child,
+      );
+    }
+    return _action(context, onPressed: onPressed, style: style, icon: icon, child: child);
+  }
+}
+
+class EditionFilledButton extends StatelessWidget {
+  const EditionFilledButton({
+    super.key,
+    required this.onPressed,
+    this.style,
+    required this.child,
+  }) : icon = null, _primary = true;
+  const EditionFilledButton.icon({
+    super.key,
+    required this.onPressed,
+    this.style,
+    this.icon,
+    required Widget label,
+  }) : child = label, _primary = true;
+  const EditionFilledButton.tonal({
+    super.key,
+    required this.onPressed,
+    this.style,
+    required this.child,
+  }) : icon = null, _primary = false;
+  const EditionFilledButton.tonalIcon({
+    super.key,
+    required this.onPressed,
+    this.style,
+    this.icon,
+    required Widget label,
+  }) : child = label, _primary = false;
+
+  final VoidCallback? onPressed;
+  final ButtonStyle? style;
+  final Widget child;
+  final Widget? icon;
+  final bool _primary;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_miuix) {
+      if (icon != null && _primary) return FilledButton.icon(
+        onPressed: onPressed,
+        style: style,
+        icon: icon,
+        label: child,
+      );
+      if (icon == null && !_primary) return FilledButton.tonal(
+        onPressed: onPressed,
+        style: style,
+        child: child,
+      );
+      if (icon != null && !_primary) return FilledButton.tonalIcon(
+        onPressed: onPressed,
+        style: style,
+        icon: icon,
+        label: child,
+      );
+      return FilledButton(
+        onPressed: onPressed,
+        style: style,
+        child: child,
+      );
+    }
+    return _action(context, onPressed: onPressed, style: style, icon: icon, child: child,
+      primary: _primary,
+    );
+  }
+}
+
+Widget _action(BuildContext context, {
+  required VoidCallback? onPressed, required Widget child, ButtonStyle? style,
+  Widget? icon, IconAlignment? iconAlignment, bool plain = false, bool primary = false,
+}) {
+    final enabled = onPressed != null;
+    final iconLast = (iconAlignment ?? style?.iconAlignment) == IconAlignment.end;
+    final label = icon == null ? child : Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (!iconLast) ...[icon, const SizedBox(width: 8)],
+        Flexible(child: child),
+        if (iconLast) ...[const SizedBox(width: 8), icon],
+      ],
+    );
+    final states = <WidgetState>{if (!enabled) WidgetState.disabled};
     final theme = MiuixTheme.of(context);
-    final defaults = action is EditionFilledButton && action.primary
+    final defaults = primary
         ? MiuixButtonDefaults.buttonColorsPrimary(context)
         : MiuixButtonDefaults.buttonColors(context);
     final foreground = style?.foregroundColor?.resolve(states) ??
-        (!action.enabled ? defaults.disabledContentColor : plain ? theme.colors.primary : defaults.contentColor);
+        (!enabled ? defaults.disabledContentColor : plain ? theme.colors.primary : defaults.contentColor);
     final background = style?.backgroundColor?.resolve(states) ??
-        (plain ? Colors.transparent : action.enabled ? defaults.color : defaults.disabledColor);
+        (plain ? Colors.transparent : enabled ? defaults.color : defaults.disabledColor);
     final minimum = style?.minimumSize?.resolve(states);
     final fixed = style?.fixedSize?.resolve(states);
     final colors = MiuixButtonColors(
@@ -52,7 +181,7 @@ class _ActionState extends State<ButtonStyleButton> {
       contentColor: foreground, disabledContentColor: foreground,
     );
     final button = MiuixButton(
-      onPressed: action.onPressed,
+      onPressed: onPressed,
       colors: colors,
       minHeight: minimum?.height ?? 40,
       minWidth: minimum?.width ?? (plain ? 0 : 58),
@@ -63,7 +192,7 @@ class _ActionState extends State<ButtonStyleButton> {
           size: style?.iconSize?.resolve(states) ?? 18),
         child: DefaultTextStyle.merge(
           style: style?.textStyle?.resolve(states),
-          child: action.child!,
+          child: label,
         ),
       ),
     );
@@ -72,31 +201,117 @@ class _ActionState extends State<ButtonStyleButton> {
       height: fixed.height.isFinite ? fixed.height : null,
       child: button,
     );
-  }
 }
 
 enum _IconVariant { plain, filled, tonal, outlined }
 
-class EditionIconButton extends IconButton {
-  const EditionIconButton({super.key, required super.onPressed, required super.icon,
-    super.tooltip, super.style, super.constraints, super.padding, super.visualDensity,
-    super.color, super.iconSize, super.disabledColor, super.enableFeedback,
-    super.isSelected, super.selectedIcon}) : _variant = _IconVariant.plain;
-  const EditionIconButton.filled({super.key, required super.onPressed, required super.icon,
-    super.tooltip, super.style, super.isSelected, super.selectedIcon})
-      : _variant = _IconVariant.filled, super.filled();
-  const EditionIconButton.filledTonal({super.key, required super.onPressed, required super.icon,
-    super.tooltip, super.style, super.isSelected, super.selectedIcon, super.visualDensity, super.color})
-      : _variant = _IconVariant.tonal, super.filledTonal();
-  const EditionIconButton.outlined({super.key, required super.onPressed, required super.icon,
-    super.tooltip, super.style, super.isSelected, super.selectedIcon})
-      : _variant = _IconVariant.outlined, super.outlined();
+class EditionIconButton extends StatelessWidget {
+  const EditionIconButton({
+    super.key,
+    required this.onPressed,
+    required this.icon,
+    this.tooltip,
+    this.style,
+    this.constraints,
+    this.padding,
+    this.visualDensity,
+    this.color,
+    this.iconSize,
+    this.disabledColor,
+    this.enableFeedback,
+    this.isSelected,
+    this.selectedIcon,
+  }) : _variant = _IconVariant.plain;
+  const EditionIconButton.filled({
+    super.key,
+    required this.onPressed,
+    required this.icon,
+    this.tooltip,
+    this.style,
+    this.isSelected,
+    this.selectedIcon,
+  }) : _variant = _IconVariant.filled, color = null, constraints = null, disabledColor = null, enableFeedback = null, iconSize = null, padding = null, visualDensity = null;
+  const EditionIconButton.filledTonal({
+    super.key,
+    required this.onPressed,
+    required this.icon,
+    this.tooltip,
+    this.style,
+    this.isSelected,
+    this.selectedIcon,
+    this.visualDensity,
+    this.color,
+  }) : _variant = _IconVariant.tonal, constraints = null, disabledColor = null, enableFeedback = null, iconSize = null, padding = null;
+  const EditionIconButton.outlined({
+    super.key,
+    required this.onPressed,
+    required this.icon,
+    this.tooltip,
+    this.style,
+    this.isSelected,
+    this.selectedIcon,
+  }) : _variant = _IconVariant.outlined, color = null, constraints = null, disabledColor = null, enableFeedback = null, iconSize = null, padding = null, visualDensity = null;
 
+  final VoidCallback? onPressed;
+  final Widget icon;
+  final String? tooltip;
+  final ButtonStyle? style;
+  final BoxConstraints? constraints;
+  final EdgeInsetsGeometry? padding;
+  final VisualDensity? visualDensity;
+  final Color? color;
+  final double? iconSize;
+  final Color? disabledColor;
+  final bool? enableFeedback;
+  final bool? isSelected;
+  final Widget? selectedIcon;
   final _IconVariant _variant;
 
   @override
   Widget build(BuildContext context) {
-    if (!_miuix) return super.build(context);
+    if (!_miuix) return switch (_variant) {
+        _IconVariant.plain => IconButton(
+          onPressed: onPressed,
+          icon: icon,
+          tooltip: tooltip,
+          style: style,
+          constraints: constraints,
+          padding: padding,
+          visualDensity: visualDensity,
+          color: color,
+          iconSize: iconSize,
+          disabledColor: disabledColor,
+          enableFeedback: enableFeedback,
+          isSelected: isSelected,
+          selectedIcon: selectedIcon,
+        ),
+        _IconVariant.filled => IconButton.filled(
+          onPressed: onPressed,
+          icon: icon,
+          tooltip: tooltip,
+          style: style,
+          isSelected: isSelected,
+          selectedIcon: selectedIcon,
+        ),
+        _IconVariant.tonal => IconButton.filledTonal(
+          onPressed: onPressed,
+          icon: icon,
+          tooltip: tooltip,
+          style: style,
+          isSelected: isSelected,
+          selectedIcon: selectedIcon,
+          visualDensity: visualDensity,
+          color: color,
+        ),
+        _IconVariant.outlined => IconButton.outlined(
+          onPressed: onPressed,
+          icon: icon,
+          tooltip: tooltip,
+          style: style,
+          isSelected: isSelected,
+          selectedIcon: selectedIcon,
+        ),
+      };
     final colors = MiuixTheme.of(context).colors;
     final disabled = onPressed == null;
     final selected = isSelected == true;
@@ -137,19 +352,35 @@ class EditionIconButton extends IconButton {
   }
 }
 
-class EditionTooltip extends Tooltip {
-  const EditionTooltip({super.key, required super.message, required super.child,
-    super.waitDuration, super.preferBelow, super.excludeFromSemantics, super.triggerMode});
+class EditionTooltip extends StatefulWidget {
+  const EditionTooltip({
+    super.key,
+    required this.message,
+    required this.child,
+    this.waitDuration,
+    this.preferBelow,
+    this.excludeFromSemantics,
+    this.triggerMode,
+  });
+
+  final String? message;
+  final Widget? child;
+  final Duration? waitDuration;
+  final bool? preferBelow;
+  final bool? excludeFromSemantics;
+  final TooltipTriggerMode? triggerMode;
 
   @override
-  State<Tooltip> createState() => _miuix ? _TooltipState() : super.createState();
+  State<EditionTooltip> createState() => EditionTooltipState();
 }
 
-class _TooltipState extends TooltipState {
+class EditionTooltipState extends State<EditionTooltip> {
   final _tip = MiuixTooltipState();
 
-  @override
+  final _standard = GlobalKey<TooltipState>();
+
   bool ensureTooltipVisible() {
+    if (!_miuix) return _standard.currentState?.ensureTooltipVisible() ?? false;
     if (_tip.isVisible || (widget.message ?? '').isEmpty) return false;
     _tip.show();
     return true;
@@ -162,6 +393,17 @@ class _TooltipState extends TooltipState {
   }
   @override
   Widget build(BuildContext context) {
+    if (!_miuix) {
+      return Tooltip(
+        key: _standard,
+        message: widget.message,
+        child: widget.child,
+        waitDuration: widget.waitDuration,
+        preferBelow: widget.preferBelow,
+        excludeFromSemantics: widget.excludeFromSemantics,
+        triggerMode: widget.triggerMode,
+      );
+    }
     final message = widget.message ?? '';
     if (message.isEmpty) return widget.child!;
     return MiuixTooltipBox(
@@ -175,17 +417,82 @@ class _TooltipState extends TooltipState {
   }
 }
 
-class EditionInkWell extends InkWell {
-  const EditionInkWell({super.key, super.child, super.onTap, super.onLongPress,
-    super.onSecondaryTap, super.onSecondaryTapUp, super.onDoubleTap, super.onTapDown,
-    super.onTapUp, super.onTapCancel, super.onHover, super.onFocusChange,
-    super.onHighlightChanged, super.mouseCursor, super.canRequestFocus, super.focusColor,
-    super.borderRadius, super.customBorder, super.highlightColor, super.hoverColor,
-    super.splashColor, super.splashFactory, super.overlayColor});
+class EditionInkWell extends StatelessWidget {
+  const EditionInkWell({
+    super.key,
+    this.child,
+    this.onTap,
+    this.onLongPress,
+    this.onSecondaryTap,
+    this.onSecondaryTapUp,
+    this.onDoubleTap,
+    this.onTapDown,
+    this.onTapUp,
+    this.onTapCancel,
+    this.onHover,
+    this.onFocusChange,
+    this.onHighlightChanged,
+    this.mouseCursor,
+    this.canRequestFocus = true,
+    this.focusColor,
+    this.borderRadius,
+    this.customBorder,
+    this.highlightColor,
+    this.hoverColor,
+    this.splashColor,
+    this.splashFactory,
+    this.overlayColor,
+  });
+
+  final Widget? child;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final VoidCallback? onSecondaryTap;
+  final ValueChanged<TapUpDetails>? onSecondaryTapUp;
+  final VoidCallback? onDoubleTap;
+  final ValueChanged<TapDownDetails>? onTapDown;
+  final ValueChanged<TapUpDetails>? onTapUp;
+  final VoidCallback? onTapCancel;
+  final ValueChanged<bool>? onHover;
+  final ValueChanged<bool>? onFocusChange;
+  final ValueChanged<bool>? onHighlightChanged;
+  final MouseCursor? mouseCursor;
+  final bool canRequestFocus;
+  final Color? focusColor;
+  final BorderRadius? borderRadius;
+  final ShapeBorder? customBorder;
+  final Color? highlightColor;
+  final Color? hoverColor;
+  final Color? splashColor;
+  final InteractiveInkFeatureFactory? splashFactory;
+  final WidgetStateProperty<Color?>? overlayColor;
 
   @override
   Widget build(BuildContext context) {
-    if (!_miuix) return super.build(context);
+    if (!_miuix) return InkWell(
+        child: child,
+        onTap: onTap,
+        onLongPress: onLongPress,
+        onSecondaryTap: onSecondaryTap,
+        onSecondaryTapUp: onSecondaryTapUp,
+        onDoubleTap: onDoubleTap,
+        onTapDown: onTapDown,
+        onTapUp: onTapUp,
+        onTapCancel: onTapCancel,
+        onHover: onHover,
+        onFocusChange: onFocusChange,
+        onHighlightChanged: onHighlightChanged,
+        mouseCursor: mouseCursor,
+        canRequestFocus: canRequestFocus,
+        focusColor: focusColor,
+        borderRadius: borderRadius,
+        customBorder: customBorder,
+        highlightColor: highlightColor,
+        hoverColor: hoverColor,
+        splashColor: splashColor,
+        splashFactory: splashFactory,
+        overlayColor: overlayColor,
+      );
     final content = child ?? const SizedBox.shrink();
     Widget target = MiuixPressable(
       onPressed: onTap,
@@ -211,11 +518,27 @@ class EditionInkWell extends InkWell {
   }
 }
 
-class EditionInkResponse extends InkResponse {
-  const EditionInkResponse({super.key, super.child, super.onTap, super.radius, super.containedInkWell});
+class EditionInkResponse extends StatelessWidget {
+  const EditionInkResponse({
+    super.key,
+    this.child,
+    this.onTap,
+    this.radius,
+    this.containedInkWell = false,
+  });
+
+  final Widget? child;
+  final VoidCallback? onTap;
+  final double? radius;
+  final bool containedInkWell;
 
   @override
-  Widget build(BuildContext context) => !_miuix ? super.build(context) : MiuixPressable(
+  Widget build(BuildContext context) => !_miuix ? InkResponse(
+        child: child,
+        onTap: onTap,
+        radius: radius,
+        containedInkWell: containedInkWell,
+      ) : MiuixPressable(
     onPressed: onTap, borderRadius: BorderRadius.circular(radius ?? 20),
     child: child ?? const SizedBox.shrink(),
   );

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
@@ -712,7 +713,7 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
     required List<String> capabilityLabels,
   }) async {
     final l10n = context.l10n;
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (dialogContext) {
         final scheme = Theme.of(dialogContext).colorScheme;
@@ -935,7 +936,7 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
     if (roles.isEmpty) {
       return;
     }
-    final roleId = await showDialog<String>(
+    final roleId = await showEditionDialog<String>(
       context: context,
       builder: (dialogContext) => EditionSimpleDialog(
         title: Text(l10n.settingsRuntimeControlAssignIdentity),
@@ -964,8 +965,8 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
 
   /// Surfaces one device-management outcome without leaving the settings page.
   void _showDeviceFeedback(Object message) {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      EditionSnackBar(content: Text(peerErrorText(message, context.l10n))),
+    AppNoticeMessenger.maybeOf(context)?.showSnackBar(
+      AppSnackNotice(content: Text(peerErrorText(message, context.l10n))),
     );
   }
 
@@ -1014,7 +1015,7 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
       return;
     }
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (dialogContext) => EditionAlertDialog(
         title: Text(l10n.settingsRuntimeRemovedFromSpaceTitle),
@@ -1117,7 +1118,7 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
   /// Leaves the shared device space after an explicit user confirmation.
   Future<void> _leaveCurrentDeviceSpace() async {
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (dialogContext) => EditionAlertDialog(
         title: Text(l10n.settingsRuntimeLeaveSpaceTitle),
@@ -1207,7 +1208,7 @@ class _RuntimeSettingsPanelState extends State<RuntimeSettingsPanel>
     AppLocalizations l10n,
   ) async {
     final controller = TextEditingController();
-    final endpoint = await showDialog<String>(
+    final endpoint = await showEditionDialog<String>(
       context: context,
       builder: (dialogContext) => EditionAlertDialog(
         title: Text(l10n.deviceSpaceUpdateEndpoint),
@@ -1900,7 +1901,7 @@ class _RenameCurrentDeviceSpaceDialog extends StatefulWidget {
     BuildContext context, {
     required String initialName,
   }) {
-    return showDialog<String>(
+    return showEditionDialog<String>(
       context: context,
       builder: (_) => _RenameCurrentDeviceSpaceDialog(initialName: initialName),
     );
@@ -1993,7 +1994,7 @@ class _DeviceSpaceRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return Material(
+    return EditionSurface(
       color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.22),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),

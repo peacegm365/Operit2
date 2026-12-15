@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/proxy/generated/CoreProxyClients.g.dart';
@@ -52,7 +53,7 @@ Future<ContributionPresentationResult?> showEmbeddedContributionDialog({
   }
   final presentation = ContributionPresentationContext.create(input: input);
   var completed = false;
-  return showDialog<ContributionPresentationResult>(
+  return showEditionDialog<ContributionPresentationResult>(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) => PopScope(

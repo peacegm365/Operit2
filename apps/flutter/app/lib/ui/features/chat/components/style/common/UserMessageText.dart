@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
@@ -126,7 +127,7 @@ class _UserMessageTextState extends State<UserMessageText> {
               selectionStyle.selectionColor ?? primary.withAlpha(102),
           selectionControls: materialTextSelectionHandleControls,
           contextMenuBuilder: (context, editable) =>
-              AdaptiveTextSelectionToolbar.editableText(
+              editionEditorToolbar(
                 editableTextState: editable,
               ),
         ),

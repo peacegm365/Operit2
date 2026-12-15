@@ -287,7 +287,7 @@ class SettingsSectionAddButton extends StatelessWidget {
 
     return EditionTooltip(
       message: tooltip,
-      child: Material(
+      child: EditionSurface(
         color: isDark
             ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.55)
             : colorScheme.surfaceContainerHigh.withValues(alpha: 0.7),
@@ -600,7 +600,7 @@ class SettingsToggleChip extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final child = Material(
+    final child = EditionSurface(
       color: selected
           ? (isDark
                 ? colorScheme.primary.withValues(alpha: 0.22)

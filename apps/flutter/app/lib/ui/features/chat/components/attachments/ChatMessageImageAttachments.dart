@@ -171,7 +171,7 @@ class _ChatMessageAttachmentsState extends State<ChatMessageAttachments> {
 
   void _openViewer(AttachmentData attachment) {
     if (!widget.enableDialogs) return;
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       barrierColor: Colors.transparent,
       builder: (dialogContext) => AttachmentViewerDialog(
@@ -528,7 +528,7 @@ class _AttachmentThumbnailCard extends StatelessWidget {
             children: <Widget>[
               cardBody,
               if (interactive && onTap != null)
-                Material(
+                EditionSurface(
                   color: Colors.transparent,
                   child: EditionInkWell(borderRadius: borderRadius, onTap: onTap),
                 ),
@@ -615,7 +615,7 @@ class ChatMessageContextMetadata extends StatelessWidget {
     if (contexts.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
     final theme = Theme.of(context);
-    return Material(
+    return EditionSurface(
       color: Colors.transparent,
       child: EditionInkWell(
         borderRadius: BorderRadius.circular(3),
@@ -647,7 +647,7 @@ class ChatMessageContextMetadata extends StatelessWidget {
         : contexts
               .map((entry) => '${_contextLabel(entry, l10n)}\n${entry.content}')
               .join('\n\n');
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       builder: (dialogContext) => OperitDialogScaffold(
         title: l10n.attachmentContext,
@@ -666,7 +666,7 @@ class ChatMessageContextMetadata extends StatelessWidget {
         ],
         child: SingleChildScrollView(
           child: contexts.length == 1
-              ? SelectableText(
+              ? EditionSelectableText(
                   content,
                   style: Theme.of(
                     dialogContext,
@@ -685,7 +685,7 @@ class ChatMessageContextMetadata extends StatelessWidget {
                         children: <Widget>[
                           Align(
                             alignment: Alignment.centerLeft,
-                            child: SelectableText(
+                            child: EditionSelectableText(
                               entry.content,
                               style: Theme.of(
                                 dialogContext,

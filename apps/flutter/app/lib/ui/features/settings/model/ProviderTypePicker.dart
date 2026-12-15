@@ -318,7 +318,7 @@ class _ProviderTile extends StatelessWidget {
           : name,
       child: Semantics(
         selected: selected,
-        child: Material(
+        child: EditionSurface(
           color: selected
               ? colorScheme.surfaceContainerHighest
               : Colors.transparent,

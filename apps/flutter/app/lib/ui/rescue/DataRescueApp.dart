@@ -43,12 +43,11 @@ class DataRescueApp extends StatelessWidget {
 
   /// Builds only framework widgets and a fixed theme independent of user preferences.
   @override
-  Widget build(BuildContext context) => MaterialApp(
+  Widget build(BuildContext context) => EditionApp(
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     locale: UserPreferencesManager.resolvedAppLocale,
     title: AppLocalizationContext.current.uiDataRescueAppTitle,
-    debugShowCheckedModeBanner: false,
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff245f9e)),
       useMaterial3: true,
@@ -455,7 +454,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
 
   /// Requires an explicit destructive-action confirmation before publishing a verified archive.
   Future<void> _restore() async {
-    final accepted = await showDialog<bool>(
+    final accepted = await showEditionDialog<bool>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(AppLocalizationContext.current.uiDataRescueAppTitle2),
@@ -594,7 +593,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
                   ),
                   const SizedBox(height: 12),
                 ],
-                SelectableText(_status),
+                EditionSelectableText(_status),
                 if (_busy && _progressDetail != null) ...[
                   const SizedBox(height: 8),
                   Text(
@@ -604,7 +603,7 @@ class _DataRescueScreenState extends State<_DataRescueScreen> {
                 ],
                 if (_error != null) ...[
                   const SizedBox(height: 16),
-                  SelectableText(
+                  EditionSelectableText(
                     _error!,
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.error,

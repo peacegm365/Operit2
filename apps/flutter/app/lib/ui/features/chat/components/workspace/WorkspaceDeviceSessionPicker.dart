@@ -35,7 +35,7 @@ Future<WorkspaceDeviceSessionSelection?> showWorkspaceDeviceSessionPicker(
   GeneratedCoreProxyClients clients = const GeneratedCoreProxyClients(
     ProxyCoreRuntimeBridge(),
   ),
-}) => showDialog<WorkspaceDeviceSessionSelection>(
+}) => showEditionDialog<WorkspaceDeviceSessionSelection>(
   context: context,
   builder: (context) =>
       _DeviceSessionPicker(terminal: terminal, clients: clients),

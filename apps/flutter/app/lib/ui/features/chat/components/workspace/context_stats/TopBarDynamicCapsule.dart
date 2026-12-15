@@ -67,7 +67,7 @@ class TopBarDynamicCapsule extends StatelessWidget {
             ),
           ),
         ),
-        child: Material(
+        child: EditionSurface(
           type: MaterialType.transparency,
           child: EditionInkWell(
             onTap: onPressed,

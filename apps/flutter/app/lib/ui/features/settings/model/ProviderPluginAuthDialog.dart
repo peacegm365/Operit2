@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -21,7 +22,7 @@ Future<void> showProviderPluginAuthDialog({
   required String providerName,
   required bool deviceCode,
 }) {
-  return showDialog<void>(
+  return showEditionDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (context) => _ProviderPluginAuthDialog(
@@ -203,8 +204,8 @@ class _ProviderPluginAuthDialogState extends State<_ProviderPluginAuthDialog> {
   Future<void> _copyCode(String code) async {
     await Clipboard.setData(ClipboardData(text: code));
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(context.l10n.settingsModelProviderAuthCodeCopied),
         ),
       );
@@ -235,14 +236,14 @@ class _ProviderPluginAuthDialogState extends State<_ProviderPluginAuthDialog> {
                 ),
                 if (session.instructions case final instructions?) ...<Widget>[
                   const SizedBox(height: 8),
-                  SelectableText(instructions),
+                  EditionSelectableText(instructions),
                 ],
                 if (session.userCode case final userCode?) ...<Widget>[
                   const SizedBox(height: 12),
                   Row(
                     children: <Widget>[
                       Flexible(
-                        child: SelectableText(
+                        child: EditionSelectableText(
                           userCode,
                           style: theme.textTheme.headlineSmall,
                         ),
@@ -261,7 +262,7 @@ class _ProviderPluginAuthDialogState extends State<_ProviderPluginAuthDialog> {
                   icon: const EditionIcon(Icons.open_in_new_rounded),
                   label: Text(l10n.openInBrowser),
                 ),
-                SelectableText(uri.host, style: theme.textTheme.bodySmall),
+                EditionSelectableText(uri.host, style: theme.textTheme.bodySmall),
                 const SizedBox(height: 16),
                 if (widget.deviceCode)
                   Text(l10n.settingsModelProviderAuthPending)

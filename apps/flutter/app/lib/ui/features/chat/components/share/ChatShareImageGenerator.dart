@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -103,7 +104,7 @@ class ChatShareImageSurface extends StatelessWidget {
       data: MediaQuery.of(
         context,
       ).copyWith(size: const Size(420, 1), textScaler: TextScaler.noScaling),
-      child: Material(
+      child: EditionSurface(
         color: colorScheme.surface,
         child: ConstrainedBox(
           constraints: const BoxConstraints.tightFor(width: 420),

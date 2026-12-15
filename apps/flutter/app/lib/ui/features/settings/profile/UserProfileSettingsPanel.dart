@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -367,7 +368,7 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
   /// Confirms and activates another identity through the bootstrap manager.
   Future<void> _switchIdentity(RuntimeIdentity identity) async {
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       useRootNavigator: true,
       builder: (context) => EditionAlertDialog(
@@ -402,7 +403,7 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
   /// Confirms removal of an inactive identity from this installation.
   Future<void> _deleteIdentity(RuntimeIdentity identity) async {
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (context) => EditionAlertDialog(
         icon: EditionIcon(
@@ -513,8 +514,8 @@ class _UserProfileSettingsPanelState extends State<UserProfileSettingsPanel> {
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      EditionSnackBar(
+    AppNoticeMessenger.of(context).showSnackBar(
+      AppSnackNotice(
         content: Text(error.toString()),
         behavior: SnackBarBehavior.floating,
       ),
@@ -668,7 +669,7 @@ class _IdentityNameDialog extends StatefulWidget {
     required String label,
     required String initialName,
   }) {
-    return showDialog<String>(
+    return showEditionDialog<String>(
       context: context,
       useRootNavigator: true,
       builder: (context) => _IdentityNameDialog(

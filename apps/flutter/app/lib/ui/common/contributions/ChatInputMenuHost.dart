@@ -1,3 +1,4 @@
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
@@ -159,9 +160,9 @@ class _ChatInputMenuHostState extends State<ChatInputMenuHost> {
           raw.length == 2 &&
           raw['type'] == 'toolpkg.ui.message' &&
           raw['message'] is String) {
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: Text(raw['message'] as String)));
+        ).showSnackBar(AppSnackNotice(content: Text(raw['message'] as String)));
         return;
       }
       if (raw is! Map ||
@@ -198,8 +199,8 @@ class _ChatInputMenuHostState extends State<ChatInputMenuHost> {
       await widget.onPresent(matches.single, raw['input']);
     } catch (error) {
       if (mounted && generation == _generation) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          EditionSnackBar(
+        AppNoticeMessenger.of(context).showSnackBar(
+          AppSnackNotice(
             content: Text(
               context.l10n.uiChatInputMenuHostContent((error).toString()),
             ),

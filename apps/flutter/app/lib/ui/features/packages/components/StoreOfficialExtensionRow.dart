@@ -1,4 +1,4 @@
-import 'package:operit_ui/edition_controls.dart';
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
 
@@ -31,8 +31,8 @@ class StoreOfficialExtensionRow extends StatelessWidget {
     } catch (error, stackTrace) {
       debugPrint('Failed to install official extension: $error\n$stackTrace');
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text('$error'), behavior: SnackBarBehavior.floating),
       );
     }
   }

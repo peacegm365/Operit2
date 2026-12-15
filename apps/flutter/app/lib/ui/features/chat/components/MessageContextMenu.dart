@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -415,8 +416,8 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
             stackTrace: stackTrace,
           );
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              EditionSnackBar(
+            AppNoticeMessenger.of(context).showSnackBar(
+              AppSnackNotice(
                 content: Text(context.l10n.messageLocatorFavoriteFailed),
               ),
             );
@@ -442,9 +443,9 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
             stackTrace: stackTrace,
           );
           if (mounted) {
-            ScaffoldMessenger.of(
+            AppNoticeMessenger.of(
               context,
-            ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+            ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
           }
         }
         break;
@@ -560,7 +561,7 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
         'ToolPkg container not found: ${item.containerPackageName}',
       );
     }
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (context) => ToolPkgUiLauncherScreen(
@@ -592,7 +593,7 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
   Future<bool> _confirm(String title, String message) async {
     final l10n = context.l10n;
     final anchor = _menuPosition;
-    final result = await showDialog<bool>(
+    final result = await showEditionDialog<bool>(
       context: context,
       builder: (context) {
         return CursorAnchoredDialog(
@@ -624,7 +625,7 @@ class _MessageContextMenuState extends State<MessageContextMenu> {
     final l10n = context.l10n;
     final message = widget.message;
     final anchor = _menuPosition;
-    return showDialog<void>(
+    return showEditionDialog<void>(
       context: context,
       builder: (context) {
         return CursorAnchoredDialog(

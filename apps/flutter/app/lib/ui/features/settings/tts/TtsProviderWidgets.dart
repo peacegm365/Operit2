@@ -149,7 +149,7 @@ class _TtsProviderCard extends StatelessWidget {
         _isSystemProviderType(group.providerType) ||
         _isLocalModelProviderType(group.providerType);
 
-    return Material(
+    return EditionSurface(
       color: currentProvider
           ? colorScheme.primaryContainer.withValues(alpha: 0.16)
           : colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),

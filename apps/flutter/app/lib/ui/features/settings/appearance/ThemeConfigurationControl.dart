@@ -417,7 +417,7 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
     core.CoreDataPreferencesThemeConfigManagerThemeConfig config,
   ) async {
     final l10n = context.l10n;
-    final accepted = await showDialog<bool>(
+    final accepted = await showEditionDialog<bool>(
       context: context,
       builder: (context) => OperitDialogScaffold(
         title: l10n.settingsAppearanceThemeDeleteTitle,
@@ -457,7 +457,7 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
     if (!mounted || templates == null || configs == null || current == null) {
       return;
     }
-    final choice = await showDialog<ThemeCreationChoice>(
+    final choice = await showEditionDialog<ThemeCreationChoice>(
       context: context,
       builder: (_) => ThemeCreationDialog(
         configs: configs!,
@@ -597,7 +597,7 @@ class _ThemeConfigurationControlState extends State<ThemeConfigurationControl> {
     final l10n = context.l10n;
     var selectedName = initial;
     final form = GlobalKey<FormState>();
-    return showDialog<String>(
+    return showEditionDialog<String>(
       context: context,
       builder: (dialogContext) => OperitDialogScaffold(
         title: title,

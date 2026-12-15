@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'dart:math' as math;
@@ -1076,7 +1077,7 @@ class _SpotlightActionPill extends StatelessWidget {
     final scheme = theme.colorScheme;
     final satin = SettingsSatinPalette.of(theme);
 
-    return Material(
+    return EditionSurface(
       color: Colors.transparent,
       child: EditionInkWell(
         onTap: onTap,
@@ -1219,9 +1220,9 @@ class _AboutUpdateAction extends StatelessWidget {
     if (controller.visible) {
       await showAppUpdateDialog(context, controller: controller);
     } else if (controller.error == null) {
-      ScaffoldMessenger.of(
+      AppNoticeMessenger.of(
         context,
-      ).showSnackBar(EditionSnackBar(content: Text(l10n.aboutUpToDate)));
+      ).showSnackBar(AppSnackNotice(content: Text(l10n.aboutUpToDate)));
     }
   }
 
@@ -1250,7 +1251,7 @@ class _AboutUpdateAction extends StatelessWidget {
 
         final highlighted = controller.visible;
 
-        return Material(
+        return EditionSurface(
           color: Colors.transparent,
           child: EditionInkWell(
             onTap: checking ? null : () => _openUpdates(context, controller),
@@ -1446,7 +1447,7 @@ class _SatinExternalTileState extends State<_SatinExternalTile> {
       cursor: SystemMouseCursors.click,
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: Material(
+      child: EditionSurface(
         color: Colors.transparent,
         child: EditionInkWell(
           onTap: widget.onTap,
@@ -1590,7 +1591,7 @@ class _MergedSourceLicenseBarState extends State<_MergedSourceLicenseBar> {
               cursor: SystemMouseCursors.click,
               onEnter: (_) => setState(() => _sourceHovered = true),
               onExit: (_) => setState(() => _sourceHovered = false),
-              child: Material(
+              child: EditionSurface(
                 color: Colors.transparent,
                 child: EditionInkWell(
                   onTap: widget.onOpenSource,
@@ -1690,7 +1691,7 @@ class _MergedSourceLicenseBarState extends State<_MergedSourceLicenseBar> {
             cursor: SystemMouseCursors.click,
             onEnter: (_) => setState(() => _licenseHovered = true),
             onExit: (_) => setState(() => _licenseHovered = false),
-            child: Material(
+            child: EditionSurface(
               color: Colors.transparent,
               child: EditionInkWell(
                 onTap: widget.onOpenLicenses,
@@ -1837,8 +1838,8 @@ class _SupportSection extends StatelessWidget {
     final l10n = context.l10n;
     await Clipboard.setData(const ClipboardData(text: _qqChannelId));
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.aboutChannelIdCopied(_qqChannelId))),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.aboutChannelIdCopied(_qqChannelId))),
       );
     }
   }
@@ -1867,7 +1868,7 @@ class _SupportSection extends StatelessWidget {
       onTap: () => _launchExternalUri(context, _qqChannelUri),
       trailingAction: EditionTooltip(
         message: l10n.aboutCopyChannelId,
-        child: Material(
+        child: EditionSurface(
           color: Colors.transparent,
           child: EditionInkWell(
             onTap: () => _copyQqChannel(context),
@@ -2159,8 +2160,8 @@ Future<void> _launchExternalUri(BuildContext context, Uri uri) async {
   } catch (_) {
     await Clipboard.setData(ClipboardData(text: uri.toString()));
     if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.aboutLinkCopied(uri.toString()))),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.aboutLinkCopied(uri.toString()))),
       );
     }
   }
@@ -2169,7 +2170,7 @@ Future<void> _launchExternalUri(BuildContext context, Uri uri) async {
 /// Opens the bundled component license list.
 Future<void> _showOpenSourceLicenses(BuildContext context) {
   final l10n = context.l10n;
-  return showDialog<void>(
+  return showEditionDialog<void>(
     context: context,
     builder: (dialogContext) {
       final theme = Theme.of(dialogContext);

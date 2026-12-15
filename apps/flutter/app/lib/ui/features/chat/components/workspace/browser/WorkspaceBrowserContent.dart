@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:math' as math;
@@ -241,7 +242,7 @@ class _WorkspaceBrowserContentState extends State<WorkspaceBrowserContent> {
           item.state == WorkspaceBrowserDownloadState.pending,
     );
     final item = active.isEmpty ? items.first : active.first;
-    return Material(
+    return EditionSurface(
       color: Theme.of(context).colorScheme.surfaceContainerLow,
       child: EditionInkWell(
         onTap: _openDownloadSheet,
@@ -448,8 +449,8 @@ class _WorkspaceBrowserContentState extends State<WorkspaceBrowserContent> {
       await _sessionStore.openCurrentInExternalApplication();
     } catch (_) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(context.l10n.browserExternalNavigationFailed)),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(context.l10n.browserExternalNavigationFailed)),
       );
     }
   }
@@ -517,7 +518,7 @@ class _WorkspaceBrowserContentState extends State<WorkspaceBrowserContent> {
               top: top,
               width: popupWidth,
               height: popupHeight,
-              child: Material(
+              child: EditionSurface(
                 color: Theme.of(context).colorScheme.surfaceContainer,
                 elevation: 8,
                 borderRadius: BorderRadius.circular(8),

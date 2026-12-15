@@ -39,7 +39,7 @@ class WorkspaceDeviceSurfaceSelection {
 Future<WorkspaceDeviceSurfaceSelection?> showWorkspaceDeviceSurfacePicker(
   BuildContext context, {
   GeneratedCoreProxyClients clients = _coreClients,
-}) => showDialog<WorkspaceDeviceSurfaceSelection>(
+}) => showEditionDialog<WorkspaceDeviceSurfaceSelection>(
   context: context,
   builder: (_) => _DeviceSurfacePicker(clients: clients),
 );
@@ -50,7 +50,7 @@ Future<RuntimeDeviceSurface?> showWorkspaceDeviceWindowPicker(
   required String? nodeId,
   required String? windowId,
   GeneratedCoreProxyClients clients = _coreClients,
-}) => showDialog<RuntimeDeviceSurface>(
+}) => showEditionDialog<RuntimeDeviceSurface>(
   context: context,
   builder: (_) =>
       _DeviceWindowPicker(clients: clients, nodeId: nodeId, windowId: windowId),
@@ -62,7 +62,7 @@ Future<RuntimeDeviceSurface?> showWorkspaceDeviceScreenPicker(
   required String? nodeId,
   required String? windowId,
   GeneratedCoreProxyClients clients = _coreClients,
-}) => showDialog<RuntimeDeviceSurface>(
+}) => showEditionDialog<RuntimeDeviceSurface>(
   context: context,
   builder: (_) => _DeviceWindowPicker(
     clients: clients,

@@ -122,7 +122,7 @@ extension _ComposePresentationNodes on _ComposeProgramExecutorState {
           ),
         );
       case 'InkWell':
-        return Material(
+        return EditionSurface(
           color: Colors.transparent,
           child: EditionInkWell(
             onTap: props['onClick'] == null

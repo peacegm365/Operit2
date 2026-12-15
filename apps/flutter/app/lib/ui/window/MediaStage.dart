@@ -231,7 +231,7 @@ class _MediaStageState extends State<MediaStage> {
                           child: Semantics(
                             label: swapLabel,
                             button: true,
-                            child: Material(
+                            child: EditionSurface(
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(18),
                                 side: const BorderSide(color: Colors.white54),
@@ -258,7 +258,7 @@ class _MediaStageState extends State<MediaStage> {
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 440),
-                          child: Material(
+                          child: EditionSurface(
                             key: const ValueKey('media-controls-surface'),
                             color: colors.surface.withValues(alpha: 0.28),
                             borderRadius: BorderRadius.circular(22),

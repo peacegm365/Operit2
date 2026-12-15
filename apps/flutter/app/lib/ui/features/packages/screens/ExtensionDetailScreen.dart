@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -755,7 +756,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
                 ),
                 EditionFilledButton.icon(
                   onPressed: enabled
-                      ? () => showDialog<void>(
+                      ? () => showEditionDialog<void>(
                           context: context,
                           builder: (context) =>
                               A2ATaskDialog(clients: _clients, id: widget.id),
@@ -793,7 +794,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
   }
 
   Future<void> _editA2A(_A2ADetails data) async {
-    final saved = await showDialog<bool>(
+    final saved = await showEditionDialog<bool>(
       context: context,
       builder: (context) => A2AImportDialog(
         clients: _clients,
@@ -1033,7 +1034,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
       _openUi(runtime, routes.single.routeId);
       return;
     }
-    final selected = await showDialog<String>(
+    final selected = await showEditionDialog<String>(
       context: context,
       builder: (context) => EditionSimpleDialog(
         title: Text(context.l10n.uiExtensionDetailScreenTitle11),
@@ -1066,7 +1067,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
       return;
     }
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      editionPageRoute<void>(
         builder: (context) => ToolPkgUiLauncherScreen(
           clients: _clients,
           plugin: runtime,
@@ -1079,7 +1080,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
 
   void _openDesktopWidgets(core_proxy.ToolPkgContainerRuntime runtime) {
     Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      editionPageRoute<void>(
         builder: (context) =>
             ToolPkgDesktopWidgetsScreen(clients: _clients, plugin: runtime),
       ),
@@ -1196,7 +1197,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
     core_proxy.ToolPackage package,
     core_proxy.PackageTool tool,
   ) {
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       builder: (context) => PackageToolRunDialog(
         packageName: package.name,
@@ -1505,7 +1506,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
     core_proxy.ExtensionCatalogEntry entry,
     _McpDetails details,
   ) {
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       builder: (context) => MCPMetadataEditDialog(
         serverId: entry.id,
@@ -1517,7 +1518,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
   }
 
   void _editMcpConfig(core_proxy.ServerConfig server) {
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       builder: (context) => MCPConfigEditDialog(
         serverId: widget.id,
@@ -1529,7 +1530,7 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
   }
 
   void _runMcpTool(String serverId, core_proxy.CachedToolInfo tool) {
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       builder: (context) =>
           MCPToolRunDialog(serverId: serverId, tool: tool, clients: _clients),
@@ -1663,8 +1664,8 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
         switch (value) {
           case 'copy-id':
             unawaited(Clipboard.setData(ClipboardData(text: entry.id)));
-            ScaffoldMessenger.of(context).showSnackBar(
-              EditionSnackBar(
+            AppNoticeMessenger.of(context).showSnackBar(
+              AppSnackNotice(
                 content: Text(context.l10n.extensionQuickIdCopied),
                 behavior: SnackBarBehavior.floating,
               ),
@@ -1850,8 +1851,8 @@ class _ExtensionDetailScreenState extends State<ExtensionDetailScreen>
     if (!mounted) {
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+    AppNoticeMessenger.of(context).showSnackBar(
+      AppSnackNotice(content: Text('$error'), behavior: SnackBarBehavior.floating),
     );
   }
 }
@@ -2131,7 +2132,7 @@ class _CollapsibleCodeState extends State<_CollapsibleCode> {
                 ),
                 child: SingleChildScrollView(
                   physics: const NeverScrollableScrollPhysics(),
-                  child: SelectableText(
+                  child: EditionSelectableText(
                     widget.text,
                     style: theme.textTheme.bodySmall?.copyWith(
                       fontFamily: 'monospace',

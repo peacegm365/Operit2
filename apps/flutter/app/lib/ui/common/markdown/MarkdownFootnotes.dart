@@ -25,7 +25,7 @@ class MarkdownFootnoteScope extends InheritedWidget {
   void open(BuildContext context, String label) {
     final definition = definitions[label];
     if (definition == null) return;
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       builder: (context) => MarkdownFootnoteScope(
         definitions: definitions,

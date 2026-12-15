@@ -29,7 +29,7 @@ class _TtsProviderWorkspace extends StatefulWidget {
     required VoidCallback onChanged,
     required ValueChanged<String> onCurrentChanged,
   }) {
-    return showDialog<void>(
+    return showEditionDialog<void>(
       context: context,
       builder: (context) => _TtsProviderWorkspace(
         clients: clients,
@@ -734,7 +734,7 @@ class _TtsProviderWorkspaceState extends State<_TtsProviderWorkspace> {
                 separatorBuilder: (_, __) => const SizedBox(height: 6),
                 itemBuilder: (context, index) {
                   final voice = _availableVoices[index];
-                  return Material(
+                  return EditionSurface(
                     color: colorScheme.surfaceContainerLow.withValues(
                       alpha: 0.5,
                     ),
@@ -1076,7 +1076,7 @@ class _TtsWorkspaceVoiceCardState extends State<_TtsWorkspaceVoiceCard> {
     final requireVoice = _ttsConfigUsesPlaceholder(config, 'voice');
     final radius = BorderRadius.circular(12);
 
-    return Material(
+    return EditionSurface(
       color: widget.current
           ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.44)
           : colorScheme.surfaceContainerHighest.withValues(alpha: 0.24),
@@ -1285,7 +1285,7 @@ class _TtsCreateWorkspace extends StatefulWidget {
     required BuildContext context,
     required List<core_proxy.TtsProviderCatalogEntry> providerCatalogEntries,
   }) {
-    return showDialog<core_proxy.CoreOperitModelTtsConfigTtsConfig>(
+    return showEditionDialog<core_proxy.CoreOperitModelTtsConfigTtsConfig>(
       context: context,
       builder: (context) =>
           _TtsCreateWorkspace(providerCatalogEntries: providerCatalogEntries),

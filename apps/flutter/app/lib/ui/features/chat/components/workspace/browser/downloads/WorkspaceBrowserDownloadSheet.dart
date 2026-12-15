@@ -143,7 +143,7 @@ class _WorkspaceBrowserDownloadSheetState
     WorkspaceBrowserDownloadItem item,
   ) async {
     final l10n = context.l10n;
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(l10n.openLocation),
@@ -155,12 +155,12 @@ class _WorkspaceBrowserDownloadSheetState
               Text(l10n.browserDownloadStorageHint),
               if (item.runtimePath != null) ...<Widget>[
                 const SizedBox(height: 12),
-                SelectableText(item.runtimePath!),
+                EditionSelectableText(item.runtimePath!),
               ],
               if (item.savedPath != null) ...<Widget>[
                 const SizedBox(height: 12),
                 Text(l10n.browserDownloadWorkspaceTarget),
-                SelectableText(item.savedPath!),
+                EditionSelectableText(item.savedPath!),
               ],
             ],
           ),
@@ -330,7 +330,7 @@ class _DownloadCard extends StatelessWidget {
               if (item.state == WorkspaceBrowserDownloadState.failed &&
                   item.detail?.isNotEmpty == true) ...<Widget>[
                 const SizedBox(height: 6),
-                SelectableText(item.detail!, style: theme.textTheme.bodySmall),
+                EditionSelectableText(item.detail!, style: theme.textTheme.bodySmall),
               ],
               if (completed && item.runtimePath != null) ...<Widget>[
                 const SizedBox(height: 6),

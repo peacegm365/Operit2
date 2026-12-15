@@ -279,7 +279,7 @@ class CustomXmlRenderer extends StatelessWidget {
           splitMarkdownContent: splitMarkdownContent,
         );
     }
-    return SelectableText(
+    return EditionSelectableText(
       parsed.body.isEmpty ? xmlContent : parsed.body,
       style: Theme.of(
         context,
@@ -919,7 +919,7 @@ class _ThinkPanelState extends State<_ThinkPanel> {
         children: <Widget>[
           SelectionContainer.disabled(
             child: MessagePressShieldRegion(
-              child: Material(
+              child: EditionSurface(
                 color: Colors.transparent,
                 child: EditionInkWell(
                   onTap: _handleHeaderTap,
@@ -1510,7 +1510,7 @@ class _SearchSourceRow extends StatelessWidget {
     final theme = Theme.of(context);
     final icon = source.url.isEmpty ? Icons.search : Icons.language;
     return MessagePressShieldRegion(
-      child: Material(
+      child: EditionSurface(
         color: Colors.transparent,
         child: EditionInkWell(
           onTap: onClick,
@@ -1643,10 +1643,10 @@ class _SearchSourceDetailDialog extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           if (source.title.isNotEmpty)
-            SelectableText(source.title, style: theme.textTheme.bodyMedium),
+            EditionSelectableText(source.title, style: theme.textTheme.bodyMedium),
           if (source.url.isNotEmpty) ...<Widget>[
             if (source.title.isNotEmpty) const SizedBox(height: 8),
-            SelectableText(
+            EditionSelectableText(
               source.url,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -1911,7 +1911,7 @@ Future<void> _openSearchSource(String url) async {
 
 /// Shows the detail dialog for a selected search source.
 void _showSearchSourceDetailDialog(BuildContext context, _SearchSource source) {
-  showDialog<void>(
+  showEditionDialog<void>(
     context: context,
     builder: (dialogContext) {
       return _SearchSourceDetailDialog(
@@ -2089,11 +2089,11 @@ class _WarningStatusRow extends StatelessWidget {
 
     return Semantics(
       button: true,
-      child: Material(
+      child: EditionSurface(
         color: Colors.transparent,
         child: EditionInkWell(
           onTap: () {
-            showDialog<void>(
+            showEditionDialog<void>(
               context: context,
               builder: (dialogContext) {
                 return ContentDetailDialog(

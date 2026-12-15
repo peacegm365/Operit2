@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -322,7 +323,7 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
           ),
         ];
       },
-      child: Material(
+      child: EditionSurface(
         type: MaterialType.transparency,
         child: DropTarget(
           onDragEntered: (_) => setState(() => _dragging = true),
@@ -395,8 +396,8 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
     } catch (error, stackTrace) {
       debugPrint('Extension operation failed: $error\n$stackTrace');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          EditionSnackBar(
+        AppNoticeMessenger.of(context).showSnackBar(
+          AppSnackNotice(
             content: Text('$error'),
             behavior: SnackBarBehavior.floating,
           ),
@@ -431,8 +432,8 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
       _selectTab(PackageTab.extensions);
     }
     if (rejected.isNotEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(l10n.extensionsDropRejected(rejected.join(', '))),
           behavior: SnackBarBehavior.floating,
         ),
@@ -471,7 +472,7 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
       case _AddAction.mcp:
         await _showMcpImportDialog();
       case _AddAction.a2a:
-        final added = await showDialog<bool>(
+        final added = await showEditionDialog<bool>(
           context: context,
           builder: (context) => A2AImportDialog(clients: widget.clients),
         );
@@ -501,7 +502,7 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
   }
 
   Future<void> _showMcpImportDialog() async {
-    final result = await showDialog<MCPImportResult>(
+    final result = await showEditionDialog<MCPImportResult>(
       context: context,
       builder: (context) => MCPImportDialog(clients: widget.clients),
     );
@@ -511,7 +512,7 @@ class _PackageManagerScreenState extends State<PackageManagerScreen>
   }
 
   Future<void> _showSkillImportDialog() async {
-    final result = await showDialog<SkillImportResult>(
+    final result = await showEditionDialog<SkillImportResult>(
       context: context,
       builder: (context) => SkillImportDialog(clients: widget.clients),
     );

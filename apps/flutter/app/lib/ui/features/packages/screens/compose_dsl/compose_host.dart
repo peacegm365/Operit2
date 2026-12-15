@@ -88,7 +88,7 @@ class _ComposeHostState extends State<_ComposeHost> {
     final error = widget.error;
     final errorView = error == null
         ? null
-        : Material(
+        : EditionSurface(
             color: Theme.of(context).colorScheme.errorContainer,
             child: Padding(
               padding: const EdgeInsets.all(16),

@@ -1,3 +1,4 @@
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
@@ -90,8 +91,8 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
     } catch (error, stackTrace) {
       debugPrint('Extension action failed: $error\n$stackTrace');
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text('$error'), behavior: SnackBarBehavior.floating),
       );
     }
   }
@@ -445,7 +446,7 @@ class _ExtensionsPaneState extends State<ExtensionsPane> {
         sliver: SliverList.separated(
           itemCount: rows.length,
           itemBuilder: (context, index) =>
-              Material(type: MaterialType.transparency, child: rows[index]),
+              EditionSurface(type: MaterialType.transparency, child: rows[index]),
           separatorBuilder: (context, index) => EditionDivider(
             height: 1,
             thickness: 1,

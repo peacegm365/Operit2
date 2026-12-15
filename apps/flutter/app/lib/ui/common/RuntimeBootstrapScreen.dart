@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -57,9 +58,9 @@ class _RuntimeBootstrapScreenState extends State<RuntimeBootstrapScreen>
   Widget build(BuildContext context) {
     if (operitMiuix) {
       final theme = MiuixTheme.of(context);
-      return Material(
-        color: theme.colors.background,
-        child: SafeArea(
+      return EditionScaffold(
+        backgroundColor: theme.colors.background,
+        body: SafeArea(
           child: Center(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(32),
@@ -77,7 +78,7 @@ class _RuntimeBootstrapScreenState extends State<RuntimeBootstrapScreen>
                       if (widget.errorText case final String error)
                         MiuixCard(
                           insideMargin: const EdgeInsets.all(16),
-                          child: SelectableText(error, style: theme.textStyles.body2.copyWith(color: theme.colors.error)),
+                          child: EditionSelectableText(error, style: theme.textStyles.body2.copyWith(color: theme.colors.error)),
                         )
                       else ...[
                         const MiuixLinearProgressIndicator(),
@@ -96,7 +97,7 @@ class _RuntimeBootstrapScreenState extends State<RuntimeBootstrapScreen>
     }
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
-    return Material(
+    return EditionSurface(
       color: colorScheme.surface,
       child: Center(
         child: SingleChildScrollView(
@@ -150,7 +151,7 @@ class _RuntimeBootstrapScreenState extends State<RuntimeBootstrapScreen>
                     const SizedBox(height: 18),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 560),
-                      child: SelectableText(
+                      child: EditionSelectableText(
                         widget.errorText!,
                         textAlign: TextAlign.center,
                         style: textTheme.bodySmall?.copyWith(

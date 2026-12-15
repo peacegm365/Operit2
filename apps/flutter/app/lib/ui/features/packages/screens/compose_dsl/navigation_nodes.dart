@@ -13,45 +13,41 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
               child.type == 'ShortNavigationBarItem',
         )
         .toList(growable: false);
+    final selectedIndex = _selectedIndex(items, props['selectedIndex']);
+    if (operitMiuix) {
+      if (items.isEmpty) return const SizedBox.shrink();
+      final color = _color(context, props['containerColor']);
+      final buttons = [
+        for (var index = 0; index < items.length; index++)
+          MiuixNavigationBarItem(
+            selected: index == selectedIndex,
+            onPressed: items[index].props['enabled'] == false
+                ? null
+                : () => _invokeAction(items[index].props['onClick']),
+            icon: _navigationItemIcon(items[index], selected: index == selectedIndex),
+            label: _plainTextFrom(items[index], 'label') ??
+                _string(items[index].props['label']),
+          ),
+      ];
+      if (buttons.length >= 2 && buttons.length <= 5) {
+        return MiuixNavigationBar(color: color, children: buttons);
+      }
+      return MiuixSurface(
+        color: color,
+        child: SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              for (final button in buttons) SizedBox(width: 84, child: button),
+            ]),
+          ),
+        ),
+      );
+    }
     final destinations = items
         .map(_navigationDestination)
         .toList(growable: false);
-    final selectedIndex = _selectedIndex(items, props['selectedIndex']);
-    if (operitMiuix) {
-      final fallback = items.isEmpty
-          ? <_ComposeProgramNode>[]
-          : items;
-      return MiuixNavigationBar(
-        color: _color(context, props['containerColor']),
-        children: fallback.isEmpty
-            ? const <Widget>[
-                MiuixNavigationBarItem(
-                  selected: true,
-                  onPressed: null,
-                  icon: EditionIcon(Icons.widgets),
-                  label: '',
-                ),
-              ]
-            : [
-                for (var index = 0; index < items.length; index++)
-                  MiuixNavigationBarItem(
-                    selected: index == selectedIndex,
-                    onPressed:
-                        items[index].props['enabled'] == false
-                            ? null
-                            : () => _invokeAction(
-                                items[index].props['onClick'],
-                              ),
-                    icon: _navigationItemIcon(
-                      items[index],
-                      selected: index == selectedIndex,
-                    ),
-                    label: _plainTextFrom(items[index], 'label') ??
-                        _string(items[index].props['label']),
-                ),
-              ],
-      );
-    }
     return NavigationBar(
       selectedIndex: selectedIndex,
       backgroundColor: _color(context, props['containerColor']),
@@ -250,7 +246,7 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
               child: _slotOrChildren('content'),
             ),
           );
-    return Material(
+    return EditionSurface(
       color:
           _color(context, props['containerColor']) ??
           Theme.of(context).colorScheme.surface,
@@ -287,7 +283,7 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
 
   /// Builds drawer sheet for the Compose DSL renderer.
   Widget _drawerSheet(BuildContext context) {
-    return Material(
+    return EditionSurface(
       color:
           _color(context, props['drawerContainerColor']) ??
           Theme.of(context).colorScheme.surface,
@@ -441,7 +437,7 @@ extension _ComposeNavigationNodes on _ComposeProgramExecutorState {
         if (_hasSlot('indicator')) _slotInline('indicator'),
       ],
     );
-    return Material(
+    return EditionSurface(
       color:
           _color(context, props['containerColor']) ??
           Theme.of(context).colorScheme.surface,

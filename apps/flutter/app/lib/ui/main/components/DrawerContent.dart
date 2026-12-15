@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -236,12 +237,12 @@ class _DrawerContentState extends State<DrawerContent> {
   ) async {
     final chatId = history.id;
     if (chatId.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(context.l10n.uiDrawerContentContent)),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(context.l10n.uiDrawerContentContent)),
       );
       return;
     }
-    final choice = await showDialog<_WorkspaceBindingChoice>(
+    final choice = await showEditionDialog<_WorkspaceBindingChoice>(
       context: context,
       builder: (context) => EditionSimpleDialog(
         title: Text(context.l10n.uiDrawerContentTitle),
@@ -298,7 +299,7 @@ class _DrawerContentState extends State<DrawerContent> {
           ),
         );
       case _WorkspaceBindingChoice.create:
-        await showDialog<void>(
+        await showEditionDialog<void>(
           context: context,
           builder: (_) => WorkspaceCreateDialog(
             onCreateWorkspace: (name) async {
@@ -374,9 +375,9 @@ class _DrawerContentState extends State<DrawerContent> {
       newChatIntroArmed.value = false;
       if (mounted) {
         setState(() => _errorMessage = error.toString());
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+        ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
       }
     }
   }
@@ -389,9 +390,9 @@ class _DrawerContentState extends State<DrawerContent> {
       await _activateChat(history.id);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+        ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
       }
     }
   }
@@ -400,7 +401,7 @@ class _DrawerContentState extends State<DrawerContent> {
   Future<void> _showRenameConversationDialog(
     core_proxy.ChatHistoryListItem history,
   ) async {
-    final title = await showDialog<String>(
+    final title = await showEditionDialog<String>(
       context: context,
       useRootNavigator: true,
       builder: (context) {
@@ -417,7 +418,7 @@ class _DrawerContentState extends State<DrawerContent> {
   Future<void> _showDeleteConversationDialog(
     core_proxy.ChatHistoryListItem history,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       useRootNavigator: true,
       builder: (context) {
@@ -445,7 +446,7 @@ class _DrawerContentState extends State<DrawerContent> {
   ) async {
     final canMoveUp = _canMoveConversationRelative(history, -1);
     final canMoveDown = _canMoveConversationRelative(history, 1);
-    final action = await showDialog<ConversationAction>(
+    final action = await showEditionDialog<ConversationAction>(
       context: context,
       useRootNavigator: true,
       builder: (context) {
@@ -511,7 +512,7 @@ class _DrawerContentState extends State<DrawerContent> {
   Future<void> _showMoveConversationToWorkspaceDialog(
     core_proxy.ChatHistoryListItem history,
   ) async {
-    final workspaceId = await showDialog<String>(
+    final workspaceId = await showEditionDialog<String>(
       context: context,
       useRootNavigator: true,
       builder: (context) => WorkspacePickerDialog(
@@ -531,7 +532,7 @@ class _DrawerContentState extends State<DrawerContent> {
   Future<void> _deleteWorkspace(_WorkspaceSection section) async {
     final workspaceId = section.workspaceId;
     if (workspaceId == null || _groupMutationPending) return;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (context) => DeleteWorkspaceDialog(
         name: section.label,
@@ -559,7 +560,7 @@ class _DrawerContentState extends State<DrawerContent> {
   Future<void> _showUnbindConversationWorkspaceDialog(
     core_proxy.ChatHistoryListItem history,
   ) async {
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       useRootNavigator: true,
       builder: (dialogContext) => WorkspaceUnbindDialog(

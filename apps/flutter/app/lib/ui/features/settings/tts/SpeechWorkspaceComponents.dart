@@ -196,7 +196,7 @@ class _SpeechCapsuleButton extends StatelessWidget {
       borderColor = colorScheme.outlineVariant.withValues(alpha: 0.35);
     }
 
-    Widget button = Material(
+    Widget button = EditionSurface(
       color: backgroundColor,
       shape: StadiumBorder(side: BorderSide(color: borderColor)),
       clipBehavior: Clip.antiAlias,

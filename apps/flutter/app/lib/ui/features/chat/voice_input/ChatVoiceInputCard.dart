@@ -973,7 +973,7 @@ class _VoiceKeyState extends State<_VoiceKey> {
         onPointerDown: (_) => setState(() => _pressed = true),
         onPointerUp: (_) => setState(() => _pressed = false),
         onPointerCancel: (_) => setState(() => _pressed = false),
-        child: Material(
+        child: EditionSurface(
           color: widget.background,
           shape: const CircleBorder(),
           child: EditionInkWell(

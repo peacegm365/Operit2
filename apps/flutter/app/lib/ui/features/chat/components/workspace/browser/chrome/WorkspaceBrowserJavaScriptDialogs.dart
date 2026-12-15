@@ -115,7 +115,7 @@ Future<T?> _showBrowserDialog<T>({
   required WidgetBuilder builder,
 }) {
   final navigator = Navigator.of(context, rootNavigator: true);
-  final route = DialogRoute<T>(context: context, builder: builder);
+  final route = editionDialogRoute<T>(context: context, builder: builder);
   dismissed.then((_) {
     if (route.isActive) navigator.removeRoute(route);
   });

@@ -144,7 +144,7 @@ class _SttProviderTile extends StatelessWidget {
       ).textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
     );
 
-    return Material(
+    return EditionSurface(
       color: current
           ? colorScheme.primaryContainer.withValues(alpha: 0.16)
           : colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),

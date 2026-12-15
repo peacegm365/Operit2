@@ -1,3 +1,4 @@
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -1592,6 +1593,14 @@ class _CompactPillSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      return SizedBox(
+        width: 36,
+        child: FittedBox(
+          child: MiuixSwitch(value: checked, onChanged: enabled ? (_) => onTap() : null),
+        ),
+      );
+    }
     final colorScheme = Theme.of(context).colorScheme;
     final trackColor = !enabled
         ? colorScheme.onSurface.withValues(alpha: 0.12)
@@ -1743,7 +1752,7 @@ class _ChatSessionSummarySectionState
       context,
       rootNavigator: true,
     ).overlay!.context;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = AppNoticeMessenger.of(context);
     final initialChatId = Completer<String?>();
     StreamSubscription<String?>? selectionSubscription;
     Object? selectionError;
@@ -1840,7 +1849,7 @@ class _ChatSessionSummarySectionState
     } catch (error) {
       if (ownsCurrentContext() && messenger.mounted) {
         messenger.showSnackBar(
-          EditionSnackBar(
+          AppSnackNotice(
             content: Text(
               context.l10n.uiChatInputMenuHostContent((error).toString()),
             ),

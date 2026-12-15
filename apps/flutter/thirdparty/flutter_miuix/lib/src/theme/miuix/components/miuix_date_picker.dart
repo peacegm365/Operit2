@@ -406,10 +406,10 @@ class _MiuixDatePickerState extends State<MiuixDatePicker> {
   }
 
   Widget _buildWeekdayRow(MiuixDatePickerColors colors, MiuixThemeData theme) {
-    // 周名序列：周一开头 → 一二三四五六日；周日开头 → 日一二三四五六。
+    final names = MaterialLocalizations.of(context).narrowWeekdays;
     final weekdays = widget.weekStart == MiuixWeekStart.monday
-        ? const ['一', '二', '三', '四', '五', '六', '日']
-        : const ['日', '一', '二', '三', '四', '五', '六'];
+        ? [...names.skip(1), names.first]
+        : names;
     final isWeekend = widget.weekStart == MiuixWeekStart.monday
         ? const [false, false, false, false, false, true, true]
         : const [true, false, false, false, false, false, true];
@@ -637,15 +637,8 @@ class _MiuixDatePickerState extends State<MiuixDatePicker> {
     return DateTime(year, month + 1, 0).day;
   }
 
-  /// "2026年7月" / "July 2026" 格式化。
-  /// 使用 locale 感知的 Intl 太重，这里用本地化字符串映射，中文为默认。
-  String _formatMonthLabel(DateTime month) {
-    const monthNames = [
-      '1月', '2月', '3月', '4月', '5月', '6月',
-      '7月', '8月', '9月', '10月', '11月', '12月',
-    ];
-    return '${month.year}年 ${monthNames[month.month - 1]}';
-  }
+  String _formatMonthLabel(DateTime month) =>
+      MaterialLocalizations.of(context).formatMonthYear(month);
 }
 
 /// 单个日期单元格的可点击包装。

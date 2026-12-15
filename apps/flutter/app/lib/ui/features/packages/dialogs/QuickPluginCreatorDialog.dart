@@ -20,7 +20,7 @@ class QuickPluginCreatorDialog extends StatefulWidget {
     required BuildContext context,
     required GeneratedCoreProxyClients clients,
   }) {
-    return showDialog<String>(
+    return showEditionDialog<String>(
       context: context,
       builder: (context) => QuickPluginCreatorDialog(clients: clients),
     );

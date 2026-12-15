@@ -150,7 +150,7 @@ class _ChatMessageLocatorHostState extends State<ChatMessageLocatorHost> {
           },
         );
       } else {
-        final route = DialogRoute<int>(
+        final route = editionDialogRoute<int>(
           context: context,
           builder: (context) => EditionDialog(
             key: const ValueKey('message-locator-dialog'),

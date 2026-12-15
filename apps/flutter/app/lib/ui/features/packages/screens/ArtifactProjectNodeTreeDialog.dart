@@ -174,7 +174,7 @@ Future<ArtifactVersionAssetDetail?> showArtifactVersionListDialog(
   BuildContext context, {
   required core_proxy.MarketEntrySummary entry,
 }) {
-  return showDialog<ArtifactVersionAssetDetail>(
+  return showEditionDialog<ArtifactVersionAssetDetail>(
     context: context,
     builder: (context) => ArtifactVersionListDialog(entry: entry),
   );

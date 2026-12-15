@@ -63,7 +63,7 @@ Widget _composerContextMenu(BuildContext context, EditableTextState editor) {
   if (SystemContextMenu.isSupportedByField(editor)) {
     return SystemContextMenu.editableText(editableTextState: editor);
   }
-  return AdaptiveTextSelectionToolbar.editableText(editableTextState: editor);
+  return editionEditorToolbar(editableTextState: editor);
 }
 
 /// Shared Classic editor, including outline, inline settings and expansion.
@@ -536,7 +536,7 @@ class _ThemeComposerModelSelectorState extends State<ThemeComposerModelSelector>
                 ]
               : null,
         ),
-        child: Material(
+        child: EditionSurface(
           type: MaterialType.transparency,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
@@ -894,7 +894,7 @@ class _ThemeComposerIconTargetState extends State<ThemeComposerIconTarget>
                   ]
                 : null,
           ),
-          child: Material(
+          child: EditionSurface(
             type: MaterialType.transparency,
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
@@ -1052,7 +1052,7 @@ class ThemeComposerPopupSurface extends StatelessWidget {
 
     final transition = transitionAnimation;
     if (transition == null) {
-      return Material(
+      return EditionSurface(
         color: Colors.transparent,
         child: DecoratedBox(
           decoration: BoxDecoration(
@@ -1069,7 +1069,7 @@ class ThemeComposerPopupSurface extends StatelessWidget {
       );
     }
 
-    return Material(
+    return EditionSurface(
       color: Colors.transparent,
       child: AnimatedBuilder(
         animation: transition,
@@ -1175,7 +1175,7 @@ class ThemeComposerActionButton extends StatelessWidget {
         alignment: Alignment.center,
         children: <Widget>[
           if (hasImage)
-            Material(
+            EditionSurface(
               color: Colors.transparent,
               child: EditionInkResponse(
                 onTap: onPressed,
@@ -1198,7 +1198,7 @@ class ThemeComposerActionButton extends StatelessWidget {
               ),
             )
           else
-            Material(
+            EditionSurface(
               color: background,
               shape: const CircleBorder(),
               child: EditionInkWell(

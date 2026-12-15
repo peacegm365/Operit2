@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -356,7 +357,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
     generated.NetworkControlRole role,
     AppLocalizations l10n,
   ) async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (dialogContext) => EditionAlertDialog(
         title: Text(
@@ -567,7 +568,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
       return id;
     }
 
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(summary.action),
@@ -595,7 +596,7 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
                   style: Theme.of(context).textTheme.labelMedium,
                 ),
                 const SizedBox(height: 6),
-                SelectableText(
+                EditionSelectableText(
                   const JsonEncoder.withIndent('  ').convert(record.toJson()),
                 ),
               ],
@@ -669,8 +670,8 @@ class _NetworkControlPanelState extends State<NetworkControlPanel> {
   /// Surfaces one outcome with the same feedback channel for every command.
   void _showFeedback(String message, {bool failed = false}) {
     final scheme = Theme.of(context).colorScheme;
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      EditionSnackBar(
+    AppNoticeMessenger.maybeOf(context)?.showSnackBar(
+      AppSnackNotice(
         content: Text(
           message,
           style: failed ? TextStyle(color: scheme.onErrorContainer) : null,
@@ -852,7 +853,7 @@ class _IdentityEditor extends StatefulWidget {
     String? initialName,
     List<String>? initialCapabilities,
   }) {
-    return showDialog<_IdentityDefinition>(
+    return showEditionDialog<_IdentityDefinition>(
       context: context,
       builder: (_) => _IdentityEditor(
         title: title,

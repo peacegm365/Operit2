@@ -43,7 +43,7 @@ class ToolPkgDesktopWidgetFrame {
       return null;
     }
 
-    return Material(
+    return EditionSurface(
       type: MaterialType.transparency,
       child: Semantics(
         label: definition.title,

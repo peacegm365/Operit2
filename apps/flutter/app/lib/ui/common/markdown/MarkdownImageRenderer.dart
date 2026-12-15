@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import 'MarkdownAudioRenderer.dart';
@@ -27,7 +28,7 @@ class MarkdownImageRenderer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!isCompleteImageMarkdown(imageMarkdown)) {
-      return SelectableText(
+      return EditionSelectableText(
         imageMarkdown,
         style: Theme.of(
           context,

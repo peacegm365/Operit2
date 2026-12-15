@@ -1,8 +1,10 @@
 // ignore_for_file: file_names
+import 'package:operit2/ui/common/AppToastHost.dart';
 import 'dart:async';
 
 import 'package:floating_windows/floating_windows.dart';
 import 'package:flutter/material.dart';
+import 'package:operit_ui/edition_controls.dart';
 import '../../core/bridge/ProxyCoreRuntimeBridge.dart';
 import '../../core/errors/UnhandledErrorReporter.dart';
 import '../../core/host/RuntimeWindowCamera.dart';
@@ -151,8 +153,7 @@ class _FloatingWindowAppState extends State<FloatingWindowApp>
       initialState: (payload['state'] as Map).cast<String, Object?>(),
     );
 
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
+    return EditionApp(
       color: Colors.transparent,
       locale: language.locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -161,8 +162,11 @@ class _FloatingWindowAppState extends State<FloatingWindowApp>
       darkTheme: transparentTheme(Brightness.dark),
       themeMode: appearance.themeMode,
       themeAnimationDuration: Duration.zero,
+      builder: usesMiuixControls
+          ? (context, child) => AppToastHost(child: child!)
+          : null,
       home: UnhandledErrorHost(
-        child: Material(
+        child: EditionSurface(
           type: MaterialType.transparency,
           child: FloatingWindowFrame(
             key: _frame,

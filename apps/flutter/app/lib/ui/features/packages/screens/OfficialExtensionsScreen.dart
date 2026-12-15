@@ -76,7 +76,7 @@ class _OfficialExtensionsScreenState extends State<OfficialExtensionsScreen>
       }
     }
     return ExtensionTopBar(
-      child: Material(
+      child: EditionSurface(
         type: MaterialType.transparency,
         child: LayoutBuilder(
           builder: (context, constraints) {

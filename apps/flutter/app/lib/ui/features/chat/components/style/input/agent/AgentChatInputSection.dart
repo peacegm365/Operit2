@@ -738,7 +738,7 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
             fill: background == null
                 ? MiuixTheme.of(context).colors.surface
                 : Color(background),
-            child: Material(
+            child: EditionSurface(
               type: MaterialType.transparency,
               child: Padding(padding: themeAgentComposerInsets, child: child),
             ),
@@ -771,7 +771,7 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
     final showCancelAction = processing && !hasDraftText;
     final showQueueAction = processing && hasDraftText;
 
-    return Material(
+    return EditionSurface(
       color: Colors.transparent,
       child: Align(
         alignment: Alignment.bottomCenter,
@@ -1312,7 +1312,7 @@ class _AttachmentChip extends StatelessWidget {
           child: Stack(
             children: <Widget>[
               Positioned.fill(
-                child: Material(
+                child: EditionSurface(
                   color: colorScheme.surfaceContainerHighest.withValues(
                     alpha: 0.7,
                   ),
@@ -1347,7 +1347,7 @@ class _AttachmentChip extends StatelessWidget {
 
     return EditionTooltip(
       message: attachment.fileName,
-      child: Material(
+      child: EditionSurface(
         color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.7),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(13),
@@ -1441,7 +1441,7 @@ class _AttachmentImageRemoveButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return EditionTooltip(
       message: tooltip,
-      child: Material(
+      child: EditionSurface(
         color: Colors.black.withValues(alpha: 0.55),
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
@@ -60,7 +61,7 @@ class _WorkspaceSettingsPanelState extends State<WorkspaceSettingsPanel> {
   }
 
   Future<void> _confirmDeleteSelected() async {
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showEditionDialog<bool>(
       context: context,
       builder: (context) {
         final l10n = context.l10n;
@@ -116,8 +117,8 @@ class _WorkspaceSettingsPanelState extends State<WorkspaceSettingsPanel> {
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.settingsWorkspaceDeleteFailed('$error'))),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.settingsWorkspaceDeleteFailed('$error'))),
       );
     } finally {
       if (mounted) {
@@ -409,7 +410,7 @@ class _WorkspaceRootPathTile extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 3),
-                  SelectableText(
+                  EditionSelectableText(
                     path,
                     style: TextStyle(
                       fontSize: 12.5,
@@ -741,7 +742,7 @@ class _UnboundWorkspaceRow extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    return Material(
+    return EditionSurface(
       color: selected
           ? colorScheme.primary.withValues(alpha: isDark ? 0.08 : 0.06)
           : Colors.transparent,

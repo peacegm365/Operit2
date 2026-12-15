@@ -38,7 +38,7 @@ class _ComposeDraggable extends StatelessWidget {
     final max = props['enabled'] == false
         ? 0
         : (_number(props['maxSimultaneousDrags'])?.toInt() ?? 1);
-    final dragFeedback = Material(
+    final dragFeedback = EditionSurface(
       color: Colors.transparent,
       // Overlay feedback has unbounded constraints. Reusing an unconstrained
       // fill-width Row/Expanded child would otherwise throw during dragging.

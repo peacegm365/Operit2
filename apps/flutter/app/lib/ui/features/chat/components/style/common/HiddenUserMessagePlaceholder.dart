@@ -67,7 +67,7 @@ class HiddenUserMessagePlaceholder extends StatelessWidget {
   /// Opens the complete stored source without interpreting embedded markup.
   Future<void> _showSource(BuildContext context) {
     final l10n = context.l10n;
-    return showDialog<void>(
+    return showEditionDialog<void>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(l10n.hiddenUserMessage),

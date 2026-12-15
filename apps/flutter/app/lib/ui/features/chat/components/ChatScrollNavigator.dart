@@ -838,7 +838,7 @@ class _CodexHoverTooltipCard extends StatelessWidget {
         : senderLabel(context, entry.sender);
     final previewText = buildMessagePreview(l10n, entry, '');
 
-    return Material(
+    return EditionSurface(
       color: Colors.transparent,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -915,7 +915,7 @@ class _ScrollToBottomCircleButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Material(
+    return EditionSurface(
       color: Colors.transparent,
       child: EditionTooltip(
         message: context.l10n.chatScrollToBottom,

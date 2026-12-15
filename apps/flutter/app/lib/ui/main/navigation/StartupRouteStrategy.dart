@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 
 import '../../features/announcement/RemoteAnnouncementHost.dart';
@@ -124,6 +125,6 @@ class StartupRouteShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    return Material(color: colorScheme.surface, child: const SizedBox.expand());
+    return EditionSurface(color: colorScheme.surface, child: const SizedBox.expand());
   }
 }

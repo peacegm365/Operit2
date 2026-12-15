@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -732,8 +733,8 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
     required _WorkspaceDropZone zone,
   }) {
     if (_session.dirtyPluginFiles.contains(tab)) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        EditionSnackBar(content: Text(context.l10n.workspacePluginUnsavedChanges)),
+      AppNoticeMessenger.maybeOf(context)?.showSnackBar(
+        AppSnackNotice(content: Text(context.l10n.workspacePluginUnsavedChanges)),
       );
       return;
     }
@@ -1564,7 +1565,7 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
   Future<core_proxy.RuntimeTerminalTypeInfo?> _selectTerminalType(
     core_proxy.RuntimeTerminalInfo terminalInfo,
   ) {
-    return showDialog<core_proxy.RuntimeTerminalTypeInfo>(
+    return showEditionDialog<core_proxy.RuntimeTerminalTypeInfo>(
       context: context,
       builder: (context) {
         final l10n = context.l10n;
@@ -1853,7 +1854,7 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
   /// Shows the workspace creation dialog without opening a setup tab.
   void _showCreateWorkspaceDialog() {
     final chatId = widget.currentChatId;
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       builder: (context) => WorkspaceCreateDialog(
         onCreateWorkspace: (name) {
@@ -1874,7 +1875,7 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
     final onUnbindWorkspace = widget.onUnbindWorkspace;
     _workspaceUnbindDialogOpen = true;
     try {
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (context) => WorkspaceUnbindDialog(
@@ -1907,7 +1908,7 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
       return file == path || file?.startsWith('$path/') == true;
     }
 
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (context) => WorkspaceUnbindDialog(
@@ -2090,7 +2091,7 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
           .workspaceService()
           .listWorkspaces();
       if (!mounted || widget.currentChatId != chatId) return;
-      final id = await showDialog<String>(
+      final id = await showEditionDialog<String>(
         context: context,
         builder: (_) =>
             WorkspacePickerDialog(workspaces: workspaces, title: '选择现有工作区'),
@@ -2137,7 +2138,7 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
         AppToastController.instance.show('共享工作区和非共享工作区均已存在');
         return;
       }
-      final shared = await showDialog<bool>(
+      final shared = await showEditionDialog<bool>(
         context: context,
         builder: (_) => EditionSimpleDialog(
           title: const Text('创建内部工作区'),
@@ -2449,16 +2450,16 @@ class _WorkspacePanelState extends State<WorkspacePanel> {
       });
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.maybeOf(
+        AppNoticeMessenger.maybeOf(
           context,
-        )?.showSnackBar(EditionSnackBar(content: Text('$error')));
+        )?.showSnackBar(AppSnackNotice(content: Text('$error')));
       }
     }
   }
 
   Future<bool> _confirmDiscardPluginFile() async {
     final l10n = context.l10n;
-    return await showDialog<bool>(
+    return await showEditionDialog<bool>(
           context: context,
           builder: (dialogContext) => EditionAlertDialog(
             title: Text(l10n.workspaceUnsavedChangesTitle),

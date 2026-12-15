@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -85,7 +86,7 @@ class _DeviceSpaceDiscoveryPanelState extends State<DeviceSpaceDiscoveryPanel> {
 
   /// Opens the focused device discovery and pairing dialog.
   Future<void> _addDevice() async {
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (_) => _AddDeviceDialog(
         clients: widget.clients,
@@ -99,7 +100,7 @@ class _DeviceSpaceDiscoveryPanelState extends State<DeviceSpaceDiscoveryPanel> {
   Future<void> _secondary(_DeviceSpaceAction action) async {
     final l10n = context.l10n;
     if (action == _DeviceSpaceAction.requests) {
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         builder: (dialogContext) => EditionAlertDialog(
           title: Text(l10n.spaceJoinRequests),
@@ -117,7 +118,7 @@ class _DeviceSpaceDiscoveryPanelState extends State<DeviceSpaceDiscoveryPanel> {
       );
       await _loadRequests();
     } else {
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         builder: (_) => PeerListenerSettingsDialog(
           clients: widget.clients,
@@ -329,8 +330,8 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
         // would be rejected as duplicate membership, so pairing ends here.
         if (await _isSpaceMember(result.peer.nodeId)) {
           if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            EditionSnackBar(
+          AppNoticeMessenger.of(context).showSnackBar(
+            AppSnackNotice(
               content: Text(
                 l10n.deviceSpaceDirectLinkEstablished(result.peer.displayName),
               ),
@@ -409,7 +410,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
               Widget action(PeerQrMode mode, IconData icon, String text) =>
                   SizedBox(
                     width: width,
-                    child: Material(
+                    child: EditionSurface(
                       color: colors.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(16),
                       child: EditionInkWell(
@@ -487,7 +488,7 @@ class _AddDeviceDialogState extends State<_AddDeviceDialog> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final radius = BorderRadius.circular(16);
-    return Material(
+    return EditionSurface(
       color: colors.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
@@ -728,7 +729,7 @@ Future<void> showDeviceSpacePairingDialog(
   String? onlyNodeId,
   bool autoScan = true,
 }) async {
-  await showDialog<void>(
+  await showEditionDialog<void>(
     context: context,
     builder: (_) => _AddDeviceDialog(
       clients: clients,
@@ -748,7 +749,7 @@ Future<generated.CoreSpace?> confirmAndJoinPairedDeviceSpace({
   required String deviceName,
 }) async {
   final l10n = context.l10n;
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showEditionDialog<bool>(
     context: context,
     builder: (context) => EditionAlertDialog(
       title: Text(l10n.settingsRuntimeJoinSpaceTitle(deviceName)),
@@ -785,7 +786,7 @@ class _RemotePairDialog extends StatefulWidget {
     BuildContext context, {
     required GeneratedCoreProxyClients clients,
   }) {
-    return showDialog<_RemotePairResult>(
+    return showEditionDialog<_RemotePairResult>(
       context: context,
       builder: (_) => _RemotePairDialog(clients: clients),
     );
@@ -977,7 +978,7 @@ class _RemotePairCodeDialog extends StatefulWidget {
     required generated.PendingPairing pairing,
     required GeneratedCoreProxyClients clients,
   }) {
-    return showDialog<_RemotePairResult>(
+    return showEditionDialog<_RemotePairResult>(
       context: context,
       builder: (_) => _RemotePairCodeDialog(pairing: pairing, clients: clients),
     );

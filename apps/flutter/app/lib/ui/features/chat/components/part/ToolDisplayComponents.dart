@@ -658,7 +658,7 @@ class DirectoryListingDisplay extends StatelessWidget {
               if (showPath)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: SelectableText(
+                  child: EditionSelectableText(
                     data['path'] as String,
                     style: style.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
@@ -687,7 +687,7 @@ class DirectoryListingDisplay extends StatelessWidget {
                       ),
                       const SizedBox(width: ChatActivityRowStyle.iconGap),
                       Expanded(
-                        child: SelectableText(
+                        child: EditionSelectableText(
                           entry['name'] as String,
                           style: style,
                         ),
@@ -844,7 +844,7 @@ class _ToolInlineDetailSurfaceState extends State<ToolInlineDetailSurface> {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxHeight: 240),
                     child: ChainedSingleChildScrollView(
-                      child: SelectableText(
+                      child: EditionSelectableText(
                         _text,
                         style: ChatActivityRowStyle.textStyle(context).copyWith(
                           color: widget.isSuccess == false

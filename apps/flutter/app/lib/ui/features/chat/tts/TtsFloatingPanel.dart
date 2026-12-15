@@ -87,7 +87,7 @@ class _TtsFloatingPanelState extends State<TtsFloatingPanel> {
     double maxPanelHeight,
   ) {
     final l10n = context.l10n;
-    return Material(
+    return EditionSurface(
       elevation: 10,
       borderRadius: BorderRadius.circular(8),
       color: Theme.of(context).colorScheme.surfaceContainerHigh,

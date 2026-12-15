@@ -64,7 +64,7 @@ class CommonNetworkErrorView extends StatelessWidget {
                     ),
                     if (summary.detail != null) ...<Widget>[
                       const SizedBox(height: 6),
-                      SelectableText(
+                      EditionSelectableText(
                         l10n.apiErrorOriginal(summary.detail!),
                         style: textTheme.bodySmall?.copyWith(
                           color: colorScheme.onErrorContainer.withValues(

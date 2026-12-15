@@ -273,7 +273,7 @@ class _LocalModelFileImportDialogState
               const SizedBox(height: 12),
               Semantics(
                 liveRegion: true,
-                child: SelectableText(
+                child: EditionSelectableText(
                   error,
                   style: TextStyle(color: colors.error),
                 ),
@@ -296,7 +296,7 @@ class _LocalModelFileImportDialogState
       1 => _files.single.name,
       final count => l10n.localModelsImportFileCount(count),
     };
-    return Material(
+    return EditionSurface(
       color: colors.surfaceContainerHigh,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),

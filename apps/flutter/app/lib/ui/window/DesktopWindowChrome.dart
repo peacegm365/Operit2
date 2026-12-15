@@ -423,7 +423,7 @@ class _DesktopWindowCaption extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final foreground = Theme.of(context).colorScheme.onSurface;
-    return Material(
+    return EditionSurface(
       type: MaterialType.transparency,
       child: Row(
         children: [

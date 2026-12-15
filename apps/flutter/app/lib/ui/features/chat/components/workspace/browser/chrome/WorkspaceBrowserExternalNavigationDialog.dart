@@ -10,13 +10,13 @@ Future<bool> showWorkspaceBrowserExternalNavigationDialog(
   BuildContext context,
   String url,
 ) async {
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showEditionDialog<bool>(
     context: context,
     builder: (context) {
       final l10n = context.l10n;
       return EditionAlertDialog(
         title: Text(l10n.openExternalApplication),
-        content: SingleChildScrollView(child: SelectableText(url)),
+        content: SingleChildScrollView(child: EditionSelectableText(url)),
         actions: <Widget>[
           EditionTextButton(
             onPressed: () => Navigator.of(context).pop(false),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:desktop_widgets/desktop_widgets.dart';
@@ -44,9 +45,9 @@ class _ToolPkgDesktopWidgetsScreenState
       );
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      AppNoticeMessenger.of(
         context,
-      ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+      ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
     }
   }
 
@@ -77,7 +78,7 @@ class _ToolPkgDesktopWidgetsScreenState
       throw StateError('Widget route belongs to another package: $packageName');
     }
     await Navigator.of(context).push<void>(
-      MaterialPageRoute(
+      editionPageRoute(
         builder: (_) => ToolPkgUiLauncherScreen(
           clients: widget.clients,
           plugin: widget.plugin,

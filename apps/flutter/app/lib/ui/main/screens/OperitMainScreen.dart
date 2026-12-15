@@ -1,3 +1,4 @@
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
@@ -197,9 +198,9 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
       });
     } catch (error) {
       if (!mounted) rethrow;
-      ScaffoldMessenger.of(
+      AppNoticeMessenger.of(
         context,
-      ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+      ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
     }
   }
 
@@ -226,9 +227,9 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
       return null;
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+        ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
       }
       rethrow;
     }
@@ -780,10 +781,10 @@ class _OperitMainScreenState extends State<OperitMainScreen> {
     final currentTime = DateTime.now().millisecondsSinceEpoch;
     if (currentTime - _backPressedTime > _backPressedIntervalMs) {
       _backPressedTime = currentTime;
-      final messenger = ScaffoldMessenger.of(context);
+      final messenger = AppNoticeMessenger.of(context);
       messenger.hideCurrentSnackBar();
       messenger.showSnackBar(
-        EditionSnackBar(
+        AppSnackNotice(
           content: Text(context.l10n.uiOperitMainScreenContent),
           duration: Duration(milliseconds: _backPressedIntervalMs),
           behavior: SnackBarBehavior.floating,

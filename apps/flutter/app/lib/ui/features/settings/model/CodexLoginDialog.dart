@@ -16,7 +16,7 @@ Future<core_proxy.CodexLoginResult?> showCodexLoginDialog({
   required BuildContext context,
   required GeneratedCoreProxyClients clients,
 }) {
-  return showDialog<core_proxy.CodexLoginResult>(
+  return showEditionDialog<core_proxy.CodexLoginResult>(
     context: context,
     barrierDismissible: false,
     builder: (context) => CodexLoginDialog(clients: clients),
@@ -209,7 +209,7 @@ class _CodexLoginDialogState extends State<CodexLoginDialog> {
               const SizedBox(height: 16),
               Text(l10n.settingsModelCodexDeviceInstructions),
               const SizedBox(height: 8),
-              SelectableText(
+              EditionSelectableText(
                 _device!.userCode,
                 style: Theme.of(context).textTheme.headlineSmall,
               ),

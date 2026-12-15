@@ -55,7 +55,7 @@ class _RuntimeBrowserOwnerHostState extends State<RuntimeBrowserOwnerHost> {
     failed: (url, error) async {
       if (!mounted) return;
       final l10n = context.l10n;
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         builder: (context) => EditionAlertDialog(
           title: Text(l10n.openExternalApplication),
@@ -177,7 +177,7 @@ class _RuntimeBrowserOwnerHostState extends State<RuntimeBrowserOwnerHost> {
     final origin = uri == null || uri.host.isEmpty
         ? tab.url
         : '${uri.scheme}://${uri.host}';
-    final allowed = await showDialog<bool>(
+    final allowed = await showEditionDialog<bool>(
       context: context,
       builder: (context) {
         return WorkspaceBrowserPermissionDialog(

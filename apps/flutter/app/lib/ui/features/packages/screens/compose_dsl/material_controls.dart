@@ -147,7 +147,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
                 : null,
             child: child,
           );
-    return Material(
+    return EditionSurface(
       color:
           _colorWithAlpha(
             context,
@@ -552,8 +552,8 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
     final foregroundColor = _color(context, props['contentColor']);
     final shape = _shapeBorder(
       props['shape'],
-      defaultBorderRadius: BorderRadius.circular(28),
-    ) ?? const StadiumBorder();
+      defaultBorderRadius: operitMiuix ? BorderRadius.circular(28) : BorderRadius.zero,
+    );
     if (operitMiuix) {
       final child = _hasSlot('content')
           ? _slotColumn('content')
@@ -562,7 +562,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
         return MiuixFloatingActionButton(
           onPressed: onPressed,
           containerColor: backgroundColor,
-          shape: shape,
+          shape: shape ?? const StadiumBorder(),
           minWidth: 0,
           minHeight: 48,
           child: Row(
@@ -577,7 +577,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
       return MiuixFloatingActionButton(
         onPressed: onPressed,
         containerColor: backgroundColor,
-        shape: shape,
+        shape: shape ?? const StadiumBorder(),
         child: child,
       );
     }
@@ -710,7 +710,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
               ),
             ],
           );
-    return Material(
+    return EditionSurface(
       color:
           _color(context, props['containerColor']) ??
           Theme.of(context).colorScheme.inverseSurface,
@@ -747,7 +747,7 @@ extension _ComposeMaterialControls on _ComposeProgramExecutorState {
         if (_hasSlot('supportingContent')) _slotColumn('supportingContent'),
       ],
     );
-    return Material(
+    return EditionSurface(
       color: Colors.transparent,
       elevation: _number(props['shadowElevation']) ?? 0,
       surfaceTintColor: Theme.of(context).colorScheme.surfaceTint,

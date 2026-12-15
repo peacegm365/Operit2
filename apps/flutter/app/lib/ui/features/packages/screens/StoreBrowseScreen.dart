@@ -1,3 +1,4 @@
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
@@ -70,7 +71,7 @@ class _StoreBrowseScreenState extends State<StoreBrowseScreen> {
           onChanged: (filters) => setState(() => _filters = filters),
         ),
       ],
-      child: Material(
+      child: EditionSurface(
         type: MaterialType.transparency,
         child: StoreMarketListing(
           clients: widget.clients,
@@ -226,8 +227,8 @@ class _StoreMarketListingState extends State<StoreMarketListing> {
     } catch (error, stackTrace) {
       debugPrint('Failed to load more market entries: $error\n$stackTrace');
       if (!mounted || generation != _generation) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text('$error'), behavior: SnackBarBehavior.floating),
       );
     } finally {
       if (mounted && generation == _generation) {

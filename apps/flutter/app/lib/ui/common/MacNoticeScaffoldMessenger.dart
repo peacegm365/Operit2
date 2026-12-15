@@ -5,6 +5,72 @@ import 'package:flutter/material.dart';
 
 import '../../core/host/AppToastController.dart';
 
+/// The application never consumes a ScaffoldFeatureController. Capture the
+/// standard messenger before async work, or write to the Miuix notice host.
+class AppNoticeMessenger {
+  AppNoticeMessenger._(this._standard, this._source);
+  final BuildContext _source;
+  bool get mounted => _source.mounted && (_standard?.mounted ?? true);
+  final ScaffoldMessengerState? _standard;
+
+  static AppNoticeMessenger of(BuildContext context) => usesMiuixControls
+      ? AppNoticeMessenger._(null, context)
+      : AppNoticeMessenger._(ScaffoldMessenger.of(context), context);
+
+  static AppNoticeMessenger? maybeOf(BuildContext context) {
+    if (usesMiuixControls) return AppNoticeMessenger._(null, context);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    return messenger == null ? null : AppNoticeMessenger._(messenger, context);
+  }
+
+  void hideCurrentSnackBar() {
+    if (usesMiuixControls) {
+      AppToastController.instance.dismissLatestSnackBar();
+    } else {
+      _standard!.hideCurrentSnackBar();
+    }
+  }
+
+  void showSnackBar(AppSnackNotice notice) {
+    if (usesMiuixControls) {
+      _publishNotice(notice.content, notice.duration);
+    } else {
+      _standard!.showSnackBar(SnackBar(
+        content: notice.content,
+        duration: notice.duration,
+        behavior: notice.behavior,
+        backgroundColor: notice.backgroundColor,
+      ));
+    }
+  }
+}
+
+class AppSnackNotice {
+  const AppSnackNotice({
+    required this.content,
+    this.duration = const Duration(seconds: 4),
+    this.behavior,
+    this.backgroundColor,
+  });
+
+  final Widget content;
+  final Duration duration;
+  final SnackBarBehavior? behavior;
+  final Color? backgroundColor;
+}
+
+void _publishNotice(Widget content, Duration duration, {SnackBarAction? action}) {
+  final text = _noticeText(content);
+  AppToastController.instance.show(
+    text,
+    duration: noticeDurationForSnackBar(text, duration),
+    source: AppNoticeSource.snackBar,
+    selectable: content is EditionSelectableText || content is SelectableText,
+    actionLabel: action?.label,
+    onAction: action?.onPressed,
+  );
+}
+
 /// Routes every snack bar into the top-right notice stack.
 class MacNoticeScaffoldMessenger extends ScaffoldMessenger {
   /// Creates a messenger that presents snack bars as corner notices.
@@ -24,11 +90,8 @@ class MacNoticeScaffoldMessengerState extends ScaffoldMessengerState {
     SnackBar snackBar, {
     AnimationStyle? snackBarAnimationStyle,
   }) {
-    final text = readSnackBarNoticeText(snackBar);
-    final selectable = snackBar.content is SelectableText;
-    final action = snackBar.action;
     final controller = super.showSnackBar(
-      const EditionSnackBar(
+      const SnackBar(
         content: SizedBox.shrink(),
         duration: Duration.zero,
         padding: EdgeInsets.zero,
@@ -37,14 +100,7 @@ class MacNoticeScaffoldMessengerState extends ScaffoldMessengerState {
       snackBarAnimationStyle: AnimationStyle.noAnimation,
     );
     super.removeCurrentSnackBar();
-    AppToastController.instance.show(
-      text,
-      duration: noticeDurationForSnackBar(text, snackBar.duration),
-      source: AppNoticeSource.snackBar,
-      selectable: selectable,
-      actionLabel: action?.label,
-      onAction: action?.onPressed,
-    );
+    _publishNotice(snackBar.content, snackBar.duration, action: snackBar.action);
     return controller;
   }
 
@@ -72,11 +128,13 @@ class MacNoticeScaffoldMessengerState extends ScaffoldMessengerState {
 }
 
 /// Reads the notice text from a snack bar whose content is a text widget.
-String readSnackBarNoticeText(SnackBar snackBar) {
-  final text = _readNoticeText(snackBar.content).trim();
+String readSnackBarNoticeText(SnackBar snackBar) => _noticeText(snackBar.content);
+
+String _noticeText(Widget content) {
+  final text = _readNoticeText(content).trim();
   if (text.isEmpty) {
     throw ArgumentError.value(
-      snackBar.content.runtimeType,
+      content.runtimeType,
       'content',
       'SnackBar content has no notice text',
     );
@@ -96,6 +154,7 @@ Duration noticeDurationForSnackBar(String text, Duration snackBarDuration) {
 String _readNoticeText(Widget widget) {
   return switch (widget) {
     Text(:final data, :final textSpan) => data ?? textSpan!.toPlainText(),
+    EditionSelectableText(:final data) => data,
     SelectableText(:final data, :final textSpan) =>
       data ?? textSpan!.toPlainText(),
     RichText(:final text) => text.toPlainText(),

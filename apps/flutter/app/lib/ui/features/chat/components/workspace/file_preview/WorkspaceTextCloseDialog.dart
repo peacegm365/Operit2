@@ -13,7 +13,7 @@ Future<bool> confirmWorkspaceTextClose(
   required Future<void> Function(String text) write,
 }) async {
   final l10n = context.l10n;
-  final confirmed = await showDialog<bool>(
+  final confirmed = await showEditionDialog<bool>(
     context: context,
     builder: (dialogContext) => ListenableBuilder(
       listenable: document,

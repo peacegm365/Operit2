@@ -51,7 +51,7 @@ class _SttProviderWorkspace extends StatefulWidget {
     loadModels,
     Future<void> Function(String id)? onSetCurrent,
   }) {
-    return showDialog<_SttWorkspaceResult>(
+    return showEditionDialog<_SttWorkspaceResult>(
       context: context,
       builder: (context) => _SttProviderWorkspace(
         config: config,
@@ -576,7 +576,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
   ) {
     final colorScheme = Theme.of(context).colorScheme;
     final radius = BorderRadius.circular(12);
-    return Material(
+    return EditionSurface(
       color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.28),
       shape: RoundedRectangleBorder(
         borderRadius: radius,
@@ -744,7 +744,7 @@ class _SttProviderWorkspaceState extends State<_SttProviderWorkspace> {
         .take(3)
         .join(' / ');
 
-    return Material(
+    return EditionSurface(
       color: selected
           ? colorScheme.surfaceContainerHighest.withValues(alpha: 0.45)
           : colorScheme.surfaceContainerHighest.withValues(alpha: 0.22),

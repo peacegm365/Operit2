@@ -324,7 +324,7 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
                             child: SizedBox(
                               width: neckWidth,
                               height: headerHeight,
-                              child: Material(
+                              child: EditionSurface(
                                 color: Colors.transparent,
                                 child: EditionInkWell(
                                   key: const ValueKey('summary-toggle'),
@@ -558,7 +558,7 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
                   splitMarkdownContent: widget.splitMarkdownContent!,
                 ),
               )
-            : SelectableText(
+            : EditionSelectableText(
                 widget.message.displayText,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurface.withValues(alpha: 0.9),
@@ -571,7 +571,7 @@ class _SummaryMessageComposableState extends State<SummaryMessageComposable>
   }
 
   void _showDeleteConfirmation(BuildContext context, AppLocalizations l10n) {
-    showDialog<void>(
+    showEditionDialog<void>(
       context: context,
       builder: (dialogContext) => EditionAlertDialog(
         title: Text(l10n.confirmDeleteSummary),
@@ -613,7 +613,7 @@ class _SummaryActionButton extends StatelessWidget {
     return EditionTooltip(
       message: tooltip,
       waitDuration: const Duration(milliseconds: 300),
-      child: Material(
+      child: EditionSurface(
         color: Colors.transparent,
         child: EditionInkWell(
           onTap: onPressed,

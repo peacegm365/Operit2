@@ -151,7 +151,7 @@ class MarkdownRemoteImage extends StatelessWidget {
         return MessagePressShieldRegion(
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: () => showDialog<void>(
+            onTap: () => showEditionDialog<void>(
               context: context,
               useSafeArea: false,
               builder: (_) => scope == null

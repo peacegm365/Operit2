@@ -924,7 +924,7 @@ class _CategoryTile extends StatelessWidget {
         ),
         child: ClipRRect(
           borderRadius: storeCardRadius,
-          child: Material(
+          child: EditionSurface(
             type: MaterialType.transparency,
             child: EditionInkWell(
               onTap: onTap,

@@ -326,8 +326,7 @@ class _MiuixListPopupLayoutState extends State<_MiuixListPopupLayout>
       alignment: widget.alignment,
     );
 
-    return Material(
-      type: MaterialType.transparency,
+    return DefaultTextStyle.merge(
       child: PopScope<Object?>(
         canPop: false,
         onPopInvokedWithResult: (didPop, result) {

@@ -198,7 +198,7 @@ class Operit1SnapshotImportFlowState extends State<Operit1SnapshotImportFlow> {
       }
       if (!mounted) return;
       final labels = snapshotImportLabels(l10n);
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         barrierDismissible: false,
         builder: (context) => EditionAlertDialog(
@@ -222,7 +222,7 @@ class Operit1SnapshotImportFlowState extends State<Operit1SnapshotImportFlow> {
                 if (issues.isNotEmpty) ...[
                   const SizedBox(height: 12),
                   Text(l10n.snapshotImportIssues),
-                  SelectableText(issues.join('\n')),
+                  EditionSelectableText(issues.join('\n')),
                 ],
               ],
             ),
@@ -389,7 +389,7 @@ class OnboardingSnapshotImportPage extends StatelessWidget {
             if (preview.issues.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(l10n.snapshotImportIssues, style: textTheme.titleSmall),
-              SelectableText(preview.issues.join('\n')),
+              EditionSelectableText(preview.issues.join('\n')),
             ],
           ],
           if (errorText != null)

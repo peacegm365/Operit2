@@ -22,7 +22,7 @@ class PackageEnvironmentVariablesDialog extends StatefulWidget {
     required BuildContext context,
     required GeneratedCoreProxyClients clients,
   }) {
-    return showDialog<void>(
+    return showEditionDialog<void>(
       context: context,
       barrierDismissible: false,
       builder: (context) => PackageEnvironmentVariablesDialog(clients: clients),

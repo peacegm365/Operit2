@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import '../../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
@@ -75,7 +76,7 @@ class _ChatRouteStatusHintState extends State<ChatRouteStatusHint> {
     final l10n = context.l10n;
     _claimInFlight = true;
     try {
-      final accepted = await showDialog<bool>(
+      final accepted = await showEditionDialog<bool>(
         context: context,
         builder: (dialogContext) {
           return EditionAlertDialog(
@@ -99,9 +100,9 @@ class _ChatRouteStatusHintState extends State<ChatRouteStatusHint> {
       setState(_bindStatus);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.maybeOf(
+      AppNoticeMessenger.maybeOf(
         context,
-      )?.showSnackBar(EditionSnackBar(content: Text('$error')));
+      )?.showSnackBar(AppSnackNotice(content: Text('$error')));
     } finally {
       _claimInFlight = false;
     }

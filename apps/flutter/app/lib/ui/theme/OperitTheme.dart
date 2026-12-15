@@ -34,28 +34,6 @@ import 'ThemeCircularRevealHost.dart';
 import 'ThemeColorPresets.dart';
 import 'ThemeVideoAssetLoader.dart';
 
-// The bootstrap navigator and the notice overlay live outside the main route.
-Widget _editionTheme(BuildContext context, Widget child) {
-  if (!operitMiuix) return child;
-  final scheme = Theme.of(context).colorScheme;
-  final base = MiuixThemeData.of(
-    scheme.brightness,
-    fontWeightAdjustment: MediaQuery.boldTextOf(context) ? 100 : 0,
-  );
-  final data = base.copyWith(
-    colors: base.colors.copy(
-      primary: scheme.primary,
-      onPrimary: scheme.onPrimary,
-      primaryContainer: scheme.primaryContainer,
-      onPrimaryContainer: scheme.onPrimaryContainer,
-    ),
-  );
-  return MiuixTheme(
-    data: data,
-    child: MiuixContentColor(color: data.colors.onBackground, child: child),
-  );
-}
-
 class OperitTheme extends StatefulWidget {
   /// Creates one themed Flutter application root.
   const OperitTheme({
@@ -411,7 +389,7 @@ class _OperitThemeState extends State<OperitTheme> {
                     child: ThemeAssetScope(
                       resolver: _themeAssets,
                       diagnostics: _assetDiagnostics,
-                      child: _OperitMaterialApp(
+                      child: _OperitApplication(
                         themeMode: themeMode,
                         themePreferenceSnapshot:
                             _controller.themePreferenceSnapshot,
@@ -454,7 +432,7 @@ class _OperitThemeState extends State<OperitTheme> {
                       value: operitSystemUiOverlayStyle(
                         Theme.of(context).colorScheme,
                       ),
-                      child: _editionTheme(context, DesktopWindowFrame(child: child!)),
+                      child: DesktopWindowFrame(child: child!),
                     ),
                 home: runtimeReady && _controller.themeLoadError != null
                     ? ThemeAppearanceErrorScreen(
@@ -480,8 +458,8 @@ class _OperitThemeState extends State<OperitTheme> {
   }
 }
 
-class _OperitMaterialApp extends StatelessWidget {
-  const _OperitMaterialApp({
+class _OperitApplication extends StatelessWidget {
+  const _OperitApplication({
     required this.themeMode,
     required this.themePreferenceSnapshot,
     required this.hostInteractionHostsEnabled,
@@ -526,7 +504,7 @@ class _OperitMaterialApp extends StatelessWidget {
       themeAnimationDuration: OperitTheme.of(context).suppressThemeAnimation
           ? Duration.zero
           : kThemeAnimationDuration,
-      builder: (context, materialChild) {
+      builder: (context, navigator) {
         final appContent = ThemeCircularRevealHost(
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: operitSystemUiOverlayStyle(Theme.of(context).colorScheme),
@@ -538,9 +516,9 @@ class _OperitMaterialApp extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: <Widget>[
-                    Positioned.fill(child: materialChild!),
+                    Positioned.fill(child: navigator!),
                     Positioned.fill(
-                      child: Overlay.wrap(
+                      child: EditionOverlay(
                         child: const Stack(children: [TtsFloatingPanel()]),
                       ),
                     ),
@@ -550,17 +528,19 @@ class _OperitMaterialApp extends StatelessWidget {
             ),
           ),
         );
-        return _editionTheme(context, ApplicationZoomHost(
+        return ApplicationZoomHost(
           zoom: zoom,
           shortcutsEnabled: zoomShortcutsEnabled,
           onZoomChanged: onZoomChanged,
           child: AppToastHost(
             child: ThemeAssetNoticeHost(
               diagnostics: assetDiagnostics,
-              child: MacNoticeScaffoldMessenger(child: appContent),
+              child: operitMiuix
+                  ? appContent
+                  : MacNoticeScaffoldMessenger(child: appContent),
             ),
           ),
-        ));
+        );
       },
       home: UnhandledErrorHost(
         child: Stack(
@@ -693,7 +673,7 @@ class _ThemeAssetNoticeHostState extends State<ThemeAssetNoticeHost> {
             left: 8,
             right: 8,
             bottom: 8,
-            child: Material(
+            child: EditionSurface(
               color: colors.errorContainer,
               borderRadius: BorderRadius.circular(8),
               child: Padding(

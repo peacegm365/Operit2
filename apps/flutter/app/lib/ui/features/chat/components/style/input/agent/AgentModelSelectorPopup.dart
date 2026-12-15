@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -117,8 +118,8 @@ class _AgentModelSelectorPopupState extends State<AgentModelSelectorPopup> {
     final viewModel = widget.viewModel;
     final chatId = widget.currentChatId;
     if (_isDisallowedChatModel(model.id)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(context.l10n.uiAgentModelSelectorPopupContent)),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(context.l10n.uiAgentModelSelectorPopupContent)),
       );
       return;
     }
@@ -370,8 +371,8 @@ class _AgentModelMenuSectionState extends State<AgentModelMenuSection> {
     final viewModel = widget.viewModel;
     final chatId = widget.currentChatId;
     if (_isDisallowedChatModel(model.id)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(context.l10n.uiAgentModelSelectorPopupContent)),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(context.l10n.uiAgentModelSelectorPopupContent)),
       );
       return;
     }
@@ -1180,7 +1181,7 @@ Future<core_proxy.ModelThinkingSettings?> _setChatThinkingLevel(
   core_proxy.ThinkingLevel level,
   String? chatId,
 ) async {
-  final messenger = ScaffoldMessenger.of(context);
+  final messenger = AppNoticeMessenger.of(context);
   final failed = context.l10n.failed;
   try {
     final current = await ToolPkgChatUiCatalog(
@@ -1200,7 +1201,7 @@ Future<core_proxy.ModelThinkingSettings?> _setChatThinkingLevel(
       level: level,
     );
   } catch (error) {
-    messenger.showSnackBar(EditionSnackBar(content: Text('$failed: $error')));
+    messenger.showSnackBar(AppSnackNotice(content: Text('$failed: $error')));
     return null;
   }
 }

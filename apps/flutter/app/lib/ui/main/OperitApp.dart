@@ -181,13 +181,13 @@ class _AppDialogHostState extends State<_AppDialogHost> {
         return;
       }
       final l10n = context.l10n;
-      showDialog<void>(
+      showEditionDialog<void>(
         context: context,
         builder: (context) {
           return EditionAlertDialog(
             title: Text(l10n.settingsWebAccessService),
             content: SingleChildScrollView(
-              child: SelectableText(l10n.settingsWebAccessStartFailed(error)),
+              child: EditionSelectableText(l10n.settingsWebAccessStartFailed(error)),
             ),
             actions: <Widget>[
               EditionTextButton(

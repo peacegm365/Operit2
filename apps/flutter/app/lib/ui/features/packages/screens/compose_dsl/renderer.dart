@@ -584,7 +584,7 @@ class _ComposeProgramExecutorState extends State<_ComposeProgramExecutor> {
           splitMarkdownContent: splitMarkdownContent,
         );
       case 'SelectableText':
-        return SelectableText(
+        return EditionSelectableText(
           _string(props['text']),
           style: _textStyle(context, props),
           maxLines: _int(props['maxLines']),

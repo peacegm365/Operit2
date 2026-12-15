@@ -340,10 +340,10 @@ class _ActivitySurface extends StatelessWidget {
   Widget build(BuildContext context) {
     if (operitMiuix) {
       return MiuixCard(
-        child: Material(type: MaterialType.transparency, child: child),
+        child: EditionSurface(type: MaterialType.transparency, child: child),
       );
     }
-    return Material(
+    return EditionSurface(
       elevation: 3,
       shadowColor: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.18),
       color: Theme.of(context).colorScheme.surfaceContainerHigh,
@@ -515,13 +515,13 @@ class _PluginLoadingRow extends StatelessWidget {
   void _showLogs(BuildContext context) {
     final l10n = context.l10n;
     unawaited(
-      showDialog<void>(
+      showEditionDialog<void>(
         context: context,
         builder: (dialogContext) {
           return EditionAlertDialog(
             title: Text(item.displayName),
             content: SingleChildScrollView(
-              child: SelectableText(
+              child: EditionSelectableText(
                 item.logText.trim().isEmpty
                     ? l10n.pluginLoadingNoLogs
                     : item.logText,

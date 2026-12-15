@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter_miuix/miuix.dart';
 import 'dart:async';
@@ -352,7 +353,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
     final clients = widget.clients;
     final navigator = Navigator.of(context, rootNavigator: true);
     final presentationContext = navigator.overlay!.context;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = AppNoticeMessenger.of(context);
     setState(() => _opening = true);
     widget.onDismiss();
     try {
@@ -375,7 +376,7 @@ class _ChatAttachmentMenuPopupState extends State<ChatAttachmentMenuPopup> {
     } catch (error) {
       if (messenger.mounted) {
         messenger.showSnackBar(
-          EditionSnackBar(
+          AppSnackNotice(
             content: Text(
               context.l10n.uiChatAttachmentMenuPopupContent((error).toString()),
             ),
@@ -1049,7 +1050,7 @@ class _QuickInputTileCardState extends State<_QuickInputTileCard>
             builder: (context, child) {
               final raw = _kineticController.value;
               final clamped = raw.clamp(0.0, 1.0);
-              return Material(
+              return EditionSurface(
                 color: Color.lerp(baseBg, hoverBg, clamped),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(11),

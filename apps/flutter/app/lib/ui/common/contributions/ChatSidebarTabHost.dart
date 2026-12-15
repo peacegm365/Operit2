@@ -535,7 +535,7 @@ class _ChatSidebarTabHostState extends State<ChatSidebarTabHost> {
                         ),
                       ),
                     ),
-                  Material(
+                  EditionSurface(
                     color: Colors.transparent,
                     child: Row(
                       children: <Widget>[
@@ -597,13 +597,13 @@ class _ChatSidebarTabHostState extends State<ChatSidebarTabHost> {
     final workspaceWithTabs = widget.workspaceWithTabsBuilder;
     if (workspaceSelected && workspaceWithTabs != null) {
       // Native workspace history is independent of plugin catalog availability.
-      return Material(
+      return EditionSurface(
         type: MaterialType.transparency,
         child: workspaceWithTabs(context, tabs),
       );
     }
     if (workspaceSelected) {
-      return Material(
+      return EditionSurface(
         type: MaterialType.transparency,
         child: Column(
           children: [
@@ -614,7 +614,7 @@ class _ChatSidebarTabHostState extends State<ChatSidebarTabHost> {
         ),
       );
     }
-    return Material(
+    return EditionSurface(
       type: MaterialType.transparency,
       child: _catalogError != null
           ? _pluginScroll(

@@ -1096,7 +1096,7 @@ class _MiuixTopAppBarState extends State<MiuixTopAppBar>
 
     if (!widget.blurred) {
       // 原版：纯色不透明背景。
-      return Material(color: bgColor, child: foreground);
+      return ColoredBox(color: bgColor, child: foreground);
     }
 
     // 增强：毛玻璃背景。用 BackdropFilter 模糊身后已绘制内容（scaffold 里 topBar 画在
@@ -1104,8 +1104,7 @@ class _MiuixTopAppBarState extends State<MiuixTopAppBar>
     // sigma 取原版 BLUR_RADIUS_TO_SIGMA=0.45。BackdropFilter 自带按图层边界裁剪，
     // 不会溢出顶栏；且实时取正下方像素，无捕获、无坐标偏移、无 1 帧延迟。
     final sigma = widget.blurRadius.clamp(0.0, 150.0) * 0.45;
-    return Material(
-      type: MaterialType.transparency,
+    return DefaultTextStyle.merge(
       child: Stack(
         children: [
           Positioned.fill(
@@ -1185,7 +1184,7 @@ class MiuixSmallTopAppBar extends StatelessWidget {
     final hasSubtitle = subtitle.isNotEmpty;
     final centerHeight = MiuixTopAppBarDefaults.smallTopAppBarCenterHeight;
 
-    return Material(
+    return ColoredBox(
       color: bgColor,
       child: SafeArea(
         top: true,

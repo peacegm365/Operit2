@@ -239,6 +239,9 @@ class DeviceRaisedGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      return EditionIcon(icon, size: size, color: color);
+    }
     final palette = DeviceSpherePalette(Theme.of(context).colorScheme);
     final thickness = size * 0.075;
     final edgeColor = palette.glyphEdge(accent);

@@ -24,7 +24,7 @@ Future<String?> showPeerQrCodeDialog(
   PeerQrMode mode = PeerQrMode.scan,
   String? onlyNodeId,
   ValueChanged<generated.PairedPeer>? onIcePaired,
-}) => showDialog<String>(
+}) => showEditionDialog<String>(
   context: context,
   builder: (_) => PeerQrCodeDialog(
     clients: clients,
@@ -443,7 +443,7 @@ class _PeerQrCodeDialogState extends State<PeerQrCodeDialog> {
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 8),
-          SelectableText(
+          EditionSelectableText(
             candidate.nodeId,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,

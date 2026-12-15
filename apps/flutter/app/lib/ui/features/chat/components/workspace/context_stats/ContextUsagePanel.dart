@@ -4,6 +4,7 @@ import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
 import '../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
@@ -133,7 +134,7 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                 message: widget.canCompact
                     ? context.l10n.uiContextUsagePanelMessage
                     : context.l10n.uiContextUsagePanelMessage2,
-                child: Material(
+                child: EditionSurface(
                   color: Colors.transparent,
                   child: EditionInkWell(
                     onTap: widget.canCompact && !widget.compacting
@@ -690,6 +691,22 @@ class _ModeSegmentedPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      return SizedBox(
+        width: 146,
+        child: MiuixGlassSegmentedTabRow(
+          height: 32,
+          tabs: [
+            context.l10n.uiContextUsagePanelLabel8,
+            context.l10n.uiContextUsagePanelLabel9,
+          ],
+          selectedIndex: mode == ContextVisualMode.segmented ? 0 : 1,
+          onSelect: (index) => onChanged(index == 0
+              ? ContextVisualMode.segmented
+              : ContextVisualMode.telemetry),
+        ),
+      );
+    }
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return Container(

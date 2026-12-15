@@ -29,7 +29,7 @@ class ChatBackupRestorePanel extends StatefulWidget {
 
   /// Opens the backup browser without listing files on the settings page.
   static Future<bool?> show(BuildContext context, ChatBackupService service) {
-    return showDialog<bool>(
+    return showEditionDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (context) => ChatBackupRestorePanel._dialog(service: service),
@@ -100,7 +100,7 @@ class _ChatBackupRestorePanelState extends State<ChatBackupRestorePanel> {
     _confirming = true;
     _setBusy(true);
     try {
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showEditionDialog<bool>(
         context: context,
         builder: (context) => EditionAlertDialog(
           title: Text(l10n.chatRestoreConfirmTitle),
@@ -159,7 +159,7 @@ class _ChatBackupRestorePanelState extends State<ChatBackupRestorePanel> {
         Text(l10n.chatRestoreDescription),
         if (source != null) ...[
           const SizedBox(height: 12),
-          SelectableText(source.label, style: theme.textTheme.titleSmall),
+          EditionSelectableText(source.label, style: theme.textTheme.titleSmall),
         ],
         const SizedBox(height: 8),
         Wrap(
@@ -184,7 +184,7 @@ class _ChatBackupRestorePanelState extends State<ChatBackupRestorePanel> {
         const SizedBox(height: 12),
         if (_busy && !_confirming) const EditionLinearProgressIndicator(),
         if (_error != null)
-          SelectableText(
+          EditionSelectableText(
             _error!,
             style: TextStyle(color: theme.colorScheme.error),
           ),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:math' as math;
 
@@ -377,7 +378,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
 
   Future<void> _rename(WorkspaceFileEntry entry) async {
     final generation = _generation;
-    final name = await showDialog<String>(
+    final name = await showEditionDialog<String>(
       context: context,
       useRootNavigator: false,
       builder: (_) => WorkspaceFileRenameDialog(entry: entry),
@@ -399,7 +400,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
     final generation = _generation;
     if (entry.isDirectory) {
       final l10n = context.l10n;
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showEditionDialog<bool>(
         context: context,
         useRootNavigator: false,
         builder: (context) => EditionAlertDialog(
@@ -497,8 +498,8 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
   }
 
   void _showError(Object error) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      EditionSnackBar(
+    AppNoticeMessenger.of(context).showSnackBar(
+      AppSnackNotice(
         content: Text(
           context.l10n.workspaceFileOperationFailed(error.toString()),
         ),
@@ -638,7 +639,7 @@ class _WorkspaceFileTreeState extends State<WorkspaceFileTree> {
         return Semantics(
           selected: selected,
           expanded: entry?.isDirectory == true ? opened : null,
-          child: Material(
+          child: EditionSurface(
             color: selected
                 ? colors.primary.withValues(alpha: 0.12)
                 : Colors.transparent,

@@ -358,7 +358,7 @@ class _ConversationActionTile extends StatelessWidget {
         : Theme.of(context).colorScheme.primary;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Material(
+      child: EditionSurface(
         color: danger
             ? Theme.of(
                 context,

@@ -295,12 +295,12 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
         _publishing = false;
         _progressMessage = null;
       });
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         builder: (context) => EditionAlertDialog(
           icon: const EditionIcon(Icons.check_circle_outline),
           title: Text(context.l10n.uiArtifactPublishScreenTitle),
-          content: SelectableText(
+          content: EditionSelectableText(
             '+expr+'
             '+expr+'
             'Entry ID: ${result.entryId}\n'
@@ -324,7 +324,7 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
         _publishing = false;
         _progressMessage = null;
       });
-      final confirmed = await showDialog<bool>(
+      final confirmed = await showEditionDialog<bool>(
         context: context,
         builder: (context) => EditionAlertDialog(
           icon: const EditionIcon(Icons.store_outlined),
@@ -405,12 +405,12 @@ class _ArtifactPublishScreenState extends State<ArtifactPublishScreen> {
         _pendingMarketRegistration = null;
         _progressMessage = null;
       });
-      await showDialog<void>(
+      await showEditionDialog<void>(
         context: context,
         builder: (context) => EditionAlertDialog(
           icon: const EditionIcon(Icons.check_circle_outline),
           title: Text(context.l10n.uiArtifactPublishScreenTitle),
-          content: SelectableText(
+          content: EditionSelectableText(
             '+expr+'
             '+expr+'
             'Entry ID: ${response.entryId}\n'

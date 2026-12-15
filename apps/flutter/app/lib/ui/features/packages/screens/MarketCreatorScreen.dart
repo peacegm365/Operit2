@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -207,7 +208,7 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
       _login();
       return;
     }
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: builder));
+    await Navigator.of(context).push(editionPageRoute<void>(builder: builder));
     if (mounted && _account.loggedIn) {
       await _loadMine();
     }
@@ -258,7 +259,7 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
       if (!mounted) return;
       final canEditEntry = CreatorEntryAccess(entry).owner;
       await Navigator.of(context).push(
-        MaterialPageRoute<void>(
+        editionPageRoute<void>(
           builder: (context) =>
               _publisherFor(detail, canEditEntry: canEditEntry),
         ),
@@ -347,8 +348,8 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
 
   void _showMessage(String text) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      EditionSnackBar(content: Text(text), behavior: SnackBarBehavior.floating),
+    AppNoticeMessenger.of(context).showSnackBar(
+      AppSnackNotice(content: Text(text), behavior: SnackBarBehavior.floating),
     );
   }
 
@@ -397,7 +398,7 @@ class _MarketCreatorScreenState extends State<MarketCreatorScreen> {
           icon: const EditionIcon(Icons.refresh_rounded),
         ),
       ],
-      child: Material(
+      child: EditionSurface(
         type: MaterialType.transparency,
         child: LayoutBuilder(
           builder: (context, constraints) {

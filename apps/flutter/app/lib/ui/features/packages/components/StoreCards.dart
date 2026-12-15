@@ -1,3 +1,4 @@
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
@@ -29,13 +30,13 @@ class StoreMarketGetButton extends StatelessWidget {
   final bool prominent;
 
   Future<void> _install(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = AppNoticeMessenger.of(context);
     try {
       await installState.install(entry);
     } catch (error, stackTrace) {
       debugPrint('Failed to install market entry: $error\n$stackTrace');
       messenger.showSnackBar(
-        EditionSnackBar(content: Text('$error'), behavior: SnackBarBehavior.floating),
+        AppSnackNotice(content: Text('$error'), behavior: SnackBarBehavior.floating),
       );
     }
   }
@@ -297,7 +298,7 @@ class StoreAppRow extends StatelessWidget {
     final theme = Theme.of(context);
     final rank = this.rank;
     final footer = this.footer;
-    return Material(
+    return EditionSurface(
       type: MaterialType.transparency,
       child: EditionInkWell(
         onTap: onTap,
@@ -435,7 +436,7 @@ class StoreFeaturedBanner extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: radius,
-        child: Material(
+        child: EditionSurface(
           type: MaterialType.transparency,
           child: EditionInkWell(
             onTap: () => openMarketEntryDetail(entry),

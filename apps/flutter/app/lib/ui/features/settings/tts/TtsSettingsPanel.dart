@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 import 'dart:convert';
@@ -103,9 +104,9 @@ class _TtsProviderSectionState extends State<TtsProviderSection> {
       _reload();
     } on CoreLinkError catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
+      AppNoticeMessenger.of(
         context,
-      ).showSnackBar(EditionSnackBar(content: Text(error.message)));
+      ).showSnackBar(AppSnackNotice(content: Text(error.message)));
     }
   }
 
@@ -293,8 +294,8 @@ class _SttProviderSectionState extends State<SttProviderSection> {
   ) async {
     final l10n = context.l10n;
     if (config.id == currentConfigId) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.speechSttCurrentCannotDelete)),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.speechSttCurrentCannotDelete)),
       );
       return;
     }
@@ -315,8 +316,8 @@ class _SttProviderSectionState extends State<SttProviderSection> {
         return;
       }
       final l10n = context.l10n;
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.speechSttFailed(error.toString()))),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.speechSttFailed(error.toString()))),
       );
     }
   }

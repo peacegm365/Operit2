@@ -124,7 +124,7 @@ class _AppPeerDialogHostState extends State<AppPeerDialogHost> {
             }
             final l10n = context.l10n;
             try {
-              await showDialog<void>(
+              await showEditionDialog<void>(
                 context: context,
                 builder: (dialogContext) {
                   _pairingRoutes[prompt.pairingId] = ModalRoute.of<void>(
@@ -141,7 +141,7 @@ class _AppPeerDialogHostState extends State<AppPeerDialogHost> {
                         Text(l10n.settingsRuntimePairCode),
                         const SizedBox(height: 8),
                         Center(
-                          child: SelectableText(
+                          child: EditionSelectableText(
                             prompt.confirmationCode,
                             style: Theme.of(dialogContext)
                                 .textTheme

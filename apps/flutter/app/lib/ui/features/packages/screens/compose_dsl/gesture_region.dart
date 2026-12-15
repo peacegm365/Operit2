@@ -121,7 +121,7 @@ class _ComposeGestureRegionState extends State<_ComposeGestureRegion> {
       case 'combinedclickable':
         // Own the ink surface so feedback moves with the row during a swipe,
         // rather than being painted on a distant ancestor Material.
-        return Material(
+        return EditionSurface(
           type: MaterialType.transparency,
           borderRadius: widget.borderRadius,
           clipBehavior: Clip.antiAlias,

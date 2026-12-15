@@ -55,7 +55,7 @@ class _ComposeNativeTabRowState extends State<_ComposeNativeTabRow>
   }
 
   @override
-  Widget build(BuildContext context) => Material(
+  Widget build(BuildContext context) => EditionSurface(
     color: widget.color ?? Colors.transparent,
     child: EditionTabBar(
       controller: _controller,

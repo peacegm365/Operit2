@@ -101,7 +101,7 @@ class _DetachedChatWindowAppState extends State<DetachedChatWindowApp> {
   Widget _body() {
     final error = _error;
     if (error != null) {
-      return Center(child: SelectableText(error.toString()));
+      return Center(child: EditionSelectableText(error.toString()));
     }
     if (!_ready) {
       return const Center(child: EditionCircularProgressIndicator());

@@ -985,7 +985,7 @@ class AttachmentTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final icon = _attachmentIcon(attachment);
     final displayLabel = _attachmentDisplayLabel(attachment);
-    return Material(
+    return EditionSurface(
       color: backgroundColor.withValues(alpha: 0.5),
       borderRadius: BorderRadius.circular(12),
       child: EditionInkWell(

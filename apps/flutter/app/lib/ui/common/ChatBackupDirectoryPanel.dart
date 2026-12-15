@@ -71,7 +71,7 @@ class _ChatBackupDirectoryPanelState extends State<ChatBackupDirectoryPanel> {
           const SizedBox(height: 12),
           Text(l10n.chatBackupExternalDescription),
           const SizedBox(height: 16),
-          if (selected != null) SelectableText(selected.label),
+          if (selected != null) EditionSelectableText(selected.label),
           Text(
             selected == null || _service.needsDirectory
                 ? l10n.chatBackupMissing
@@ -79,7 +79,7 @@ class _ChatBackupDirectoryPanelState extends State<ChatBackupDirectoryPanel> {
           ),
           if (_service.error != null) ...[
             const SizedBox(height: 8),
-            SelectableText(
+            EditionSelectableText(
               _service.directorySelectionFailed || _service.needsDirectory
                   ? l10n.chatBackupDirectoryUnavailable
                   : _service.error!,

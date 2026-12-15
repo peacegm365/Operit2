@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -216,7 +217,7 @@ class _UsageStatisticsDetailScreenState
     final l10n = context.l10n;
     var selectedScope = core_proxy.UsageResetScope.localOnly;
 
-    final scope = await showDialog<core_proxy.UsageResetScope>(
+    final scope = await showEditionDialog<core_proxy.UsageResetScope>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => EditionAlertDialog(
@@ -293,7 +294,7 @@ class _UsageStatisticsDetailScreenState
           ).subtract(const Duration(days: 6)),
           end: DateTime(now.year, now.month, now.day),
         );
-    final selection = await showDialog<_DateRangeSelection>(
+    final selection = await showEditionDialog<_DateRangeSelection>(
       context: context,
       builder: (_) => _DateRangePickerDialog(
         selectedRange: _selectedDateRange,
@@ -382,9 +383,9 @@ class _UsageStatisticsDetailScreenState
     }
     await Clipboard.setData(ClipboardData(text: content));
     if (!mounted) return;
-    ScaffoldMessenger.of(
+    AppNoticeMessenger.of(
       context,
-    ).showSnackBar(EditionSnackBar(content: Text(l10n.settingsUsageExportCopied)));
+    ).showSnackBar(AppSnackNotice(content: Text(l10n.settingsUsageExportCopied)));
   }
 
   String _dateRangeLabel(AppLocalizations l10n) => switch (_selectedDateRange) {

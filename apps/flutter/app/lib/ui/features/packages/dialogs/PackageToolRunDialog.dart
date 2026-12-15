@@ -236,7 +236,7 @@ class _ExecutionResultCard extends StatelessWidget {
               size: 20,
             ),
             const SizedBox(width: 10),
-            Expanded(child: SelectableText(_toolResultText(result))),
+            Expanded(child: EditionSelectableText(_toolResultText(result))),
           ],
         ),
       ),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
@@ -125,8 +126,8 @@ class _ChatShareImagePreviewDialogState
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(
+    AppNoticeMessenger.of(
       context,
-    ).showSnackBar(EditionSnackBar(content: Text(message)));
+    ).showSnackBar(AppSnackNotice(content: Text(message)));
   }
 }

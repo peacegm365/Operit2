@@ -1,3 +1,4 @@
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
@@ -242,8 +243,8 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
   Future<void> _mergeConfig() async {
     final jsonConfig = _mergeConfigController.text.trim();
     if (jsonConfig.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(context.l10n.uiMCPImportDialogContent),
           behavior: SnackBarBehavior.floating,
         ),
@@ -255,9 +256,9 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
       scope = await _chooseConfigScope(jsonConfig);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+        ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
       }
       return;
     }
@@ -277,9 +278,9 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
       scope = await _chooseConfigScope(jsonConfig);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+        ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
       }
       return;
     }
@@ -302,8 +303,8 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
       return;
     }
     if (_mode == _MCPImportMode.zip && _zipFile == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(context.l10n.skillImportChooseZip),
           behavior: SnackBarBehavior.floating,
         ),
@@ -428,8 +429,8 @@ class _MCPImportDialogState extends State<MCPImportDialog> {
       setState(() {
         _busy = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(error.toString()),
           behavior: SnackBarBehavior.floating,
         ),

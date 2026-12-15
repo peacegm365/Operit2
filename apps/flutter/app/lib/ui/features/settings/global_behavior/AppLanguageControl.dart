@@ -1,7 +1,9 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_miuix/miuix.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
 import '../../../../data/preferences/UserPreferencesManager.dart';
@@ -34,7 +36,7 @@ class _AppLanguageControlState extends State<AppLanguageControl> {
   Future<void> _chooseLanguage() async {
     final l10n = context.l10n;
     final current = UserPreferencesManager.appLanguage.value;
-    final selected = await showDialog<AppLanguage>(
+    final selected = await showEditionDialog<AppLanguage>(
       context: context,
       builder: (dialogContext) => OperitDialogScaffold(
         title: l10n.settingsAppLanguageTitle,
@@ -75,8 +77,8 @@ class _AppLanguageControlState extends State<AppLanguageControl> {
       await widget.preferences.saveAppLanguage(selected);
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(
             context.l10n.settingsAppLanguageSaveError(error.toString()),
           ),
@@ -180,7 +182,7 @@ class _AppLanguageControlState extends State<AppLanguageControl> {
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: Material(
+            child: EditionSurface(
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(10),
               clipBehavior: Clip.antiAlias,
@@ -249,7 +251,7 @@ class _LanguageChoiceTileState extends State<_LanguageChoiceTile> {
             width: 0.85,
           ),
         ),
-        child: Material(
+        child: EditionSurface(
           color: Colors.transparent,
           borderRadius: BorderRadius.circular(10.5),
           clipBehavior: Clip.antiAlias,
@@ -326,6 +328,17 @@ class _LanguageScriptGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (usesMiuixControls) {
+      final colors = MiuixTheme.of(context).colors;
+      return SizedBox.square(
+        dimension: 32,
+        child: Center(child: MiuixIcon(
+          vector: MiuixIcons.os4.translate,
+          size: 22,
+          tint: active ? colors.primary : colors.onSurface,
+        )),
+      );
+    }
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final satin = SettingsSatinPalette.of(theme);

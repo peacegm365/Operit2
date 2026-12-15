@@ -1,3 +1,4 @@
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 // ignore_for_file: file_names
@@ -23,14 +24,14 @@ Future<void> showGitHubOAuthLoginDialog({
   required GeneratedCoreProxyClients clients,
   required Future<void> Function() onLoginCompleted,
 }) async {
-  final mode = await showDialog<GitHubOAuthLoginMode>(
+  final mode = await showEditionDialog<GitHubOAuthLoginMode>(
     context: context,
     builder: (_) => const _GitHubOAuthLoginMethodDialog(),
   );
   if (mode == null || !context.mounted) {
     return;
   }
-  await showDialog<void>(
+  await showEditionDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (_) => GitHubOAuthLoginDialog(
@@ -285,10 +286,10 @@ class _GitHubOAuthLoginDialogState extends State<GitHubOAuthLoginDialog> {
     if (!mounted) {
       return;
     }
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = AppNoticeMessenger.of(context);
     Navigator.of(context).pop();
     messenger.showSnackBar(
-      EditionSnackBar(
+      AppSnackNotice(
         content: Text(error.toString()),
         behavior: SnackBarBehavior.floating,
       ),
@@ -443,7 +444,7 @@ class _GitHubOAuthLoginDialogState extends State<GitHubOAuthLoginDialog> {
             top: 12,
             left: 12,
             right: 12,
-            child: Material(
+            child: EditionSurface(
               color: Theme.of(context).colorScheme.errorContainer,
               child: Padding(
                 padding: const EdgeInsets.all(12),

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -285,8 +286,8 @@ class _VoiceInputBehaviorControlState extends State<VoiceInputBehaviorControl> {
       await widget.preferences.save(seconds);
     } catch (error) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          EditionSnackBar(
+        AppNoticeMessenger.of(context).showSnackBar(
+          AppSnackNotice(
             content: Text(context.l10n.settingsModelSaveFailed('$error')),
           ),
         );

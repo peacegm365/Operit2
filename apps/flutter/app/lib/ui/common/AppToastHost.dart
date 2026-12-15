@@ -137,7 +137,7 @@ class _AppToastHostState extends State<AppToastHost> {
         // This host is mounted above the navigator. The column carries its
         // own overlay so close-button tooltips have an ancestor to attach to.
         if (_entries.isNotEmpty)
-          Positioned.fill(child: Overlay.wrap(child: _noticeColumn(context))),
+          Positioned.fill(child: EditionOverlay(child: _noticeColumn(context))),
       ],
     );
   }
@@ -327,7 +327,7 @@ class _MacNoticeCard extends StatelessWidget {
                 },
               ),
             MiuixGlassIconButton(
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+              semanticLabel: MaterialLocalizations.of(context).closeButtonTooltip,
               onPressed: onDismiss,
               child: MiuixIcon(vector: MiuixIcons.os4.close, size: 16),
             ),
@@ -486,7 +486,7 @@ class _NoticeBody extends StatelessWidget {
         final needsExpansion = painter.height > _maxBodyHeight;
         painter.dispose();
         final text = notice.selectable || expanded
-            ? SelectableText(message, style: style)
+            ? EditionSelectableText(message, style: style)
             : Text(message, style: style);
         if (!needsExpansion) {
           return text;

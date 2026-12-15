@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -163,8 +164,8 @@ class _MessageCopyPreviewSheetState extends State<MessageCopyPreviewSheet> {
       if (!context.mounted) {
         return;
       }
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.maybeOf(context)?.showSnackBar(
+        AppSnackNotice(
           content: Text(l10n.chatCopyFailed(error.message ?? error.code)),
         ),
       );
@@ -173,9 +174,9 @@ class _MessageCopyPreviewSheetState extends State<MessageCopyPreviewSheet> {
     if (!context.mounted) {
       return;
     }
-    ScaffoldMessenger.maybeOf(
+    AppNoticeMessenger.maybeOf(
       context,
-    )?.showSnackBar(EditionSnackBar(content: Text(l10n.chatMessageCopied)));
+    )?.showSnackBar(AppSnackNotice(content: Text(l10n.chatMessageCopied)));
   }
 }
 

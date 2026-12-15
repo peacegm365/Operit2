@@ -37,7 +37,7 @@ class ChatMultiSelectBar extends StatelessWidget {
         alignment: Alignment.bottomCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 520),
-          child: Material(
+          child: EditionSurface(
             color: colorScheme.surface.withValues(alpha: 0.98),
             elevation: 8,
             shadowColor: Colors.black.withValues(alpha: 0.16),

@@ -31,12 +31,12 @@ class TopologyDisclosureRow extends StatelessWidget {
     return Semantics(
       button: true,
       expanded: expanded,
-      child: Material(
+      child: EditionSurface(
         type: MaterialType.transparency,
         child: EditionInkWell(
           onTap: onTap,
           borderRadius: radius,
-          child: Ink(
+          child: EditionInk(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
             decoration: BoxDecoration(
               color: colors.onSurface.withValues(alpha: 0.03),

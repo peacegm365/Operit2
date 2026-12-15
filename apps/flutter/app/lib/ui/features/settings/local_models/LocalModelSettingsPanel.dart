@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -161,8 +162,8 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
         return;
       }
       final l10n = context.l10n;
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.localModelsOperationFailed('$error'))),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.localModelsOperationFailed('$error'))),
       );
     } finally {
       if (mounted) {
@@ -220,7 +221,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
     BuildContext context,
     core_proxy.LocalModelSourceKind defaultSource,
   ) async {
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (context) => _LocalModelHubDialog(
         clients: widget.clients,
@@ -232,7 +233,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
 
   /// Imports model files and brings the installed chat models into view.
   Future<void> _openFileImport(List<core_proxy.LocalEngineKind> engines) async {
-    final imported = await showDialog<bool>(
+    final imported = await showEditionDialog<bool>(
       context: context,
       barrierDismissible: false,
       builder: (context) => _LocalModelFileImportDialog(
@@ -248,8 +249,8 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
       _kind = core_proxy.LocalModelKind.chat;
     });
     _reload();
-    ScaffoldMessenger.of(context).showSnackBar(
-      EditionSnackBar(content: Text(context.l10n.localModelsImportComplete)),
+    AppNoticeMessenger.of(context).showSnackBar(
+      AppSnackNotice(content: Text(context.l10n.localModelsImportComplete)),
     );
   }
 
@@ -272,8 +273,8 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
         return;
       }
       final l10n = context.l10n;
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.localModelsOperationFailed('$error'))),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.localModelsOperationFailed('$error'))),
       );
     }
   }
@@ -367,7 +368,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
     required String message,
   }) async {
     final l10n = context.l10n;
-    final result = await showDialog<bool>(
+    final result = await showEditionDialog<bool>(
       context: context,
       builder: (context) => EditionAlertDialog(
         title: Text(title),
@@ -391,7 +392,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
   Future<void> _openChatInference(
     core_proxy.LocalModelCatalogStatus status,
   ) async {
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (context) =>
           _LocalChatInferenceDialog(clients: widget.clients, status: status),
@@ -755,7 +756,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
   ) async {
     final l10n = context.l10n;
     final m = status.manifest;
-    await showDialog<void>(
+    await showEditionDialog<void>(
       context: context,
       builder: (context) => OperitDialogScaffold(
         title: m.displayName,
@@ -765,9 +766,9 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            SelectableText(_localModelDescription(l10n, m)),
+            EditionSelectableText(_localModelDescription(l10n, m)),
             const SizedBox(height: 16),
-            SelectableText(
+            EditionSelectableText(
               '${m.id} @ ${m.version}',
               style: Theme.of(context).textTheme.bodySmall,
             ),
@@ -1073,7 +1074,7 @@ class _LocalModelSettingsPanelState extends State<LocalModelSettingsPanel>
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: <Widget>[
                     if (isFailed && installStatus.error != null) ...[
-                      SelectableText(
+                      EditionSelectableText(
                         installStatus.error!,
                         style: TextStyle(color: colors.error),
                       ),
@@ -1507,17 +1508,17 @@ class _LocalModelHubDialogState extends State<_LocalModelHubDialog> {
       }
       widget.onImportSuccess();
       final l10n = context.l10n;
-      ScaffoldMessenger.of(
+      AppNoticeMessenger.of(
         context,
-      ).showSnackBar(EditionSnackBar(content: Text(l10n.localModelsHubImportSuccess)));
+      ).showSnackBar(AppSnackNotice(content: Text(l10n.localModelsHubImportSuccess)));
       Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) {
         return;
       }
       final l10n = context.l10n;
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(l10n.localModelsOperationFailed('$error'))),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(l10n.localModelsOperationFailed('$error'))),
       );
     } finally {
       if (mounted) {
@@ -2017,8 +2018,8 @@ class _LocalChatInferenceDialogState extends State<_LocalChatInferenceDialog> {
             modelId: _binding,
           );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(content: Text(context.l10n.localModelsChatActivated)),
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(content: Text(context.l10n.localModelsChatActivated)),
       );
     } catch (error) {
       if (mounted) setState(() => _error = '$error');
@@ -2114,14 +2115,14 @@ class _LocalChatInferenceDialogState extends State<_LocalChatInferenceDialog> {
               ],
               if (_error != null) ...<Widget>[
                 const SizedBox(height: 16),
-                SelectableText(
+                EditionSelectableText(
                   _error!,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
               ],
               if (_output != null) ...<Widget>[
                 const SizedBox(height: 16),
-                SelectableText(_output!),
+                EditionSelectableText(_output!),
               ],
             ],
           ),

@@ -130,7 +130,7 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
         : _entries;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final panel = Material(
+        final panel = EditionSurface(
           color: colors.surface,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -369,7 +369,7 @@ class _ChatMessageLocatorPanelState extends State<ChatMessageLocatorPanel> {
     final preview = buildMessagePreview(l10n, entry, _search.text);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8),
-      child: Material(
+      child: EditionSurface(
         color: active
             ? colors.primary.withValues(alpha: 0.06)
             : Colors.transparent,

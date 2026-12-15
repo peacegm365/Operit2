@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
@@ -506,7 +507,7 @@ class _MouseFollowingTooltipState extends State<MouseFollowingTooltip> {
         return IgnorePointer(
           child: CustomSingleChildLayout(
             delegate: CursorPopupLayoutDelegate(target: localPos),
-            child: Material(
+            child: EditionSurface(
               color: Colors.transparent,
               child: Container(
                 constraints: const BoxConstraints(maxWidth: 360),

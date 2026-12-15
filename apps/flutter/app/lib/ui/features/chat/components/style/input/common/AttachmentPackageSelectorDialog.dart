@@ -12,7 +12,7 @@ Future<String?> showAttachmentPackageSelectorDialog({
   required BuildContext context,
   required ChatViewModel viewModel,
 }) {
-  return showDialog<String>(
+  return showEditionDialog<String>(
     context: context,
     builder: (context) =>
         _AttachmentPackageSelectorDialog(viewModel: viewModel),
@@ -179,7 +179,7 @@ class _AttachmentPackageOptionTile extends StatelessWidget {
       MentionPackageKind.skill => colorScheme.secondary,
       MentionPackageKind.mcp => colorScheme.tertiary,
     };
-    return Material(
+    return EditionSurface(
       color: Colors.transparent,
       child: EditionInkWell(
         borderRadius: BorderRadius.circular(8),

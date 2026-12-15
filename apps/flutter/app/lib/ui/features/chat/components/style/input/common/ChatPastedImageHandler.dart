@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -80,7 +81,7 @@ class ChatPastedImageHandler extends StatefulWidget {
     }
     final handler = editor.context
         .findAncestorStateOfType<_ChatPastedImageHandlerState>()!;
-    return AdaptiveTextSelectionToolbar.buttonItems(
+    return editionSelectionToolbar(
       anchors: editor.contextMenuAnchors,
       buttonItems: [
         for (final item in editor.contextMenuButtonItems)

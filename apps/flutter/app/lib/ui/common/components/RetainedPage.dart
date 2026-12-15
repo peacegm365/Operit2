@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit_ui/edition_controls.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -85,8 +86,8 @@ class _RetainedPageState extends State<RetainedPage> {
         excluding: !widget.active,
         child: _RetainedPageBody(
           active: _renderActive,
-          child: Overlay.wrap(
-            child: Material(
+          child: EditionOverlay(
+            child: EditionSurface(
               type: MaterialType.transparency,
               child: widget.child,
             ),

@@ -490,7 +490,7 @@ class WorkspaceTextBody extends StatelessWidget {
       transparentAlpha: 0.025,
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
-        child: SelectableText(
+        child: EditionSelectableText(
           text,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurface,

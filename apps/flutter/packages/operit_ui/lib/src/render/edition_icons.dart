@@ -2,12 +2,29 @@ part of '../../edition_controls.dart';
 
 /// IconData identifies commands in Operit models and the plugin protocol.
 /// The Miuix edition paints only vectors, even for unfamiliar plugin icons.
-class EditionIcon extends Icon {
-  const EditionIcon(super.icon, {super.key, super.size, super.color, super.shadows, super.semanticLabel});
+class EditionIcon extends StatelessWidget {
+  const EditionIcon(this.icon, {
+    super.key,
+    this.size,
+    this.color,
+    this.shadows,
+    this.semanticLabel,
+  });
+
+  final IconData? icon;
+  final double? size;
+  final Color? color;
+  final List<Shadow>? shadows;
+  final String? semanticLabel;
 
   @override
   Widget build(BuildContext context) {
-    if (!_miuix) return super.build(context);
+    if (!_miuix) return Icon(icon, 
+        size: size,
+        color: color,
+        shadows: shadows,
+        semanticLabel: semanticLabel,
+      );
     final theme = IconTheme.of(context);
     final extent = size ?? theme.size ?? 24;
     if (icon == null) return SizedBox.square(dimension: extent);

@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -601,7 +602,7 @@ class _TerminalWorkstationCard extends StatelessWidget {
                     for (final session in sessions.take(3))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
-                        child: Ink(
+                        child: EditionInk(
                           decoration: BoxDecoration(
                             color: colorScheme.surface.withValues(alpha: 0.5),
                             borderRadius: BorderRadius.circular(6),
@@ -799,7 +800,7 @@ class _BrowserWorkstationCard extends StatelessWidget {
                     for (final tab in tabs.take(3))
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
-                        child: Ink(
+                        child: EditionInk(
                           decoration: BoxDecoration(
                             color: colorScheme.surface.withValues(alpha: 0.5),
                             borderRadius: BorderRadius.circular(6),
@@ -1390,8 +1391,8 @@ class _WorkspaceContributionAvatarState
       if (!mounted) {
         return;
       }
-      ScaffoldMessenger.of(context).showSnackBar(
-        EditionSnackBar(
+      AppNoticeMessenger.of(context).showSnackBar(
+        AppSnackNotice(
           content: Text(
             context.l10n.uiWorkspaceHomeContentContent((error).toString()),
           ),
@@ -1420,7 +1421,7 @@ class _WorkspaceContributionAvatarState
         button: true,
         label: label,
         enabled: !_presenting,
-        child: Material(
+        child: EditionSurface(
           shape: CircleBorder(
             side: BorderSide(
               color: colors.surface.withValues(alpha: 0.90),

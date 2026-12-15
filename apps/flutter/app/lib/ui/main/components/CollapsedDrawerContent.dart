@@ -1,5 +1,6 @@
 // ignore_for_file: file_names
 
+import 'package:operit2/ui/common/MacNoticeScaffoldMessenger.dart';
 import 'package:operit_ui/edition_controls.dart';
 import 'dart:async';
 
@@ -72,9 +73,9 @@ class CollapsedDrawerContent extends StatelessWidget {
     } catch (error) {
       newChatIntroArmed.value = false;
       if (context.mounted) {
-        ScaffoldMessenger.of(
+        AppNoticeMessenger.of(
           context,
-        ).showSnackBar(EditionSnackBar(content: Text(error.toString())));
+        ).showSnackBar(AppSnackNotice(content: Text(error.toString())));
       }
     }
   }
@@ -572,7 +573,7 @@ class _ConversationDrawerItemState extends State<ConversationDrawerItem>
                     offset.dy > windowSize.height;
                 if (widget.canDetach && outsideWindow) widget.onDetach();
               },
-              feedback: Material(
+              feedback: EditionSurface(
                 color: Colors.transparent,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 280),
@@ -777,7 +778,7 @@ class _PrimarySidebarDragSource extends StatelessWidget {
           return decoratedChild;
         }
         final data = SidebarDockDragPayload(entryId: entry.entryId);
-        final feedback = Material(
+        final feedback = EditionSurface(
           elevation: 8,
           color: Colors.transparent,
           child: ConstrainedBox(
@@ -1252,7 +1253,7 @@ class _DockedPluginRoundButton extends StatelessWidget {
         );
         return Draggable<SidebarDockDragPayload>(
           data: SidebarDockDragPayload(entryId: entry.entryId),
-          feedback: Material(
+          feedback: EditionSurface(
             color: Colors.transparent,
             child: Opacity(opacity: 0.92, child: button),
           ),
