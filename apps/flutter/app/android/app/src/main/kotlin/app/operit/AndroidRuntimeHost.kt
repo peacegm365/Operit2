@@ -9,7 +9,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.storage.StorageManager
 import android.util.Log
-import io.flutter.plugin.common.MethodChannel
 import org.json.JSONObject
 import java.io.File
 import java.util.ArrayDeque
@@ -46,7 +45,7 @@ class AndroidRuntimeHost(context: Context) {
     /** JNI worker entry point for capability-backed filesystem resources. */
     fun fileSystemResourceOperation(request: String): String = documentFileSystem.execute(request)
 
-    /** Reads an immutable Flutter asset directly from the installed application package. */
+    /** Reads a packaged Core asset directly from the installed application package. */
     fun readBundledResource(key: String): ByteArray =
         applicationContext.assets.open("flutter_assets/$key").use { it.readBytes() }
 
@@ -108,7 +107,7 @@ class AndroidRuntimeHost(context: Context) {
         }
     }
 
-    /** Returns whether Flutter has installed the roots required by the native Runtime. */
+    /** Returns whether the client has installed the roots required by the native Runtime. */
     fun isStorageConfigured(): Boolean {
         synchronized(runtimeLock) {
             return configuredRuntimeRoot != null && configuredWorkspaceRoot != null
@@ -189,20 +188,6 @@ class AndroidRuntimeHost(context: Context) {
             "state" to runtimeStartupState,
             "message" to runtimeStartupMessage,
         )
-    }
-
-    /** Executes a runtime bridge call on the runtime executor. */
-    fun <T> runRuntime(result: MethodChannel.Result, block: () -> T) {
-        runtimeExecutor.execute {
-            try {
-                val response = block()
-                mainHandler.post { result.success(response) }
-            } catch (error: Throwable) {
-                mainHandler.post {
-                    result.error("RUNTIME_BRIDGE_ERROR", error.message, null)
-                }
-            }
-        }
     }
 
     /** Executes host work on the runtime executor. */

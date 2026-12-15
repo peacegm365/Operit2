@@ -20,7 +20,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_21
         targetCompatibility = JavaVersion.VERSION_21
     }
-    kotlinOptions { jvmTarget = "21" }
     sourceSets.getByName("main") {
         java.srcDirs("upstream/server/java", "upstream/starter", "upstream/server-shared", "upstream/adb")
         assets.srcDir("licenses")
@@ -30,6 +29,10 @@ android {
         path = file("src/main/cpp/CMakeLists.txt")
         version = "3.22.1"
     }
+}
+
+kotlin {
+    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
 }
 
 dependencies {

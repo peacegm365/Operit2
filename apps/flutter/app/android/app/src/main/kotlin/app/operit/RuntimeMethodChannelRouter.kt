@@ -27,7 +27,10 @@ class RuntimeMethodChannelRouter(
                         result.success(null)
                     }
                     coreLinkChannel.handle(call, result) -> Unit
-                    ownerSystemChannel.handle(call, result) -> Unit
+                    ownerSystemChannel.handle(OwnerCall(call.method, call.arguments), object : OwnerResult {
+                        override fun success(value: Any?) = result.success(value)
+                        override fun error(code: String, message: String?, details: Any?) = result.error(code, message, details)
+                    }) -> Unit
                     androidPlatformChannel.handle(call, result) -> Unit
                     else -> result.notImplemented()
                 }

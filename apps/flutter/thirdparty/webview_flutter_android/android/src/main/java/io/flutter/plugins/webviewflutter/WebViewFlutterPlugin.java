@@ -40,7 +40,8 @@ public class WebViewFlutterPlugin implements FlutterPlugin, ActivityAware {
     visitChannel = new MethodChannel(binding.getBinaryMessenger(), "operit/webview_visits");
     visitChannel.setMethodCallHandler((call, result) -> {
       if (call.method.equals("visit")) {
-        visits.visit(binding.getApplicationContext(), call.arguments, result);
+        try { visits.visit(binding.getApplicationContext(), call.arguments, result::success); }
+        catch (Exception error) { result.error("web_visit", error.toString(), null); }
       } else if (call.method.equals("control")) {
         try {
           visits.control(call.argument("requestId"), call.argument("action"));
@@ -52,12 +53,23 @@ public class WebViewFlutterPlugin implements FlutterPlugin, ActivityAware {
     visitEvents.setStreamHandler(new EventChannel.StreamHandler() {
       /** Replays active process-owned visits after a Flutter engine connects. */
       @Override public void onListen(Object arguments, EventChannel.EventSink sink) {
-        visits.observe(WebViewFlutterPlugin.this, sink);
+        visits.observe(WebViewFlutterPlugin.this, sink::success);
       }
       /** Unsubscribes this presentation engine without cancelling tasks. */
       @Override public void onCancel(Object arguments) { visits.unobserve(WebViewFlutterPlugin.this); }
     });
-    binding.getPlatformViewRegistry().registerViewFactory("operit/host_web_visit", visits.surfaceFactory(this));
+    binding.getPlatformViewRegistry().registerViewFactory("operit/host_web_visit",
+        new io.flutter.plugin.platform.PlatformViewFactory(io.flutter.plugin.common.StandardMessageCodec.INSTANCE) {
+          @Override public io.flutter.plugin.platform.PlatformView create(
+              android.content.Context context, int viewId, @Nullable Object args) {
+            String id = (String) args;
+            android.widget.FrameLayout frame = visits.attachSurface(context, id, WebViewFlutterPlugin.this);
+            return new io.flutter.plugin.platform.PlatformView() {
+              @Override public android.view.View getView() { return frame; }
+              @Override public void dispose() { visits.detachSurface(id, frame); }
+            };
+          }
+        });
     themeChannel = new MethodChannel(binding.getBinaryMessenger(), "operit/webview_theme");
     // Applies appearance through native WebView contexts, independently of page JavaScript.
     themeChannel.setMethodCallHandler((call, result) -> {

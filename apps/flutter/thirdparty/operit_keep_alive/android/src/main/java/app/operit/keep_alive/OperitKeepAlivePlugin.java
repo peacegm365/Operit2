@@ -25,6 +25,7 @@ public final class OperitKeepAlivePlugin implements FlutterPlugin, MethodChannel
     private final Set<String> ownedLeases = new HashSet<>();
     private Context context;
     private MethodChannel channel;
+    private final KeepAliveServiceHost.Observer observer = (method, args) -> channel.invokeMethod(method, args);
     private Class<? extends Service> serviceType;
     private ActivityPluginBinding activityBinding;
     private final ArrayDeque<Map<String, Object>> pendingActions = new ArrayDeque<>();
@@ -131,7 +132,7 @@ public final class OperitKeepAlivePlugin implements FlutterPlugin, MethodChannel
     /** Releases the engine channel while its independent Core service continues running. */
     @Override
     public void onDetachedFromEngine(FlutterPluginBinding binding) {
-        KeepAliveServiceHost.forget(channel, ownedLeases);
+        KeepAliveServiceHost.forget(observer, ownedLeases);
         ownedLeases.clear();
         actionsReady = false;
         onDetachedFromActivity();
@@ -157,7 +158,7 @@ public final class OperitKeepAlivePlugin implements FlutterPlugin, MethodChannel
                 case "initialize":
                     serviceType = Class.forName(string(call, "androidServiceClassName"), true,
                         context.getClassLoader()).asSubclass(Service.class);
-                    KeepAliveServiceHost.observe(channel);
+                    KeepAliveServiceHost.observe(observer);
                     requestNotificationPermission();
                     result.success(KeepAliveServiceHost.report());
                     return;
@@ -176,7 +177,12 @@ public final class OperitKeepAlivePlugin implements FlutterPlugin, MethodChannel
                     if (serviceType == null) throw new IllegalStateException("Keep-alive is not initialized");
                     ownedLeases.add(string(call, "id"));
                     KeepAliveServiceHost.acquire(context, serviceType,
-                        string(call, "id"), string(call, "reason"), result);
+                        string(call, "id"), string(call, "reason"), new KeepAliveServiceHost.LeaseResult() {
+                            @Override public void success(Object value) { result.success(value); }
+                            @Override public void error(String code, String message, Object details) {
+                                result.error(code, message, details);
+                            }
+                        });
                     return;
                 case "release":
                     String released = string(call, "id");

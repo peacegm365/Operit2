@@ -29,7 +29,6 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
     buildTypes.getByName("debug").applicationIdSuffix = ".debug"
     if (embedded) {
         val main = requireNotNull(mainAndroid)
@@ -48,6 +47,10 @@ android {
         }
         buildTypes.getByName("release").signingConfig = signingConfigs.getByName("operitRelease")
     }
+}
+
+kotlin {
+    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
 }
 
 dependencies {

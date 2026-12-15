@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit
 import org.json.JSONObject
 
 /** Reads a fresh Android location after explicit runtime permission authorization. */
-class AndroidLocationReader(private val activity: MainActivity) {
+class AndroidLocationReader(private val activity: android.app.Activity) {
     private val permissionLock = Any()
     private var permissionLatch: CountDownLatch? = null
 

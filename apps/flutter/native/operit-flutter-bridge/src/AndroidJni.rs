@@ -10,6 +10,8 @@ use std::sync::Arc;
 
 #[path = "AndroidJniTaskScheduler.rs"]
 mod task_scheduler;
+#[path = "AndroidCoreLink.rs"]
+mod core_link;
 
 /// Enters the mounted guest and replaces the bootstrap with an app-owned shell.
 #[no_mangle]

@@ -19,14 +19,18 @@ import java.util.Set;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import io.flutter.plugin.common.MethodChannel;
 
 /** Owns Android protection in the Core service, independently of any Flutter activity. */
 public final class KeepAliveServiceHost {
+    interface Observer { void invokeMethod(String method, Object arguments); }
+    interface LeaseResult {
+        void success(Object value);
+        void error(String code, String message, Object details);
+    }
     private static final Map<String, String> LEASES = new LinkedHashMap<>();
-    private static final Map<String, MethodChannel.Result> PENDING = new LinkedHashMap<>();
+    private static final Map<String, LeaseResult> PENDING = new LinkedHashMap<>();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    private static final Set<MethodChannel> OBSERVERS = new HashSet<>();
+    private static final Set<Observer> OBSERVERS = new HashSet<>();
     private static Service service;
     private static PowerManager.WakeLock cpuLock;
     private static WorkNotificationPresenter workPresenter;
@@ -56,7 +60,7 @@ public final class KeepAliveServiceHost {
         requireMainThread();
         Map<String, Object> error = new LinkedHashMap<>();
         error.put("message", message);
-        for (MethodChannel observer : OBSERVERS) observer.invokeMethod("workPresentationError", error);
+        for (Observer observer : OBSERVERS) observer.invokeMethod("workPresentationError", error);
     }
 
     /** Stops promoting an execution explicitly dismissed by the user. */
@@ -148,7 +152,7 @@ public final class KeepAliveServiceHost {
                 }
                 catch (org.json.JSONException error) { throw new IllegalArgumentException("Invalid retained work snapshot", error); }
             }
-            for (MethodChannel.Result result : new ArrayList<>(PENDING.values())) {
+            for (LeaseResult result : new ArrayList<>(PENDING.values())) {
                 result.success(report());
             }
             PENDING.clear();
@@ -178,13 +182,13 @@ public final class KeepAliveServiceHost {
     }
 
     /** Observes service ownership for one initialized engine only. */
-    static void observe(MethodChannel channel) {
+    static void observe(Observer channel) {
         requireMainThread();
         OBSERVERS.add(channel);
     }
 
     /** Releases client accounting while the actual Core service retains its native lease. */
-    static void forget(MethodChannel channel, Set<String> ids) {
+    static void forget(Observer channel, Set<String> ids) {
         requireMainThread();
         OBSERVERS.remove(channel);
         for (String id : ids) {
@@ -196,14 +200,14 @@ public final class KeepAliveServiceHost {
 
     /** Publishes service acquisition and destruction through the common protection event. */
     private static void publish() {
-        for (MethodChannel channel : new ArrayList<>(OBSERVERS)) {
+        for (Observer channel : new ArrayList<>(OBSERVERS)) {
             channel.invokeMethod("protectionChanged", report());
         }
     }
 
     /** Starts the declared Core service and acknowledges only an attached protection host. */
     static void acquire(Context context, Class<? extends Service> serviceType,
-                        String id, String reason, MethodChannel.Result result) {
+                        String id, String reason, LeaseResult result) {
         requireMainThread();
         if (LEASES.containsKey(id)) throw new IllegalArgumentException("Duplicate lease: " + id);
         LEASES.put(id, reason);
@@ -255,7 +259,7 @@ public final class KeepAliveServiceHost {
 
     /** Completes one rejected handoff without keeping an unacknowledged lease. */
     private static void failPending(String id, String reason) {
-        MethodChannel.Result result = PENDING.remove(id);
+        LeaseResult result = PENDING.remove(id);
         if (result == null) return;
         LEASES.remove(id);
         result.error("KEEP_ALIVE_START_FAILED", reason, null);

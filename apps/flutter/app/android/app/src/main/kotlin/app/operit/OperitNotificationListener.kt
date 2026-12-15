@@ -21,7 +21,7 @@ class OperitNotificationListener : NotificationListenerService() {
             NotificationManagerCompat.getEnabledListenerPackages(context).any { it == context.packageName }
 
         /** Reads active system notifications from the authorized listener connection. */
-        fun read(activity: MainActivity, limit: Int, includeOngoing: Boolean): Map<String, Any> {
+        fun read(activity: android.app.Activity, limit: Int, includeOngoing: Boolean): Map<String, Any> {
             require(limit > 0) { "Notification limit must be positive" }
             val ready = CountDownLatch(1)
             synchronized(connectionLock) {

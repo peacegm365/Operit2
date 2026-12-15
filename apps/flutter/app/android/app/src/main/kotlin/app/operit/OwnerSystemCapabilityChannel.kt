@@ -44,8 +44,6 @@ import app.operit.core.tools.system.MediaProjectionCaptureManager
 import app.operit.core.tools.system.MediaProjectionHolder
 import app.operit.core.tools.system.ScreenCaptureActivity
 import app.operit.util.OCRUtils
-import io.flutter.plugin.common.MethodCall
-import io.flutter.plugin.common.MethodChannel
 import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.ArrayDeque
@@ -59,8 +57,15 @@ import kotlinx.coroutines.runBlocking
 import org.json.JSONArray
 import org.json.JSONObject
 
+data class OwnerCall(val method: String, val arguments: Any?)
+
+interface OwnerResult {
+    fun success(value: Any?)
+    fun error(code: String, message: String?, details: Any?)
+}
+
 class OwnerSystemCapabilityChannel(
-    private val activity: MainActivity,
+    private val activity: android.app.Activity,
     private val runtimeHost: AndroidRuntimeHost,
 ) {
     private companion object {
@@ -199,7 +204,7 @@ class OwnerSystemCapabilityChannel(
     )
 
     /** Routes one owner-host channel request to its native implementation. */
-    fun handle(call: MethodCall, result: MethodChannel.Result): Boolean {
+    fun handle(call: OwnerCall, result: OwnerResult): Boolean {
         when (call.method) {
             "ownerSystemCaptureScreenshot" -> ownerSystemCaptureScreenshot(result)
             "ownerSystemLanguageCode" -> ownerSystemLanguageCode(result)
@@ -219,7 +224,7 @@ class OwnerSystemCapabilityChannel(
         return true
     }
 
-    private fun ownerLocalInference(call: MethodCall, result: MethodChannel.Result) {
+    private fun ownerLocalInference(call: OwnerCall, result: OwnerResult) {
         val payload = call.arguments as? Map<*, *>
         val method = payload?.get("method") as? String
         val request = payload?.get("requestJson") as? String
@@ -297,7 +302,7 @@ class OwnerSystemCapabilityChannel(
     }
 
     /** Captures screen content without blocking the Android main thread. */
-    private fun ownerSystemCaptureScreenshot(result: MethodChannel.Result) {
+    private fun ownerSystemCaptureScreenshot(result: OwnerResult) {
         runtimeHost.runBackground {
             try {
                 val response = systemCaptureScreenshotResult()
@@ -310,7 +315,7 @@ class OwnerSystemCapabilityChannel(
         }
     }
 
-    private fun ownerSystemLanguageCode(result: MethodChannel.Result) {
+    private fun ownerSystemLanguageCode(result: OwnerResult) {
         try {
             result.success(systemLanguageCodeResult())
         } catch (error: Throwable) {
@@ -318,7 +323,7 @@ class OwnerSystemCapabilityChannel(
         }
     }
 
-    private fun ownerSystemRecognizeText(call: MethodCall, result: MethodChannel.Result) {
+    private fun ownerSystemRecognizeText(call: OwnerCall, result: OwnerResult) {
         val payload = call.arguments as? Map<*, *>
         if (payload == null) {
             result.error("INVALID_ARGS", "ownerSystemRecognizeText expects a map", null)
@@ -345,7 +350,7 @@ class OwnerSystemCapabilityChannel(
         locationReader.onRequestPermissionsResult(requestCode)
 
     /** Presents files through the same typed owner capability used by other platforms. */
-    private fun ownerFilePresentation(call: MethodCall, result: MethodChannel.Result, operation: String) {
+    private fun ownerFilePresentation(call: OwnerCall, result: OwnerResult, operation: String) {
         runtimeHost.runBackground {
             val response = try {
                 val payload = call.arguments as? Map<*, *>
@@ -365,7 +370,7 @@ class OwnerSystemCapabilityChannel(
     }
 
     /** Reads binary video off the UI thread without holding the ordered control worker. */
-    private fun ownerSystemVideoRead(call: MethodCall, result: MethodChannel.Result) {
+    private fun ownerSystemVideoRead(call: OwnerCall, result: OwnerResult) {
         val sessionId = (call.arguments as? Map<*, *>)?.get("sessionId") as? String
         if (sessionId == null) {
             result.error("INVALID_ARGS", "ownerSystemVideoRead requires sessionId", null)
@@ -387,7 +392,7 @@ class OwnerSystemCapabilityChannel(
     }
 
     /** Dispatches owner system operations on the runtime worker. */
-    private fun ownerSystemOperation(call: MethodCall, result: MethodChannel.Result) {
+    private fun ownerSystemOperation(call: OwnerCall, result: OwnerResult) {
         val payload = call.arguments as? Map<*, *>
         if (payload == null) {
             result.error("INVALID_ARGS", "ownerSystemOperation expects a map", null)
@@ -514,9 +519,9 @@ class OwnerSystemCapabilityChannel(
                 ),
             )
         }
-        val launchIntent = Intent(activity, MainActivity::class.java).apply {
+        val launchIntent = Intent(activity, activity.javaClass).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra(MainActivity.NOTIFICATION_ACTIVATION_EXTRA, activation.toString())
+            putExtra("app.operit.notificationActivation", activation.toString())
         }
         val contentIntent =
             PendingIntent.getActivity(
@@ -591,7 +596,7 @@ class OwnerSystemCapabilityChannel(
         }
     }
 
-    private fun ownerAudioPlay(call: MethodCall, result: MethodChannel.Result) {
+    private fun ownerAudioPlay(call: OwnerCall, result: OwnerResult) {
         val payload = call.arguments as? Map<*, *>
         if (payload == null) {
             result.error("INVALID_ARGS", "ownerAudioPlay expects a map", null)
@@ -609,7 +614,7 @@ class OwnerSystemCapabilityChannel(
         }
     }
 
-    private fun ownerMusicPlayback(call: MethodCall, result: MethodChannel.Result) {
+    private fun ownerMusicPlayback(call: OwnerCall, result: OwnerResult) {
         val payload = call.arguments as? Map<*, *>
         if (payload == null) {
             result.error("INVALID_ARGS", "ownerMusicPlayback expects a map", null)
@@ -627,7 +632,7 @@ class OwnerSystemCapabilityChannel(
         }
     }
 
-    private fun ownerBluetooth(call: MethodCall, result: MethodChannel.Result) {
+    private fun ownerBluetooth(call: OwnerCall, result: OwnerResult) {
         val payload = call.arguments as? Map<*, *>
         if (payload == null) {
             result.error("INVALID_ARGS", "ownerBluetooth expects a map", null)
@@ -645,7 +650,7 @@ class OwnerSystemCapabilityChannel(
         }
     }
 
-    private fun ownerTtsSynthesize(call: MethodCall, result: MethodChannel.Result) {
+    private fun ownerTtsSynthesize(call: OwnerCall, result: OwnerResult) {
         val payload = call.arguments as? Map<*, *>
         if (payload == null) {
             result.error("INVALID_ARGS", "ownerTtsSynthesize expects a map", null)
@@ -664,7 +669,7 @@ class OwnerSystemCapabilityChannel(
     }
 
     /** Executes an insertion-ordered owner TTS command on a runtime worker. */
-    private fun ownerTtsPlayback(call: MethodCall, result: MethodChannel.Result) {
+    private fun ownerTtsPlayback(call: OwnerCall, result: OwnerResult) {
         val payload = call.arguments as? Map<*, *>
         if (payload == null) {
             result.error("INVALID_ARGS", "ownerTtsPlayback expects a map", null)
@@ -1130,7 +1135,7 @@ class OwnerSystemCapabilityChannel(
             )
         }
         val launchIntent =
-            Intent(activity, MainActivity::class.java).apply {
+            Intent(activity, activity.javaClass).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             }
         val contentIntent =

@@ -24,11 +24,6 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import io.flutter.plugin.common.EventChannel;
-import io.flutter.plugin.common.MethodChannel;
-import io.flutter.plugin.common.StandardMessageCodec;
-import io.flutter.plugin.platform.PlatformView;
-import io.flutter.plugin.platform.PlatformViewFactory;
 import java.nio.charset.StandardCharsets;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
@@ -47,7 +42,7 @@ public final class HostWebVisitManager {
   private static final HostWebVisitManager INSTANCE = new HostWebVisitManager();
   private final Handler main = new Handler(Looper.getMainLooper());
   private final Map<String, Visit> visits = new LinkedHashMap<>();
-  private final Map<Object, EventChannel.EventSink> observers = new LinkedHashMap<>();
+  private final Map<Object, Consumer<Object>> observers = new LinkedHashMap<>();
 
   /** Returns the process owner shared by JNI execution and Flutter presentation. */
   public static HostWebVisitManager getInstance() { return INSTANCE; }
@@ -73,10 +68,10 @@ public final class HostWebVisitManager {
   }
 
   /** Registers a presentation client and immediately replays tasks still executing. */
-  public void observe(Object owner, EventChannel.EventSink sink) {
+  public void observe(Object owner, Consumer<Object> sink) {
     observers.put(owner, sink);
     for (Visit visit : new ArrayList<>(visits.values())) {
-      if (!visit.finished) sink.success(visit.snapshot());
+      if (!visit.finished) sink.accept(visit.snapshot());
     }
   }
 
@@ -90,13 +85,9 @@ public final class HostWebVisitManager {
     }
   }
 
-  /** Starts a request received from an external runtime through the same native executor. */
-  public void visit(Context context, Object arguments, MethodChannel.Result result) {
-    try {
-      start(context, new JSONObject((Map<?, ?>) arguments), result::success);
-    } catch (Exception error) {
-      result.error("web_visit", error.toString(), null);
-    }
+  /** Starts an external request on the same native executor. */
+  public void visit(Context context, Object arguments, Consumer<Map<String, Object>> completion) {
+    start(context, new JSONObject((Map<?, ?>) arguments), completion);
   }
 
   /** Applies explicit user controls to one task without affecting other visits. */
@@ -111,46 +102,38 @@ public final class HostWebVisitManager {
     }
   }
 
-  /** Builds presentation containers that borrow the exact WebView used by the host task. */
-  public PlatformViewFactory surfaceFactory(Object owner) {
-    return new PlatformViewFactory(StandardMessageCodec.INSTANCE) {
-      /** Attaches a live browser without issuing another navigation. */
-      @NonNull @Override
-      public PlatformView create(Context context, int viewId, @Nullable Object args) {
-        Visit visit = visits.get((String) args);
-        FrameLayout frame = new FrameLayout(context) {
-          /** Transfers hidden workspace surfaces back to the attached private display. */
-          @Override protected void onWindowVisibilityChanged(int visibility) {
-            super.onWindowVisibilityChanged(visibility);
-            main.post(() -> { if (visit != null) visit.syncPresentation(); });
-          }
-          /** Restores native presentation only after its real window has attached. */
-          @Override protected void onAttachedToWindow() {
-            super.onAttachedToWindow();
-            main.post(() -> { if (visit != null) visit.syncPresentation(); });
-          }
-          /** Keeps execution attached to the private display during surface removal. */
-          @Override protected void onDetachedFromWindow() {
-            super.onDetachedFromWindow();
-            main.post(() -> { if (visit != null) visit.syncPresentation(); });
-          }
-          /** Observes retained workspace tabs hidden without disposing their widgets. */
-          @Override protected void onVisibilityChanged(@NonNull View changedView, int visibility) {
-            super.onVisibilityChanged(changedView, visibility);
-            main.post(() -> { if (visit != null) visit.syncPresentation(); });
-          }
-        };
-        if (visit != null && !visit.finished) visit.attach(frame, owner);
-        return new PlatformView() {
-          /** Returns the interactive container placed inside the Flutter workspace. */
-          @Override public View getView() { return frame; }
-          /** Returns the browser to its private display while its task is still running. */
-          @Override public void dispose() {
-            if (visit != null) visit.detach(frame);
-          }
-        };
+  /** Borrows the executing browser without issuing another navigation. */
+  FrameLayout attachSurface(Context context, String id, Object owner) {
+    Visit visit = visits.get(id);
+    FrameLayout frame = new FrameLayout(context) {
+      /** Transfers hidden workspace surfaces back to the attached private display. */
+      @Override protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        main.post(() -> { if (visit != null) visit.syncPresentation(); });
+      }
+      /** Restores native presentation only after its real window has attached. */
+      @Override protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        main.post(() -> { if (visit != null) visit.syncPresentation(); });
+      }
+      /** Keeps execution attached to the private display during surface removal. */
+      @Override protected void onDetachedFromWindow() {
+        super.onDetachedFromWindow();
+        main.post(() -> { if (visit != null) visit.syncPresentation(); });
+      }
+      /** Observes retained workspace tabs hidden without disposing their widgets. */
+      @Override protected void onVisibilityChanged(@NonNull View changedView, int visibility) {
+        super.onVisibilityChanged(changedView, visibility);
+        main.post(() -> { if (visit != null) visit.syncPresentation(); });
       }
     };
+    if (visit != null && !visit.finished) visit.attach(frame, owner);
+    return frame;
+  }
+
+  void detachSurface(String id, FrameLayout frame) {
+    Visit visit = visits.get(id);
+    if (visit != null) visit.detach(frame);
   }
 
   /** Creates one task and reports setup failures through the same terminal response. */
@@ -445,8 +428,8 @@ public final class HostWebVisitManager {
     /** Broadcasts task changes only to currently connected presentation engines. */
     void publish() {
       Map<String, Object> state = snapshot();
-      for (Map.Entry<Object, EventChannel.EventSink> observer : new ArrayList<>(observers.entrySet())) {
-        try { observer.getValue().success(state); }
+      for (Map.Entry<Object, Consumer<Object>> observer : new ArrayList<>(observers.entrySet())) {
+        try { observer.getValue().accept(state); }
         catch (RuntimeException error) {
           observers.remove(observer.getKey());
           android.util.Log.w("HostWebVisit", "Browser observer disconnected", error);
