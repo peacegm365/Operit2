@@ -29,7 +29,7 @@ assert "fn context_compaction_mode_defaults_to_compact_and_preserves_other_recor
 print("PASS mode defaults and transactional per-chat persistence (source only)")
 
 provider = read("core/crates/provider/services/src/chat/EnhancedAIService.rs")
-metadata = section(provider, "pub fn buildPromptFinalizeMetadata(", "/// Reconciles finalized")
+metadata = section(provider, "pub fn buildPromptFinalizeMetadata(", "/// Applies the committed prefix")
 assert 'ContextCompactionMode::fromExtensions(&chat.pluginExtensions)' in metadata
 assert '("acbContextEstimate".to_string(), json!(false))' in metadata
 assert '("acbContextMaintenance".to_string(), json!(false))' in metadata

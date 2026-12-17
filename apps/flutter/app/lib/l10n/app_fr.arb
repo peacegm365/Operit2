@@ -1,18 +1,5 @@
 {
-  "contextCompactionModeLabel": "Mode de compression",
-  "contextCompactionModeCompact": "Concis",
-  "contextCompactionModeDynamic": "Dynamique",
-  "contextCompactionModeCompactHint": "Résume l’historique de la conversation.",
-  "contextCompactionModeDynamicHint": "Conserve les tâches actives et leurs sources ; compresse les groupes libérés.",
-  "contextCompactionDynamicAction": "Organiser",
-  "contextCompactionModeSaveFailed": "Impossible d’enregistrer le mode de compression : {error}",
-  "@contextCompactionModeSaveFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "packageAlreadyExistsMessage": "Cette extension existe déjà. Retrouvez-la dans la gestion des extensions ; inutile de l’ajouter à nouveau.",
   "terminalProfileSelect": "Choisir un profil de terminal",
   "terminalProfilesUnavailable": "Aucun terminal n'est disponible sur cet appareil.",
   "terminalImplementationNative": "Terminal natif",
@@ -3702,6 +3689,7 @@
   "marketFilterPeriod": "Période",
   "marketFilterUpdatedHelp": "Filtrez selon la date de dernière mise à jour.",
   "marketFilterCategory": "Catégorie",
+  "marketFilterApiVersion": "Version de l’API",
   "marketFilterAllCategories": "Toutes les catégories",
   "marketFilterCategoryRetry": "Impossible de charger les catégories. Réessayer.",
   "marketFilterReset": "Réinitialiser",
@@ -5058,5 +5046,23 @@
   "settingsModelBalanceProtocolLegacyOpenAi": "Facturation OpenAI",
   "settingsModelBalanceProtocolCustomJson": "HTTP JSON personnalisé",
   "settingsModelBalanceProtocolOff": "Désactivé",
-  "settingsModelBalanceHintNeedKey": "Ajoutez une clé API pour vérifier"
+  "settingsModelBalanceHintNeedKey": "Ajoutez une clé API pour vérifier",
+  "chatContextStatsAndDevices": "Statistiques du contexte et appareils",
+  "toolDetailsExpandHint": "Développer les détails de l’outil",
+  "toolDetailsCollapseHint": "Réduire les détails de l’outil",
+  "contextCompactionModeCompact": "Concis",
+  "contextCompactionDynamicAction": "Organiser",
+  "contextCompactionModeDynamicHint": "Conserve les tâches actives et leurs sources ; compresse les groupes libérés.",
+  "contextCompactionModeSaveFailed": "Impossible d’enregistrer le mode de compression : {error}",
+  "@contextCompactionModeSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "contextCompactionModeLabel": "Mode de compression",
+  "contextCompactionModeCompactHint": "Résume l’historique de la conversation.",
+  "contextCompactionModeDynamic": "Dynamique",
+  "moveConversationToGroup": "Déplacer vers un groupe"
 }

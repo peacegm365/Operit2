@@ -15,6 +15,7 @@ enum ConversationAction {
   moveDown,
   bindWorkspace,
   moveToWorkspace,
+  moveToGroup,
   togglePinned,
   toggleLocked,
   promoteToRoot,
@@ -142,6 +143,7 @@ class ConversationActionDialog extends StatelessWidget {
     required this.canMoveUp,
     required this.canMoveDown,
     this.canMoveToWorkspace = false,
+    this.canMoveToGroup = false,
   });
 
   final core_proxy.ChatHistoryListItem history;
@@ -149,6 +151,7 @@ class ConversationActionDialog extends StatelessWidget {
   final bool canMoveUp;
   final bool canMoveDown;
   final bool canMoveToWorkspace;
+  final bool canMoveToGroup;
 
   /// Offers chat actions and explicit detachment for existing workspace bindings.
   @override
@@ -210,6 +213,13 @@ class ConversationActionDialog extends StatelessWidget {
               label: l10n.editTitle,
               onTap: () => Navigator.of(context).pop(ConversationAction.rename),
             ),
+            if (canMoveToGroup)
+              _ConversationActionTile(
+                icon: Icons.drive_file_move_outlined,
+                label: l10n.moveConversationToGroup,
+                onTap: () =>
+                    Navigator.of(context).pop(ConversationAction.moveToGroup),
+              ),
             _ConversationActionTile(
               icon: Icons.keyboard_arrow_up,
               label: l10n.moveUp,

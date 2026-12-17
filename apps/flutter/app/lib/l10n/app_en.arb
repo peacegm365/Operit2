@@ -1,18 +1,5 @@
 {
-  "contextCompactionModeLabel": "Compression mode",
-  "contextCompactionModeCompact": "Compact",
-  "contextCompactionModeDynamic": "Dynamic",
-  "contextCompactionModeCompactHint": "Summarizes conversation history.",
-  "contextCompactionModeDynamicHint": "Keeps active tasks and required source text; compacts released groups.",
-  "contextCompactionDynamicAction": "Maintain",
-  "contextCompactionModeSaveFailed": "Could not save compression mode: {error}",
-  "@contextCompactionModeSaveFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "packageAlreadyExistsMessage": "This extension already exists. You can find it in extension management; there is no need to add it again.",
   "terminalProfileSelect": "Choose terminal profile",
   "terminalProfilesUnavailable": "No terminals are available on this device.",
   "terminalImplementationNative": "Native terminal",
@@ -4004,6 +3991,7 @@
   "marketFilterPeriod": "Time range",
   "marketFilterUpdatedHelp": "Filter by the date content was last updated.",
   "marketFilterCategory": "Category",
+  "marketFilterApiVersion": "API version",
   "marketFilterAllCategories": "All categories",
   "marketFilterCategoryRetry": "Could not load categories. Retry.",
   "marketFilterReset": "Reset",
@@ -7105,7 +7093,13 @@
   "settingsModelPoolBulkPaste": "Paste several",
   "settingsModelPoolSingleKey": "Add one key",
   "settingsModelPoolCopyAll": "Copy all ({count} keys)",
-  "@settingsModelPoolCopyAll": {"placeholders": {"count": {"type": "int"}}},
+  "@settingsModelPoolCopyAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "settingsModelPoolCopied": "Copied to clipboard",
   "settingsModelPoolBulkHint": "Paste keys, one per line or separated by commas or spaces",
   "settingsModelPoolOptionalName": "Name (optional), e.g. Team",
@@ -7116,7 +7110,16 @@
   "settingsModelRateWindowAdd": "Add window",
   "settingsModelRateWindowHint": "Calls inside matching windows scale by the window rate (22:00–06:00 crosses midnight; no weekday selected = daily; scales custom prices too)",
   "settingsModelOfficialRateWindows": "Official: {windows} ({zone}). Other times and excluded calendar dates use the default model price.",
-  "@settingsModelOfficialRateWindows": {"placeholders": {"windows": {"type": "String"}, "zone": {"type": "String"}}},
+  "@settingsModelOfficialRateWindows": {
+    "placeholders": {
+      "windows": {
+        "type": "String"
+      },
+      "zone": {
+        "type": "String"
+      }
+    }
+  },
   "settingsModelRateWindowModelsPlaceholder": "All models (optional IDs, one per line)",
   "settingsModelWeekdaySun": "Sun",
   "settingsModelWeekdayMon": "Mon",
@@ -7137,9 +7140,21 @@
   "settingsModelPricingCustomActive": "Custom price",
   "settingsModelPricingRestoreDefault": "Restore default",
   "settingsModelPricingEffectiveRate": "Effective {rate}×",
-  "@settingsModelPricingEffectiveRate": {"placeholders": {"rate": {"type": "String"}}},
+  "@settingsModelPricingEffectiveRate": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
   "settingsModelAddDuplicateProvider": "Add another {name}",
-  "@settingsModelAddDuplicateProvider": {"placeholders": {"name": {"type": "String"}}},
+  "@settingsModelAddDuplicateProvider": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "settingsModelCustomHeadersAdd": "+ Add header",
   "settingsModelCustomHeadersPresets": "Presets",
   "settingsModelSaveProfile": "Save configuration",
@@ -7155,5 +7170,23 @@
   "settingsModelBalanceProtocolLegacyOpenAi": "OpenAI Billing legacy",
   "settingsModelBalanceProtocolCustomJson": "Custom HTTP JSON",
   "settingsModelBalanceProtocolOff": "Disabled",
-  "settingsModelBalanceHintNeedKey": "Add an API key to check balance"
+  "settingsModelBalanceHintNeedKey": "Add an API key to check balance",
+  "chatContextStatsAndDevices": "Context statistics and devices",
+  "toolDetailsExpandHint": "Expand tool details",
+  "toolDetailsCollapseHint": "Collapse tool details",
+  "contextCompactionModeCompact": "Compact",
+  "contextCompactionDynamicAction": "Maintain",
+  "contextCompactionModeDynamicHint": "Keeps active tasks and required source text; compacts released groups.",
+  "contextCompactionModeSaveFailed": "Could not save compression mode: {error}",
+  "@contextCompactionModeSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "contextCompactionModeLabel": "Compression mode",
+  "contextCompactionModeCompactHint": "Summarizes conversation history.",
+  "contextCompactionModeDynamic": "Dynamic",
+  "moveConversationToGroup": "Move to group"
 }

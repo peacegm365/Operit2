@@ -17,6 +17,7 @@ import 'package:operit2/ui/main/components/CollapsedDrawerContent.dart';
 import 'package:operit2/ui/features/chat/viewmodel/ChatSelectionTransition.dart';
 import 'package:operit2/ui/main/components/DrawerContent.dart';
 import 'package:operit2/ui/main/components/ChatHistoryTree.dart';
+import 'package:operit2/ui/main/components/DrawerContentDialogs.dart';
 import 'package:operit2/ui/main/components/NavigationDrawerAppearance.dart';
 import 'package:operit2/ui/theme/OperitTheme.dart';
 import 'package:operit2/ui/main/layout/SidebarDockPreferences.dart';
@@ -41,6 +42,82 @@ void main() {
       );
     },
   );
+
+  for (final (sourceGroup, destinationGroup) in <(String?, String?)>[
+    (null, 'Target'),
+    ('Source', 'Target'),
+    ('Source', null),
+  ]) {
+    testWidgets(
+      'moves a conversation branch from $sourceGroup to $destinationGroup',
+      (tester) async {
+        final bridge = _DrawerBridge();
+        final histories = [
+          _unboundHistory(0, groupName: sourceGroup),
+          _unboundHistory(1, parentChatId: 'U-0', groupName: 'Stale child group'),
+          _unboundHistory(2, groupName: 'Target'),
+          _history('Other', 0, parentChatId: 'U-0'),
+        ];
+        await _pumpDrawer(tester, bridge, histories);
+        final row = tester.widget<ConversationDrawerItem>(
+          find.byKey(const ValueKey('workspace-chat:U-0')),
+        );
+        if (sourceGroup == null) {
+          row.onLongPress();
+          await _pumpSidebar(tester);
+          final l10n = AppLocalizations.of(
+            tester.element(find.byType(ConversationActionDialog)),
+          )!;
+          await tester.tap(find.text(l10n.moveConversationToGroup));
+        } else {
+          expect(row.onMoveToGroup, isNotNull);
+          row.onMoveToGroup!();
+        }
+        await _pumpSidebar(tester);
+        await tester.tap(
+          find.byKey(ValueKey('move-chat-to-group:${destinationGroup ?? ''}')),
+        );
+        await _pumpSidebar(tester);
+        final move = bridge.calls.singleWhere(
+          (call) => call.methodName == 'updateChatGroups',
+        );
+        expect((move.args as Map)['chatIds'], ['U-0', 'U-1']);
+        expect((move.args as Map)['groupName'], destinationGroup);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('row drop uses the target root group and moves the source branch', (
+    tester,
+  ) async {
+    final bridge = _DrawerBridge();
+    final histories = [
+      _unboundHistory(0),
+      _unboundHistory(1, parentChatId: 'U-0'),
+      _unboundHistory(2, groupName: 'Target'),
+      _unboundHistory(3, parentChatId: 'U-2', groupName: 'Stale child group'),
+    ];
+    await _pumpDrawer(tester, bridge, histories);
+    await tester.tap(find.byKey(const ValueKey('chat-children:U-2')));
+    await _pumpSidebar(tester);
+    final target = tester.widget<ConversationDrawerItem>(
+      find.byKey(const ValueKey('workspace-chat:U-3')),
+    );
+    expect(target.canAcceptDrop(histories[1]), isTrue);
+    target.onMoveTo(histories[1]);
+    await _pumpSidebar(tester);
+    final move = bridge.calls.singleWhere(
+      (call) => call.methodName == 'updateChatGroups',
+    );
+    expect((move.args as Map)['chatIds'], ['U-0', 'U-1']);
+    expect((move.args as Map)['groupName'], 'Target');
+    expect(
+      bridge.calls.map((call) => call.methodName),
+      containsAllInOrder(['updateChatGroups', 'updateChatOrder']),
+    );
+    expect(tester.takeException(), isNull);
+  });
 
   for (final desktop in [false, true]) {
     testWidgets(
@@ -1871,6 +1948,17 @@ List<core.ChatHistoryListItem> _histories(String group, int count) =>
     <core.ChatHistoryListItem>[
       for (var index = 0; index < count; index++) _history(group, index),
     ];
+
+/// Creates an unbound branch without changing its persisted parent identity.
+core.ChatHistoryListItem _unboundHistory(
+  int index, {
+  String? groupName,
+  String? parentChatId,
+}) => core.ChatHistoryListItem.fromJson({
+  ..._history('U', index, groupName: groupName, parentChatId: parentChatId).toJson(),
+  'workspaceId': null,
+  'workspaceName': null,
+});
 
 /// Creates a history row with explicit grouping and state flags.
 core.ChatHistoryListItem _history(

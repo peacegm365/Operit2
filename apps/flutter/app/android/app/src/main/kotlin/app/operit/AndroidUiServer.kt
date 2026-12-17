@@ -23,6 +23,7 @@ import org.json.JSONObject
 internal class AndroidUiServer(private val context: Context) {
     private val owner = Binder()
     @Volatile private var server: IUiServer? = null
+        get() = field?.takeIf { it.asBinder().isBinderAlive }
     @Volatile private var released = false
 
     /** Selects the already-authorized platform capability without requesting permissions. */
@@ -102,6 +103,11 @@ internal class AndroidUiServer(private val context: Context) {
     fun closeWindows() {
         check(!released) { "Android window owner has been released" }
         server?.let { call(it, JSONObject().put("operation", "close_windows")) }
+    }
+
+    /** Ends the AI display-power lease without creating a server or affecting remote viewers. */
+    fun finishAutomation() {
+        if (server != null) executeAutomation(JSONObject().put("operation", "end_ui_operation").put("parameters", JSONObject()))
     }
 
     /** Disposes windows through Host scheduling without blocking Android's lifecycle thread. */

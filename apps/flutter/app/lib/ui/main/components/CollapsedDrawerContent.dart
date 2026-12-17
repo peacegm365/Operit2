@@ -401,6 +401,7 @@ class HistoryRail extends StatelessWidget {
 }
 
 enum _ConversationQuickAction {
+  moveToGroup,
   searchMessages,
   viewFavorites,
   rename,
@@ -433,6 +434,7 @@ class ConversationDrawerItem extends StatefulWidget {
     required this.onDetach,
     this.onSearchMessages,
     this.onViewFavorites,
+    this.onMoveToGroup,
     this.childToggle,
     this.nested = false,
     this.workspaceStyle = false,
@@ -446,6 +448,7 @@ class ConversationDrawerItem extends StatefulWidget {
   final VoidCallback onClick;
   final VoidCallback? onSearchMessages;
   final VoidCallback? onViewFavorites;
+  final VoidCallback? onMoveToGroup;
   final VoidCallback onRename;
   final VoidCallback onBindWorkspace;
   final VoidCallback onTogglePinned;
@@ -619,6 +622,7 @@ class _ConversationDrawerItemState extends State<ConversationDrawerItem>
               compact: workspaceStyle,
               onSearchMessages: widget.onSearchMessages,
               onViewFavorites: widget.onViewFavorites,
+              onMoveToGroup: widget.onMoveToGroup,
               onRename: widget.onRename,
               onBindWorkspace: widget.onBindWorkspace,
               onTogglePinned: widget.onTogglePinned,
@@ -876,6 +880,7 @@ class _ConversationMoreMenuButton extends StatelessWidget {
     this.onMenuOpenChanged,
     this.onSearchMessages,
     this.onViewFavorites,
+    this.onMoveToGroup,
     this.compact = false,
   });
 
@@ -884,6 +889,7 @@ class _ConversationMoreMenuButton extends StatelessWidget {
   final NavigationDrawerAppearance appearance;
   final VoidCallback? onSearchMessages;
   final VoidCallback? onViewFavorites;
+  final VoidCallback? onMoveToGroup;
   final VoidCallback onRename;
   final VoidCallback onBindWorkspace;
   final VoidCallback onTogglePinned;
@@ -907,6 +913,8 @@ class _ConversationMoreMenuButton extends StatelessWidget {
             onSearchMessages?.call();
           case _ConversationQuickAction.viewFavorites:
             onViewFavorites?.call();
+          case _ConversationQuickAction.moveToGroup:
+            onMoveToGroup?.call();
           case _ConversationQuickAction.rename:
             onRename();
           case _ConversationQuickAction.bindWorkspace:
@@ -937,6 +945,12 @@ class _ConversationMoreMenuButton extends StatelessWidget {
           icon: Icons.edit_outlined,
           label: context.l10n.renameConversationTitle,
         ),
+        if (onMoveToGroup != null)
+          SidebarMenuAction(
+            value: _ConversationQuickAction.moveToGroup,
+            icon: Icons.drive_file_move_outlined,
+            label: context.l10n.moveConversationToGroup,
+          ),
         SidebarMenuAction(
           value: _ConversationQuickAction.bindWorkspace,
           icon: Icons.folder_open_outlined,

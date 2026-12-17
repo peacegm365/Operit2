@@ -1,18 +1,5 @@
 {
-  "contextCompactionModeLabel": "Режим сжатия",
-  "contextCompactionModeCompact": "Краткий",
-  "contextCompactionModeDynamic": "Динамический",
-  "contextCompactionModeCompactHint": "Создаёт краткое содержание истории беседы.",
-  "contextCompactionModeDynamicHint": "Сохраняет активные задачи и нужные исходные тексты; сжимает освобождённые группы.",
-  "contextCompactionDynamicAction": "Упорядочить",
-  "contextCompactionModeSaveFailed": "Не удалось сохранить режим сжатия: {error}",
-  "@contextCompactionModeSaveFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
+  "packageAlreadyExistsMessage": "Это расширение уже существует. Найдите его в управлении расширениями — добавлять его повторно не нужно.",
   "terminalProfileSelect": "Выберите профиль терминала",
   "terminalProfilesUnavailable": "На этом устройстве нет терминалов.",
   "terminalImplementationNative": "Встроенный терминал",
@@ -3987,6 +3974,7 @@
   "marketFilterPeriod": "Временной диапазон",
   "marketFilterUpdatedHelp": "Фильтр по дате контента был в последний раз обновлен.",
   "marketFilterCategory": "Категория",
+  "marketFilterApiVersion": "Версия API",
   "marketFilterAllCategories": "Все категории",
   "marketFilterCategoryRetry": "Категории груза не загружаются.",
   "marketFilterReset": "Сбросить",
@@ -5793,5 +5781,23 @@
   "settingsModelBalanceProtocolLegacyOpenAi": "OpenAI Billing (устар.)",
   "settingsModelBalanceProtocolCustomJson": "Свой HTTP JSON",
   "settingsModelBalanceProtocolOff": "Отключено",
-  "settingsModelBalanceHintNeedKey": "Добавьте API-ключ для проверки"
+  "settingsModelBalanceHintNeedKey": "Добавьте API-ключ для проверки",
+  "chatContextStatsAndDevices": "Статистика контекста и устройства",
+  "toolDetailsExpandHint": "Развернуть сведения об инструменте",
+  "toolDetailsCollapseHint": "Свернуть сведения об инструменте",
+  "contextCompactionModeCompact": "Краткий",
+  "contextCompactionDynamicAction": "Упорядочить",
+  "contextCompactionModeDynamicHint": "Сохраняет активные задачи и нужные исходные тексты; сжимает освобождённые группы.",
+  "contextCompactionModeSaveFailed": "Не удалось сохранить режим сжатия: {error}",
+  "@contextCompactionModeSaveFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "contextCompactionModeLabel": "Режим сжатия",
+  "contextCompactionModeCompactHint": "Создаёт краткое содержание истории беседы.",
+  "contextCompactionModeDynamic": "Динамический",
+  "moveConversationToGroup": "Переместить в группу"
 }

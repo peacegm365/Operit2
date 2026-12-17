@@ -18,6 +18,8 @@ void main() {
   testWidgets(
     'mouse dragging the bottom scrollbar moves the table and keeps copy fixed',
     (tester) async {
+      tester.view.padding = const FakeViewPadding(bottom: 34);
+      addTearDown(tester.view.resetPadding);
       final headers = List.generate(8, (index) => 'Column ${index + 1}');
       final source =
           '| ${headers.join(' | ')} |\n'

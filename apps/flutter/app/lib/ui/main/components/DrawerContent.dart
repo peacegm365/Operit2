@@ -447,6 +447,7 @@ class _DrawerContentState extends State<DrawerContent> {
           canOpenInWindow: operitSupportsDesktopMultiWindow,
           canMoveUp: canMoveUp,
           canMoveDown: canMoveDown,
+          canMoveToGroup: _workspaceKey(history) == 'workspace:unbound',
           canMoveToWorkspace: _workspaces.any(
             (workspace) => workspace.id != history.workspaceId,
           ),
@@ -471,6 +472,8 @@ class _DrawerContentState extends State<DrawerContent> {
         await _moveConversationRelative(history, 1);
       case ConversationAction.bindWorkspace:
         await _showBindWorkspaceDialog(history);
+      case ConversationAction.moveToGroup:
+        await _showMoveConversationToGroupDialog(history);
       case ConversationAction.moveToWorkspace:
         await _showMoveConversationToWorkspaceDialog(history);
       case ConversationAction.togglePinned:
@@ -871,6 +874,12 @@ class _DrawerContentState extends State<DrawerContent> {
     if (from < 0 || to < 0) {
       throw StateError('The reordered conversation is no longer present.');
     }
+    if (_workspaceKey(moved) == 'workspace:unbound') {
+      final targetGroup = _normalizedGroupName(
+        _workspaceGroupBranch(target).first,
+      );
+      await _moveWorkspaceGroup(moved, targetGroup);
+    }
     final reordered = List<core_proxy.ChatHistoryListItem>.of(widget.histories);
     reordered.insert(to, reordered.removeAt(from));
     await _saveOrder(reordered, moved);
@@ -943,6 +952,9 @@ class _DrawerContentState extends State<DrawerContent> {
         unawaited(_openMessageLookup(history, favoritesOnly: true)),
     onRename: () => unawaited(_showRenameConversationDialog(history)),
     onBindWorkspace: () => unawaited(_showBindWorkspaceDialog(history)),
+    onMoveToGroup: _workspaceKey(history) == 'workspace:unbound'
+        ? () => unawaited(_showMoveConversationToGroupDialog(history))
+        : null,
     onTogglePinned: () => unawaited(_updateConversationPinned(history)),
     onToggleLocked: () => unawaited(_updateConversationLocked(history)),
     onDelete: () => unawaited(_deleteConversation(history)),

@@ -1223,6 +1223,12 @@ fn parseTransport(t: &str) -> Result<PeerTransport, CoreLinkError> { match t {
 } }
 #[async_trait(?Send)]
 impl RuntimePeerService for HostRuntimePeerService {
+    /// Scopes shared subscriptions to the currently authenticated carrier.
+    fn watchGeneration(&self, node: &str) -> Result<u32, CoreLinkError> {
+        self.peerChannel(node).map(|channel| channel.generation()).ok_or_else(||
+            CoreLinkError::new("PEER_LINK_CLOSED", "Watch carrier is no longer active"))
+    }
+
     /// Negotiates a Space-scoped connection without changing any manual pairing record.
     async fn issueSpaceConnection(&self, node: &str) -> Result<crate::PeerRouter::SpaceConnectionOffer, CoreLinkError> {
         self.createSpaceOffer(node).await
@@ -1561,6 +1567,12 @@ impl RuntimePeerService for HostRuntimePeerService {
         self.state.protocolFailures.lock().unwrap_or_else(|p| p.into_inner()).clear();
         self.state.active.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).clear(); self.changed(); Ok(())
     }
+    /// Establishes the same authenticated carrier used by routed calls through the Host scheduler.
+    async fn connectPeer(&self, peerNodeId: &str) -> Result<(), CoreLinkError> {
+        self.acquireChannel(peerNodeId).await?;
+        Ok(())
+    }
+
     /// Keeps transport authorization, exchange and reply decoding on the Host async worker.
     async fn call(&self, node: &str, request: RoutedCoreRequest<CoreCallRequest>) -> CoreCallResponse {
         let id = request.payload.requestId.clone();

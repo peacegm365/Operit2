@@ -250,10 +250,80 @@ extension _NativeWorkspaceGroups on _DrawerContentState {
     });
   }
 
+  /// Resolves the same root and descendants used by the visible group tree.
+  List<core_proxy.ChatHistoryListItem> _workspaceGroupBranch(
+    core_proxy.ChatHistoryListItem chat,
+  ) {
+    final histories = widget.histories
+        .where((item) => _workspaceKey(item) == _workspaceKey(chat))
+        .toList(growable: false);
+    final tree = ChatHistoryTree(histories);
+    final parents = <String, core_proxy.ChatHistoryListItem>{
+      for (final parent in histories)
+        for (final child in tree.children[parent.id]!) child.id: parent,
+    };
+    var root = histories.firstWhere((item) => item.id == chat.id);
+    while (parents.containsKey(root.id)) {
+      root = parents[root.id]!;
+    }
+    final branch = <core_proxy.ChatHistoryListItem>[];
+    void append(core_proxy.ChatHistoryListItem item) {
+      branch.add(item);
+      for (final child in tree.children[item.id]!) {
+        append(child);
+      }
+    }
+
+    append(root);
+    return branch;
+  }
+
   Future<void> _moveWorkspaceGroup(
     core_proxy.ChatHistoryListItem chat,
     String? name,
-  ) => _chatCoreProxy.updateChatGroups(chatIds: [chat.id], groupName: name);
+  ) async {
+    final branch = _workspaceGroupBranch(chat);
+    if (branch.every((item) => _normalizedGroupName(item) == name)) return;
+    await _chatCoreProxy.updateChatGroups(
+      chatIds: branch.map((item) => item.id).toList(growable: false),
+      groupName: name,
+    );
+  }
+
+  Future<void> _showMoveConversationToGroupDialog(
+    core_proxy.ChatHistoryListItem chat,
+  ) async {
+    if (_workspaceKey(chat) != 'workspace:unbound') return;
+    final section = _workspaceSections(filter: false).firstWhere(
+      (section) => section.key == _workspaceKey(chat),
+    );
+    final currentName = _normalizedGroupName(_workspaceGroupBranch(chat).first);
+    final names = <String?>{
+      null,
+      for (final group in _nativeGroups(section)) group.name,
+    };
+    final selected = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(context.l10n.moveConversationToGroup),
+        children: [
+          for (final name in names)
+            ListTile(
+              key: ValueKey('move-chat-to-group:${name ?? ''}'),
+              leading: const Icon(Icons.folder_outlined),
+              title: Text(name ?? context.l10n.uiDrawerContentMatchesHistory),
+              trailing: name == currentName ? const Icon(Icons.check) : null,
+              enabled: name != currentName,
+              onTap: () => Navigator.of(context).pop(name ?? ''),
+            ),
+        ],
+      ),
+    );
+    if (!mounted || selected == null) return;
+    await _runGroupMutation(
+      () => _moveWorkspaceGroup(chat, selected.isEmpty ? null : selected),
+    );
+  }
 
   Future<void> _toggleDirectoryPinned(SidebarDirectory directory) {
     return _runGroupMutation(
