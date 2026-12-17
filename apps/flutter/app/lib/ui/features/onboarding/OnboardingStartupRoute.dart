@@ -871,6 +871,7 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
       );
       await modelManager.updateProviderProfile(
         provider: core_proxy.ProviderProfile(
+          anthropicPromptCachePolicy: core_proxy.AnthropicPromptCachePolicy.fiveMinutes,
           id: provider.id,
           name: catalog.displayName.trim(),
           providerTypeId: catalog.providerTypeId,
@@ -889,6 +890,8 @@ class _AiSetupGuidePageState extends State<_AiSetupGuidePage>
           customHeaders: provider.customHeaders,
           requestLimitPerMinute: provider.requestLimitPerMinute,
           maxConcurrentRequests: provider.maxConcurrentRequests,
+          priceRate: provider.priceRate,
+          rateWindows: provider.rateWindows,
           models: provider.models,
         ),
       );

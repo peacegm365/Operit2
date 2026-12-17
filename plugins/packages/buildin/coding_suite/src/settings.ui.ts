@@ -101,12 +101,12 @@ export default function Settings(ctx: ComposeDslContext): ComposeNode {
                 UI.Row({ fillMaxWidth: true, spacing: 12, verticalAlignment: "center" }, [
                     UI.Column({ weight: 1, spacing: 4 }, [
                         UI.Text({ text: "项目记忆", style: "titleMedium", color: colors.onSurface }),
-                        UI.Text({ text: "在后台追加对话总结", style: "bodySmall", color: colors.onSurfaceVariant }),
+                        UI.Text({ text: "对话中由独立 MEMORY 模型整理", style: "bodySmall", color: colors.onSurfaceVariant }),
                     ]),
                     UI.Switch({ checked: memory, onCheckedChange: setMemory }),
                 ]),
                 UI.Text({
-                    text: "总结追加到项目或对话产出目录的 .operit/coding-memory.md。AI 按需搜索，记忆不会自动载入。",
+                    text: "使用与角色记忆相同的 ACB 引擎，按项目隔离。每次请求刷新记忆索引，正文按需检索；旧时间线首次发送时导入。此开关控制后台整理，记忆目录始终可用。",
                     style: "bodyMedium",
                     color: colors.onSurfaceVariant,
                 }),

@@ -109,11 +109,20 @@ impl MessagePartDao {
                 "Message {chatId}:{messageTimestamp} revision {variantIndex} requires at least one part"
             )));
         }
-        transaction.execute(
-            "DELETE FROM message_parts WHERE chatId = ?1 AND messageTimestamp = ?2 AND variantIndex = ?3",
+        let previous = transaction.queryRows(
+            &format!("{SELECT_PART_COLUMNS} WHERE chatId=?1 AND messageTimestamp=?2 AND variantIndex=?3 ORDER BY sequence"),
             sqliteParams![chatId, messageTimestamp, variantIndex],
-        )?;
-        for part in parts {
+        )?.iter().map(mapMessagePartEntity).collect::<Result<Vec<_>, _>>()?;
+        // Appending a tool round preserves every exact prior source. Do not
+        // invalidate its archive by deleting and reinserting the same prefix.
+        let appendedFrom = if parts.starts_with(&previous) { previous.len() } else {
+            transaction.execute(
+                "DELETE FROM message_parts WHERE chatId = ?1 AND messageTimestamp = ?2 AND variantIndex = ?3",
+                sqliteParams![chatId, messageTimestamp, variantIndex],
+            )?;
+            0
+        };
+        for part in parts.into_iter().skip(appendedFrom) {
             transaction.execute(
                 r#"
                 INSERT INTO message_parts (

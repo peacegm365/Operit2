@@ -14,6 +14,10 @@ pub mod ApiKeyProvider;
 pub mod ClaudeProvider;
 #[path = "CodexOAuth.rs"]
 pub mod CodexOAuth;
+#[path = "CliProvider.rs"]
+pub mod CliProvider;
+#[path = "CliTerminalTransport.rs"]
+mod CliTerminalTransport;
 #[path = "DeepseekProvider.rs"]
 pub mod DeepseekProvider;
 #[path = "DoubaoAIProvider.rs"]

@@ -224,6 +224,7 @@ const validators: Record<DomainOperation, Validator> = {
   "memory.searchConfig.read": ownerOnly,
   "memory.searchConfig.write": shape({ ownerKey: required(owner), config: required(searchConfig) }),
   "memory.graph": shape({ ownerKey: required(owner), after: optional(memoryIdentifier), offset: optional(number), limit: optional(number), folderPath: optional(nullable(text)), ids: optional(array(memoryIdentifier)), titles: optional(array(nonblank)) }),
+  "memory.index": shape({ ownerKey: required(owner), query: optional(text), after: optional(text), limit: optional(number) }),
   "memory.list": shape({ ownerKey: required(owner), after: optional(memoryIdentifier), offset: optional(number), limit: optional(number), folderPath: optional(nullable(text)), ids: optional(array(memoryIdentifier)), titles: optional(array(nonblank)) }),
   "memory.links": shape({ ownerKey: required(owner), linkId: optional(memoryIdentifier), sourceTitle: optional(nonblank), targetTitle: optional(nonblank), linkType: optional(nonblank), limit: required(number) }),
   "memory.search": shape({ ownerKey: required(owner), query: required(nonblank) }),
@@ -300,6 +301,7 @@ export function parseChatConfigurationRequest(value: unknown): ChatConfiguration
     chatId: required(nullable(nonblank)), chatExtension: required(nullable(markerObject)),
     participantId: required(nullable(nonblank)), promptFunctionType: required(enumeration("CHAT", "VOICE")),
     defaultModelBinding: required(shape({ providerId: required(text), modelId: required(text) })),
+    requestModelBinding: optional(nullable(shape({ providerId: required(text), modelId: required(text) }))),
     defaultTtsConfigId: required(text),
   })(value, "chat.configuration.resolve");
   const request = value as ChatConfigurationRequest;
@@ -331,7 +333,7 @@ async function chatParticipant(
 ): Promise<ChatParticipantProfile> {
   nonblank(card.name, "profile.name");
   const models = await service.listModels();
-  const modelBinding = characterModelBinding(card, request.defaultModelBinding);
+  const modelBinding = request.requestModelBinding ?? characterModelBinding(card, request.defaultModelBinding);
   const resolvedModels = models.filter(
     /** Requires the actual configured provider/model pair. */
     model => model.providerId === modelBinding.providerId && model.modelId === modelBinding.modelId,

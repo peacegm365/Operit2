@@ -317,6 +317,11 @@ struct ImportCounters {
 }
 
 impl ChatHistoryManager {
+    /// Exposes only the host's current source epoch for derived-context validation.
+    pub fn contextSourceRevision(&self, chatId: &str) -> ChatHistoryManagerResult<String> {
+        Ok(self.chatDao.contextSourceRevision(chatId)?)
+    }
+
     /// Returns (or creates) the shared manager bound to one explicit host pair.
     ///
     /// Managers are keyed by storage-host identity, so hosts bound to different identity

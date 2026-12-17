@@ -38,7 +38,7 @@ for (const [path, contents] of Object.entries(files)) {
   if (!Buffer.from(decoded[path]).equals(Buffer.from(contents))) throw new Error("Package round-trip mismatch: " + path);
 }
 // Execute the emitted archive itself so missing relative modules or missing tool exports fail packaging.
-const registrations = { channels: [], slots: [], routes: [], entries: [], settings: [] };
+const registrations = { channels: [], slots: [], routes: [], entries: [], settings: [], finalize: [], estimate: [] };
 const sandbox = vm.createContext({
   console, setTimeout, clearTimeout, AbortController,
   ToolPkg: {
@@ -52,6 +52,9 @@ const sandbox = vm.createContext({
     registerNavigationEntry(entry) { registrations.entries.push(entry); },
     registerToolboxUiModule(entry) { registrations.settings.push(entry); },
     registerApi() {},
+    registerPromptFinalizeHook(hook) { registrations.finalize.push(hook); },
+    registerToolLifecycleHook() {},
+    registerPromptEstimateFinalizeHook(hook) { registrations.estimate.push(hook); },
   },
   Tools: new Proxy({}, {
     /** Rejects host work during archive loading and registration. */
@@ -80,7 +83,8 @@ ${source}
 }
 
 const main = loadModule(manifest.main);
-if (main.registerToolPkg() !== true || registrations.channels.length !== 2 || registrations.settings.length !== 1 || registrations.slots.length !== 1 || registrations.slots[0].slot !== "above_input") throw new Error("Archive main registration failed");
+if (main.registerToolPkg() !== true || registrations.channels.length !== 3 || registrations.settings.length !== 1 || registrations.slots.length !== 1 || registrations.slots[0].slot !== "above_input") throw new Error("Archive main registration failed");
+if (!registrations.channels.includes("subagents.context") || registrations.finalize.length !== 1 || registrations.finalize[0].includeToolRounds !== true || registrations.estimate.length !== 1) throw new Error("Archive context hook registration failed");
 if (registrations.routes.length !== 1 || registrations.entries.length !== 1 || registrations.entries[0].surface !== "workspace" || registrations.entries[0].route !== registrations.routes[0].route) throw new Error("Archive workspace registration failed");
 for (const subpackage of manifest.subpackages) {
   const source = Buffer.from(decoded[subpackage.entry]).toString("utf8");

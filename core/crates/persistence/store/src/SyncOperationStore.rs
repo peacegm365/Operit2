@@ -509,6 +509,8 @@ pub struct SyncOperationStore {
 struct SyncOperationStoreSharedState {
     #[cfg(feature = "full")]
     lastBlobCollection: Mutex<[i64; 2]>,
+    #[cfg(feature = "full")]
+    chatMaintenance: Mutex<Option<crate::SqliteStore::ChatMaintenance>>,
     clock: Mutex<SyncOperationCachedValue<SyncClock>>,
     journal: Mutex<Option<crate::Transaction::Journal>>,
     legacyFiles: Mutex<()>,
@@ -828,6 +830,18 @@ impl SyncOperationStore {
         localDeviceIdState.loaded = true;
         localDeviceIdState.value = Some(deviceId.clone());
         Ok(deviceId)
+    }
+
+    /// Replaces the local author identity during startup while preserving historical operations.
+    pub fn replaceLocalDeviceId(&self, deviceId: &str) -> Result<(), SyncOperationStoreError> {
+        if deviceId.trim().is_empty() {
+            return Err(SyncOperationStoreError::Message("Local device id must not be empty".into()));
+        }
+        let mut state = lockSyncState(&self.sharedState.localDeviceId, "local device id")?;
+        self.storageHost.writeBytes(&self.localDeviceIdPath(), deviceId.as_bytes())?;
+        state.loaded = true;
+        state.value = Some(deviceId.to_owned());
+        Ok(())
     }
 
     /// Appends an already materialized sync operation to the operation log.
@@ -1872,6 +1886,14 @@ impl SyncOperationStore {
         Ok(())
     }
 
+    /// Attach the live chat database to this identity's existing maintenance schedule.
+    #[cfg(feature = "full")]
+    pub(crate) fn registerChatMaintenance(&self, store: &crate::SqliteStore::SqliteStore) {
+        if let Ok(mut slot) = self.sharedState.chatMaintenance.try_lock() {
+            *slot = Some(store.chat_maintenance());
+        }
+    }
+
     /// Collection is amortized across writers; a failed deletion remains queued for retry.
     #[cfg(feature = "full")]
     pub fn collectBlobs(&self, sql_paths: Option<&[String]>) {
@@ -1886,6 +1908,15 @@ impl SyncOperationStore {
         }) {
             *last = 0;
             operit_util::AppLogger::AppLogger::w("TransactionSync", &format!("sync_files.cleanup: {error}"));
+        }
+        // Only the background scanner may rebuild a legacy chat file, never a sync manifest request.
+        if sql_paths.is_none() {
+            let chat = self.sharedState.chatMaintenance.try_lock().ok().and_then(|slot| slot.clone());
+            if let Some(chat) = chat {
+                if let Err(error) = chat.reclaim() {
+                    operit_util::AppLogger::AppLogger::w("TransactionSync", &format!("chat.reclaim: {error}"));
+                }
+            }
         }
     }
 

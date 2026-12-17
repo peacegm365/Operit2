@@ -108,6 +108,8 @@ export class Observation {
 /** Records Chat operations while retaining native control over admission and terminal finalization. */
 export class TestChat {
   created = [];
+  snapshots = new Map();
+  async snapshot(parentChatId) { return this.snapshots.get(parentChatId) ?? JSON.stringify([{kind:"USER",content:"Keep the existing constraints"}]); }
   sends = [];
   cancellations = [];
   processing = new Set();
@@ -143,6 +145,26 @@ export class TestChat {
   }
   /** Reads the independently controlled native processing flag. */
   async isProcessing(chatId) { return this.processing.has(chatId); }
+  nativeMessages = new Map();
+  dialogueReads = [];
+  bindings = new Map();
+  configuredModels = [{providerId:"configured", providerName:"Configured", modelId:"model-a"}, {providerId:"configured", providerName:"Configured", modelId:"model-b"}];
+  async readDialoguePage(chatId, startIndex, limit) {
+    this.dialogueReads.push(chatId);
+    const messages = this.nativeMessages.get(chatId) ?? [];
+    const nextIndex = Math.min(messages.length, startIndex + limit);
+    return {chatId, startIndex, nextIndex, totalMessages:messages.length, hasMore:nextIndex < messages.length, messages:copy(messages.slice(startIndex, nextIndex))};
+  }
+  async readDialogueTail(chatId, limit) {
+    return this.readDialoguePage(chatId, Math.max(0, (this.nativeMessages.get(chatId)?.length ?? 0) - limit), limit);
+  }
+  async modelShow(chatId) { return copy(this.bindings.get(chatId) ?? null); }
+  async modelSet(chatId, binding) {
+    if (binding !== null && !this.configuredModels.some(model => model.providerId === binding.providerId && model.modelId === binding.modelId)) throw new Error("Model is not configured");
+    if (binding === null) this.bindings.delete(chatId); else this.bindings.set(chatId, copy(binding));
+    return this.modelShow(chatId);
+  }
+  async modelOptions() { return copy(this.configuredModels); }
   /** Returns the latest actual send for an exact conversation. */
   latest(chatId) {
     const sends = this.sends.filter(send => send.request.chatId === chatId);
@@ -162,8 +184,15 @@ export class TestChat {
 /** Persists detached manager records and exposes every actual save to behavioral assertions. */
 export class TestRepository {
   records = new Map();
+  collaborations = new Map();
+  async loadCollaboration(parentChatId) { return copy(this.collaborations.get(parentChatId) ?? null); }
+  async saveCollaboration(team, agents = []) {
+    this.collaborations.set(team.parentChatId, copy(team));
+    for (const agent of agents) { this.records.set(agent.id, copy(agent)); this.writes.push(copy(agent)); }
+  }
   writes = [];
   limit = 8;
+  // Existing-installation fixture: nesting was explicitly persisted as enabled.
   settings = { defaultWaitMs: 30000, allowNested: true, expandPanel: false };
   async loadLimit() { return this.limit; }
   async saveLimit(limit) { this.limit = limit; }

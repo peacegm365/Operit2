@@ -82,13 +82,13 @@ impl ChatTurnTransport {
         if owner.trim().is_empty() { return Err("Chat admission requires an authenticated owner".to_string()); }
         request.validate()?;
         let (chatId, runtime, notifyReply, userMessageTimestamp, work) = match request {
-            ChatSendRequest::Submit { chatId, runtime, input, turn, notifyReply } => {
+            ChatSendRequest::Submit { chatId, runtime, input, turn, notifyReply, .. } => {
                 if let Some(timestamp) = input.replyToMessageTimestamp.as_value().copied() {
                     manager.loadChatMessageVariant(&chatId, timestamp, 0).map_err(|error| error.to_string())?;
                 }
                 (chatId, runtime, notifyReply, None, AdmittedChatTurnWork::Submit { input, turn })
             }
-            ChatSendRequest::Continue { chatId, runtime, userMessageTimestamp, participantId, notifyReply, summaryPolicy } => {
+            ChatSendRequest::Continue { chatId, runtime, userMessageTimestamp, participantId, notifyReply, summaryPolicy, .. } => {
                 let source = manager.loadChatMessageVariant(&chatId, userMessageTimestamp, 0).map_err(|error| error.to_string())?;
                 if source.sender != "user" { return Err("Continuation source is not a committed user message".to_string()); }
                 if manager.hasUserMessageAfter(&chatId, userMessageTimestamp).map_err(|error| error.to_string())? {
@@ -97,6 +97,7 @@ impl ChatTurnTransport {
                 (chatId, runtime, notifyReply, Some(userMessageTimestamp), AdmittedChatTurnWork::Continue { userMessageTimestamp, participantId, summaryPolicy })
             }
         };
+        Self::rememberDelegatedChat(manager, owner, &chatId)?;
         let lease = crate::services::ChatModelBindingService::ChatModelBindingService::beginExecution(manager, &chatId)?;
         let sequenceId = uuid::Uuid::new_v4().to_string();
         let executionId = uuid::Uuid::new_v4().to_string();
@@ -110,6 +111,35 @@ impl ChatTurnTransport {
         let handle = ChatTurnHandle { sequenceId: sequenceId.clone(), executionId: executionId.clone(), chatId };
         self.executions.insert(executionId, NativeChatExecution { owner: owner.to_string(), sequenceId, cancelled: cancelled.clone(), terminal, committedReceipt: None });
         Ok(AdmittedChatTurn { handle, slot, lease, cancelled, work, notifyReply, outputObserver })
+    }
+
+    /// Retains delegation independently of transient model executions and observation handles.
+    fn rememberDelegatedChat(manager: &ChatHistoryManager, owner: &str, chatId: &str) -> Result<(), String> {
+        use operit_model::PluginExtensionTarget::PluginExtensionTarget;
+        let chat = manager.loadChatHistory(chatId).map_err(|error| error.to_string())?
+            .ok_or_else(|| format!("Chat does not exist: {chatId}"))?;
+        let Some(parentChatId) = chat.parentChatId.as_deref() else { return Ok(()); };
+        let target = PluginExtensionTarget::Chat { chatId: chatId.to_string() };
+        let previous = manager.readPluginExtension("host.chat.delegation", &target).map_err(|error| error.to_string())?;
+        // An unrelated package's send cannot replace an existing child's controller.
+        if previous.as_ref().is_some_and(|value| value.get("owner").and_then(serde_json::Value::as_str) != Some(owner)) {
+            return Ok(());
+        }
+        let value = serde_json::json!({ "owner": owner, "parentChatId": parentChatId });
+        if previous.as_ref() != Some(&value) {
+            manager.writePluginExtension("host.chat.delegation", &target, value).map_err(|error| error.to_string())?;
+        }
+        Ok(())
+    }
+
+    /// A manual model change may start a new native turn; the original child controller remains valid.
+    pub fn ownsDelegatedChat(manager: &ChatHistoryManager, owner: &str, chatId: &str) -> Result<bool, String> {
+        use operit_model::PluginExtensionTarget::PluginExtensionTarget;
+        let chat = manager.loadChatHistory(chatId).map_err(|error| error.to_string())?
+            .ok_or_else(|| format!("Chat does not exist: {chatId}"))?;
+        let target = PluginExtensionTarget::Chat { chatId: chatId.to_string() };
+        let saved = manager.readPluginExtension("host.chat.delegation", &target).map_err(|error| error.to_string())?;
+        Ok(saved.is_some_and(|value| delegationMatches(&value, owner, chat.parentChatId.as_deref())))
     }
 
     /// Captures only the authenticated owner's current execution in this exact conversation.
@@ -230,6 +260,13 @@ impl ChatTurnTransport {
 
 }
 
+/// Checks host-owned delegation against the current native parent, including promotion or reparenting.
+fn delegationMatches(value: &serde_json::Value, owner: &str, parentChatId: Option<&str>) -> bool {
+    !owner.trim().is_empty() && parentChatId.is_some_and(|parent| !parent.trim().is_empty()
+        && value.get("owner").and_then(serde_json::Value::as_str) == Some(owner)
+        && value.get("parentChatId").and_then(serde_json::Value::as_str) == Some(parent))
+}
+
 /// Shares only native execution coordination; conversation and message data remain in canonical records.
 pub(crate) type SharedChatTurnTransport = Arc<Mutex<ChatTurnTransport>>;
 
@@ -237,6 +274,16 @@ pub(crate) type SharedChatTurnTransport = Arc<Mutex<ChatTurnTransport>>;
 mod summary_policy_tests {
     use super::*;
     use operit_plugin_sdk::js_sdk::results::ChatCommittedMessage;
+
+    /// Manual model changes retain control; another package, reparenting and root promotion revoke it.
+    #[test]
+    fn delegated_control_survives_model_changes_but_requires_native_parent_and_owner() {
+        let saved = serde_json::json!({ "owner": "com.operit.subagents", "parentChatId": "main" });
+        assert!(delegationMatches(&saved, "com.operit.subagents", Some("main")));
+        assert!(!delegationMatches(&saved, "another.package", Some("main")));
+        assert!(!delegationMatches(&saved, "com.operit.subagents", Some("another-team")));
+        assert!(!delegationMatches(&saved, "com.operit.subagents", None));
+    }
 
     /// Requires final-policy completion and an actual assistant commit before checking summary thresholds.
     #[test]

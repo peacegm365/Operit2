@@ -240,6 +240,10 @@ impl StandardChatManagerTool {
                 ),
             );
         }
+        let sourceRevision = match manager.contextSourceRevision(&matched[targetIndex].id) {
+            Ok(revision) => revision,
+            Err(error) => return toolError(tool, format!("Error reading chat source revision: {error}")),
+        };
         successData(
             tool,
             ToolResultData::ChatFindResultData(ChatFindResultData {
@@ -248,6 +252,7 @@ impl StandardChatManagerTool {
                     &matched[targetIndex],
                     &messageCounts,
                     currentChatId.as_deref(),
+                    sourceRevision,
                 )),
             }),
         )
@@ -1423,8 +1428,10 @@ fn buildFilteredChatList(manager: &ChatHistoryManager, tool: &AITool) -> Result<
     let (totalCount, matched) = selectChatListRecords(tool, matched)?;
     let chats = matched
         .into_iter()
-        .map(|chat| buildChatInfo(&chat, &messageCounts, currentChatId.as_deref()))
-        .collect();
+        .map(|chat| manager.contextSourceRevision(&chat.id)
+            .map(|revision| buildChatInfo(&chat, &messageCounts, currentChatId.as_deref(), revision))
+            .map_err(|error| format!("Error reading chat source revision: {error}")))
+        .collect::<Result<Vec<_>, String>>()?;
     Ok((totalCount, currentChatId, chats))
 }
 
@@ -1464,8 +1471,13 @@ fn buildChatInfo(
     chat: &ChatHistory,
     messageCounts: &std::collections::HashMap<String, i32>,
     currentChatId: Option<&str>,
+    sourceRevision: String,
 ) -> ChatInfo {
     ChatInfo {
+        sourceRevision,
+        workspaceId: chat.workspaceId.clone(),
+        group: chat.group.clone(),
+        parentChatId: chat.parentChatId.clone(),
         id: chat.id.clone(),
         title: chat.title.clone(),
         messageCount: messageCounts.get(&chat.id).copied().unwrap_or(0),

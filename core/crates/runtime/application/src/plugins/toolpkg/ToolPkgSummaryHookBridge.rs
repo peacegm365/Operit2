@@ -53,6 +53,7 @@ impl ToolPkgSummaryHookBridge {
                         hookId: hook.id.clone(),
                         functionName: hook.function.clone(),
                         functionSource: hook.functionSource.clone(),
+                        includeToolRounds: false,
                     })
             })
             .collect::<Vec<_>>();

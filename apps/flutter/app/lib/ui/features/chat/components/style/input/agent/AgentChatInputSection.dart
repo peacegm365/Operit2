@@ -17,6 +17,7 @@ import '../../../../../../../core/proxy/generated/CoreProxyModels.g.dart'
 import '../../../../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import 'package:operit2/l10n/AppLocalization.dart';
 import '../../../../../../common/layout/OverlayGeometry.dart';
+import '../../../../../../common/components/OperitModalOverlay.dart';
 import '../../../../../../theme/OperitTheme.dart';
 import '../../../../../settings/model/ProviderLogo.dart';
 import '../../../../voice_input/ChatVoiceInputCard.dart';
@@ -162,8 +163,6 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
   int _modelLabelGeneration = 0;
   int _modelRefreshContext = 0;
   bool _modelRefreshRunning = false;
-  bool _modelRefreshPending = false;
-  int _modelSettingsRevision = 0;
   List<core_proxy.ProviderProfile> _modelProfiles = const [];
   bool _draggingFiles = false;
   bool _inputExpanded = false;
@@ -324,16 +323,9 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
           maxWidth: maxWidth,
           maxAllowedHeight: maxAllowedHeight,
         );
-        return Stack(
+        return OperitModalOverlay(
+          onDismiss: () => _dismissPopupAnimated(slot),
           children: <Widget>[
-            if (!slot.closing)
-              Positioned.fill(
-                child: Listener(
-                  behavior: HitTestBehavior.opaque,
-                  onPointerDown: (_) => _dismissPopupAnimated(slot),
-                  child: const SizedBox.expand(),
-                ),
-              ),
             Positioned(
               left: placement.left,
               bottom: placement.bottom,
@@ -341,6 +333,7 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
               child: IgnorePointer(
                 ignoring: slot.closing,
                 child: GestureDetector(
+                  excludeFromSemantics: true,
                   behavior: HitTestBehavior.opaque,
                   onTap: () {},
                   child: InputMenuPopupTransition(
@@ -377,7 +370,7 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
         key: _modelPopupWidgetKey,
         viewModel: widget.viewModel,
         currentChatId: widget.currentChatId,
-        settingsRevision: _modelSettingsRevision,
+        settingsRevision: _modelLabelGeneration,
         onDismiss: () => _dismissPopupAnimated(_modelPopup),
         onModelChanged: _handleModelChanged,
         transitionAnimation: animation,
@@ -498,8 +491,6 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
   void _requestModelRefresh() {
     if (!mounted) return;
     _modelLabelGeneration++;
-    _modelRefreshPending = true;
-    _modelSettingsRevision++;
     _modelPopup.entry?.markNeedsBuild();
     if (_modelRefreshRunning) return;
     _modelRefreshRunning = true;
@@ -510,16 +501,10 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
   /// Serializes subscription bursts and resolves only the latest pending selection.
   Future<void> _drainModelRefreshes(int context) async {
     try {
-      while (mounted &&
-          context == _modelRefreshContext &&
-          _modelRefreshPending) {
-        _modelRefreshPending = false;
-        prewarmAgentModelSelectorData(
-          widget.viewModel.clients,
-          widget.currentChatId,
-          forceRefresh: _modelPopup.entry == null,
-        );
-        await _refreshCurrentModelLabel(_modelLabelGeneration);
+      while (mounted && context == _modelRefreshContext) {
+        final generation = _modelLabelGeneration;
+        await _refreshCurrentModelLabel(generation);
+        if (generation == _modelLabelGeneration) break;
       }
     } finally {
       if (context == _modelRefreshContext) _modelRefreshRunning = false;
@@ -539,9 +524,20 @@ class _AgentChatInputSectionState extends State<AgentChatInputSection>
   Future<void> _refreshCurrentModelLabel(int generation) async {
     if (!mounted) return;
     try {
-      final selection = await ToolPkgChatUiCatalog(
-        clients: widget.viewModel.clients,
-      ).loadModelSelection(chatId: widget.currentChatId);
+      final clients = widget.viewModel.clients;
+      final chatId = widget.currentChatId;
+      final pending = ToolPkgChatUiCatalog(
+        clients: clients,
+      ).loadModelSelection(chatId: chatId);
+      if (_modelPopup.entry == null) {
+        prewarmAgentModelSelectorData(
+          clients,
+          chatId,
+          forceRefresh: true,
+          selection: pending,
+        );
+      }
+      final selection = await pending;
       if (!mounted || generation != _modelLabelGeneration) return;
       final binding = selection.singleBinding;
       core_proxy.ProviderProfile? boundProvider;

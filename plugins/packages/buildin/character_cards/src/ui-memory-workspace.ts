@@ -1,3 +1,4 @@
+import { renderMemoryHistory } from "./ui-memory-history";
 import type { ComposeDslContext, ComposeNode } from "../../../../types/v201/compose-dsl";
 import type { Memory, MemoryGraphPage, MemoryLink, MemorySearchDebug } from "./model";
 import { nativeUi, readUiImport, uiNumber, uiRequest, uiState } from "./ui-controls";
@@ -12,7 +13,7 @@ type MemoryPanel = { type: "memory"; draft: MemoryDraft } | { type: "link"; draf
   | { type: "profile"; content: string; loaded: boolean }
   | { type: "import"; strategy: "SKIP" | "UPDATE" | "CREATE_NEW"; content: string }
   | { type: "export"; content: string; name: string }
-  | { type: "delete-memory"; title: string } | { type: "delete-link"; id: string }  | { type: "settings" };
+  | { type: "delete-memory"; title: string } | { type: "delete-link"; id: string }  | { type: "settings" } | { type: "history"; id?: string };
 interface WorkspaceState { data: MemoryGraphPage | null; panel: MemoryPanel | null; busy: boolean; error: string; notice: string; query: string; appliedQuery: string; folders: string[]; folder: string; page: number; searchResult: MemorySearchDebug | null; selected: string | null; selectedEdge: string | null; linkSource: string | null; linking: boolean; panelSequence: number }
 
 export const MEMORY_GRAPH_PAGE_SIZE = 200;
@@ -99,7 +100,7 @@ export function renderMemoryWorkspace(ctx: ComposeDslContext, target: MemoryTarg
     });
   }
   /** Renders all mutation and transfer forms using native fields. */
-  function panelBody(panel: Exclude<MemoryPanel, { type: "settings" }>): ComposeNode[] {
+  function panelBody(panel: Exclude<MemoryPanel, { type: "settings" | "history" }>): ComposeNode[] {
     switch (panel.type) {
       case "memory": {
         const draft = panel.draft;
@@ -132,6 +133,7 @@ export function renderMemoryWorkspace(ctx: ComposeDslContext, target: MemoryTarg
     const header = ctx.UI.Row({ fillMaxWidth: true, paddingHorizontal: 12, paddingVertical: 8, spacing: 8, verticalAlignment: "center" }, [
       ui.iconButton("memory-workspace-back", text("close"), "ArrowBack", close), ctx.UI.Column({ weight: 1 }, [ctx.UI.Text({ text: text("memoryGraph"), fontSize: 18, fontWeight: "600" }), ctx.UI.Text({ text: target.name, fontSize: 12, color: ctx.MaterialTheme.colorScheme.onSurfaceVariant, maxLines: 1, overflow: "ellipsis" })]),
       ui.menu("memory-more", text("moreActions"), "MoreVert", [
+        { key: "memory-history-open", label: text("memoryRecycleBin"), name: "History", action: () => open({ type: "history" }) },
         { key: "memory-settings-open", label: text("memorySettings"), name: "Tune", action: () => open({ type: "settings" }) },
         { key: "memory-refresh", label: text("refresh"), name: "Refresh", enabled: data !== null, action: () => act(() => refresh(0)) },
         { key: "memory-import", label: text("importMemoryJson"), name: "Upload", enabled: data !== null, action: () => open({ type: "import", strategy: "SKIP", content: "" }) },
@@ -151,7 +153,7 @@ export function renderMemoryWorkspace(ctx: ComposeDslContext, target: MemoryTarg
       ]);
       const details: ComposeNode[] = [];
       if (selected !== undefined) {
-        details.push(ui.text(text("memoryDetails")), ui.text(selected.title, true), ui.text(format("memoryEntryMeta", selected.contentType === "text/plain" ? text("contentTypePlainText") : selected.contentType, selected.source === "manual" ? text("sourceManualEntry") : selected.source, selected.credibility.toFixed(2), selected.importance.toFixed(2))), ui.text(selected.content), ui.actions([ui.button("memory-edit-selected", text("edit"), () => editMemory(selected)), ui.button("memory-delete-selected", text("delete"), () => open({ type: "delete-memory", title: selected.title }))]));
+        details.push(ui.text(text("memoryDetails")), ui.text(selected.title, true), ui.text(format("memoryEntryMeta", selected.contentType === "text/plain" ? text("contentTypePlainText") : selected.contentType, selected.source === "manual" ? text("sourceManualEntry") : selected.source, selected.credibility.toFixed(2), selected.importance.toFixed(2))), ui.text(selected.content), ui.actions([ui.button("memory-edit-selected", text("edit"), () => editMemory(selected)), ui.button("memory-revisions-selected", text("memoryRevisionHistory"), () => open({ type: "history", id: selected.id })), ui.button("memory-delete-selected", text("delete"), () => open({ type: "delete-memory", title: selected.title }))]));
         for (const relation of data.graph.edges.filter(item => item.sourceId === selected.uuid || item.targetId === selected.uuid)) details.push(ctx.UI.Row({ fillMaxWidth: true, verticalAlignment: "center" }, [ctx.UI.Text({ text: `${relation.label ?? ""} · ${relation.weight.toFixed(2)}`, weight: 1 }), ui.iconButton("link-delete:" + relation.id, text("deleteLink"), "DeleteOutline", () => open({ type: "delete-link", id: relation.id }))]));
       } else if (edge !== undefined) details.push(ui.text(text("linkDetails")), ui.text(text("memoryLink"), true), ui.text(edge.label ?? ""), ui.text((text("strength")) + edge.weight.toFixed(2)), ui.text(String(edge.metadata.description ?? "")), ui.actions([ui.button("link-edit-selected", text("editLink"), () => editLink(edge.id)), ui.button("link-delete-selected", text("deleteLink"), () => open({ type: "delete-link", id: edge.id }))]));
       const scores = new Map(state.searchResult?.candidates.map(hit => [hit.memory.uuid, hit]) ?? []);
@@ -179,7 +181,8 @@ export function renderMemoryWorkspace(ctx: ComposeDslContext, target: MemoryTarg
     layers.push(ctx.UI.Surface({ key: "memory-graph-page", fillMaxSize: true, color: ctx.MaterialTheme.colorScheme.surface }, ctx.UI.Column({ fillMaxSize: true }, [header, ctx.UI.Box({ weight: 1, fillMaxWidth: true }, body)])));
 
   }
-  if (state.panel?.type === "settings") layers.push(renderMemorySettings(ctx, target, back, key + ":settings:" + state.panelSequence));
+  if (state.panel?.type === "history") layers.push(renderMemoryHistory(ctx, target, () => { back(); void act(() => refresh()); }, key + ":history:" + state.panelSequence, state.panel.id));
+  else if (state.panel?.type === "settings") layers.push(renderMemorySettings(ctx, target, back, key + ":settings:" + state.panelSequence));
   else if (state.panel !== null) {
     const panel = state.panel, fields = panelBody(panel), titleNode = fields.shift();
     const submit = fields.pop()!;

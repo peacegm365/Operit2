@@ -2,15 +2,28 @@ import Screen from "./ui/panel.ui.js";
 import Conversation from "./ui/conversation.ui.js";
 import Settings from "./ui/settings.ui.js";
 import { CONVERSATION_ROUTE } from "./ui/shared.js";
-import { receive, registerService } from "./service.js";
+import { decodeRequest, receive, registerService } from "./service.js";
+import { requireText } from "./model.js";
+import { onAgentContext, onAgentTool } from "./context.js";
+export { onAgentContext, onAgentTool } from "./context.js";
 
 registerService();
 
-/** Public dependency entry uses the same validated owner as native tools. */
-export async function agentRequest(event: ToolPkg.PublicApiEvent<unknown>) { return receive(event.payload); }
+/** Dependency calls retain their native chat identity instead of accepting a claimed parent. */
+export async function agentRequest(event: ToolPkg.PublicApiEvent<unknown>) {
+  requireText(event.callerPackage, "authenticated calling package");
+  const chatId = requireText(getChatId(), "authenticated chatId");
+  const request = decodeRequest(event.payload);
+  if (request.parentChatId !== chatId) throw new Error("FORBIDDEN: dependency request must use the authenticated chat");
+  if (request.action === "spawn" && request.participantId !== (getCallerParticipantId() ?? null)) throw new Error("FORBIDDEN: dependency participant must match the native caller");
+  return receive(request);
+}
 
 /** Registers the same platform-independent composer contribution for every supported chat input style. */
 export function registerToolPkg(): boolean {
+  ToolPkg.registerToolLifecycleHook({ id: "subagents-analysis-policy", function: onAgentTool });
+  ToolPkg.registerPromptFinalizeHook({ id: "subagents-context", includeToolRounds: true, function: onAgentContext });
+  ToolPkg.registerPromptEstimateFinalizeHook({ id: "subagents-context-estimate", function: onAgentContext });
   ToolPkg.registerApi({ name: "agents.request", function: agentRequest });
   ToolPkg.registerUiRoute({ id: "conversation", route: CONVERSATION_ROUTE, runtime: "compose_dsl", screen: Conversation,
     keepAlive: true, title: { zh: "子代理会话", en: "Subagent conversation" } });

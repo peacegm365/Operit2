@@ -58,6 +58,14 @@ impl ChatModelBindingService {
             .map_err(|error| error.to_string())
     }
 
+    /// Reads the exact saved SQL selection for the native child override, without global inheritance.
+    pub(crate) fn readRaw(
+        history: &ChatHistoryManager,
+        chat_id: &str,
+    ) -> Result<Option<FunctionModelBinding>, String> {
+        Self::read(history, chat_id)
+    }
+
     /// Writes only this conversation's exact model pair, or clears its independent selection.
     pub(crate) fn write(
         history: &ChatHistoryManager,
@@ -127,6 +135,10 @@ mod tests {
             .unwrap();
 
         for _ in 0..2 {
+            assert_eq!(
+                ChatModelBindingService::readRaw(&history, &chat.id).unwrap(),
+                ChatModelBindingService::read(&history, &chat.id).unwrap()
+            );
             assert_eq!(
                 ChatModelBindingService::read(&history, &chat.id).unwrap(),
                 Some(FunctionModelBinding::new(

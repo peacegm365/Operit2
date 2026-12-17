@@ -3598,7 +3598,7 @@ dependencies = [
  "operit-host-local-inference",
  "operit-host-native-common",
  "operit-host-native-plugin-sdk-ipc",
- "portable-pty",
+ "operit-host-native-terminal",
  "regex",
  "reqwest",
  "serde",
@@ -4148,6 +4148,7 @@ name = "operit-runtime"
 version = "2.0.0-preview.53"
 dependencies = [
  "aes",
+ "arc-swap",
  "async-trait",
  "base64 0.22.1",
  "chrono",

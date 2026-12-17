@@ -20,6 +20,8 @@ class ContextUsagePanel extends StatefulWidget {
     required this.loading,
     required this.loadFailed,
     required this.visualMode,
+    required this.compactionMode,
+    required this.onCompactionModeChanged,
     required this.compacting,
     required this.canCompact,
     required this.compactError,
@@ -33,6 +35,8 @@ class ContextUsagePanel extends StatefulWidget {
   final bool loading;
   final bool loadFailed;
   final ContextVisualMode visualMode;
+  final core_proxy.ContextCompactionMode compactionMode;
+  final ValueChanged<core_proxy.ContextCompactionMode>? onCompactionModeChanged;
   final bool compacting;
   final bool canCompact;
   final String? compactError;
@@ -60,6 +64,39 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         _buildHeader(context, theme, colors, l10n),
+        Row(
+          children: <Widget>[
+            Text(l10n.contextCompactionModeLabel, style: theme.textTheme.bodySmall),
+            const SizedBox(width: 8),
+            Expanded(
+              child: DropdownButton<core_proxy.ContextCompactionMode>(
+                value: widget.compactionMode,
+                isExpanded: true,
+                isDense: true,
+                style: theme.textTheme.bodySmall,
+                items: <DropdownMenuItem<core_proxy.ContextCompactionMode>>[
+                  DropdownMenuItem(
+                    value: core_proxy.ContextCompactionMode.compact,
+                    child: Text(l10n.contextCompactionModeCompact),
+                  ),
+                  DropdownMenuItem(
+                    value: core_proxy.ContextCompactionMode.dynamic,
+                    child: Text(l10n.contextCompactionModeDynamic),
+                  ),
+                ],
+                onChanged: widget.onCompactionModeChanged == null ? null : (mode) {
+                  if (mode != null) widget.onCompactionModeChanged!(mode);
+                },
+              ),
+            ),
+          ],
+        ),
+        Text(
+          widget.compactionMode == core_proxy.ContextCompactionMode.dynamic
+              ? l10n.contextCompactionModeDynamicHint
+              : l10n.contextCompactionModeCompactHint,
+          style: theme.textTheme.bodySmall?.copyWith(color: colors.onSurfaceVariant),
+        ),
         const SizedBox(height: 5),
         if (widget.loading)
           Padding(
@@ -130,7 +167,9 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
               onExit: (_) => setState(() => _hoveringCompact = false),
               child: Tooltip(
                 message: widget.canCompact
-                    ? context.l10n.uiContextUsagePanelMessage
+                    ? widget.compactionMode == core_proxy.ContextCompactionMode.dynamic
+                        ? l10n.contextCompactionModeDynamicHint
+                        : context.l10n.uiContextUsagePanelMessage
                     : context.l10n.uiContextUsagePanelMessage2,
                 child: Material(
                   color: Colors.transparent,
@@ -156,7 +195,9 @@ class _ContextUsagePanelState extends State<ContextUsagePanel> {
                       child: Text(
                         widget.compacting
                             ? context.l10n.uiContextUsagePanelChild
-                            : context.l10n.uiContextUsagePanelChild2,
+                            : widget.compactionMode == core_proxy.ContextCompactionMode.dynamic
+                                ? l10n.contextCompactionDynamicAction
+                                : context.l10n.uiContextUsagePanelChild2,
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontSize: 11,
                           color: widget.compacting

@@ -3,6 +3,7 @@ use std::sync::Arc;
 use std::future::Future;
 
 use futures_util::future::join_all;
+use sha2::{Digest, Sha256};
 use serde::{Deserialize, Serialize};
 
 use operit_tools::tools::AIToolHandler::AIToolHandler;
@@ -156,6 +157,9 @@ pub(crate) struct ToolInvocationSnapshot {
     pub turnSnapshot: Option<ToolRuntimeContext>,
     activeHooks: BTreeSet<String>,
     pub(crate) aiCall: bool,
+    pub(crate) work: Option<Arc<crate::ConversationWork::ConversationWork>>,
+    pub(crate) resourceOwner: String,
+    resources: Arc<std::sync::Mutex<BTreeMap<String, String>>>,
 }
 
 impl ToolInvocationContext {
@@ -168,6 +172,13 @@ impl ToolInvocationContext {
                 Err(_) => host.invocationSnapshot.clone(),
             },
         };
+        let mut snapshot = snapshot;
+        if snapshot.resourceOwner.is_empty() { snapshot.resourceOwner = uuid::Uuid::new_v4().to_string(); }
+        if snapshot.work.is_none() {
+            if let Some(chat) = snapshot.turnSnapshot.as_ref().and_then(|turn| turn.callerChatId.as_deref()) {
+                snapshot.work = Some(crate::ConversationWork::current(host.workSpaceKey(), chat));
+            }
+        }
         Self { host, snapshot }
     }
 
@@ -182,6 +193,17 @@ impl ToolInvocationContext {
 
     /// Identifies AI-originated work from native caller state, never public tool arguments.
     pub fn isAiCall(&self) -> bool { self.snapshot.aiCall }
+
+    pub fn conversationWork(&self) -> Option<Arc<crate::ConversationWork::ConversationWork>> { self.snapshot.work.clone() }
+    pub fn acquireResource(&self) -> Result<crate::ConversationWork::ResourceLease, String> {
+        if self.isAiCall() && self.snapshot.work.as_ref().is_some_and(|work| work.isCancelled()) { return Err("CONVERSATION_CANCELLED".into()); }
+        crate::ConversationWork::acquire(self.host.workSpaceKey(), &self.snapshot.resourceOwner, true)
+    }
+
+    pub fn acquireAccessResource(&self, effect: ToolEffect) -> Result<crate::ConversationWork::ResourceLease, String> {
+        if self.isAiCall() && self.snapshot.work.as_ref().is_some_and(|work| work.isCancelled()) { return Err("CONVERSATION_CANCELLED".into()); }
+        crate::ConversationWork::acquire(self.host.workSpaceKey(), &self.snapshot.resourceOwner, effect == ToolEffect::WRITE)
+    }
 
     /// Borrows the immutable caller-bound handler carrying its authenticated owner and storage session.
     pub fn host(&self) -> &AIToolHandler { &self.host }
@@ -265,6 +287,31 @@ pub enum ToolExecutionPolicy {
 }
 
 impl ToolExecutionManager {
+    /// Captures evidence before releasing the native read lease; opaque/large reads stay unrestorable.
+    pub(crate) fn captureResource(context: &ToolInvocationContext, result: &ToolResult) {
+        let path = match &result.result {
+            operit_plugin_sdk::js_sdk::results::ToolResultData::FileContentData(data) => data.path.as_str(),
+            operit_plugin_sdk::js_sdk::results::ToolResultData::FilePartContentData(data) => data.path.as_str(),
+            _ => return,
+        };
+        if context.snapshot.resources.lock().map(|items| items.contains_key(path)).unwrap_or(false) { return; }
+        let evidence = (|| -> Result<String, String> {
+            let mut vfs = context.host.getContext().vfs()?;
+            if context.isAiCall() { vfs = vfs.forAiTools(); }
+            let info = vfs.fileInfo(path)?;
+            let digest = if info.exists && info.size >= 0 && info.size <= 1_048_576 {
+                let bytes = vfs.readFileBytesRange(path, 0, info.size as usize + 1)?;
+                let after = vfs.fileInfo(path)?;
+                if bytes.len() as i64 != info.size || info.lastModified != after.lastModified || info.permissions != after.permissions { return Err("Resource changed while capturing evidence".into()); }
+                Some(format!("{:x}", Sha256::digest(&bytes)))
+            } else { None };
+            Ok(serde_json::json!({ "path": path, "size": info.size, "lastModified": info.lastModified,
+                "permissions": info.permissions, "owner": info.owner, "group": info.group, "fileType": info.fileType,
+                "sha256": digest }).to_string())
+        })().unwrap_or_else(|_| serde_json::json!({ "path": path, "unverified": true }).to_string());
+        if let Ok(mut resources) = context.snapshot.resources.lock() { resources.insert(path.into(), evidence); }
+    }
+
     /// Returns the native context captured for the current invocation and its awaited hooks.
     pub fn currentToolInvocationContext() -> Option<ToolInvocationContext> {
         TOOL_INVOCATION_CONTEXT.try_with(Clone::clone).ok()
@@ -326,6 +373,7 @@ impl ToolExecutionManager {
         let mut results = Vec::new();
         let mut modelResults = Vec::new();
         let mut displays = Vec::new();
+        let mut capturedResources = Vec::new();
         let mut routeChangeIntent = None;
         let requestedToolNames = invocations
             .iter()
@@ -353,10 +401,13 @@ impl ToolExecutionManager {
                 displayToolName, invocation.tool.parameters.len(), invocation.callId
             ));
             let call = ToolCall::from(&invocation.tool);
-            let collected = handler.executeToolInvocation(&call, ToolExecutionPolicy::Ai).await;
-            (invocation, displayToolName, collected)
+            let resourceContext = ToolInvocationContext::capture(handler.clone());
+            let collected = resourceContext.clone().scope(handler.executeToolInvocation(&call, ToolExecutionPolicy::Ai)).await;
+            let evidence = resourceContext.snapshot.resources.lock().map(|items| items.clone()).unwrap_or_default();
+            (invocation, displayToolName, collected, evidence)
         })).await;
-        for (invocation, displayToolName, outcome) in outcomes {
+        for (invocation, displayToolName, outcome, evidence) in outcomes {
+            capturedResources.push(evidence);
             let collected = outcome?;
             let last = collected.last().expect("collected not empty");
             let finalResult = Self::combineInvocationResults(&displayToolName, &collected, false);
@@ -380,10 +431,24 @@ impl ToolExecutionManager {
             modelResults.push(modelResult);
         }
 
-        let parts = results.iter().zip(&modelResults).zip(&displays).zip(invocations)
-            .map(|(((result, modelResult), display), invocation)| ConversationMarkupManager::toolResultPart(
-                invocation.callId.clone(), result, modelResult, display.as_ref(),
-            )).collect();
+        let parts = results.iter().zip(&modelResults).zip(&displays).zip(invocations).zip(&capturedResources)
+            .map(|((((result, modelResult), display), invocation), evidence)| {
+                let mut part = ConversationMarkupManager::toolResultPart(invocation.callId.clone(), result, modelResult, display.as_ref());
+                let path = match &result.result {
+                    operit_plugin_sdk::js_sdk::results::ToolResultData::FileContentData(data) => Some(data.path.as_str()),
+                    operit_plugin_sdk::js_sdk::results::ToolResultData::FilePartContentData(data) => Some(data.path.as_str()),
+                    _ => None,
+                };
+                if result.success {
+                    if let Some(resource) = path.and_then(|path| evidence.get(path)) {
+                        if let Ok(mut resource) = serde_json::from_str::<serde_json::Value>(resource) {
+                            resource["range"] = serde_json::to_value(&invocation.tool.parameters).unwrap_or(serde_json::Value::Null);
+                            part.attributes.insert("acbResource".into(), resource.to_string());
+                        }
+                    }
+                }
+                part
+            }).collect();
         let batch = ToolExecutionBatch { results, parts, routeChangeIntent };
         AppLogger::v_with_level(
             TAG,

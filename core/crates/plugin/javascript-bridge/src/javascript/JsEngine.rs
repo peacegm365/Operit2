@@ -2309,9 +2309,11 @@ impl JsEngineState {
                             "Package-private IPC cannot target another package",
                         ));
                     }
+                    let callerContextKey = hostJavaScriptStringArgument(callerContextKey)?;
+                    if callerContextKey.starts_with("toolpkg_compose_dsl:") && callerContextKey != context.context_key { return Err(HostError::new("IPC UI caller context must match the native-bound engine identity")); }
                     let request = buildToolPkgIpcRequest(
                         packageTarget,
-                        hostJavaScriptStringArgument(callerContextKey)?,
+                        callerContextKey,
                         hostJavaScriptStringArgument(targetContextKey)?,
                         hostJavaScriptStringArgument(targetRuntime)?,
                         hostJavaScriptStringArgument(channel)?,

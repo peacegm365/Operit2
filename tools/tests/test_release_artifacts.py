@@ -160,10 +160,10 @@ class ReleaseArtifactTests(unittest.TestCase):
             stack.enter_context(patch.object(sys, "argv", ["build_flutter_ohos.py"]))
             stack.enter_context(patch.object(build_flutter_ohos, "OHOS_PROJECT_DIR", self.root))
             for operation in (
-                "verify_ohos_sdk_preflight", "prepare_plugin_assets", "build_ohos_rust_bridge", "stage_ohos_sherpa_libraries",
+                "verify_ohos_sdk_preflight", "prepare_plugin_assets", "build_ohos_rust_bridge", "stage_ohos_linux_runtime", "stage_ohos_sherpa_libraries",
                 "ohos_hvigor_env", "flutter_pub_get", "prepare_ohos_package_dependencies",
                 "build_unsigned_ohos_hap", "verify_ohos_hap_native_libraries",
-                "package_ohos_terminal_hnp", "sign_ohos_hap",
+                "sign_ohos_hap",
             ):
                 stack.enter_context(patch.object(build_flutter_ohos, operation))
             copy = stack.enter_context(patch.object(build_flutter_ohos, "copy_required_file"))
@@ -172,6 +172,18 @@ class ReleaseArtifactTests(unittest.TestCase):
                 copy.call_args.args[1].name,
                 release_artifacts.release_asset_name("app", "ohos", "arm64", "hap"),
             )
+
+    # Uses Huawei distribution material and produces both local and upload artifacts.
+    def test_ohos_release_requires_huawei_signing(self):
+        with patch.object(release_build, "run") as run:
+            release_build.build_ohos_app("2.0.0", "70")
+        command = run.call_args.args[0]
+        properties = command[command.index("--release-signing-properties") + 1]
+        self.assertEqual(properties, release_build.SECRETS_DIR / "harmonyos-signing/harmonyos-signing.properties")
+        self.assertEqual(
+            command[command.index("--app-output") + 1].name,
+            Path(release_artifacts.release_asset_name("app", "ohos", "arm64", "hap")).with_suffix(".app").name,
+        )
 
     def test_windows_app_entry_points_request_only_msi(self):
         """Keep local and release builds on the MSI-only Windows packaging interface."""

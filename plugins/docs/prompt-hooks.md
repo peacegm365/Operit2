@@ -11,6 +11,16 @@ History and finalization hooks have separate send and estimate registrations:
 
 History hooks receive `before_prepare_history` and `after_prepare_history`.
 Finalization hooks receive `before_finalize_prompt` and `before_send_to_model`.
+A send finalizer registered with `includeToolRounds: true` also receives
+`before_model_request` after tool results and before that round's token calculation
+and model call. This stage carries the current prepared history, model parameters,
+tool descriptors and execution metadata. Return `preparedHistory` to refresh
+request-local context while retaining canonical message parts. It does not rerun
+input, history or system composition hooks. Existing finalizers, including native
+hooks, skip this stage unless they explicitly opt in. ToolPkg handlers share the
+normal before-hook timeout budget. Estimate finalizers remain read-only and receive
+the two ordinary finalization stages.
+
 Mutations are passed to subsequent handlers and stages before token calculation.
 The current input is reconciled into the finalized history using the same logic
 as a real send.
@@ -45,7 +55,8 @@ transformation or a message persistence interceptor.
 
 ## Request parameters
 
-Finalization hooks (`before_finalize_prompt`, `before_send_to_model`) receive
+Finalization hooks (`before_finalize_prompt`, `before_send_to_model`, and opted-in
+`before_model_request`) receive
 the request's model parameters in the event's `modelParameters` array. An
 object result may return the complete edited list as `modelParams`; the rebuilt
 parameters replace the request's parameters for this send and every later tool

@@ -9,16 +9,21 @@ import 'package:operit2/core/link/CoreLinkProtocol.dart';
 import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
 import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
 import 'package:operit2/data/preferences/UserPreferencesManager.dart';
-import 'package:operit2/l10n/generated/app_localizations.dart';
+import 'package:operit2/l10n/AppLocalization.dart';
+import 'package:operit2/ui/features/settings/components/SettingsSatinControls.dart';
 import 'package:operit2/ui/features/settings/model/ModelSettingsPanel.dart';
 import 'package:operit2/ui/theme/OperitTheme.dart';
 
 void main() {
-  test('legacy request settings keep the default cache TTL', () {
+  test('request settings decode the resolved cache policy', () {
     final settings = core.ModelRequestSpec.fromJson(const {
       'supportsStructuredTools': true,
+      'anthropicPromptCachePolicy': 'FiveMinutes',
     });
-    expect(settings.enableClaude1HPromptCache, isFalse);
+    expect(
+      settings.anthropicPromptCachePolicy,
+      core.AnthropicPromptCachePolicy.fiveMinutes,
+    );
   });
 
   for (final providerType in [
@@ -54,25 +59,67 @@ void main() {
       final l10n = AppLocalizations.of(panelKey.currentContext!)!;
       await tester.tap(find.text('Test Provider'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Test Model').last);
+      final edit = find.byTooltip(l10n.settingsModelEditProvider);
+      await tester.tap(edit);
       await tester.pumpAndSettle();
-      final cacheChip = find.text(l10n.settingsModelClaudeCache);
+      final cacheChip = find.text(l10n.settingsModelPromptCaching);
       if (providerType == core.ApiProviderType.openai) {
         expect(cacheChip, findsNothing);
         return;
       }
       expect(cacheChip, findsOneWidget);
+      final hour = find.text(l10n.settingsModelCacheTtl1Hour);
+      final five = find.text(l10n.settingsModelCacheTtl5Minutes);
+      expect(
+        tester
+            .widget<SatinSegmentedControl<core.AnthropicPromptCachePolicy>>(
+              find.byType(
+                SatinSegmentedControl<core.AnthropicPromptCachePolicy>,
+              ),
+            )
+            .value,
+        core.AnthropicPromptCachePolicy.fiveMinutes,
+      );
+      await tester.ensureVisible(hour);
+      await tester.tap(hour);
+      await tester.pumpAndSettle();
+      expect(bridge.cachePolicy, core.AnthropicPromptCachePolicy.fiveMinutes);
+      await tester.tap(find.text(l10n.save).last);
+      await tester.pumpAndSettle();
+      expect(bridge.cachePolicy, core.AnthropicPromptCachePolicy.oneHour);
+      await tester.tap(edit);
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<SatinSegmentedControl<core.AnthropicPromptCachePolicy>>(
+              find.byType(
+                SatinSegmentedControl<core.AnthropicPromptCachePolicy>,
+              ),
+            )
+            .value,
+        core.AnthropicPromptCachePolicy.oneHour,
+      );
+      await tester.tap(find.text(l10n.save).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Test Model').last);
+      await tester.pumpAndSettle();
       // Opening the settings must not save a request update by itself.
       expect(bridge.requestSaves, 0);
-      // The switch saves as soon as it is tapped.
-      await tester.ensureVisible(cacheChip);
-      await tester.tap(cacheChip);
+      final off = find.text(l10n.settingsModelCacheOff);
+      await tester.ensureVisible(off);
+      await tester.tap(off);
       await tester.pumpAndSettle();
       expect(bridge.requestSaves, 1);
-      expect(bridge.requestSettings.enableClaude1HPromptCache, isTrue);
+      expect(
+        bridge.requestSettings.anthropicPromptCachePolicy,
+        core.AnthropicPromptCachePolicy.disabled,
+      );
       expect(bridge.requestSettings.supportsStructuredTools, isFalse);
       final snapshot = await panelKey.currentState!.loadFuture;
-      expect(snapshot.currentConfig!.request.enableClaude1HPromptCache, isTrue);
+      expect(
+        snapshot.currentConfig!.request.anthropicPromptCachePolicy,
+        core.AnthropicPromptCachePolicy.disabled,
+      );
 
       final closeTooltip = MaterialLocalizations.of(
         panelKey.currentContext!,
@@ -83,12 +130,24 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Test Model').last);
       await tester.pumpAndSettle();
-      // Reloading the form must retain true; toggling now saves false.
-      await tester.ensureVisible(cacheChip);
-      await tester.tap(cacheChip);
+      expect(
+        tester
+            .widget<SatinSegmentedControl<core.AnthropicPromptCachePolicy>>(
+              find.byType(
+                SatinSegmentedControl<core.AnthropicPromptCachePolicy>,
+              ),
+            )
+            .value,
+        core.AnthropicPromptCachePolicy.disabled,
+      );
+      await tester.ensureVisible(five);
+      await tester.tap(five);
       await tester.pumpAndSettle();
       expect(bridge.requestSaves, 2);
-      expect(bridge.requestSettings.enableClaude1HPromptCache, isFalse);
+      expect(
+        bridge.requestSettings.anthropicPromptCachePolicy,
+        core.AnthropicPromptCachePolicy.fiveMinutes,
+      );
       expect(bridge.requestSettings.supportsStructuredTools, isFalse);
       expect(tester.takeException(), isNull);
     });
@@ -104,9 +163,10 @@ class _ClaudeSettingsBridge extends OperitRuntimeBridge {
   final _profileChanges = StreamController<void>.broadcast();
 
   final core.ApiProviderType providerType;
+  var cachePolicy = core.AnthropicPromptCachePolicy.fiveMinutes;
   core.ModelRequestSpec requestSettings = const core.ModelRequestSpec(
     supportsStructuredTools: false,
-    enableClaude1HPromptCache: false,
+    anthropicPromptCachePolicy: core.AnthropicPromptCachePolicy.fiveMinutes,
   );
   int requestSaves = 0;
 
@@ -155,7 +215,7 @@ class _ClaudeSettingsBridge extends OperitRuntimeBridge {
     builtinToolsOverride: const [],
     requestOverride: core.ModelRequestOverrides(
       supportsStructuredTools: requestSettings.supportsStructuredTools,
-      enableClaude1HPromptCache: requestSettings.enableClaude1HPromptCache,
+      anthropicPromptCachePolicy: requestSettings.anthropicPromptCachePolicy,
     ),
     listed: null,
     thinkingOverride: null,
@@ -166,6 +226,7 @@ class _ClaudeSettingsBridge extends OperitRuntimeBridge {
   );
 
   core.ProviderProfile get provider => core.ProviderProfile(
+    anthropicPromptCachePolicy: cachePolicy,
     id: binding.providerId,
     name: 'Test Provider',
     providerTypeId: providerType == core.ApiProviderType.anthropic
@@ -176,7 +237,7 @@ class _ClaudeSettingsBridge extends OperitRuntimeBridge {
     providerType: providerType,
     authMethodId: null,
     endpoint: 'https://example.com/v1',
-    apiKey: '',
+    apiKey: 'test',
     useMultipleApiKeys: false,
     apiKeyPool: const [],
     currentKeyIndex: 0,
@@ -184,6 +245,9 @@ class _ClaudeSettingsBridge extends OperitRuntimeBridge {
     customHeaders: '{}',
     requestLimitPerMinute: 0,
     maxConcurrentRequests: 1,
+
+    priceRate: null,
+    rateWindows: const [],
     models: [model],
   );
 
@@ -202,6 +266,10 @@ class _ClaudeSettingsBridge extends OperitRuntimeBridge {
     customHeaders: '{}',
     requestLimitPerMinute: 0,
     maxConcurrentRequests: 1,
+
+    priceRate: null,
+    rateWindows: const [],
+    pricingFromOverride: false,
     pricing: null,
     context: contextSpec,
     capabilities: capabilities,
@@ -225,6 +293,15 @@ class _ClaudeSettingsBridge extends OperitRuntimeBridge {
     switch (request.methodName) {
       case 'getModelBindingForFunction':
         result = binding.toJson();
+      case 'getQuotaCenterState':
+        result = const core.ProviderQuotaCenterState(
+          snapshots: [],
+          budgets: [],
+          probeConfigs: [],
+          checkins: [],
+        ).toJson();
+      case 'getModelConnectionTestResults':
+        result = [];
       case 'getProviderProfiles':
         result = [provider.toJson()];
       case 'getAllModelSummaries':
@@ -239,6 +316,10 @@ class _ClaudeSettingsBridge extends OperitRuntimeBridge {
             capabilities: capabilities,
             context: contextSpec,
             pricing: null,
+            inheritedPricing: null,
+            hasPricingOverride: false,
+            providerPriceRate: null,
+
             thinking: const core.ModelThinkingSpec(
               supported: false,
               toggle: false,
@@ -268,6 +349,12 @@ class _ClaudeSettingsBridge extends OperitRuntimeBridge {
           (request.args as Map)['capabilities'] as Map<String, Object?>,
         );
         result = model.toJson();
+      case 'updateProviderProfile':
+        cachePolicy = core.ProviderProfile.fromJson(
+          (request.args as Map)['provider'] as Map<String, Object?>,
+        ).anthropicPromptCachePolicy;
+        _profileChanges.add(null);
+        result = provider.toJson();
       case 'updateRequestForModel':
         requestSettings = core.ModelRequestSpec.fromJson(
           (request.args as Map)['request'] as Map<String, Object?>,
@@ -286,6 +373,30 @@ class _ClaudeSettingsBridge extends OperitRuntimeBridge {
       case 'getSelectedSttConfigId':
         result = '';
       case 'getProviderCatalogEntries':
+        if (request.target == 'core/application') {
+          result = [
+            core.ProviderCatalogEntry(
+              providerTypeId: provider.providerTypeId,
+              displayName: provider.providerTypeId,
+              category: 'vendor',
+              displayNames: const {
+                'en': 'Test Provider',
+                'zh': 'Test Provider',
+                'fr': 'Test Provider',
+                'ru': 'Test Provider',
+              },
+              logoAsset: null,
+              logoColored: false,
+              pluginPackageName: null,
+              authMethods: const [],
+              defaultEndpoint: provider.endpoint,
+              endpointOptions: [],
+              operations: [],
+              models: [],
+            ).toJson(),
+          ];
+          break;
+        }
         result = request.target.contains('Stt')
             ? [
                 const core.SttProviderCatalogEntry(

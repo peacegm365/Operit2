@@ -273,9 +273,9 @@ async function __operitStorageOpen(kind, options) {
             /** Reads all committed object changes, including writes by other engines and sync replay. */
             changes(after, limit = 100) { return request("changes", {after: after, limit: limit}); },
             /** Publishes changes across collections in one atomic versioned transaction. */
-            commit(changes, guards = []) {
+            commit(changes, guards = [], sourceGuard = null, eraseHistory = false) {
                 if(!Array.isArray(changes)) throw new Error("Object commit requires mutations");
-                return request("commit",{guards:guards,mutations:changes.map(/** Validates one explicit collection mutation. */ function(change) {
+                return request("commit",{guards:guards,sourceGuard:sourceGuard,eraseHistory:eraseHistory,mutations:changes.map(/** Validates one explicit collection mutation. */ function(change) {
                     if(change.op !== "put" && change.op !== "delete") throw new Error("Unknown object mutation");
                     return mutation(change.collection,change.key,change.op === "delete" ? null : change.value,change.op === "delete",change);
                 })});

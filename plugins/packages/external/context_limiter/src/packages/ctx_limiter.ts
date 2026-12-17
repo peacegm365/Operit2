@@ -7,8 +7,8 @@
         "en": "Context Limiter"
     },
     "description": {
-        "zh": "截取最近N层上下文，保留SYSTEM消息和最近N层USER/ASSISTANT，主要用于无缓存 API，效果不错。",
-        "en": "Keep SYSTEM messages and only the latest N USER/ASSISTANT turns. Works especially well with non-cached APIs."
+        "zh": "按设置保留最近 N 层，保持消息顺序并保留 SYSTEM、SUMMARY 与固定片段。工具调用和结果整组保留；无法安全裁剪时保持原视图。",
+        "en": "Keep the latest N user turns in their original order, plus SYSTEM, SUMMARY and pinned turns. Preserve complete tool pairs; retain the original view when a safe cut cannot be verified."
     },
     "enabledByDefault": true,
     "env": [

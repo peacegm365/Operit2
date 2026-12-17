@@ -6,7 +6,7 @@ export interface DomainCall {
   <K extends DomainOperation>(operation: K, input: DomainInput<K>): Promise<DomainOutput<K>>;
 }
 /** Preserves the twelve migrated executable tool names. */
-export const memoryToolNames = ["get_memory_owner_key", "query_memory", "get_memory_by_title", "create_memory", "update_memory", "delete_memory", "move_memory", "update_user_preferences", "link_memories", "query_memory_links", "update_memory_link", "delete_memory_link"] as const;
+export const memoryToolNames = ["get_memory_owner_key", "search_memory_index", "query_memory", "get_memory_by_title", "create_memory", "update_memory", "delete_memory", "move_memory", "update_user_preferences", "link_memories", "query_memory_links", "update_memory_link", "delete_memory_link"] as const;
 export type MemoryToolName = typeof memoryToolNames[number];
 export type ToolParameters = Record<string, unknown>;
 /** Carries only the host-injected execution identity understood by this plugin. */
@@ -91,6 +91,7 @@ export function timeBoundary(input: ToolParameters, name: "start_time" | "end_ti
 /** Maps each registered executable tool to its actual result contract. */
 export interface MemoryToolResults {
   get_memory_owner_key: string;
+  search_memory_index: DomainOutput<"memory.index">;
   query_memory: QueryResult;
   get_memory_by_title: string | QueryResult;
   create_memory: string;

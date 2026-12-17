@@ -53,10 +53,11 @@ test("actual openPlugin uniquely registers chat initialization, policies and mem
   assert.equal(typeof loadModule("src/chat-lifecycle.ts").registerChatInitialization, "function");
   const expectations = [
     [plugin.chatLifecycleHooks, "chat-initialization", "beforeChatCreate"],
-    [plugin.toolLifecycleHooks, "participant-tool-execution", "toolCallPolicy"],
+    [plugin.toolLifecycleHooks.filter(hook => hook.id === "participant-tool-execution"), "participant-tool-execution", "toolCallPolicy"],
     [plugin.toolPromptHooks, "participant-tool-visibility", "toolPromptPolicy"],
     [plugin.chatMessageHooks, "memory-candidate-enqueue", "onMemoryMessagePersisted"],
-    [plugin.hostEventHooks, "memory-jobs-interval", "onMemoryInterval"],
+    [plugin.hostEventHooks.filter(hook => hook.id === "memory-jobs-interval"), "memory-jobs-interval", "onMemoryInterval"],
+    [plugin.hostEventHooks.filter(hook => hook.id === "character-memory-live"), "character-memory-live", "onLiveMemoryInterval"],
   ];
   for (const [definitions, id, exportName] of expectations) {
     assert.equal(definitions.length, 1, "Actual bootstrap must register exactly one " + id);
@@ -83,8 +84,8 @@ test("actual openPlugin lifecycle and policy captures serialize through the real
   assert.deepEqual(actual.captured(), {
     chatLifecycleHooks: [{ id: "chat-initialization", function: "beforeChatCreate" }],
     chatMessageHooks: [{ id: "memory-candidate-enqueue", function: "onMemoryMessagePersisted" }],
-    hostEventHooks: [{ id: "memory-jobs-interval", source: "interval", trigger: { kind: "interval", intervalMs: 60000 }, function: "onMemoryInterval" }],
-    toolLifecycleHooks: [{ id: "participant-tool-execution", function: "toolCallPolicy" }],
+    hostEventHooks: [{ id: "acb-public-worker", source: "interval", trigger: { kind: "interval", intervalMs: 1000 }, function: "onPublicClock" }, { id: "memory-jobs-interval", source: "interval", trigger: { kind: "interval", intervalMs: 60000 }, function: "onMemoryInterval" }, { id: "character-memory-live", source: "interval", trigger: { kind: "interval", intervalMs: 1000 }, function: "onLiveMemoryInterval" }],
+    toolLifecycleHooks: [{ id: "acb-public-policy", function: "onPublicTool" }, { id: "participant-tool-execution", function: "toolCallPolicy" }],
     toolPromptHooks: [{ id: "participant-tool-visibility", function: "toolPromptPolicy" }],
   });
   assert.equal(disk.calls.length, 0, "SDK callback capture must not execute any registered business function");

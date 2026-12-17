@@ -9,6 +9,7 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
+use crate::chat::ContextMaintenance::{compact_repeated_reads, check_request_budget, request_input_limit, ensure_output_cap};
 use crate::chat::config::SystemPromptConfig::{
     PackageInfo, SystemPromptConfig, SystemPromptOptions, SystemPromptWithCustomOptions,
 };
@@ -33,6 +34,7 @@ use crate::runtime_support::{
 use operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost;
 use operit_host_api::TimeUtils::currentTimeMillis;
 use operit_link::CoreValue;
+use operit_model::ContextCompactionMode::ContextCompactionMode;
 use operit_model::ContextWindowBreakdown::ContextWindowBreakdown;
 use operit_model::FunctionType::FunctionType;
 use operit_model::InputProcessingState::InputProcessingState;
@@ -515,12 +517,11 @@ struct PreparedRequestWindow {
 }
 
 impl PreparedRequestWindow {
-    /// Each execution owns one append-only history after the final prompt hooks.
+    /// Finalize hooks and context maintenance may replace any turn between requests.
+    /// Recount the accepted view instead of assuming the previous prefix still exists.
     fn advance(&mut self, history: &[PromptTurn], tools: Vec<ToolPrompt>) {
-        if self.availableTools.is_empty() != tools.is_empty() {
-            self.historyLength = 0;
-            self.historyCounts = ContextWindowBreakdown::default();
-        }
+        self.historyLength = 0;
+        self.historyCounts = ContextWindowBreakdown::default();
         if self.availableTools != tools {
             self.schemaTokens = schema_tokens(&tools);
             self.availableTools = tools;
@@ -785,9 +786,14 @@ impl SystemPromptComposer for RuntimeSystemPromptComposer {
             let workspace_path_mappings = filesystem.as_ref().map(|filesystem| {
                 resolve_workspace_path_mappings(filesystem, primary_directory, &workspace_folders)
             }).unwrap_or_default();
-            let terminal_path_mappings = resolve_terminal_path_mappings(
-                context.terminalHost.as_deref(), filesystem.as_ref(), primary_directory, &workspace_folders,
-            );
+            let mut mount_names = HashMap::new();
+            if let Some(storage) = &context.runtimeStorageHost {
+                if workspace_folders.iter().any(|path| operit_vfs::VfsPath::workspaceFolderSharing(path).is_none()) {
+                    for mount in operit_vfs::MountRegistry::MountRegistry::withStorage(storage.clone()).list()? {
+                        mount_names.insert(mount.vfsPath(), mount.name);
+                    }
+                }
+            }
             let package_manager = self.tool_handler.getOrCreatePackageManager();
             let (enabled_packages, mcp_servers) = {
                 let package_manager_guard = package_manager
@@ -841,7 +847,7 @@ impl SystemPromptComposer for RuntimeSystemPromptComposer {
                     output_path,
                     workspace_folders,
                     workspace_path_mappings,
-                    terminal_path_mappings,
+                    mount_names,
                     use_english,
                     permission_mode: self.permissionMode.clone(),
                     has_image_recognition: request.has_image_recognition,
@@ -1043,11 +1049,32 @@ impl EnhancedAIService {
             ("stream".to_string(), json!(stream)),
             ("isSubTask".to_string(), json!(isSubTask)),
             ("chatId".to_string(), json!(chatId)),
+            ("acbContextMode".to_string(), json!(ContextCompactionMode::COMPACT)),
+            ("acbContextEstimate".to_string(), json!(false)),
+            ("acbContextMaintenance".to_string(), json!(false)),
+            ("acbContextMaintenanceApplied".to_string(), json!(false)),
             (
                 "executionContext".to_string(),
                 json!({ "chatId": chatId, "participantId": participantId }),
             ),
         ]);
+        // ACB identities come from canonical chat metadata, never model/tool parameters.
+        if let (Some(sqlite), Some(chatId)) = (context.runtimeSqliteHost.clone(), chatId.as_deref()) {
+            let database = operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(
+                sqlite, operit_store::RuntimeStorePaths::RuntimeStorePaths::default(),
+            ).map_err(|error| AiServiceError::RequestFailed(error.to_string()))?;
+            if let Some(chat) = database.chatDao().getChatById(chatId)
+                .map_err(|error| AiServiceError::RequestFailed(error.to_string()))? {
+                metadata.insert("acbContextMode".to_string(), json!(ContextCompactionMode::fromExtensions(&chat.pluginExtensions)));
+                metadata.insert("acbSourceRevision".to_string(), json!(database.chatDao().contextSourceRevision(chatId)
+                    .map_err(|error| AiServiceError::RequestFailed(error.to_string()))?));
+                metadata.insert("acbScope".to_string(), json!({
+                    "ownerId": "space", "projectId": chat.workspaceId.clone().unwrap_or_else(|| format!("session:{}", chat.id)),
+                    "groupId": chat.group,
+                    "sessionId": chat.id, "parentSessionId": chat.parentChatId,
+                }));
+            }
+        }
         if *permissionMode != AiPermissionMode::Disabled {
             metadata.insert("outputPath".to_string(), json!(outputPath));
             metadata.insert("workspacePath".to_string(), json!(workspacePath));
@@ -1237,7 +1264,7 @@ impl EnhancedAIService {
         ), operit_util::AppLogger::VERBOSE_LEVEL_2);
         let prepared = match prepared {
             Some(context) => context.as_ref().clone(),
-            None => self.prepareSummaryConversation(messages, &chatId, configuration, &options).await?,
+            None => self.prepareSummaryConversation(messages, &chatId, configuration, &options, false).await?,
         };
         let context = toolRuntimeContextForConfiguration(
             configuration, Some(chatId), options.workspacePath, options.workspaceFolders,
@@ -1248,6 +1275,18 @@ impl EnhancedAIService {
         ).await
     }
 
+    /// Maintains the dynamic view through the ordinary request hooks without advancing history to a summary.
+    pub async fn maintainDynamicContextForConfiguration(
+        &mut self,
+        messages: Vec<PromptTurn>,
+        chatId: &str,
+        configuration: &ChatConfigurationResult,
+        options: &SummaryConversationOptions,
+    ) -> Result<(), AiServiceError> {
+        self.prepareSummaryConversation(messages, chatId, configuration, options, true).await?;
+        Ok(())
+    }
+
     /// Prepares uncached or historical sources through the ordinary chat prompt pipeline.
     async fn prepareSummaryConversation(
         &mut self,
@@ -1255,6 +1294,7 @@ impl EnhancedAIService {
         chatId: &str,
         configuration: &ChatConfigurationResult,
         options: &SummaryConversationOptions,
+        dynamicMaintenance: bool,
     ) -> Result<ConversationContext, AiServiceError> {
         let sendOptions = SendMessageOptions {
             chatId: Some(chatId.to_string()),
@@ -1282,9 +1322,11 @@ impl EnhancedAIService {
             &runtime.permissionMode,
             true, true, false,
         )?);
+        metadata.insert("acbContextMaintenance".into(), json!(dynamicMaintenance));
         let prompt_hooks = self.provider_runtime_context.prompt_hooks();
         let finalized = self.applyPromptFinalizeHooks(PromptHookContext {
-            stage: "before_send_to_model".into(),
+            stage: "before_finalize_prompt".into(),
+            chat_id: Some(chatId.to_string()),
             function_type: Some(function_type_name(&FunctionType::CHAT).into()),
             prompt_function_type: Some(prompt_function_type_name(&options.promptFunctionType).into()),
             raw_input: Some(String::new()), processed_input: Some(String::new()),
@@ -1296,6 +1338,9 @@ impl EnhancedAIService {
         let finalized = self.applyPromptFinalizeHooks(PromptHookContext {
             stage: "before_send_to_model".into(), ..finalized
         }, &prompt_hooks).await.map_err(AiServiceError::RequestFailed)?;
+        if dynamicMaintenance && finalized.metadata.get("acbContextMaintenanceApplied").and_then(Value::as_bool) != Some(true) {
+            return Err(AiServiceError::RequestFailed("DYNAMIC_CONTEXT_UNAVAILABLE: no context adapter completed dynamic maintenance; enable a context-capable conversation plugin".into()));
+        }
         let processed = finalized.processed_input.ok_or_else(||
             AiServiceError::RequestFailed("Summary preparation removed processed input".into()))?;
         Ok(Self::conversationContext(
@@ -1431,6 +1476,27 @@ impl EnhancedAIService {
         ).await
     }
 
+    /// Captures concrete package targets through the same participant visibility policy.
+    /// package_proxy is transport; its presence never grants every package to a fork.
+    async fn composeToolGrants(
+        &self, tools: &[ToolPrompt], chatId: Option<String>, functionType: FunctionType,
+        promptFunctionType: PromptFunctionType, workspacePath: Option<String>,
+        workspaceFolders: Vec<String>, runtime: &SendMessageRuntime,
+    ) -> Result<Vec<String>, AiServiceError> {
+        let mut candidates = tools.to_vec();
+        if tools.iter().any(|tool| tool.name == "package_proxy") {
+            candidates.extend(self.tool_handler.getPublicToolNames().into_iter()
+                .filter(|name| name.contains(':'))
+                .map(|name| ToolPrompt::new(name, String::new())));
+        }
+        let accepted = applyToolPromptComposeHooksToAvailableTools(
+            &self.provider_runtime_context.prompt_hooks(), candidates, chatId, functionType,
+            Some(promptFunctionType), runtime.useEnglish, &runtime.chatConfiguration,
+            workspacePath, workspaceFolders,
+        ).await?;
+        Ok(accepted.into_iter().map(|tool| tool.name).collect::<std::collections::BTreeSet<_>>().into_iter().collect())
+    }
+
     /// Estimates the request window using the same workspace context as message sending.
     #[allow(clippy::too_many_arguments)]
     pub async fn estimateRequestWindowFromMemory(
@@ -1528,6 +1594,8 @@ impl EnhancedAIService {
             false,
             false,
         )?);
+        metadata.insert("acbContextEstimate".into(), json!(true));
+        let compactMode = metadata.get("acbContextMode").and_then(Value::as_str) != Some("dynamic");
         let context = PromptHookContext {
             stage: "before_finalize_prompt".into(),
             chat_id: chatId,
@@ -1548,9 +1616,14 @@ impl EnhancedAIService {
         };
         let processedInput = finalized.processed_input
             .ok_or_else(|| AiServiceError::RequestFailed("Estimate hooks removed processed input".into()))?;
-        let preparedHistory = self.applyFinalizedCurrentUserTurn(
+        let mut preparedHistory = self.applyFinalizedCurrentUserTurn(
             finalized.prepared_history, &message, &processedInput,
         );
+        if compactMode && promptFunctionType == PromptFunctionType::CHAT {
+            if let Some(compacted) = compact_repeated_reads(&preparedHistory) {
+                preparedHistory = compacted;
+            }
+        }
         self.estimatePreparedRequestWindowWithBreakdown(
             serviceForFunction,
             &preparedHistory,
@@ -1720,6 +1793,7 @@ impl EnhancedAIService {
             participantId: options.executionParticipantId.clone(),
             promptFunctionType: options.promptFunctionType.clone(),
             defaultModelBinding,
+            requestModelBinding: None,
             defaultTtsConfigId: support
                 .defaultTtsConfigId()
                 .map_err(AiServiceError::RequestFailed)?,
@@ -2106,6 +2180,14 @@ impl EnhancedAIService {
             stream,
             isSubTask,
         )?);
+        let compactMode = finalizeMetadata.get("acbContextMode").and_then(Value::as_str) != Some("dynamic");
+        finalizeMetadata.insert("acbToolGrants".to_string(), json!(self.composeToolGrants(
+            &availableTools, chatId.clone(), functionType.clone(), promptFunctionType.clone(),
+            workspacePath.clone(), options.workspaceFolders.clone(), &runtime,
+        ).await?));
+        finalizeMetadata.insert("acbBudget".to_string(), json!({ "modelWindow": runtime.modelConfig.context.maxContextTokens,
+            "inputLimit": request_input_limit(runtime.modelConfig.context.maxContextTokens, &modelParameters),
+            "reservedToolTokens": 2048, "safetyMarginTokens": 512, "estimated": true }));
         let prompt_hooks = self.provider_runtime_context.prompt_hooks();
         let beforeFinalizeContext = self
             .applyPromptFinalizeHooks(
@@ -2156,7 +2238,7 @@ impl EnhancedAIService {
         // serialized into their payload, mutations replace it as a whole, and
         // the rebuilt list is written back so later tool rounds reuse it.
         lifecycle.push(SendMessageLifecycleStage::ApplyPromptHookModelParameters);
-        let modelParameters = deserialize_prompt_hook_model_parameters(
+        let mut modelParameters = deserialize_prompt_hook_model_parameters(
             &beforeSendContext.model_parameters,
         )
         .map_err(AiServiceError::RequestFailed)?;
@@ -2165,19 +2247,40 @@ impl EnhancedAIService {
         lifecycle.push(SendMessageLifecycleStage::StripGeminiThoughtSignatureMeta);
 
         lifecycle.push(SendMessageLifecycleStage::ApplyFinalizedCurrentUserTurn);
-        let requestHistory = self.applyFinalizedCurrentUserTurn(
+        let mut requestHistory = self.applyFinalizedCurrentUserTurn(
             finalPreparedHistory,
             &message,
             &finalProcessedInput,
         );
+        if compactMode && functionType == FunctionType::CHAT && promptFunctionType == PromptFunctionType::CHAT {
+            if let Some(compacted) = compact_repeated_reads(&requestHistory) {
+                AppLogger::i(TAG, &format!("chat.context.compacted stage=initial turnsBefore={} turnsAfter={}", requestHistory.len(), compacted.len()));
+                requestHistory = compacted;
+            }
+        }
         lifecycle.push(SendMessageLifecycleStage::SyncRequestHistoryToExecutionContext);
         execContext.conversationHistory.clear();
         execContext
             .conversationHistory
             .extend(requestHistory.clone());
         lifecycle.push(SendMessageLifecycleStage::EstimatePreparedRequestWindow);
+        if chatId.as_deref().is_some_and(|chat| operit_tools::ConversationWork::hasBudget(self.tool_handler.workSpaceKey(), chat)) {
+            if operit_model::ModelConfigData::ApiProviderType::isCliProviderTypeId(&runtime.modelConfig.apiProviderTypeId) {
+                return Err(AiServiceError::RequestFailed("BUDGET_UNAVAILABLE: this CLI backend cannot enforce the delegated output-token cap; select an API provider for a budgeted agent or collaboration round".into()));
+            }
+            ensure_output_cap(&mut modelParameters);
+        }
         let requestWindowSize = serviceForFunction.lock().await
             .calculate_input_tokens(&requestHistory, &availableTools).await?;
+        if functionType == FunctionType::CHAT {
+            let modelWindow = runtime.modelConfig.context.maxContextTokens;
+            let windowLimit = if maxTokens > 0 { modelWindow.min(maxTokens) } else { modelWindow };
+            check_request_budget(requestWindowSize, windowLimit, &modelParameters).map_err(AiServiceError::RequestFailed)?;
+            if let Some(chat) = chatId.as_deref() {
+                let reserve = requestWindowSize + super::ContextMaintenance::request_output_reserve(&modelParameters);
+                operit_tools::ConversationWork::reserveTokens(self.tool_handler.workSpaceKey(), chat, reserve).map_err(AiServiceError::RequestFailed)?;
+            }
+        }
         let mut window = PreparedRequestWindow::default();
         window.advance(&requestHistory, availableTools);
         self.publishRequestWindowEstimateWithBreakdown(requestWindowSize, window.breakdown(requestWindowSize));
@@ -2558,9 +2661,11 @@ impl EnhancedAIService {
             return Ok(false);
         }
 
-        context.conversationHistory.push(PromptTurn::from_parts(
+        let mut resultTurn = PromptTurn::from_parts(
             if results.is_empty() { PromptTurnKind::USER } else { PromptTurnKind::TOOL_RESULT }, toolResultParts,
-        ));
+        );
+        resultTurn.metadata.insert("acbSourceEvent".into(), json!([operit_host_api::TimeUtils::currentTimeMillis(), context.executionId, context.roundManager.roundIndex, "tool-result"]));
+        context.conversationHistory.push(resultTurn);
 
         AppLogger::v_with_level(
             TAG,
@@ -2624,9 +2729,64 @@ impl EnhancedAIService {
             context.workspacePath.clone(), context.workspaceFolders.clone(), runtime,
         ).await?;
 
+        // Tool calls can change durable memory. Refresh request-local context before
+        // counting or sending this round, without repeating input/finalization side effects.
+        let mut requestMetadata = btree_to_value_map(&runtime.promptMetadata);
+        requestMetadata.extend(self.buildPromptFinalizeMetadata(
+            chatId.clone(), Some(runtime.chatConfiguration.profile.id.clone()),
+            context.workspacePath.clone(), &runtime.permissionMode,
+            enableThinking, stream, isSubTask,
+        )?);
+        let compactMode = requestMetadata.get("acbContextMode").and_then(Value::as_str) != Some("dynamic");
+        requestMetadata.insert("acbToolGrants".to_string(), json!(self.composeToolGrants(
+            &availableTools, chatId.clone(), functionType.clone(), promptFunctionType.clone(),
+            context.workspacePath.clone(), context.workspaceFolders.clone(), runtime,
+        ).await?));
+        requestMetadata.insert("acbBudget".to_string(), json!({ "modelWindow": runtime.modelConfig.context.maxContextTokens,
+            "inputLimit": request_input_limit(runtime.modelConfig.context.maxContextTokens, &modelParameters),
+            "reservedToolTokens": 2048, "safetyMarginTokens": 512, "estimated": true }));
+        let refreshed = self.applyPromptFinalizeHooks(PromptHookContext {
+            stage: "before_model_request".into(),
+            chat_id: chatId.clone(),
+            function_type: Some(function_type_name(&functionType).into()),
+            prompt_function_type: Some(prompt_function_type_name(&promptFunctionType).into()),
+            prepared_history: context.conversationHistory.clone(),
+            model_parameters: serializePromptHookModelParameters(&modelParameters),
+            available_tools: serializePromptHookToolPrompts(&availableTools),
+            metadata: requestMetadata,
+            ..PromptHookContext::default()
+        }, &self.provider_runtime_context.prompt_hooks()).await
+            .map_err(AiServiceError::RequestFailed)?;
+        let mut modelParameters = deserialize_prompt_hook_model_parameters(&refreshed.model_parameters)
+            .map_err(AiServiceError::RequestFailed)?;
+        runtime.modelParameters = modelParameters.clone();
+        let availableTools = deserializePromptHookToolPrompts(refreshed.available_tools)?;
+        let mut preparedHistory = refreshed.prepared_history;
+        if compactMode && functionType == FunctionType::CHAT && promptFunctionType == PromptFunctionType::CHAT {
+            if let Some(compacted) = compact_repeated_reads(&preparedHistory) {
+                AppLogger::i(TAG, &format!("chat.context.compacted stage=tool_result executionId={} turnsBefore={} turnsAfter={}", context.executionId, preparedHistory.len(), compacted.len()));
+                preparedHistory = compacted;
+            }
+        }
+        context.conversationHistory = preparedHistory;
         let currentChatHistory = &context.conversationHistory;
+        if chatId.as_deref().is_some_and(|chat| operit_tools::ConversationWork::hasBudget(self.tool_handler.workSpaceKey(), chat)) {
+            if operit_model::ModelConfigData::ApiProviderType::isCliProviderTypeId(&runtime.modelConfig.apiProviderTypeId) {
+                return Err(AiServiceError::RequestFailed("BUDGET_UNAVAILABLE: this CLI backend cannot enforce the delegated output-token cap; select an API provider for a budgeted agent or collaboration round".into()));
+            }
+            ensure_output_cap(&mut modelParameters);
+        }
         let currentTokens = runtime.aiService.lock().await
             .calculate_input_tokens(currentChatHistory, &availableTools).await?;
+        if functionType == FunctionType::CHAT {
+            let modelWindow = runtime.modelConfig.context.maxContextTokens;
+            let windowLimit = if maxTokens > 0 { modelWindow.min(maxTokens) } else { modelWindow };
+            check_request_budget(currentTokens, windowLimit, &modelParameters).map_err(AiServiceError::RequestFailed)?;
+            if let Some(chat) = chatId.as_deref() {
+                let reserve = currentTokens + super::ContextMaintenance::request_output_reserve(&modelParameters);
+                operit_tools::ConversationWork::reserveTokens(self.tool_handler.workSpaceKey(), chat, reserve).map_err(AiServiceError::RequestFailed)?;
+            }
+        }
         if !self.isExecutionContextActive(context) {
             return Ok(false);
         }
@@ -2637,7 +2797,7 @@ impl EnhancedAIService {
 
         if maxTokens > 0 {
             let usageRatio = currentTokens as f64 / maxTokens as f64;
-            if usageRatio >= tokenUsageThreshold {
+            if compactMode && usageRatio >= tokenUsageThreshold {
                 if !isSubTask && !runtime.textOnly {
                     self.recordConversationContext(
                         chatId.as_deref(), runtime, currentChatHistory, availableTools, enableThinking,
@@ -2930,7 +3090,11 @@ impl EnhancedAIService {
         let invocations = ToolExecutionManager::invocationsFromParts(&parts).map_err(AiServiceError::RequestFailed)?;
         let hasBody = parts.iter().any(|part| matches!(part.kind, MessagePartKind::Markdown | MessagePartKind::Status) && !part.content.trim().is_empty());
         let hasThinking = parts.iter().any(|part| part.kind == MessagePartKind::Thinking && !part.content.trim().is_empty());
-        if !parts.is_empty() { context.conversationHistory.push(PromptTurn::from_parts(PromptTurnKind::ASSISTANT, parts)); }
+        if !parts.is_empty() {
+            let mut turn = PromptTurn::from_parts(PromptTurnKind::ASSISTANT, parts);
+            turn.metadata.insert("acbSourceEvent".into(), json!([operit_host_api::TimeUtils::currentTimeMillis(), context.executionId, context.roundManager.roundIndex, "assistant"]));
+            context.conversationHistory.push(turn);
+        }
         if !invocations.is_empty() { return Ok(ResponseRoundAction::ExecuteTools(invocations)); }
         if !hasBody && !disableWarning {
             let warning = if hasThinking { ENHANCED_PURE_THINKING_ONLY_WARNING } else { ENHANCED_EMPTY_RESPONSE_WARNING };
@@ -3814,48 +3978,7 @@ fn workspace_prompt_directories<'a>(primary: Option<&'a str>, folders: &'a [Stri
     directories
 }
 
-/// Resolves the primary root and every mounted folder without searching for directories.
-/// Uses the exact same Host resolver as terminal execution. Prompt composition
-/// has no platform policy and never turns a physical root into a guest path.
-fn resolve_terminal_path_mappings(
-    host: Option<&dyn operit_host_api::TerminalHost>,
-    filesystem: Option<&VisualFileSystem>,
-    primary: Option<&str>,
-    folders: &[String],
-) -> Vec<crate::chat::config::SystemPromptConfig::TerminalPathMapping> {
-    use crate::chat::config::SystemPromptConfig::TerminalPathMapping;
-    let Some(host) = host else { return Vec::new(); };
-    let info = match host.terminalInfo() {
-        Ok(info) => info,
-        Err(error) => return primary.into_iter().map(|path| TerminalPathMapping {
-            terminal: "Host".into(), terminal_type: String::new(), vfs_path: path.into(), path: Err(error.to_string()),
-        }).collect(),
-    };
-    let directories = workspace_prompt_directories(primary, folders);
-    let resolve_host = |path: &str| {
-        filesystem.ok_or_else(|| operit_host_api::HostError::new("File path mapping is unavailable"))?
-            .terminalDirectory(host, path)
-            .map_err(operit_host_api::HostError::new)
-    };
-    let mut kinds = info.types.into_iter().filter(|kind| kind.available).collect::<Vec<_>>();
-    if !kinds.iter().any(|kind| kind.terminal == info.terminal && kind.terminalType == info.terminalType) {
-        kinds.insert(0, operit_host_api::TerminalTypeInfo {
-            nameKey: None,
-            terminal: info.terminal, terminalType: info.terminalType, available: true, description: String::new(),
-        });
-    }
-    kinds.into_iter().flat_map(|kind| directories.iter().map(|path| {
-        TerminalPathMapping {
-            terminal: kind.terminal.clone(), terminal_type: kind.terminalType.clone(), vfs_path: (*path).into(),
-            path: match operit_vfs::VfsPath::splitNodePath(path) {
-                Some((owner, _)) => Err(format!("Directory belongs to device '{owner}'; use switch_core before running terminal commands there")),
-                None => host.resolveWorkingDirectory(&kind.terminal, &kind.terminalType, path, &resolve_host)
-                    .map_err(|error| error.to_string()),
-            },
-        }
-    }).collect::<Vec<_>>()).collect()
-}
-
+/// Exposes portable workspace roots to prompt hooks.
 fn resolve_workspace_path_mappings(
     filesystem: &VisualFileSystem,
     workspace_path: Option<&str>,
@@ -4095,10 +4218,10 @@ mod workspace_path_tests {
         ]), ["/operitapp/workspaces/main", "core-remote://operitapp/workspaces/main", "core-other://operitapp/workspaces/main"]);
     }
 
-    /// Reproduces a local primary paired with qualified folder records through the real VFS.
+    /// Keeps the file-tool folder contract in the Rust prompt and leaves terminal mappings to its plugin.
     #[tokio::test(flavor = "current_thread")]
     async fn qualified_local_folders_share_the_primary_prompt_namespace() {
-        use crate::chat::config::SystemPromptConfig::{SystemPromptConfig, SystemPromptOptions, TerminalPathMapping};
+        use crate::chat::config::SystemPromptConfig::{SystemPromptConfig, SystemPromptOptions};
         use operit_host_api::FileSource;
         let root = std::env::temp_dir().join("Operit qualified workspace paths");
         let files = VisualFileSystem::builtinOnly(
@@ -4113,19 +4236,16 @@ mod workspace_path_tests {
         assert_eq!(folders, ["/operitapp/workspaces/main", "/operitapp/workspaces/library"]);
         let mappings = resolve_workspace_path_mappings(&files, primary.as_deref(), &folders);
         assert_eq!(mappings.len(), 2, "qualified local folders must not disappear from file mappings");
-        let terminal_path_mappings: Vec<TerminalPathMapping> = mappings.iter().map(|mapping| TerminalPathMapping {
-            terminal: "native".into(), terminal_type: "shell".into(), vfs_path: mapping.vfsPath.clone(),
-            path: files.file(&mapping.vfsPath).unwrap().nativePath().map_err(|error| error.to_string()),
-        }).collect();
         for use_english in [false, true] {
             let promptHooks = std::sync::Arc::new(crate::chat::hooks::PromptHookRegistry::PromptHookRegistry::new());
             let prompt = SystemPromptConfig::getSystemPrompt(&promptHooks, SystemPromptOptions {
                 workspace_path: primary.clone(), workspace_folders: folders.clone(),
-                workspace_path_mappings: mappings.clone(), terminal_path_mappings: terminal_path_mappings.clone(),
+                workspace_path_mappings: mappings.clone(),
                 use_english, ..Default::default()
             }).await.unwrap();
-            assert_eq!(prompt.matches("`native/shell`: `.`").count(), 1);
             assert!(prompt.contains("../library"));
+            assert!(!prompt.contains("TERMINAL WORKSPACE PATHS"));
+            assert!(!prompt.contains("Native Shell"));
             assert!(!prompt.contains("core-local:"));
             assert!(!prompt.contains("Invalid VFS path"));
         }
@@ -4184,6 +4304,7 @@ mod model_identity_tests {
             modelId: model_id.into(),
             apiKey: String::new(),
             apiEndpoint: "https://example.test/v1/responses".into(),
+            cli: None,
             apiProviderType: ApiProviderType::OPENAI_CODEX,
             apiProviderTypeId: "OPENAI_CODEX".into(),
             useMultipleApiKeys: false,
@@ -4203,6 +4324,9 @@ mod model_identity_tests {
             thinkingLevel: None,
             summary: Default::default(),
             localRuntime: Default::default(),
+            priceRate: None,
+            rateWindows: Vec::new(),
+            pricingFromOverride: false,
         }
     }
 
@@ -4767,6 +4891,28 @@ mod context_window_breakdown_tests {
         window.appendHistory(&history);
         window.appendHistory(&history);
         assert_eq!(window.breakdown(5000), calculate_context_window_breakdown(&history, &window.availableTools, 5000));
+    }
+
+    /// Finalize hooks may shrink a view or replace an equal-length memory index.
+    #[test]
+    fn rebuilt_request_counts_replaced_and_shortened_history() {
+        let mut history = vec![
+            PromptTurn::new(PromptTurnKind::SYSTEM, "old memory index".repeat(100)),
+            PromptTurn::new(PromptTurnKind::USER, "current task"),
+            PromptTurn::new(PromptTurnKind::ASSISTANT, "old output".repeat(1000)),
+        ];
+        let tools = vec![ToolPrompt::new("read_file".into(), "Read".into())];
+        let mut window = PreparedRequestWindow::default();
+        window.advance(&history, tools.clone());
+        history[0].content = "fresh index".into();
+        window.advance(&history, tools.clone());
+        assert_eq!(window.breakdown(5000), calculate_context_window_breakdown(&history, &tools, 5000));
+        history.truncate(2);
+        window.advance(&history, tools.clone());
+        assert_eq!(window.breakdown(5000), calculate_context_window_breakdown(&history, &tools, 5000));
+        history.push(PromptTurn::new(PromptTurnKind::ASSISTANT, "final response"));
+        window.appendHistory(&history);
+        assert_eq!(window.breakdown(5000), calculate_context_window_breakdown(&history, &tools, 5000));
     }
 
     /// Empty input must not create synthetic category counts.

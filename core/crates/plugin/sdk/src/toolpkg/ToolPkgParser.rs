@@ -139,6 +139,9 @@ pub struct ToolPkgFunctionHookRuntime {
     pub function: String,
     #[serde(rename = "functionSource", alias = "function_source")]
     pub functionSource: Option<String>,
+    /// Opts this finalize hook into requests after tool results.
+    #[serde(default)]
+    pub includeToolRounds: bool,
 }
 
 /// Describes one declared argument of a ToolPkg Core command.
@@ -390,6 +393,9 @@ pub struct ToolPkgRegisteredFunctionHook {
     pub function: String,
     #[serde(rename = "functionSource", alias = "function_source")]
     pub functionSource: Option<String>,
+    /// Opts this finalize hook into requests after tool results.
+    #[serde(default)]
+    pub includeToolRounds: bool,
 }
 
 /// Describes one declared argument of a registered Core command.
@@ -2218,6 +2224,7 @@ fn validateFunctionHooks(
             id,
             function,
             functionSource: hook.functionSource.clone(),
+            includeToolRounds: hook.includeToolRounds,
         });
     }
     Ok(runtimes)

@@ -5,10 +5,10 @@ import {
   FLOOR_OPTIONS,
   HOOK_IDS,
   INPUT_MENU_TOGGLE_ACTION,
-  PROMPT_TURN_KIND,
   TOGGLE_IDS,
 } from "./constants";
 import { format, text } from "./lang.js";
+import { limitHistory } from "./history.js";
 
 function readEnv(key: (typeof ENV_KEYS)[keyof typeof ENV_KEYS]): string {
   if (typeof getEnv !== "function") {
@@ -55,6 +55,7 @@ async function writeLimiterEnabled(nextEnabled: boolean): Promise<void> {
 export function registerToolPkg() {
   ToolPkg.registerPromptFinalizeHook({
     id: HOOK_IDS.finalize,
+    includeToolRounds: true,
     function: onFinalize,
   });
 
@@ -144,47 +145,7 @@ export function onFinalize(input: ToolPkg.PromptFinalizeHookEvent) {
     return null;
   }
 
-  const systemMsgs: ToolPkg.PromptTurn[] = [];
-  const nonSystemMsgs: ToolPkg.PromptTurn[] = [];
-
-  for (const message of history) {
-    if (message.kind === PROMPT_TURN_KIND.SYSTEM) {
-      systemMsgs.push(message);
-      continue;
-    }
-    nonSystemMsgs.push(message);
-  }
-
-  const userCount = nonSystemMsgs.filter(
-    (message) => message.kind === PROMPT_TURN_KIND.USER
-  ).length;
-  if (userCount <= floorLimit) {
-    const result = systemMsgs.concat(nonSystemMsgs);
-    console.log(
-      `[limiter] ${userCount} floors <= limit ${floorLimit}, no trim, msgs: ${history.length} -> ${result.length}`
-    );
-    return { preparedHistory: result };
-  }
-
-  let keepFromIndex = 0;
-  let countedUsers = 0;
-  for (let index = nonSystemMsgs.length - 1; index >= 0; index -= 1) {
-    if (nonSystemMsgs[index].kind !== PROMPT_TURN_KIND.USER) {
-      continue;
-    }
-    countedUsers += 1;
-    if (countedUsers === floorLimit) {
-      keepFromIndex = index;
-      break;
-    }
-  }
-
-  const keptMsgs = nonSystemMsgs.slice(keepFromIndex);
-  const finalMsgs = systemMsgs.concat(keptMsgs);
-
-  console.log(
-    `[limiter] floors: ${userCount}, limit: ${floorLimit}, msgs: ${history.length} -> ${finalMsgs.length} (${systemMsgs.length} sys + ${keptMsgs.length} non-system)`
-  );
-
-  return { preparedHistory: finalMsgs };
+  const finalMsgs = limitHistory(history, floorLimit);
+  console.log(`[limiter] limit: ${floorLimit}, msgs: ${history.length} -> ${finalMsgs.length}`);
+  return finalMsgs === history ? null : { preparedHistory: finalMsgs };
 }

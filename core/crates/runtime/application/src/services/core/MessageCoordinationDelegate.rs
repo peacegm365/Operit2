@@ -10,7 +10,7 @@ use crate::core::chat::AIMessageManager::{AIMessageManager, StableContextWindowR
 use crate::services::core::ChatHistoryDelegate::ChatHistoryDelegate;
 use crate::services::core::MessageProcessingDelegate::ChatTurnSubmission;
 use crate::services::core::MessageProcessingDelegate::{
-    ChatSummaryTask, MessageProcessingDelegate, RegenerateAiMessageVariantRequest,
+    formatChatError, ChatSummaryTask, MessageProcessingDelegate, RegenerateAiMessageVariantRequest,
     SendUserMessageProcessingRequest,
 };
 use crate::services::core::TokenStatisticsDelegate::TokenStatisticsDelegate;
@@ -23,6 +23,7 @@ use operit_model::ChatMessage::ChatMessage;
 use operit_model::ChatMessageTimestampAllocator::ChatMessageTimestampAllocator;
 use operit_model::ChatMessageDisplayMode::ChatMessageDisplayMode;
 use operit_model::ChatTurnOptions::ChatTurnOptions;
+use operit_model::ContextCompactionMode::ContextCompactionMode;
 use operit_model::ContextWindowBreakdown::ContextWindowBreakdown;
 use operit_model::FunctionType::FunctionType;
 use operit_model::InputProcessingState::InputProcessingState;
@@ -51,7 +52,8 @@ pub(crate) struct SummaryContinuationRequest {
 /// Captures the exact history and execution context of one summary operation.
 struct ConversationSummaryRequest {
     chatId: String,
-    configuration: ChatConfigurationResult,
+    configuration: Option<ChatConfigurationResult>,
+    executionLease: Option<ChatExecutionLease>,
     participantId: Option<String>,
     promptFunctionType: PromptFunctionType,
     chatProviderIdOverride: Option<String>,
@@ -862,6 +864,11 @@ impl MessageCoordinationDelegate {
             .getResolvedModelConfig(&providerId, &modelId)
             .map_err(|error| error.to_string())?;
         let maxTokens = settings.context.maxContextTokens;
+        if self.chatHistoryDelegate.chatHistoryManager.contextCompactionMode(chatId)
+            .map_err(|error| error.to_string())? == ContextCompactionMode::DYNAMIC {
+            // Dynamic request hooks maintain the working set before every provider call.
+            return Ok((maxTokens, f64::MAX));
+        }
         let policy = SummarySendPolicy::new(
             &settings.summary, turnOptions, checkBeforeSend, isBackgroundSend,
         );
@@ -893,7 +900,8 @@ impl MessageCoordinationDelegate {
                     messages,
                     ConversationSummaryRequest {
                         chatId: chatId.to_string(),
-                        configuration: configuration.clone(),
+                        configuration: Some(configuration.clone()),
+                        executionLease: None,
                         participantId,
                         promptFunctionType,
                         chatProviderIdOverride: Some(providerId),
@@ -916,8 +924,10 @@ impl MessageCoordinationDelegate {
     pub(crate) async fn checkSummaryAfterReply(
         &mut self, service: &mut EnhancedAIService, chatId: String, participantId: String,
     ) {
-        if let Err(error) = self.summarizeAfterReply(service, chatId, participantId).await {
-            Self::reportSummaryFailure(&mut self.messageProcessingDelegate, &error);
+        if let Err(error) = self.summarizeAfterReply(service, chatId.clone(), participantId).await {
+            Self::reportSummaryFailure(
+                &mut self.messageProcessingDelegate, &self.chatHistoryDelegate, &chatId, &error,
+            );
         }
     }
 
@@ -925,6 +935,10 @@ impl MessageCoordinationDelegate {
     async fn summarizeAfterReply(
         &mut self, service: &mut EnhancedAIService, chatId: String, participantId: String,
     ) -> Result<(), String> {
+        if self.chatHistoryDelegate.chatHistoryManager.contextCompactionMode(&chatId)
+            .map_err(|error| error.to_string())? == ContextCompactionMode::DYNAMIC {
+            return Ok(());
+        }
         if let Some(task) = self.messageProcessingDelegate.summaryTaskForChat(&chatId) {
             task.completion.await?;
         }
@@ -958,7 +972,8 @@ impl MessageCoordinationDelegate {
             ) {
                 return self.launchSummary(service, messages, ConversationSummaryRequest {
                     chatId, participantId: Some(configuration.profile.id.clone()),
-                    configuration: configuration.clone(), promptFunctionType: PromptFunctionType::CHAT,
+                    configuration: Some(configuration.clone()), executionLease: None,
+                    promptFunctionType: PromptFunctionType::CHAT,
                     chatProviderIdOverride: None, chatModelIdOverride: None,
                     autoContinue: false,
                     trigger: Some(SummaryTriggerContext {
@@ -974,12 +989,15 @@ impl MessageCoordinationDelegate {
     }
 
     /// Reports a summary failure directly to the consumable UI toast flow.
-    fn reportSummaryFailure(processing: &mut MessageProcessingDelegate, error: &str) {
-        AppLogger::e(
-            "MessageCoordinationDelegate",
-            &format!("Conversation summary failed: {error}"),
-        );
-        processing.showToast(format!("上下文压缩失败：{error}"));
+    fn reportSummaryFailure(
+        processing: &mut MessageProcessingDelegate,
+        history: &ChatHistoryDelegate,
+        chatId: &str,
+        error: &str,
+    ) {
+        let message = formatChatError(history, chatId, &format!("上下文压缩失败：{error}"));
+        AppLogger::e("MessageCoordinationDelegate", &message);
+        processing.showToast(message);
     }
 
     /// Schedules one cancellable summary through the host and shares its actual completion.
@@ -987,9 +1005,10 @@ impl MessageCoordinationDelegate {
         &self,
         enhancedAiService: &EnhancedAIService,
         messages: Vec<ChatMessage>,
-        request: ConversationSummaryRequest,
+        mut request: ConversationSummaryRequest,
     ) -> Result<Shared<BoxFuture<'static, Result<(), String>>>, String> {
         let chatId = request.chatId.clone();
+        let executionGuard = request.executionLease.take().map(|lease| lease.requestGuard());
         let (abortHandle, registration) = AbortHandle::new_pair();
         let (sender, receiver) = oneshot::channel();
         let completion = receiver
@@ -1023,7 +1042,10 @@ impl MessageCoordinationDelegate {
                 message: "chat_compressing_history".to_string(),
             },
         );
-        let mut service = enhancedAiService.clone();
+        // A summary must cancel only its own provider, including when a sibling chat is busy.
+        let mut service = EnhancedAIService::new(
+            enhancedAiService.tool_handler.clone(), enhancedAiService.provider_runtime_context.clone(),
+        );
         let workerChatId = chatId.clone();
         let workerTaskId = taskId.clone();
         let scheduled = defaultHostRuntimeTaskSchedulerHost().scheduleHostRuntimeAsyncTask(
@@ -1048,6 +1070,7 @@ impl MessageCoordinationDelegate {
                         }
                     });
                     let errorDelegate = std::sync::Mutex::new(worker.messageProcessingDelegate.clone_for_core());
+                    let errorHistory = std::sync::Mutex::new(worker.chatHistoryDelegate.clone_for_core());
                     let errorChatId = workerChatId.clone();
                     let errorTaskId = workerTaskId.clone();
                     let onNonFatalError = Arc::new(move |error: String| {
@@ -1055,7 +1078,10 @@ impl MessageCoordinationDelegate {
                         let ownsTask = delegate.summaryTaskForChat(&errorChatId)
                             .is_some_and(|task| Arc::ptr_eq(&task.taskId, &errorTaskId));
                         if ownsTask {
-                            delegate.toastEventFlow.set_value(Some(format!("上下文压缩：{error}")));
+                            let history = errorHistory.lock().expect("summary error history mutex poisoned");
+                            delegate.toastEventFlow.set_value(Some(formatChatError(
+                                &history, &errorChatId, &format!("上下文压缩：{error}"),
+                            )));
                         }
                     });
                     let outcome = Abortable::new(
@@ -1068,26 +1094,15 @@ impl MessageCoordinationDelegate {
                             if let Err(error) = &result {
                                 Self::reportSummaryFailure(
                                     &mut worker.messageProcessingDelegate,
+                                    &worker.chatHistoryDelegate,
+                                    &workerChatId,
                                     error,
                                 );
                             }
                             result
                         }
                         Err(_) => {
-                            match service
-                                .multi_service_manager
-                                .getServiceForFunction(FunctionType::SUMMARY)
-                            {
-                                Ok(summaryService) => {
-                                    summaryService.lock().await.cancel_streaming()
-                                }
-                                Err(error) => {
-                                    AppLogger::w(
-                                        "MessageCoordinationDelegate",
-                                        &format!("Failed to cancel summary stream: {error}"),
-                                    );
-                                }
-                            }
+                            service.multi_service_manager.cancelAllStreaming().await;
                             Err("Conversation summary cancelled".to_string())
                         }
                     };
@@ -1096,6 +1111,8 @@ impl MessageCoordinationDelegate {
                         &format!("chat.summary.finished chatId={workerChatId} result={result:?}"),
                         operit_util::AppLogger::VERBOSE_LEVEL_2,
                     );
+                    // Release before publishing idle or waking the compact/stop observers.
+                    drop(executionGuard);
                     worker
                         .messageProcessingDelegate
                         .finishSummaryTask(&workerChatId, &workerTaskId);
@@ -1112,7 +1129,7 @@ impl MessageCoordinationDelegate {
         if let Err(error) = scheduled {
             cleanup.finishSummaryTask(&chatId, &taskId);
             let error = error.to_string();
-            Self::reportSummaryFailure(&mut cleanup, &error);
+            Self::reportSummaryFailure(&mut cleanup, &self.chatHistoryDelegate, &chatId, &error);
             return Err(error);
         }
         Ok(completion)
@@ -1127,6 +1144,57 @@ impl MessageCoordinationDelegate {
         progress: Option<operit_providers::chat::enhance::ConversationService::SummaryProgressCallback>,
         onNonFatalError: Arc<dyn Fn(String) + Send + Sync>,
     ) -> Result<(), String> {
+        let configuration = match request.configuration.take() {
+            Some(configuration) => configuration,
+            None => enhancedAiService.resolveChatConfigurationForOptions(&SendMessageOptions {
+                chatId: Some(request.chatId.clone()),
+                promptFunctionType: request.promptFunctionType.clone(),
+                chatProviderIdOverride: request.chatProviderIdOverride.clone(),
+                chatModelIdOverride: request.chatModelIdOverride.clone(),
+                ..SendMessageOptions::new()
+            }).await.map_err(|error| error.to_string())?,
+        };
+        if request.participantId.is_none() {
+            request.participantId = Some(configuration.profile.id.clone());
+        }
+        if self.chatHistoryDelegate.chatHistoryManager.contextCompactionMode(&request.chatId)
+            .map_err(|error| error.to_string())? == ContextCompactionMode::DYNAMIC {
+            let chat = self.chatHistoryDelegate.chatHistoryManager
+                .loadChatHistory(request.chatId.clone()).map_err(|error| error.to_string())?
+                .ok_or_else(|| format!("Chat does not exist: {}", request.chatId))?;
+            let options = operit_providers::chat::EnhancedAIService::SummaryConversationOptions {
+                workspacePath: self.chatHistoryDelegate.primaryWorkspacePathForChat(&chat),
+                workspaceFolders: self.chatHistoryDelegate.workspaceFolderPathsForChat(&chat),
+                promptFunctionType: request.promptFunctionType.clone(),
+            };
+            let memory = AIMessageManager::getMemoryFromMessages(messages, &configuration)
+                .map_err(|error| error.to_string())?;
+            enhancedAiService.maintainDynamicContextForConfiguration(
+                memory, &request.chatId, &configuration, &options,
+            ).await.map_err(|error| error.to_string())?;
+            let (windowSize, breakdown) = Self::calculateStableWindowWithBreakdownFromDelegates(
+                &self.chatHistoryDelegate, enhancedAiService, &request.chatId,
+                request.participantId, request.promptFunctionType,
+                request.chatProviderIdOverride, request.chatModelIdOverride,
+            ).await?;
+            self.persistStableContextWindow(enhancedAiService, &request.chatId, windowSize, breakdown)
+                .ok_or_else(|| "Failed to persist dynamic context estimate".to_string())?;
+            return Ok(());
+        }
+        if matches!(configuration.extensionOwner.as_str(), "com.operit.coding_suite" | "com.operit.character_cards") {
+            use operit_plugin_sdk::javascript::{JsExecutionHost, JsToolPkgIpcRequest};
+            let owner = configuration.extensionOwner.clone();
+            let guard = enhancedAiService.tool_handler.invoke_toolpkg_ipc(JsToolPkgIpcRequest {
+                dependency_caller: None, package_target: owner.clone(), caller_context_key: format!("host:summary:{owner}"),
+                target_context_key: None, target_runtime: Some("main".into()), channel: "acb.private.context.summary_guard".into(),
+                payload: serde_json::json!({ "chatId": request.chatId, "participantId": configuration.profile.id }),
+            }).await;
+            let protected = guard.as_ref().ok().and_then(|value| value.get("protected")).and_then(serde_json::Value::as_bool) != Some(false);
+            if protected {
+                if request.trigger.is_some() { return Ok(()); }
+                return Err("PROTECTED_CONTEXT: accept/release active ACB tasks before advancing a whole-history summary; use the context page to preview released groups".into());
+            }
+        }
         if let Some(trigger) = request.trigger.as_mut() {
             let current = self.chatHistoryDelegate.getRuntimeChatHistory(request.chatId.clone());
             if !summarySnapshotStillCurrent(&messages, &current) { messages = current; }
@@ -1139,7 +1207,7 @@ impl MessageCoordinationDelegate {
                 request.chatProviderIdOverride.clone(),
                 request.chatModelIdOverride.clone(),
                 messages.clone(),
-                vec![request.configuration.clone()],
+                vec![configuration.clone()],
             ).await?;
             if !AIMessageManager::shouldGenerateSummary(
                 window, trigger.max_tokens, trigger.token_usage_threshold, true,
@@ -1173,7 +1241,7 @@ impl MessageCoordinationDelegate {
         let summaryInput = messages.clone();
         let summary =
             AIMessageManager::summarizeMemory(
-                enhancedAiService, messages, request.autoContinue, request.chatId.clone(), &request.configuration, summaryOptions, progress, request.trigger, onNonFatalError,
+                enhancedAiService, messages, request.autoContinue, request.chatId.clone(), &configuration, summaryOptions, progress, request.trigger, onNonFatalError,
             )
                 .await
                 .map_err(|error| error.to_string())?
@@ -1192,7 +1260,7 @@ impl MessageCoordinationDelegate {
             request.participantId, request.promptFunctionType,
             request.chatProviderIdOverride, request.chatModelIdOverride,
             self.chatHistoryDelegate.getRuntimeChatHistory(request.chatId.clone()),
-            vec![request.configuration],
+            vec![configuration],
         ).await;
         match window {
             Ok((windowSize, breakdown)) => {
@@ -1209,54 +1277,30 @@ impl MessageCoordinationDelegate {
         Ok(())
     }
 
-    /// Starts a user-requested summary for one explicit chat and waits for its host-owned task.
+    /// Registers manual compaction before any asynchronous configuration or provider work.
     #[allow(non_snake_case)]
-    pub async fn manuallySummarizeConversationForChat(
-        &mut self,
-        enhancedAiService: &mut EnhancedAIService,
+    pub fn manuallySummarizeConversationForChat(
+        &self,
+        enhancedAiService: &EnhancedAIService,
         chatId: String,
-    ) -> bool {
-        if self
-            .messageProcessingDelegate
-            .summaryTaskForChat(&chatId)
-            .is_some()
-        {
-            return false;
-        }
-        let configuration = match enhancedAiService.resolveChatConfigurationForOptions(&SendMessageOptions {
-            chatId: Some(chatId.clone()),
-            promptFunctionType: self.currentPromptFunctionType.clone(),
-            chatProviderIdOverride: self.currentChatProviderIdOverride.clone(),
-            chatModelIdOverride: self.currentChatModelIdOverride.clone(),
-            ..SendMessageOptions::new()
-        }).await {
-            Ok(configuration) => configuration,
-            Err(error) => {
-                Self::reportSummaryFailure(&mut self.messageProcessingDelegate, &error.to_string());
-                return false;
-            }
-        };
-        let messages = self
-            .chatHistoryDelegate
-            .getRuntimeChatHistory(chatId.clone());
-        let result = match self.launchSummary(
+        executionLease: ChatExecutionLease,
+    ) -> Result<Shared<BoxFuture<'static, Result<(), String>>>, String> {
+        let messages = self.chatHistoryDelegate.getRuntimeChatHistory(chatId.clone());
+        self.launchSummary(
             enhancedAiService,
             messages,
             ConversationSummaryRequest {
                 chatId,
-                participantId: Some(configuration.profile.id.clone()),
-                configuration,
+                configuration: None,
+                executionLease: Some(executionLease),
+                participantId: None,
                 promptFunctionType: self.currentPromptFunctionType.clone(),
                 chatProviderIdOverride: self.currentChatProviderIdOverride.clone(),
                 chatModelIdOverride: self.currentChatModelIdOverride.clone(),
                 autoContinue: false,
                 trigger: None,
             },
-        ) {
-            Ok(completion) => completion.await,
-            Err(error) => Err(error),
-        };
-        result.is_ok()
+        )
     }
 
     /// Compacts a persisted tool round and resumes the same committed user turn after compaction.
@@ -1291,7 +1335,8 @@ impl MessageCoordinationDelegate {
                 messages,
                 ConversationSummaryRequest {
                     chatId: request.chatId.clone(),
-                    configuration,
+                    configuration: Some(configuration),
+                    executionLease: None,
                     participantId: request.participantId.clone(),
                     promptFunctionType: request.promptFunctionType.clone(),
                     chatProviderIdOverride: request.chatProviderIdOverride.clone(),

@@ -784,6 +784,14 @@ export interface ChatCreationResultData {
  * Summarizes a workspace conversation's activity, token use, and current status.
  */
 export interface ChatInfo {
+  /** Host source epoch; changes after deletion/editing or native scope changes. */
+  sourceRevision: string;
+  /** Native workspace identity. */
+  workspaceId: string | null;
+  /** Native conversation folder. */
+  group: string | null;
+  /** Native parent identity, without private history. */
+  parentChatId: string | null;
   /**
    * Chat ID
    */

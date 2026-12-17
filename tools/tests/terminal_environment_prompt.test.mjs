@@ -21,11 +21,9 @@ test('terminal context follows the current Host and selected profiles without ex
     metadata: { workspacePath: '/operitapp/workspaces/project' },
     systemPrompt: 'Coding instructions\n\nHost' } };
   const first = await main.onEnvironmentPrompt(event);
-  assert.match(first.systemPrompt, /^Coding instructions\n\nHost\n\n终端环境（Core）：windows/);
-  assert.match(first.systemPrompt, /默认：Project Bash \(profileId=bash, native\/bash, available=true\)/);
-  assert.match(first.systemPrompt, /其他：PowerShell 7 \(profileId=ps7, native\/powershell, available=true\)/);
-  assert.match(first.systemPrompt, /目录（VFS）：\/operitapp\/workspaces\/project/);
-  assert.doesNotMatch(first.systemPrompt, /PRIVATE PATH/);
+  assert.match(first.systemPrompt, /^Coding instructions\n\nHost\n\n终端：windows · Project Bash .*profileId=bash/);
+  assert.match(first.systemPrompt, /`cwd`.*启动前解析.*命令和脚本里不要照抄 VFS 路径.*`\.\/文件名`.*`pwd`.*`pathlib\.Path\.cwd\(\)`/);
+  assert.doesNotMatch(first.systemPrompt, /PRIVATE PATH|PowerShell|operitapp|终端目录映射/);
   assert.equal(first.preparedHistory, undefined);
   assert.equal(calls, 1);
   info = { platform: 'linux', terminal: 'native', terminalType: 'bash', defaultProfileId: 'linux-bash',
@@ -33,9 +31,8 @@ test('terminal context follows the current Host and selected profiles without ex
   event.eventPayload.useEnglish = true;
   event.eventPayload.metadata = { outputPath: '/operitapp/outputs/family' };
   const second = await main.onEnvironmentPrompt(event);
-  assert.match(second.systemPrompt, /^Coding instructions\n\nHost\n\nTerminal environment \(Core\): linux/);
-  assert.match(second.systemPrompt, /Default: Linux Bash \(profileId=linux-bash, native\/bash, available=true\)/);
-  assert.match(second.systemPrompt, /Directory \(VFS\): \/operitapp\/outputs\/family/);
+  assert.match(second.systemPrompt, /^Coding instructions\n\nHost\n\nTerminal: linux · Linux Bash .*profileId=linux-bash/);
+  assert.match(second.systemPrompt, /`cwd`.*before launch.*Never copy VFS paths into commands or scripts.*`\.\/file.txt`.*`pwd`.*`pathlib\.Path\.cwd\(\)`/);
   assert.doesNotMatch(second.systemPrompt, /PowerShell|Other:|\/operitapp\/workspaces/);
   assert.doesNotMatch(second.systemPrompt, /windows/);
   assert.equal(second.preparedHistory, undefined);

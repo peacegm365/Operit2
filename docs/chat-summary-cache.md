@@ -52,7 +52,10 @@ conversation reviews remain part of the summary lifecycle.
 Tool schemas remain present for cache alignment. Summary generation sends directly
 to the provider without entering the chat tool execution loop. The appended
 instruction prohibits tool use, and tool-call output fails summary generation;
-no tool is executed. No new history pruning or tool-result truncation is added.
+no tool is executed. Summary generation adds no further pruning or tool-result
+truncation. A retained chat request may already use the conservative dynamic view
+described in [context maintenance](acb-context-and-subagents.md); the summary
+reuses that accepted prefix, while persisted source messages remain intact.
 
 Summary hooks receive the actual prepared conversation prefix and trailing summary
 directive. `systemPrompt` describes the conversation's existing first system turn;

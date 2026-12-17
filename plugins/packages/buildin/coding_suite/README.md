@@ -14,7 +14,7 @@ Stored role data and requested enable settings are preserved. Disabling Coding
 Suite removes this exclusion; it does not enable previously disabled plugins.
 
 Open **Coding Suite** in the toolbox or plugin sidebar to edit its plain prompt,
-enable/disable background memory, inspect failures, or retry failed summaries.
+enable/disable background memory, inspect failures, or retry failed memory updates.
 The prompt is independent of character-card fields.
 
 The editable default prompt introduces the Operit agent and guides it to inspect
@@ -26,11 +26,46 @@ behavior. Hypothetical scenarios do not justify new compatibility promises, larg
 test suites, repeated demonstrations, or additional execution environments.
 It can be cleared. Package usage is described by the host system prompt;
 platform and path guidance belongs to the terminal package's advice.
-Workspace instructions and the optional timeline locator
-are separate dynamic sections. Coding context is prepended to the existing system
-prompt during composition, in the same leading position as character instructions;
-it never adds another SYSTEM turn. When all coding context is empty, the host
-system prompt is unchanged. Saved custom text is preserved.
+Workspace instructions are a separate dynamic section. Coding context is prepended
+to the existing system prompt during composition. Saved custom text is preserved;
+clearing it keeps the fixed Git rules and any workspace instructions. Persistent
+memory uses its own request-local directory turn described below.
+
+## Built-in Git
+
+The default-enabled `coding_git` subpackage provides `git_status`, `git_diff`,
+`git_log`, `git_init` and `git_commit`. Git must already be available in the bound
+workspace's managed runtime. Commands use argument vectors through the native
+workspace executor. The tools neither install Git nor push to a remote.
+
+Before editing, the agent selects a workspace-relative repository with `git_status`.
+A repository without history can be initialized with `git_init`; explicitly list
+the baseline files when creating its first commit. Existing uncommitted work is
+shown and blocks a new editing batch until it has been preserved and committed.
+The plugin never silently commits user changes or clears the worktree.
+
+Main agents and subagents must commit their own changes with `git_commit` before
+finishing or publishing `report_handoff`. Each commit requires explicit filenames;
+whole-directory staging is rejected and unrelated staged files stay out of the
+commit. Author and committer come from the actual native chat and participant,
+including main/subagent role, chat title and full chat ID. Commit trailers retain
+`Operit-Agent`, `Operit-Chat-Id`, `Operit-Parent-Chat-Id` and
+`Operit-Participant-Id`. Tools do not accept a caller-supplied author and do not
+change global Git configuration.
+
+A fixed prompt section applies even when the editable prompt is empty. Tool hooks
+check file mutations and opaque terminal/Core command execution before admitting
+an editing batch. Opaque commands conservatively require a clean Git baseline,
+even if the command happens to be read-only. The same package database records the
+owning chat/participant and baseline HEAD; another agent waits for that batch to
+finish. Final reply persistence and subagent handoff reject pending changes or an
+unverified terminal commit. A successful built-in commit rechecks its native
+identity and releases ownership when the worktree is clean.
+
+This policy covers the enabled package's managed tool paths and selected repository.
+External editors, arbitrary side effects outside that repository, other Core
+processes and nodes do not share its ownership records; this is not a filesystem
+sandbox or a distributed lock. Git errors are returned without discarding files.
 
 For each chat request and independent token estimate, the plugin reads the current
 workspace root `AGENTS.md` through VFS and includes its current content. A missing
@@ -39,40 +74,50 @@ prompt hook error mechanism; an inaccessible file is not treated as missing.
 Nested directory instructions remain the coding agent's responsibility when it
 works in those directories. The plugin reads the exact `AGENTS.md` filename.
 Send and estimate requests share this composition hook. The plugin does not add
-time information to user input. The send-only hook only records the memory
-destination.
+time information to user input. A send hook records the Host-supplied project or
+conversation-output binding; memory tools use that same binding.
 
-## Project timeline
+## Persistent memory
 
-The sole human-readable memory file is `.operit/coding-memory.md`, relative to the
-bound workspace. Conversations in the same workspace share it. An unbound
-conversation uses the host's actual persistent conversation output directory,
-including inherited parent/branch output bindings. A workspace switch changes
-the destination for subsequent replies; already queued jobs keep their original
-destination.
+Coding and character memory use the same ACB database engine in
+`plugins/packages/shared/memory`. Coding records live in the package's Space data
+`memory.sqlite`, isolated by the bound workspace VFS path. Unbound chats use the
+Host's persistent conversation output directory, including inherited output
+bindings. Chats in the same project share memory. A workspace switch captures a
+new owner for subsequent checkpoints; already queued work keeps its original owner.
 
-When the memory file exists and memory is enabled, the main prompt contains its
-locator and instructions to search it when past context is relevant. A missing
-file contributes no timeline section. Its contents are never automatically recalled or loaded
-into the foreground request. The agent can search it with `rg` or file grep tools.
+Before each model request, including requests after tool results, a read-only
+SYSTEM turn contains up to 100 directory entries: owner, ID, title, update time,
+version, and the next page cursor. A refresh replaces the preceding directory turn.
+It includes no memory bodies. Independent token estimates use the same read-only
+directory hook and never enqueue updates or import the old timeline. The directory
+is included even when background updating is disabled.
 
-After an assistant reply is persisted, the plugin enqueues its exact timestamp and
-selected revision. It extracts the current exchange from at most 12 recent
-messages and 24,000 characters, without calling a model on the persistence path.
-The Host's one-minute clock processes one queued job at a time using the configured
-`MEMORY` functional model with token accounting enabled. The summary records
-decisions, changed paths, actual checks, outcomes and remaining work in the user's
-language. This is separate from conversation context compaction.
+The main model uses `coding_memory.search_memory` to search or page directory
+entries, `read_memory` to read selected bodies, and `memory_history` for revisions.
+Its declared memory tools are read-only. The independent configured `MEMORY`
+functional model maintains memory while the main conversation continues.
 
-Entries contain the source timestamp, conversation ID and revision. Each write
-appends; existing content is never rewritten or compacted. A completed entry's
-receipt in that same file prevents duplicate appends after interrupted queue
-checkpointing. Generated summaries are saved before file append, so retrying a
-failed append reuses the paid result. A failed job remains visible in settings and
-waits for explicit retry. Pending jobs and settings survive a restart; no separate
-vector database or recall index is created. The queue is plugin-owned operational
-state, not an additional memory corpus.
+Send and tool-round hooks quickly persist a bounded working checkpoint, including
+canonical tool calls/results and recent authored text. Final reply persistence
+extends that checkpoint. System prompts, summaries, thinking, attachments and
+memory-read results are excluded. A one-second Host clock serially processes one
+pending owner/chat checkpoint, first selecting up to eight existing records from
+the title directory, then proposing up to five creates or full replacements.
+Both calls use `functionType: "MEMORY"` with token accounting enabled. Writes
+retain existing metadata and use exact versions; revision history and the completion
+receipt are committed in the same database transaction. Context arriving during an
+update remains pending for the next pass. Failed jobs remain visible and wait for
+explicit retry; settings and the local operational queue survive a restart.
 
-The writer serializes within the executing Core. Concurrent offline writers on
-different devices are governed by the project's existing file sync behavior;
-this plugin does not provide distributed append transactions.
+On the first real send, an existing `.operit/coding-memory.md` is read as complete
+UTF-8 bytes, split into ordered database records, and committed atomically with a
+migration receipt. This avoids numbered or truncated display-oriented file reads.
+The original file is preserved and receives no further appends. Saved summaries
+and pending jobs from the former writer are drained into database memory. The
+old timeline remains available to the user as an archive.
+
+The common engine archives replaced versions and deleted records under their owner.
+Version conflicts fail the entire update rather than overwriting a newer record.
+The background setting controls automatic writes; it does not hide existing memory
+or disable directory injection.

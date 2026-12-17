@@ -73,22 +73,24 @@ const HOST_MUTATION_ENVELOPE_NODES = 5;
 function boundedCommitBatches(mutations: ObjectMutation[]): ObjectMutation[][] {
   const batches: ObjectMutation[][] = [];
   let batch: ObjectMutation[] = [];
-  let nodes = 0;
+  let nodes = 0, count = 0;
   for (const mutation of mutations) {
+    const archived = ["memories", "chunks", "links"].includes(mutation.collection) && mutation.expectedVersion !== null;
+    const expanded = archived ? mutation.op === "delete" ? 3 : 2 : 1;
     const cost =
       (mutation.op === "put" ? structuredNodes(mutation.value) : 0) +
-      HOST_MUTATION_ENVELOPE_NODES;
+      HOST_MUTATION_ENVELOPE_NODES * expanded;
     if (
       batch.length > 0 &&
-      (batch.length + 1 > HOST_OBJECT_COMMIT_LIMIT ||
+      (count + expanded > HOST_OBJECT_COMMIT_LIMIT ||
         nodes + cost > HOST_COMMIT_NODE_LIMIT)
     ) {
       batches.push(batch);
       batch = [];
-      nodes = 0;
+      nodes = 0; count = 0;
     }
     batch.push(mutation);
-    nodes += cost;
+    nodes += cost; count += expanded;
   }
   if (batch.length > 0) batches.push(batch);
   return batches;

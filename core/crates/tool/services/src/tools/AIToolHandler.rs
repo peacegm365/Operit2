@@ -1051,6 +1051,14 @@ impl AIToolHandler {
         ).await
     }
 
+    pub fn workSpaceKey(&self) -> usize {
+        self.getContext().runtimeStorageHost.as_ref().map(|host| Arc::as_ptr(host) as *const () as usize)
+            .unwrap_or_else(|| Arc::as_ptr(&self.inner) as usize)
+    }
+    pub fn beginConversationWork(&self, chatId: &str) -> Result<(), String> { crate::ConversationWork::begin(self.workSpaceKey(), chatId) }
+    pub fn cancelConversationWork(&self, chatId: &str) -> Result<(), String> { crate::ConversationWork::cancel(self.workSpaceKey(), chatId) }
+    pub fn hasConversationWork(&self, chatId: &str) -> bool { crate::ConversationWork::current(self.workSpaceKey(), chatId).isBusy() }
+
     /// Shares the runtime-owned execution registry across turns and handler clones.
     pub(crate) fn packageExecutions(&self) -> Arc<crate::PackageExecution::PackageExecutionManager> {
         self.inner.lock().expect("AIToolHandler mutex poisoned").packageExecutions.clone()
@@ -1077,10 +1085,17 @@ impl AIToolHandler {
         let request = request.clone();
         let mut handler = self.clone();
         let task: operit_host_api::HostRuntimeAsyncTask = Box::new(move || Box::pin(async move {
+            let registration = context.conversationWork().filter(|_| context.isAiCall()).map(|work| work.register(Arc::new(|| Ok(())))).transpose();
+            let _registration = match registration { Ok(value) => value, Err(error) => { running.finish(Err(error)); return; } };
             let output = running.clone().scope(context.clone().scope(async {
-                operit_util::AppLogger::AppLogger::batch_future_file_writes(
+                let work = context.conversationWork().filter(|_| context.isAiCall());
+                let invoke = operit_util::AppLogger::AppLogger::batch_future_file_writes(
                     handler.executeInvocationInContext(&request, policy, &context),
-                ).await
+                );
+                match work {
+                    Some(work) => tokio::select! { biased; _ = work.cancelled() => Err("CONVERSATION_CANCELLED".into()), result = invoke => result },
+                    None => invoke.await,
+                }
             })).await;
             running.finish(output);
         }));
@@ -1111,7 +1126,9 @@ impl AIToolHandler {
         let request = &resolved;
         let legacyTool = std::sync::OnceLock::new();
         let tool = || legacyTool.get_or_init(|| request.toLegacyTool());
-        let isAiInvocation = matches!(policy, ToolExecutionPolicy::Ai);
+        let infrastructure = matches!(policy, ToolExecutionPolicy::Direct)
+            && matches!(request.name.as_str(), "storage_request" | "chat_observe" | "chat_cancel" | "agent_status");
+        let isAiInvocation = context.isAiCall() && !infrastructure;
         let logExecution = if isAiInvocation {
             ChainLogger::info
         } else {
@@ -1160,19 +1177,23 @@ impl AIToolHandler {
             }
             let executor = self.getToolExecutor(&request.name)
                 .ok_or_else(|| format!("Registered executor disappeared: {}", request.name))?;
-            let prepared = match executor.prepare(request, context, isAiInvocation) {
+            let prepared = match executor.prepare(request, context, true) {
                 Ok(prepared) => prepared,
                 Err(error) => return Ok(vec![Self::failedInvocation(tool(), format!("Invalid tool invocation: {error}"))]),
             };
             if isAiInvocation {
-                if let Some(access) = prepared.access {
+                if let Some(access) = prepared.access.clone() {
                     if let Err(denied) = self.executeAccessPreflightAsync(tool(), access).await {
                         return Ok(vec![denied]);
                     }
                 }
                 self.notifyToolExecutionStarted(tool());
             }
-            let collected = prepared.invoke.await;
+            let _resource = if prepared.access.as_ref().is_some_and(|access| !matches!(&access.boundary, ToolBoundary::None)) {
+                Some(context.acquireAccessResource(prepared.access.as_ref().expect("declared access").effect)?)
+            } else { None };
+            if isAiInvocation && context.conversationWork().is_some_and(|work| work.isCancelled()) { return Err("CONVERSATION_CANCELLED".into()); }
+            let mut collected = prepared.invoke.await;
             if let Some(name) = BuiltinToolName::from_name(&request.name) {
                 for result in &collected {
                     assert!(result.toolName == request.name,
@@ -1184,6 +1205,9 @@ impl AIToolHandler {
             }
             if collected.is_empty() {
                 return Err(format!("Tool executor returned no results: {}", request.name));
+            }
+            for result in &mut collected {
+                if result.success { crate::ToolExecutionManager::captureResource(context, result); }
             }
             Ok(collected)
         }.await;
@@ -3627,7 +3651,7 @@ mod tests {
         assert!(result.success, "{:?}", result.error);
         let JsToolCallResultData::Value(value) = result.data else { panic!("Expected structured JSON") };
         assert_eq!(value["parameters"], payload);
-        assert_eq!(probe.accessCalls.load(Ordering::SeqCst), 1);
+        assert_eq!(probe.accessCalls.load(Ordering::SeqCst), 2);
         assert_eq!(probe.calls.load(Ordering::SeqCst), 1);
         assert_eq!(approvals.load(Ordering::SeqCst), 1);
         assert!(hooks.take().is_empty());
@@ -3640,7 +3664,7 @@ mod tests {
         assert!(allowed[0].success);
         assert_eq!(hooks.take(), ["requested", "intercept", "started", "result", "finished"]);
         assert_eq!(probe.calls.load(Ordering::SeqCst), 2);
-        assert_eq!(probe.accessCalls.load(Ordering::SeqCst), 2);
+        assert_eq!(probe.accessCalls.load(Ordering::SeqCst), 3);
         assert_eq!(approvals.load(Ordering::SeqCst), 1);
     }
 
@@ -3694,7 +3718,7 @@ mod tests {
             assert_eq!(value["parameters"], payload);
         }
         assert_eq!(probe.calls.load(Ordering::SeqCst), 2);
-        assert_eq!(probe.accessCalls.load(Ordering::SeqCst), 0);
+        assert_eq!(probe.accessCalls.load(Ordering::SeqCst), 2);
         assert!(hooks.take().is_empty());
     }
 

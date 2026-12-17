@@ -1,34 +1,13 @@
-import type { TerminalProfileInfoData } from "../../../../types/v200/results";
-
-/** Adds accurate execution-device and shell semantics to each actual chat request. */
+/** Describes the default shell and the common directory argument once per chat request. */
 export async function onEnvironmentPrompt(event: ToolPkg.SystemPromptComposeHookEvent): Promise<ToolPkg.PromptHookObjectResult | null> {
     const payload = event.eventPayload;
     if (payload.stage !== "after_compose_system_prompt" || payload.promptFunctionType !== "CHAT") return null;
-    if (typeof payload.systemPrompt !== "string") throw new Error("Terminal environment requires the composed system prompt");
     const terminal = await Tools.System.terminal.info();
-    const defaultProfile = terminal.profiles.find(profile => profile.id === terminal.defaultProfileId);
-    if (!defaultProfile) throw new Error("Default terminal profile is missing from the Host catalog");
-    const english = payload.useEnglish === true;
-    const lines = [
-        (english ? "Terminal environment (Core): " : "终端环境（Core）：") + terminal.platform,
-        (english ? "Default: " : "默认：") + describeProfile(defaultProfile),
-    ];
-    for (const profile of terminal.profiles) {
-        if (profile.id !== terminal.defaultProfileId) {
-            lines.push((english ? "Other: " : "其他：") + describeProfile(profile));
-        }
-    }
-    const workspace = payload.metadata?.workspacePath;
-    const output = payload.metadata?.outputPath;
-    if (typeof workspace === "string" && workspace !== "") {
-        lines.push((english ? "Directory (VFS): " : "目录（VFS）：") + workspace);
-    } else if (typeof output === "string" && output !== "") {
-        lines.push((english ? "Directory (VFS): " : "目录（VFS）：") + output);
-    }
-    return { systemPrompt: payload.systemPrompt + "\n\n" + lines.join("\n") };
-}
-
-/** Describes a profile using only its public identity, shell and availability. */
-function describeProfile(profile: TerminalProfileInfoData): string {
-    return `${profile.name} (profileId=${profile.id}, ${profile.terminal}/${profile.terminalType}, available=${profile.available})`;
+    const profile = terminal.profiles.find(entry => entry.id === terminal.defaultProfileId);
+    if (!profile) throw new Error("Default terminal profile is missing from the Host catalog");
+    const shell = `${terminal.platform} · ${profile.name} (${profile.terminal}/${profile.terminalType}, profileId=${profile.id}, available=${profile.available})`;
+    const guidance = payload.useEnglish
+        ? `Terminal: ${shell}. Operit resolves \`cwd\` from the workspace list (default \`.\`, keep any node prefix) before launch. Never copy VFS paths into commands or scripts. Use \`./file.txt\`, or get an absolute path with \`pwd\` or \`pathlib.Path.cwd()\`. Remote mounts are read-only. Use file tools for writes or unsupported mounts.`
+        : `终端：${shell}。\`cwd\` 填工作区路径（默认 \`.\`，保留节点前缀），由 Operit 在启动前解析。命令和脚本里不要照抄 VFS 路径，直接用 \`./文件名\`。绝对路径用 \`pwd\` 或 \`pathlib.Path.cwd()\` 获取。远程挂载只读，写入或不支持挂载时用文件工具。`;
+    return { systemPrompt: `${payload.systemPrompt}\n\n${guidance}` };
 }

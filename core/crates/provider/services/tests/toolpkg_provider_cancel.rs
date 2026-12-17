@@ -281,6 +281,7 @@ fn config() -> ResolvedModelConfig {
         modelId: "example-model".into(),
         apiKey: "test-key".into(),
         apiEndpoint: "https://example.test/v1/chat/completions".into(),
+        cli: None,
         apiProviderType: ApiProviderType::OPENAI,
         apiProviderTypeId: "OPENAI".into(),
         useMultipleApiKeys: false,
@@ -296,13 +297,16 @@ fn config() -> ResolvedModelConfig {
         builtinTools: Vec::new(),
         request: ModelRequestSpec {
             supportsStructuredTools: true,
-            enableClaude1hPromptCache: false,
+            ..ModelRequestSpec::default()
         },
         parameters: Vec::new(),
         thinking: Default::default(),
         thinkingLevel: None,
         summary: Default::default(),
         localRuntime: Default::default(),
+        priceRate: None,
+        rateWindows: Vec::new(),
+        pricingFromOverride: false,
     }
 }
 

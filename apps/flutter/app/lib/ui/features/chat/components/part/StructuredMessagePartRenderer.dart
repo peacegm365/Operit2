@@ -170,7 +170,8 @@ class _StreamingStructuredMessageRendererState
     if (markdown != null) {
       if (!markdown.isClosed) {
         markdown.add(transport);
-        if (transport.eventType == 'completed') {
+        if (transport.eventType == 'completed' &&
+            transport.parentBlockId == null) {
           markdown.close();
           _layoutDirty = true;
           _scheduleFrame();
@@ -619,7 +620,7 @@ class _StreamingStructuredMessageRendererState
       );
     }
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: grouped,
     );

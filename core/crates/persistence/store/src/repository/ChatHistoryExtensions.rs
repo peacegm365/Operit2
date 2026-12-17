@@ -1,8 +1,22 @@
 use super::*;
 use operit_model::PluginExtensionTarget::PluginExtensionTarget;
 use serde_json::Value;
+use operit_model::ContextCompactionMode::{ContextCompactionMode, CONTEXT_COMPACTION_EXTENSION};
 
 impl ChatHistoryManager {
+    /// Returns the synced host preference for one real conversation.
+    pub fn contextCompactionMode(&self, chatId: &str) -> ChatHistoryManagerResult<ContextCompactionMode> {
+        let target = PluginExtensionTarget::Chat { chatId: chatId.to_string() };
+        Ok(ContextCompactionMode::fromExtensions(&self.readPluginExtensions(&target)?))
+    }
+
+    /// Changes only the host's context preference through the existing transactional sync path.
+    pub fn saveContextCompactionMode(&self, chatId: &str, mode: ContextCompactionMode) -> ChatHistoryManagerResult<()> {
+        self.writePluginExtension(CONTEXT_COMPACTION_EXTENSION,
+            &PluginExtensionTarget::Chat { chatId: chatId.to_string() },
+            serde_json::json!({ "mode": mode }))
+    }
+
     /// Reserves one execution generation without freezing persisted conversation configuration.
     pub fn beginChatExecution(
         &self,

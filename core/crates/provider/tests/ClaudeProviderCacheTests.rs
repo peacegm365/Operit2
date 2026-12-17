@@ -22,7 +22,19 @@ fn provider(one_hour: bool) -> ClaudeProvider {
         Vec::new(),
         true,
     )
-    .with_claude_1h_prompt_cache(one_hour)
+    .with_anthropic_prompt_cache_policy(AnthropicPromptCachePolicy::from_legacy(one_hour))
+}
+
+use operit_model::ModelConfigData::AnthropicPromptCachePolicy;
+
+#[test]
+fn disabled_cache_preserves_caller_breakpoints_only() {
+    let disabled =
+        provider(false).with_anthropic_prompt_cache_policy(AnthropicPromptCachePolicy::Disabled);
+    let mut body = json!({"tools":[{"cache_control":{"type":"ephemeral"}}],"system":[{"type":"text","text":"s"}],"messages":[{"content":[{"type":"text","text":"x"}]}]});
+    let original = body.clone();
+    disabled.apply_stable_cache_breakpoints(body.as_object_mut().unwrap());
+    assert_eq!(body, original);
 }
 
 fn request() -> crate::chat::llmprovider::AIService::SendMessageRequest {
@@ -52,9 +64,9 @@ fn cache_count(value: &Value) -> usize {
 }
 
 #[test]
-fn breakpoints_match_kotlin_tools_system_and_last_message_block() {
+fn breakpoints_cover_tools_system_and_two_recent_messages() {
     let body = provider(false).create_request_body(&request()).unwrap();
-    assert_eq!(cache_count(&body), 3);
+    assert_eq!(cache_count(&body), 4);
     assert!(body["tools"][0].get("cache_control").is_none());
     assert_eq!(
         body["tools"][1]["cache_control"],
@@ -68,7 +80,7 @@ fn breakpoints_match_kotlin_tools_system_and_last_message_block() {
     );
     let messages = body["messages"].as_array().unwrap();
     assert!(messages[0]["content"][0].get("cache_control").is_none());
-    assert!(messages[1]["content"][0].get("cache_control").is_none());
+    assert_eq!(messages[1]["content"][0]["cache_control"], json!({"type":"ephemeral"}));
     assert_eq!(
         messages[2]["content"][0]["cache_control"],
         json!({"type":"ephemeral"})
@@ -76,7 +88,7 @@ fn breakpoints_match_kotlin_tools_system_and_last_message_block() {
 }
 
 #[test]
-fn one_hour_ttl_is_applied_at_all_three_breakpoints_for_both_stream_modes() {
+fn one_hour_ttl_is_applied_at_all_four_breakpoints_for_both_stream_modes() {
     for stream in [false, true] {
         let mut request = request();
         request.stream = stream;
@@ -84,6 +96,7 @@ fn one_hour_ttl_is_applied_at_all_three_breakpoints_for_both_stream_modes() {
         let expected = json!({"type":"ephemeral", "ttl":"1h"});
         assert_eq!(body["tools"][1]["cache_control"], expected);
         assert_eq!(body["system"][0]["cache_control"], expected);
+        assert_eq!(body["messages"][1]["content"][0]["cache_control"], expected);
         assert_eq!(body["messages"][2]["content"][0]["cache_control"], expected);
     }
 }
@@ -117,9 +130,7 @@ fn final_block_search_skips_empty_or_non_object_content_and_is_not_user_specific
         object["messages"][1]["content"][0]["cache_control"],
         json!({"type":"ephemeral"})
     );
-    assert!(object["messages"][0]["content"][0]
-        .get("cache_control")
-        .is_none());
+    assert_eq!(object["messages"][0]["content"][0]["cache_control"], json!({"type":"ephemeral"}));
 }
 
 #[test]
@@ -184,7 +195,7 @@ async fn token_preflight_uses_serialized_schema_and_does_not_mutate_counters() {
         estimated
     );
     provider.set_token_counts(TokenCounts {
-        input: 20,
+        input: 120,
         cached_input: 100,
         output: 7,
     });
@@ -212,12 +223,12 @@ fn stable_json_sorts_nested_object_keys_but_preserves_array_order() {
 fn old_request_settings_default_to_standard_cache_ttl_and_new_setting_round_trips() {
     let old: ModelRequestSpec =
         serde_json::from_value(json!({"supportsStructuredTools":true})).unwrap();
-    assert!(!old.enableClaude1hPromptCache);
+    assert_eq!(old.anthropicPromptCachePolicy, AnthropicPromptCachePolicy::FiveMinutes);
     let mut one_hour = old;
-    one_hour.enableClaude1hPromptCache = true;
+    one_hour.anthropicPromptCachePolicy = AnthropicPromptCachePolicy::OneHour;
     let decoded: ModelRequestSpec =
         serde_json::from_value(serde_json::to_value(&one_hour).unwrap()).unwrap();
-    assert!(decoded.enableClaude1hPromptCache);
+    assert_eq!(decoded.anthropicPromptCachePolicy, AnthropicPromptCachePolicy::OneHour);
 }
 
 #[test]
@@ -232,6 +243,7 @@ fn factory_forwards_one_hour_setting_for_official_and_generic_claude() {
             modelId: "claude-test".into(),
             apiKey: "test-key".into(),
             apiEndpoint: "https://example.test/v1/messages".into(),
+            cli: None,
             apiProviderType: provider_type.clone(),
             apiProviderTypeId: provider_type.name().into(),
             useMultipleApiKeys: false,
@@ -247,13 +259,16 @@ fn factory_forwards_one_hour_setting_for_official_and_generic_claude() {
             builtinTools: Vec::new(),
             request: ModelRequestSpec {
                 supportsStructuredTools: true,
-                enableClaude1hPromptCache: true,
+                anthropicPromptCachePolicy: AnthropicPromptCachePolicy::OneHour,
             },
             parameters: Vec::new(),
             thinking: Default::default(),
             thinkingLevel: None,
             summary: Default::default(),
             localRuntime: Default::default(),
+            priceRate: None,
+            rateWindows: Vec::new(),
+            pricingFromOverride: false,
         };
         let spec = AIServiceFactory::create_service(ProviderCreateRequest {
             config,
@@ -265,7 +280,7 @@ fn factory_forwards_one_hour_setting_for_official_and_generic_claude() {
         assert!(matches!(
             spec.params,
             ProviderCreateParams::ClaudeProvider {
-                enable_claude_1h_prompt_cache: true,
+                anthropic_prompt_cache_policy: AnthropicPromptCachePolicy::OneHour,
                 ..
             }
         ));
@@ -284,7 +299,7 @@ fn anthropic_usage_includes_cache_creation_and_reads_in_total_input() {
     assert_eq!(
         usage,
         TokenCounts {
-            input: 90,
+            input: 190,
             cached_input: 100,
             output: 7
         }
@@ -339,7 +354,7 @@ fn openai_compatible_usage_does_not_double_count_cached_prompt_tokens() {
     assert_eq!(
         usage,
         TokenCounts {
-            input: 20,
+            input: 120,
             cached_input: 100,
             output: 7
         }
@@ -394,4 +409,33 @@ fn compatible_streaming_usage_input_alias_is_total_not_native_anthropic_input() 
     assert_eq!(provider.input_token_count(), 120);
     assert_eq!(provider.cached_input_token_count(), 100);
     assert_eq!(provider.output_token_count(), 7);
+}
+
+#[test]
+fn cache_anchors_preserve_signed_and_redacted_thinking() {
+    let thinking = json!({"type":"thinking", "thinking":"reason", "signature":"sig"});
+    let redacted = json!({"type":"redacted_thinking", "data":"opaque"});
+    let mut body = json!({"messages":[{"role":"assistant", "content":[
+        {"type":"text", "text":"answer"}, thinking, redacted
+    ]}]});
+    provider(false).apply_stable_cache_breakpoints(body.as_object_mut().unwrap());
+    assert_eq!(body["messages"][0]["content"][0]["cache_control"], json!({"type":"ephemeral"}));
+    assert_eq!(body["messages"][0]["content"][1], thinking);
+    assert_eq!(body["messages"][0]["content"][2], redacted);
+}
+
+/// Explicit policies remain the sole owner of cache TTLs and breakpoints.
+#[test]
+fn explicit_cache_anchors_are_not_mixed_with_automatic_anchors() {
+    let mut request = json!({"tools":[{"name":"a","cache_control":{"type":"ephemeral","ttl":"5m"}},{"name":"b"}],
+        "system":[{"text":"system"}],"messages":[
+            {"content":[{"text":"old","cache_control":{"type":"ephemeral"}},{"text":"also old","cache_control":{"type":"ephemeral"}}]},
+            {"content":[{"text":"recent"}]},{"content":[{"text":"last"}]}]}).as_object().unwrap().clone();
+    let original = request.clone();
+    provider(true).apply_stable_cache_breakpoints(&mut request);
+    assert_eq!(request, original);
+    assert_eq!(cache_count(&Value::Object(request.clone())),3);
+    assert_eq!(request["tools"][0]["cache_control"]["ttl"], "5m");
+    let once = request.clone(); provider(false).apply_stable_cache_breakpoints(&mut request);
+    assert_eq!(request, once);
 }

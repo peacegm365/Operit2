@@ -8,6 +8,7 @@ import { text, format } from "./lang.js";
 interface SettingsState {
   settings: MemorySettings | null; config: MemorySearchConfig | null; listing: MemoryChatListing | null;
   queue: MemoryAutoSaveStatus | null; progress: MemoryRebuildProgress | null;
+  liveMemory: { pending: number; processing: number; failed: number; chats: number; errors: string[] } | null;
   tab: string; busy: boolean; error: string; statusError: string; notice: string;
   numbers: Record<string, string>; query: string; threshold: string; result: MemorySearchDebug | null;
   selected: string[]; from: string; to: string; clearFailed: boolean;
@@ -15,13 +16,13 @@ interface SettingsState {
 
 /** Edits owner-scoped settings and controls durable jobs without a browser form. */
 export function renderMemorySettings(ctx: ComposeDslContext, target: MemoryTarget, close: () => void, key: string): ComposeNode {
-  const { state, live, update } = uiState<SettingsState>(ctx, key, { settings: null, config: null, listing: null, queue: null, progress: null, tab: "automatic", busy: false, error: "", statusError: "", notice: "", numbers: {}, query: "", threshold: "0", result: null, selected: [], from: "", to: "", clearFailed: false });
+  const { state, live, update } = uiState<SettingsState>(ctx, key, { settings: null, config: null, listing: null, queue: null, progress: null, liveMemory: null, tab: "automatic", busy: false, error: "", statusError: "", notice: "", numbers: {}, query: "", threshold: "0", result: null, selected: [], from: "", to: "", clearFailed: false });
   const ui = nativeUi(ctx, !state.busy), ownerKey = target.ownerKey;
   const alive = ctx.useRef(key + ":alive", true);
   /** Reads status without replacing active settings drafts or stealing field focus. */
   async function status(): Promise<void> {
-    const [queue, progress] = await Promise.all([uiRequest({ action: "readMemoryAutoSaveStatus", ownerKey }), uiRequest({ action: "readMemoryRebuildProgress", ownerKey })]);
-    if (alive.current) update({ queue, progress, statusError: "" });
+    const [queue, progress, liveMemory] = await Promise.all([uiRequest({ action: "readMemoryAutoSaveStatus", ownerKey }), uiRequest({ action: "readMemoryRebuildProgress", ownerKey }), ToolPkg.ipc.call<{ ownerKey: string }, SettingsState["liveMemory"]>("character.acb.memory.status", { ownerKey }, { targetRuntime: "main" })]);
+    if (alive.current) update({ queue, progress, liveMemory, statusError: "" });
   }
   /** Serializes mutations while retaining explicit errors and all unsaved inputs. */
   async function act(operation: () => Promise<void>): Promise<void> {
@@ -33,12 +34,12 @@ export function renderMemorySettings(ctx: ComposeDslContext, target: MemoryTarge
   /** Loads complete settings before enabling saves; read failures never create defaults. */
   async function load(): Promise<void> {
     await act(async () => {
-      const [settings, config, listing, queue, progress] = await Promise.all([
-        uiRequest({ action: "readMemorySettings", ownerKey }), uiRequest({ action: "readMemorySearchConfig", ownerKey }), uiRequest({ action: "listMemoryChats", ownerKey }), uiRequest({ action: "readMemoryAutoSaveStatus", ownerKey }), uiRequest({ action: "readMemoryRebuildProgress", ownerKey }),
+      const [settings, config, listing, queue, progress, liveMemory] = await Promise.all([
+        uiRequest({ action: "readMemorySettings", ownerKey }), uiRequest({ action: "readMemorySearchConfig", ownerKey }), uiRequest({ action: "listMemoryChats", ownerKey }), uiRequest({ action: "readMemoryAutoSaveStatus", ownerKey }), uiRequest({ action: "readMemoryRebuildProgress", ownerKey }), ToolPkg.ipc.call<{ ownerKey: string }, SettingsState["liveMemory"]>("character.acb.memory.status", { ownerKey }, { targetRuntime: "main" }),
       ]);
       assertMemorySettings(settings); assertSearchConfig(config);
       if (!alive.current) return;
-      update({ settings, config, listing, queue, progress, numbers: {
+      update({ settings, config, listing, queue, progress, liveMemory, numbers: {
         interval: String(settings.autoSaveIntervalMinutes), embeddingBatch: String(settings.cloudEmbeddingBatchSize), rebuildWindow: String(settings.rebuildWindowMessageCount),
         keywordWeight: String(config.keywordWeight), tagWeight: String(config.tagWeight), vectorWeight: String(config.vectorWeight), edgeWeight: String(config.edgeWeight),
       } });
@@ -97,7 +98,18 @@ export function renderMemorySettings(ctx: ComposeDslContext, target: MemoryTarge
 
     if (state.listing.missingChatIds.length > 0) children.push(ui.text(format("chatBindingsAreStaleAutomaticExtractionAndHistoryRebuildWillSkip", state.listing.missingChatIds.length)), ui.button("memory-prune-bindings", text("cleanUpStaleBindings"), () => act(async () => { const result = await uiRequest({ action: "pruneMissingChatBindings", ownerKey }); const listing = await uiRequest({ action: "listMemoryChats", ownerKey }); if (alive.current) update({ listing, notice: format("removedChatBindingsAndExtractionCandidates", result.removedChatIds.length, result.removedCandidateIds.length) }); })));
     if (state.tab === "automatic") {
+      children.push(ui.text(text("liveMemoryPolicy")));
       const queue = state.queue;
+      const liveMemory = state.liveMemory;
+      if (liveMemory !== null) {
+        children.push(ui.text(format("liveMemoryUpdates", liveMemory.pending, liveMemory.processing, liveMemory.failed, liveMemory.chats)));
+        for (const error of liveMemory.errors.slice(0, 3)) children.push(ui.text(format("memoryUpdateFailed", error)));
+        if (liveMemory.failed > 0) children.push(ui.button("memory-live-retry", text("retryLiveMemoryUpdates"), () => act(async () => {
+          const retried = await ToolPkg.ipc.call<{ ownerKey: string }, number>("character.acb.memory.retry", { ownerKey }, { targetRuntime: "main" });
+          if (alive.current) update({ notice: format("retriedLiveMemoryUpdates", retried) });
+          await status();
+        })));
+      }
       if (queue !== null) {
         children.push(ui.text(format("pendingChatsProcessingFailed", queue.pendingCandidates, queue.pendingChats, queue.processingCandidates, queue.failedCandidates)), ui.text(queue.nextRunAtMs === 0 ? (text("noNextCheckScheduled")) : (format("nextCheckInAboutMin", queue.minutesUntilNextRun))));
         if (queue.lastError !== "") children.push(ui.text(format("extractionFailed", queue.lastError)));

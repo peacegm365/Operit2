@@ -185,7 +185,7 @@ impl MessageMarkdownProjection {
 
 /// Publishes semantic events directly; display transformations operate only on typed text parts.
 async fn collectCoreResponseStream(
-    mut stream: SharedAiResponseStream, streamKey: String, request: CoreWatchRequest,
+    stream: SharedAiResponseStream, streamKey: String, request: CoreWatchRequest,
     sender: tokio::sync::mpsc::UnboundedSender<CoreEvent>, toolHandler: Option<AIToolHandler>,
     program: Arc<CompiledTextTransformProgram>,
 ) {
@@ -206,8 +206,6 @@ async fn collectCoreResponseStream(
         }
     };
     let mut state = AiResponseState::default();
-    // Announce the reducer's initial part before a retry can restore its empty snapshot.
-    for part in state.parts() { publish(AiResponseEvent::Part(part.clone())); }
     let mut transforms = HashMap::<String, (NativeTextTransformStream, usize)>::new();
     let mut checkpoints = HashMap::new();
     let mut error = None;
@@ -286,7 +284,15 @@ async fn collectCoreResponseStream(
     tokio::select! {
         biased;
         _ = sender.closed() => return,
-        _ = stream.collect(&mut collect) => {},
+        _ = async {
+            let (snapshot, mut tail) = stream.presentation();
+            for (index, event) in snapshot.into_iter().enumerate() {
+                if index % 16 == 15 { tokio::task::yield_now().await; }
+                if sender.is_closed() { return; }
+                collect(event);
+            }
+            while let Some(event) = tail.recv().await { collect(event); }
+        } => {},
     }
     drop(collect);
     for (id, (transform, _)) in &mut transforms {
@@ -388,6 +394,77 @@ impl ChatTurnReceiptState {
     }
 }
 
+/// Captures the request-owned identity used when publishing model errors.
+#[derive(Clone, Debug, Default)]
+struct ChatErrorContext {
+    title: Option<String>,
+    parentChatId: Option<String>,
+    parentTitle: Option<String>,
+}
+
+impl ChatErrorContext {
+    /// Resolves only the named chat and its actual parent from one metadata snapshot.
+    fn capture(histories: &[ChatHistory], chatId: &str) -> Self {
+        let chat = histories.iter().find(|history| history.id.as_str() == chatId);
+        let title = chat.and_then(|history| nonEmptyChatLabel(&history.title));
+        let parentChatId = chat
+            .and_then(|history| history.parentChatId.as_deref())
+            .and_then(nonEmptyChatLabel);
+        let parentTitle = parentChatId.as_deref().and_then(|parentId| {
+            histories
+                .iter()
+                .find(|history| history.id.as_str() == parentId)
+                .and_then(|history| nonEmptyChatLabel(&history.title))
+        });
+        Self { title, parentChatId, parentTitle }
+    }
+}
+
+/// Returns a trimmed title only when it contains a visible label.
+fn nonEmptyChatLabel(value: &str) -> Option<String> {
+    let value = value.trim();
+    (!value.is_empty()).then(|| value.to_string())
+}
+
+/// Keeps IDs recognizable in compact in-app errors without exposing long identifiers.
+fn shortChatId(chatId: &str) -> String {
+    let id = chatId.trim();
+    if id.is_empty() { return "未知ID".to_string(); }
+    let tail = id.chars().rev().take(8).collect::<String>();
+    tail.chars().rev().collect()
+}
+
+/// Formats an error using the request's captured chat identity and original error text.
+fn formatChatErrorWithContext(chatId: &str, context: &ChatErrorContext, error: &str) -> String {
+    fn identity(title: Option<&str>, chatId: &str) -> String {
+        let shortId = shortChatId(chatId);
+        match title.map(str::trim).filter(|title| !title.is_empty()) {
+            Some(title) => format!("{title} · {shortId}"),
+            None => shortId,
+        }
+    }
+
+    let chatIdentity = identity(context.title.as_deref(), chatId);
+    match context.parentChatId.as_deref() {
+        Some(parentChatId) => format!(
+            "[子会话 {chatIdentity} · 父会话 {}] {error}",
+            identity(context.parentTitle.as_deref(), parentChatId),
+        ),
+        None => format!("[会话 {chatIdentity}] {error}"),
+    }
+}
+
+/// Formats an error for a concrete chat using its actual metadata, never current selection.
+#[allow(non_snake_case)]
+pub fn formatChatError(
+    chatHistoryDelegate: &ChatHistoryDelegate,
+    chatId: &str,
+    error: &str,
+) -> String {
+    let histories = chatHistoryDelegate.chatHistoriesFlow().value();
+    formatChatErrorWithContext(chatId, &ChatErrorContext::capture(&histories, chatId), error)
+}
+
 /// Owns resources and generation identity for one active or recently active send turn.
 #[derive(Clone, Debug)]
 pub struct ChatRuntime {
@@ -410,6 +487,7 @@ pub struct ChatRuntime {
     pub requestSentAt: i64,
     pub requestStartElapsed: i64,
     pub firstResponseElapsed: Option<i64>,
+    notificationContext: Option<ChatErrorContext>,
 }
 
 impl ChatRuntime {
@@ -435,6 +513,7 @@ impl ChatRuntime {
             requestSentAt: 0,
             requestStartElapsed: 0,
             firstResponseElapsed: None,
+            notificationContext: None,
         }
     }
 }
@@ -449,7 +528,7 @@ impl ChatRuntime {
         if expectedTurnId.is_some_and(|expected| self.activeTurnId != expected) {
             return Err("Work generation is no longer active".to_string());
         }
-        if !isProcessing || self.isCancelling {
+        if (!isProcessing && self.executionLease.is_none()) || self.isCancelling {
             if expectedTurnId.is_some() { return Err("Work execution is no longer running".to_string()); }
             return Ok(None);
         }
@@ -740,14 +819,20 @@ pub struct MessageProcessingDelegate {
 /// Bridges enhanced AI callbacks back into processing delegate state flows.
 struct MessageProcessingCallbacks {
     nonFatalErrorEventFlow: MutableStateFlow<Option<String>>,
+    chatId: String,
+    notificationContext: ChatErrorContext,
     tokenLimitExceeded: Arc<AtomicBool>,
 }
 
 impl SendMessageCallbacks for MessageProcessingCallbacks {
-    /// Publishes non-fatal model/provider errors to observers.
+    /// Publishes non-fatal model/provider errors with the originating conversation identity.
     #[allow(non_snake_case)]
     fn onNonFatalError(&self, error: String) {
-        self.nonFatalErrorEventFlow.set_value(Some(error));
+        self.nonFatalErrorEventFlow.set_value(Some(formatChatErrorWithContext(
+            &self.chatId,
+            &self.notificationContext,
+            &error,
+        )));
     }
 
     /// Defers compaction until the completed stream has persisted its final tool results.
@@ -843,6 +928,12 @@ impl MessageProcessingDelegate {
         attachments: Vec<AttachmentInfo>,
         provisional_title: String,
     ) {
+        let notificationContext = ChatErrorContext::capture(
+            &chat_history_delegate.chatHistoriesFlow().value(),
+            &chat_id,
+        );
+        let retryChatId = chat_id.clone();
+        let retryContext = notificationContext.clone();
         let titleErrors = self.toastEventFlow.clone();
         let retryErrors = titleErrors.clone();
         defaultHostRuntimeTaskSchedulerHost()
@@ -859,7 +950,12 @@ impl MessageProcessingDelegate {
                                     .map(|attachment| attachment.fileName)
                                     .collect(),
                                 Arc::new(move |error| {
-                                    retryErrors.set_value(Some(format!("会话标题生成：{error}")));
+                                    let error = format!("会话标题生成：{error}");
+                                    retryErrors.set_value(Some(formatChatErrorWithContext(
+                                        &retryChatId,
+                                        &retryContext,
+                                        &error,
+                                    )));
                                 }),
                             )
                             .await
@@ -882,7 +978,12 @@ impl MessageProcessingDelegate {
                                     "MessageProcessingDelegate",
                                     &format!("conversation title generation failed: {error}"),
                                 );
-                                titleErrors.set_value(Some(format!("会话标题生成失败：{error}")));
+                                let error = format!("会话标题生成失败：{error}");
+                                titleErrors.set_value(Some(formatChatErrorWithContext(
+                                    &chat_id,
+                                    &notificationContext,
+                                    &error,
+                                )));
                             }
                         }
                     })
@@ -996,6 +1097,7 @@ impl MessageProcessingDelegate {
         chatId: String,
         turnOptions: ChatTurnOptions,
         executionLease: ChatExecutionLease,
+        notificationContext: ChatErrorContext,
     ) -> u64 {
         self.withRuntime(Some(chatId), |runtime| {
             let previousInbox = runtime.guidanceInbox.take();
@@ -1030,6 +1132,7 @@ impl MessageProcessingDelegate {
             runtime.requestSentAt = messageTimingNow().startedAtMs as i64;
             runtime.requestStartElapsed = messageTimingNow().startedAtMs as i64;
             runtime.firstResponseElapsed = None;
+            runtime.notificationContext = Some(notificationContext.clone());
             runtime.activeStreamingAiMessage = None;
             runtime.responseStream = None;
             runtime.activeTurnId
@@ -1481,7 +1584,11 @@ impl MessageProcessingDelegate {
     pub fn finishChatExecution(&mut self, chatId: String, terminalState: InputProcessingState) {
         if let InputProcessingState::Error { message } = &terminalState {
             self.failTurnReceipt(&chatId, message.clone());
-            self.showToast(message.clone());
+            let notificationContext = self
+                .withExistingRuntime(Some(chatId.clone()), |runtime| runtime.notificationContext.clone())
+                .flatten()
+                .unwrap_or_default();
+            self.showToast(formatChatErrorWithContext(&chatId, &notificationContext, message));
         }
         debug_assert!(matches!(
             &terminalState,
@@ -1702,20 +1809,23 @@ impl MessageProcessingDelegate {
         &mut self, chatId: String, keepPartialResponse: bool, expectedTurnId: Option<u64>,
         settleCancellation: impl FnOnce(Result<Option<ChatMessage>, String>) -> Result<Option<ChatMessage>, String> + 'static,
     ) -> impl std::future::Future<Output = Result<Option<ChatMessage>, String>> + 'static {
-        if expectedTurnId.is_none() { self.cancelSummaryTasks(Some(&chatId)); }
         let cancellation = self.withExistingRuntime(Some(chatId.clone()), |runtime| {
             runtime.reserveCancellation(expectedTurnId, self.isChatProcessing(&chatId)).map(|reservation|
                 reservation.map(|(cancelled, cancelling)| (cancelled, cancelling,
                     runtime.responseStream.clone(), runtime.enhancedAiService.take(), runtime.workspaceToolHook.take())))
         });
+        let summary = if expectedTurnId.is_none() || matches!(&cancellation, Some(Ok(Some(_)))) {
+            let summary = self.summaryTaskForChat(&chatId);
+            self.cancelSummaryTasks(Some(&chatId));
+            summary
+        } else { None };
         let mut delegate = self.clone_for_core();
-        async move {
+        let pending = async move {
             let Some(reservation) = cancellation else {
                 if expectedTurnId.is_some() { return Err("Work runtime no longer exists".to_string()); }
                 return Ok(None);
             };
             let Some((cancelledTurnId, cancellationTurnId, responseStream, service, workspaceToolHook)) = reservation? else { return Ok(None); };
-            if expectedTurnId.is_some() { delegate.cancelSummaryTasks(Some(&chatId)); }
             // The turn owns cancellation even before a send registers or after its stream closes.
             let usageResult = match service {
                 Some(mut service) => service.cancelConversation().await,
@@ -1766,6 +1876,15 @@ impl MessageProcessingDelegate {
                     operit_util::AppLogger::VERBOSE_LEVEL_2,
                 );
                 delegate.finishChatExecution(chatId, InputProcessingState::Idle);
+            }
+            result
+        };
+        async move {
+            let result = pending.await;
+            // Manual compaction can own a lease without any streaming ChatRuntime.
+            // Its completion is sent only after the worker releases that exact lease.
+            if let Some(summary) = summary {
+                let _ = summary.completion.await;
             }
             result
         }
@@ -1942,7 +2061,9 @@ impl MessageProcessingDelegate {
             operit_util::AppLogger::VERBOSE_LEVEL_2,
         );
         self.resetCurrentTurnToolInvocationCount(chatId.clone());
-        let workTitle = request.chatHistoryDelegate.chatHistoriesFlow().value().into_iter()
+        let chatHistories = request.chatHistoryDelegate.chatHistoriesFlow().value();
+        let mut notificationContext = ChatErrorContext::capture(&chatHistories, &chatId);
+        let workTitle = chatHistories.into_iter()
             .find(|history| history.id == chatId)
             .ok_or_else(|| operit_providers::chat::llmprovider::AIService::AiServiceError::RequestFailed(
                 format!("Work conversation metadata is missing: {chatId}")))?.title;
@@ -1952,6 +2073,7 @@ impl MessageProcessingDelegate {
             chatId.clone(),
             request.turnOptions.clone(),
             request.executionLease.clone(),
+            notificationContext.clone(),
         );
         let guidanceInbox = self
             .withExistingRuntime(Some(chatId.clone()), |runtime| runtime.guidanceInbox.clone())
@@ -2030,6 +2152,12 @@ impl MessageProcessingDelegate {
         } else {
             None
         };
+        if let Some(title) = provisionalTitle.as_ref() {
+            notificationContext.title = nonEmptyChatLabel(title);
+            self.withExistingRuntime(Some(chatId.clone()), |runtime| {
+                runtime.notificationContext = Some(notificationContext.clone());
+            });
+        }
         let mut userMessageAdded = false;
         let mut userMessage = ChatMessage {
             sender: "user".to_string(),
@@ -2202,6 +2330,8 @@ impl MessageProcessingDelegate {
             disableWarning: request.turnOptions.disableWarning,
             callbacks: Some(Arc::new(MessageProcessingCallbacks {
                 nonFatalErrorEventFlow: self.nonFatalErrorEventFlow.clone(),
+                chatId: chatId.clone(),
+                notificationContext: notificationContext.clone(),
                 tokenLimitExceeded: tokenLimitExceeded.clone(),
             })),
             onToolInvocation: None,
@@ -3215,8 +3345,9 @@ fn aiMessageNotificationPreview(parts: &[MessagePart]) -> String {
 #[cfg(test)]
 mod tests {
     use super::{
-        aiMessageNotificationPreview, collectToolPkgChatRuntimeStatistics, ChatExecutionState,
-        ChatSummaryTask, ChatSummaryTasks, ChatTurnReceiptState, MessageProcessingCallbacks,
+        aiMessageNotificationPreview, collectToolPkgChatRuntimeStatistics, formatChatErrorWithContext,
+        ChatErrorContext, ChatExecutionState, ChatSummaryTask, ChatSummaryTasks,
+        ChatTurnReceiptState, MessageProcessingCallbacks,
     };
     use futures_util::future::{ready, AbortHandle};
     use futures_util::FutureExt;
@@ -3236,6 +3367,46 @@ mod tests {
         Arc,
     };
     use tokio::sync::oneshot;
+
+    /// Adds the owning chat title and short ID while preserving the provider error verbatim.
+    #[test]
+    fn model_errors_include_captured_chat_identity_and_original_text() {
+        let context = ChatErrorContext {
+            title: Some("Checkout conversation".into()),
+            ..ChatErrorContext::default()
+        };
+        let callbacks = MessageProcessingCallbacks {
+            nonFatalErrorEventFlow: mutableStateFlow(None),
+            chatId: "request-chat-123456789".into(),
+            notificationContext: context,
+            tokenLimitExceeded: Arc::new(AtomicBool::new(false)),
+        };
+
+        callbacks.onNonFatalError("HTTP 404: model endpoint not found".into());
+
+        assert_eq!(
+            callbacks.nonFatalErrorEventFlow.value().as_deref(),
+            Some("[会话 Checkout conversation · 23456789] HTTP 404: model endpoint not found"),
+        );
+    }
+
+    /// Retains the request ID even when title metadata is missing and names child chats by their real parent.
+    #[test]
+    fn chat_error_formatter_handles_missing_title_and_parent_identity() {
+        assert_eq!(
+            formatChatErrorWithContext("request-chat-123456789", &ChatErrorContext::default(), "HTTP 502"),
+            "[会话 23456789] HTTP 502",
+        );
+        let childContext = ChatErrorContext {
+            title: Some("Worker session".into()),
+            parentChatId: Some("parent-id-abcdef12".into()),
+            parentTitle: Some("Main conversation".into()),
+        };
+        assert_eq!(
+            formatChatErrorWithContext("child-id-12345678", &childContext, "HTTP 502: upstream unavailable"),
+            "[子会话 Worker session · 12345678 · 父会话 Main conversation · abcdef12] HTTP 502: upstream unavailable",
+        );
+    }
 
     /// Keeps summary occupancy distinct from streaming while all terminal phases release the chat.
     #[test]
@@ -3563,7 +3734,8 @@ mod tests {
         drop(receiver);
         assert!(first.as_mut().now_or_never().is_some());
 
-        producer.emit(AiResponseEvent::text("after"));
+        producer.emit(AiResponseEvent::Checkpoint("retry".into()));
+        for _ in 0..4096 { producer.emit(AiResponseEvent::text("x")); }
         let (sender, mut receiver) = CoreEventStream::channel();
         let second = super::collectCoreResponseStream(
             producer.clone(),
@@ -3575,16 +3747,23 @@ mod tests {
         );
         tokio::pin!(second);
         assert!(second.as_mut().now_or_never().is_none());
-        producer.emit(AiResponseEvent::text(" live"));
+        producer.emit(AiResponseEvent::Restore("retry".into()));
+        producer.emit(AiResponseEvent::text("after live"));
         assert!(second.as_mut().now_or_never().is_none());
         producer.close();
         second.await;
         let mut state = AiResponseState::default();
         let mut completed = false;
+        let mut updates = 0;
         while let Some(event) = receiver.recv().await {
             completed |= event.kind == CoreEventKind::Completed;
-            if let Some(event) = semantic_event(&event) { state.apply(&event).unwrap(); }
+            if let Some(event) = semantic_event(&event) {
+                updates += 1;
+                if matches!(event, AiResponseEvent::Restore(_)) { assert_eq!(state.parts()[0].content.len(), 4103); }
+                state.apply(&event).unwrap();
+            }
         }
+        assert_eq!(updates, 5);
         let text = MessagePartCodec::visibleText(state.parts());
         assert_eq!(text, "before after live");
         assert!(completed);
@@ -3804,6 +3983,8 @@ mod tests {
         let tokenLimitExceeded = Arc::new(AtomicBool::new(false));
         let callbacks = MessageProcessingCallbacks {
             nonFatalErrorEventFlow: mutableStateFlow(None),
+            chatId: "chat-a".into(),
+            notificationContext: ChatErrorContext::default(),
             tokenLimitExceeded: tokenLimitExceeded.clone(),
         };
         callbacks.onTokenLimitExceeded();

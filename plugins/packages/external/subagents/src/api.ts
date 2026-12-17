@@ -5,7 +5,13 @@ export interface AgentSummary {
   error: string | null; result: { response: string | null; outcome: unknown } | null;
 }
 export type Request =
-  | { action: "spawn"; parentChatId: string; name: string; task: string; participantId: string | null }
+  | { action: "spawn"; parentChatId: string; name?: string; task: string; participantId: string | null; context?: string }
+  | { action: "grants"; parentChatId: string }
+  | { action: "dialogue"; parentChatId: string; targetAgentId: string; afterIndex: number; limit: number }
+  | { action: "model_catalog"; parentChatId: string; agentId: string }
+  | { action: "model_set"; parentChatId: string; agentId: string; binding: { providerId: string; modelId: string } | null }
+  | { action: "collaboration"; parentChatId: string; afterSeq: number; limit: number }
+  | { action: "plan"; parentChatId: string; decision: string; expectedRevision: number; assignments: Array<{agent_id: string; task: string; depends_on: string[]; write_set: string[]; acceptance: string; tools: string[]}> }
   | { action: "list"; parentChatId: string }
   | { action: "wait"; parentChatId: string; agentIds: string[]; timeoutMs: number }
   | { action: "send"; parentChatId: string; agentId: string; message: string; interrupt: boolean }

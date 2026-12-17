@@ -2,12 +2,15 @@
 
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
+import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:operit_ui/operit_ui.dart' show OperitFontWeight;
 
 import '../../../../core/bridge/ProxyCoreRuntimeBridge.dart';
+import '../../../../core/host/FileSaveService.dart';
 import '../../../../core/proxy/generated/CoreProxyClients.g.dart';
 import '../../../../core/proxy/generated/CoreProxyModels.g.dart' as core_proxy;
 import 'package:operit2/l10n/AppLocalization.dart';
@@ -309,6 +312,7 @@ class _UsageStatisticsDetailScreenState
     });
   }
 
+  /// Exports CSV through the shared save service and copies JSON to the clipboard.
   Future<void> _exportUsageData(
     List<core_proxy.UsageRequestRecord> records,
     UsagePricingIndex pricing, {
@@ -379,6 +383,22 @@ class _UsageStatisticsDetailScreenState
       }).toList();
       content = const JsonEncoder.withIndent('  ').convert(payload);
     }
+    if (asCsv) {
+      final savedPath = await FileSaveService.saveBytes(
+        bytes: Uint8List.fromList(utf8.encode(content)),
+        name: 'token-usage-report.csv',
+        mimeType: 'text/csv',
+        acceptedTypeGroups: const <XTypeGroup>[
+          XTypeGroup(label: 'CSV', extensions: <String>['csv']),
+        ],
+      );
+      if (savedPath == null || savedPath.trim().isEmpty || !mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(l10n.savedTo(savedPath))));
+      return;
+    }
+
     await Clipboard.setData(ClipboardData(text: content));
     if (!mounted) return;
     ScaffoldMessenger.of(
@@ -621,7 +641,9 @@ class _UsageStatisticsDetailScreenState
         : 0.0;
     final directInput = math.max(
       0,
-      viewData.inputTokens - viewData.cachedInputTokens,
+      viewData.inputTokens -
+          viewData.cachedInputTokens -
+          viewData.separatelyBilledCacheWriteTokens,
     );
     final successPct = viewData.requestCount > 0
         ? (viewData.completedCount / viewData.requestCount * 100.0).clamp(
@@ -653,12 +675,22 @@ class _UsageStatisticsDetailScreenState
               color: const Color(0xFF10B981),
             ),
             BentoBarSegment(
-              value: viewData.outputTokens.toDouble(),
+              value: viewData.outputTokensWithoutReasoning.toDouble(),
               color: const Color(0xFFF59E0B),
             ),
+            if (viewData.separatelyBilledCacheWriteTokens > 0)
+              BentoBarSegment(
+                value: viewData.separatelyBilledCacheWriteTokens.toDouble(),
+                color: const Color(0xFF38BDF8),
+              ),
+            if (viewData.reasoningTokens > 0)
+              BentoBarSegment(
+                value: viewData.reasoningTokens.toDouble(),
+                color: const Color(0xFFA855F7),
+              ),
           ],
           subtitle:
-              '${l10n.settingsDataInputTokens} ${_formatCompactInt(viewData.inputTokens)} · ${l10n.settingsDataOutputTokens} ${_formatCompactInt(viewData.outputTokens)} · ${l10n.settingsDataDetailedStatsCachedInput} ${_formatCompactInt(viewData.cachedInputTokens)}',
+              '${l10n.settingsDataInputTokens} ${_formatCompactInt(viewData.inputTokens)} · ${l10n.settingsDataOutputTokens} ${_formatCompactInt(viewData.outputTokens)} · ${l10n.settingsDataDetailedStatsCachedInput} ${_formatCompactInt(viewData.cachedInputTokens)}${viewData.separatelyBilledCacheWriteTokens > 0 ? ' · ${l10n.settingsUsageKpiCacheWrite} ${_formatCompactInt(viewData.separatelyBilledCacheWriteTokens)}' : ''}${viewData.reasoningTokens > 0 ? ' · ${l10n.settingsUsageKpiReasoning} ${_formatCompactInt(viewData.reasoningTokens)}' : ''}',
         ),
       ),
       BentoStaggeredEntrance(
@@ -882,8 +914,10 @@ class _UsageStatisticsViewData {
     required this.pricedRequestCount,
     required this.inputTokens,
     required this.outputTokens,
+    required this.outputTokensWithoutReasoning,
     required this.cachedInputTokens,
     required this.cacheWriteTokens,
+    required this.separatelyBilledCacheWriteTokens,
     required this.reasoningTokens,
     required this.avgSpeedTokPerSec,
     required this.medianTtftMs,
@@ -906,8 +940,10 @@ class _UsageStatisticsViewData {
   final int pricedRequestCount;
   final int inputTokens;
   final int outputTokens;
+  final int outputTokensWithoutReasoning;
   final int cachedInputTokens;
   final int cacheWriteTokens;
+  final int separatelyBilledCacheWriteTokens;
   final int reasoningTokens;
   final double? avgSpeedTokPerSec;
   final int? medianTtftMs;
@@ -967,8 +1003,10 @@ class _UsageStatisticsViewData {
     var pricedRequestCount = 0;
     var inputTokens = 0;
     var outputTokens = 0;
+    var outputTokensWithoutReasoning = 0;
     var cachedInputTokens = 0;
     var cacheWriteTokens = 0;
+    var separatelyBilledCacheWriteTokens = 0;
     var reasoningTokens = 0;
 
     for (final record in records) {
@@ -1015,8 +1053,21 @@ class _UsageStatisticsViewData {
       }
       inputTokens += record.inputTokens;
       outputTokens += record.outputTokens;
-      cachedInputTokens += record.cachedInputTokens;
+      outputTokensWithoutReasoning += math.max(
+        0,
+        record.outputTokens - record.reasoningTokens,
+      ).toInt();
+      cachedInputTokens += record.cachedInputTokens.clamp(
+        0,
+        record.inputTokens,
+      ).toInt();
       cacheWriteTokens += record.cacheWriteTokens;
+      if (record.reportedUsage?.cacheWriteSeparateBilling == true) {
+        separatelyBilledCacheWriteTokens += record.cacheWriteTokens.clamp(
+          0,
+          math.max(0, record.inputTokens - record.cachedInputTokens),
+        ).toInt();
+      }
       reasoningTokens += record.reasoningTokens;
       if (record.waitDurationMs > 0) {
         waitSamples.add(record.waitDurationMs);
@@ -1040,6 +1091,8 @@ class _UsageStatisticsViewData {
           outputTokens: record.outputTokens,
           cachedInputTokens: record.cachedInputTokens,
           cacheWriteTokens: record.cacheWriteTokens,
+          cacheWriteSeparateBilling:
+              record.reportedUsage?.cacheWriteSeparateBilling ?? false,
           reasoningTokens: record.reasoningTokens,
           waitDurationMs: record.waitDurationMs,
           outputDurationMs: record.outputDurationMs,
@@ -1087,8 +1140,10 @@ class _UsageStatisticsViewData {
       pricedRequestCount: pricedRequestCount,
       inputTokens: inputTokens,
       outputTokens: outputTokens,
+      outputTokensWithoutReasoning: outputTokensWithoutReasoning,
       cachedInputTokens: cachedInputTokens,
       cacheWriteTokens: cacheWriteTokens,
+      separatelyBilledCacheWriteTokens: separatelyBilledCacheWriteTokens,
       reasoningTokens: reasoningTokens,
       avgSpeedTokPerSec: weightedAverageTokensPerSecond(filtered),
       medianTtftMs: medianLatencyMs(waitSamples),
@@ -1668,7 +1723,9 @@ class _ModelCompositionBentoCard extends StatelessWidget {
 
     final directInput = math.max(
       0,
-      viewData.inputTokens - viewData.cachedInputTokens,
+      viewData.inputTokens -
+          viewData.cachedInputTokens -
+          viewData.separatelyBilledCacheWriteTokens,
     );
 
     final modelsColumn = Column(
@@ -1720,11 +1777,11 @@ class _ModelCompositionBentoCard extends StatelessWidget {
               color: const Color(0xFF10B981),
             ),
             BentoBarSegment(
-              value: viewData.cacheWriteTokens.toDouble(),
+              value: viewData.separatelyBilledCacheWriteTokens.toDouble(),
               color: const Color(0xFF38BDF8),
             ),
             BentoBarSegment(
-              value: viewData.outputTokens.toDouble(),
+              value: viewData.outputTokensWithoutReasoning.toDouble(),
               color: const Color(0xFFF59E0B),
             ),
             BentoBarSegment(
@@ -1754,14 +1811,16 @@ class _ModelCompositionBentoCard extends StatelessWidget {
               context,
               color: const Color(0xFFF59E0B),
               label: l10n.settingsDataOutputTokens,
-              value: _formatCompactInt(viewData.outputTokens),
+              value: _formatCompactInt(viewData.outputTokensWithoutReasoning),
             ),
-            if (viewData.cacheWriteTokens > 0)
+            if (viewData.separatelyBilledCacheWriteTokens > 0)
               _mixLegendItem(
                 context,
                 color: const Color(0xFF38BDF8),
                 label: l10n.settingsUsageKpiCacheWrite,
-                value: _formatCompactInt(viewData.cacheWriteTokens),
+                value: _formatCompactInt(
+                  viewData.separatelyBilledCacheWriteTokens,
+                ),
               ),
             if (viewData.reasoningTokens > 0)
               _mixLegendItem(

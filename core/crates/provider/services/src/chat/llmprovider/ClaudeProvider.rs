@@ -1,3 +1,4 @@
+use operit_model::ModelConfigData::AnthropicPromptCachePolicy;
 use operit_model::MessagePartData::MessageProviderData;
 use operit_model::MessagePart::MessagePartKind;
 use operit_model::MessagePartCodec::MessagePartCodec;
@@ -37,7 +38,7 @@ pub struct ClaudeProvider {
     pub provider_type: String,
     pub enable_tool_call: bool,
     pub custom_headers: Vec<(String, String)>,
-    enable_claude_1h_prompt_cache: bool,
+    anthropic_prompt_cache_policy: AnthropicPromptCachePolicy,
     gateway_binding: Option<String>,
     state: Arc<Mutex<ClaudeProviderState>>,
     cancel_signal: tokio::sync::watch::Sender<bool>,
@@ -169,7 +170,7 @@ impl ClaudeProvider {
             provider_type,
             enable_tool_call,
             custom_headers,
-            enable_claude_1h_prompt_cache: false,
+            anthropic_prompt_cache_policy: AnthropicPromptCachePolicy::default(),
             gateway_binding: None,
             state: Arc::new(Mutex::new(ClaudeProviderState::default())),
             cancel_signal: tokio::sync::watch::channel(false).0,
@@ -182,9 +183,12 @@ impl ClaudeProvider {
         self
     }
 
-    /// Matches Kotlin enableClaude1hPromptCache; existing callers keep the default TTL.
-    pub fn with_claude_1h_prompt_cache(mut self, enabled: bool) -> Self {
-        self.enable_claude_1h_prompt_cache = enabled;
+    /// Sets the automatic breakpoint policy without changing caller-supplied controls.
+    pub fn with_anthropic_prompt_cache_policy(
+        mut self,
+        policy: AnthropicPromptCachePolicy,
+    ) -> Self {
+        self.anthropic_prompt_cache_policy = policy;
         self
     }
 
@@ -381,42 +385,34 @@ impl ClaudeProvider {
         Ok((system, messages))
     }
 
-    fn cache_control_object(&self) -> Value {
-        if self.enable_claude_1h_prompt_cache {
-            json!({"type": "ephemeral", "ttl": "1h"})
-        } else {
-            json!({"type": "ephemeral"})
+    /// Applies automatic anchors only when the caller has not supplied a cache policy.
+    pub fn apply_stable_cache_breakpoints(&self, request: &mut Map<String, Value>) {
+        let explicit = request.contains_key("cache_control") || ["tools", "system"].iter()
+            .flat_map(|key| request.get(*key).and_then(Value::as_array).into_iter().flatten())
+            .chain(request.get("messages").and_then(Value::as_array).into_iter().flatten()
+                .flat_map(|message| message.get("content").and_then(Value::as_array).into_iter().flatten()))
+            .any(|block| block.get("cache_control").is_some());
+        if self.anthropic_prompt_cache_policy == AnthropicPromptCachePolicy::Disabled || explicit {
+            return;
         }
-    }
-
-    /// Adds the same three stable breakpoints as Kotlin, without replacing caller policies.
-    pub fn apply_stable_cache_breakpoints(&self, request_object: &mut Map<String, Value>) {
+        let control = match self.anthropic_prompt_cache_policy {
+            AnthropicPromptCachePolicy::OneHour => json!({"type":"ephemeral", "ttl":"1h"}),
+            _ => json!({"type":"ephemeral"}),
+        };
         for field in ["tools", "system"] {
-            if let Some(block) = request_object
-                .get_mut(field)
-                .and_then(Value::as_array_mut)
-                .and_then(|blocks| blocks.last_mut())
-                .and_then(Value::as_object_mut)
-            {
-                block
-                    .entry("cache_control")
-                    .or_insert_with(|| self.cache_control_object());
+            if let Some(block) = request.get_mut(field).and_then(Value::as_array_mut)
+                .and_then(|blocks| blocks.last_mut()).and_then(Value::as_object_mut) {
+                block.insert("cache_control".into(), control.clone());
             }
         }
-        if let Some(messages) = request_object
-            .get_mut("messages")
-            .and_then(Value::as_array_mut)
-        {
-            for message in messages.iter_mut().rev() {
-                let Some(content) = message.get_mut("content").and_then(Value::as_array_mut) else {
-                    continue;
-                };
-                if let Some(block) = content.iter_mut().rev().find_map(Value::as_object_mut) {
-                    block
-                        .entry("cache_control")
-                        .or_insert_with(|| self.cache_control_object());
-                    break;
-                }
+        if let Some(messages) = request.get_mut("messages").and_then(Value::as_array_mut) {
+            for block in messages.iter_mut().rev().filter_map(|message| {
+                message.get_mut("content")?.as_array_mut()?.iter_mut().rev()
+                    .filter_map(Value::as_object_mut).find(|block| !matches!(
+                        block.get("type").and_then(Value::as_str), Some("thinking" | "redacted_thinking")
+                    ))
+            }).take(2) {
+                block.insert("cache_control".into(), control.clone());
             }
         }
     }
@@ -630,99 +626,50 @@ impl ClaudeProvider {
                 .lock()
                 .expect("ClaudeProvider state mutex poisoned");
             return TokenCounts {
-                input: state
-                    .inputTokenCount
-                    .saturating_sub(state.cachedInputTokenCount),
+                input: state.inputTokenCount,
                 cached_input: state.cachedInputTokenCount,
                 output: state.outputTokenCount,
             };
         }
-        let cached_input = usage
-            .and_then(|value| {
-                value
-                    .get("cache_read_input_tokens")
-                    .or_else(|| value.pointer("/prompt_tokens_details/cached_tokens"))
-                    .or_else(|| value.pointer("/input_tokens_details/cached_tokens"))
-                    .or_else(|| value.get("cached_tokens"))
-            })
-            .and_then(Value::as_i64)
-            .unwrap_or(0)
-            .max(0);
-        let cache_creation = usage
-            .and_then(|value| {
-                value
-                    .get("cache_creation_input_tokens")
-                    .and_then(Value::as_i64)
-                    .or_else(|| {
-                        value
-                            .get("cache_creation")
-                            .and_then(Value::as_object)
-                            .map(|fields| {
-                                fields
-                                    .values()
-                                    .filter_map(Value::as_i64)
-                                    .fold(0i64, i64::saturating_add)
-                            })
-                    })
-            })
-            .unwrap_or(0)
-            .max(0);
-        // Anthropic input_tokens excludes cache reads/creation; OpenAI's
-        // prompt_tokens includes cached tokens. Match KT's two usage parsers.
-        let input_base = usage
-            .and_then(|value| {
-                if open_ai_compatible {
-                    return value
-                        .get("prompt_tokens")
-                        .or_else(|| value.get("input_tokens"))
-                        .and_then(Value::as_i64)
-                        .map(|total| total.saturating_sub(cached_input));
-                }
-                value
-                    .get("input_tokens")
-                    .and_then(Value::as_i64)
-                    .or_else(|| {
-                        value
-                            .get("prompt_tokens")
-                            .and_then(Value::as_i64)
-                            .map(|total| total.saturating_sub(cached_input))
-                    })
-            })
-            .unwrap_or(0)
-            .max(0);
-        let output = usage
-            .and_then(|value| {
-                value
-                    .get("output_tokens")
-                    .or_else(|| value.get("completion_tokens"))
-            })
-            .and_then(Value::as_i64)
-            .unwrap_or(0)
-            .max(0);
-        if cache_creation > 0 {
-            if let Ok(mut state) = self.state.lock() {
-                state.cacheWriteInputTokenCount = cache_creation;
-            }
-        }
-        let token_counts = TokenCounts {
-            input: input_base.saturating_add(if open_ai_compatible {
-                0
+        let reported = usage.and_then(|value| {
+            if open_ai_compatible || value.get("prompt_tokens").is_some() {
+                super::ProviderUsageNormalizer::openai(value)
             } else {
-                cache_creation
-            }),
-            cached_input,
-            output,
+                super::ProviderUsageNormalizer::anthropic(value)
+            }
+        });
+        let (estimated_input, estimated_output) = {
+            let state = self.state.lock().expect("ClaudeProvider state mutex poisoned");
+            (state.inputTokenCount, state.outputTokenCount)
+        };
+        let cached_input = reported
+            .as_ref()
+            .and_then(|usage| usage.cachedInputTokens)
+            .unwrap_or(0)
+            .max(0);
+        let input = reported
+            .as_ref()
+            .and_then(|usage| usage.totalInputTokens)
+            .unwrap_or(estimated_input)
+            .max(0);
+        let token_counts = TokenCounts {
+            input,
+            cached_input: cached_input.min(input),
+            output: reported
+                .as_ref()
+                .and_then(|usage| usage.outputTokens)
+                .unwrap_or(estimated_output)
+                .max(0),
         };
         self.set_token_counts(token_counts.clone());
-        if let Some(usage) = usage {
-            let reported = if open_ai_compatible || usage.get("prompt_tokens").is_some() {
-                super::ProviderUsageNormalizer::openai(usage)
-            } else {
-                super::ProviderUsageNormalizer::anthropic(usage)
-            };
+        if usage.is_some() {
             let mut state = self.state.lock().expect("ClaudeProvider state mutex poisoned");
             state.reportedUsage = reported;
-            state.cacheWriteInputTokenCount = cache_creation;
+            state.cacheWriteInputTokenCount = state
+                .reportedUsage
+                .as_ref()
+                .and_then(|usage| usage.cacheWriteTokens)
+                .unwrap_or(0);
         }
         token_counts
     }

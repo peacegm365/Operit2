@@ -101,6 +101,7 @@ fn config(provider_id: &str, model: &str, endpoint: &str) -> ResolvedModelConfig
         modelId: model.into(),
         apiKey: "test-key".into(),
         apiEndpoint: endpoint.into(),
+        cli: None,
         apiProviderType: ApiProviderType::OPENCODE,
         apiProviderTypeId: "OPENCODE".into(),
         useMultipleApiKeys: false,
@@ -122,6 +123,9 @@ fn config(provider_id: &str, model: &str, endpoint: &str) -> ResolvedModelConfig
         thinkingLevel: None,
         summary: Default::default(),
         localRuntime: Default::default(),
+        priceRate: None,
+        rateWindows: Vec::new(),
+        pricingFromOverride: false,
     }
 }
 

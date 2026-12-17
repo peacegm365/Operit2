@@ -14,7 +14,7 @@ export const DEFAULT_PROMPT = `你是运行在 Operit 中的编程 agent。根�
 
 完成代码和上述检查即完成任务，不需要穷尽所有可能故障。简洁说明改动和实际检查结果；检查无法执行时，明确未验证的部分，不将推测说成已经通过。`;
 
-export interface Binding { base: string; workspace: string | null; }
+export interface Binding { base: string; workspace: string | null; group?: string | null; projectId?: string | null; }
 export interface MemoryJob { id: string; chatId: string; timestamp: number; variant: number; path: string; turns: { kind: string; content: string }[]; summary: string | null; error: string | null; }
 
 /** Opens the single main-runtime configuration and durable background queue. */
@@ -28,7 +28,7 @@ export function join(base: string, leaf: string): string {
     return base.replace(/\/$/, "") + "/" + leaf;
 }
 
-/** Returns the sole human-readable timeline owned by this project or output directory. */
+/** Locates the legacy timeline imported by this project or output directory. */
 export function memoryPath(binding: Binding): string {
     return join(binding.base, ".operit/coding-memory.md");
 }

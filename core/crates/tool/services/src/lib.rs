@@ -7,6 +7,7 @@ pub mod ToolExecutionManager;
 
 #[path = "PackageExecution.rs"]
 pub mod PackageExecution;
+pub mod ConversationWork;
 
 pub mod files;
 pub mod runtime_support;

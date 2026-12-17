@@ -803,9 +803,13 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
     }
 
     fn chatAgentStatus(&self, chatId: &str) -> Result<operit_plugin_sdk::js_sdk::results::AgentStatusResultData, String> {
-        self.chatProcessingState.get()
+        let mut status = self.chatProcessingState.get()
             .ok_or_else(|| "Tool runtime chat processing state is not bound".to_string())?
-            .agentStatus(chatId)
+            .agentStatus(chatId)?;
+        if self.runtimeBindings.get().is_some_and(|bindings| bindings.toolHandler.hasConversationWork(chatId)) {
+            status.isProcessing = true; status.isIdle = false; status.state = "processing".into();
+        }
+        Ok(status)
     }
 
     /// Switches the main chat only after its registered configuration owner has resolved the actual binding.
@@ -952,6 +956,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         use operit_plugin_sdk::js_sdk::chat::ChatSendRequest;
         use crate::services::core::ChatSendStream::ChatSendObservation;
         let chatId = match &request { ChatSendRequest::Submit { chatId, .. } | ChatSendRequest::Continue { chatId, .. } => chatId.clone() };
+        let budget = match &request { ChatSendRequest::Submit { budget, .. } | ChatSendRequest::Continue { budget, .. } => budget.clone() };
         let (observation, iterator) = ChatSendObservation::create(chatId);
         let admitted = self.chatTurnTransport.lock().map_err(|_| "Native chat transport mutex poisoned".to_string())?
             .admit(owner, request, self.runtimeChatHistoryManager()?, if observeParts { Some(observation.clone()) } else { None })?;
@@ -959,12 +964,23 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         let owner = owner.to_string();
         let taskOwner = owner.clone();
         let holder = self.chatRuntimeHolder.clone();
+        let workHandler = self.runtimeBindings.get().ok_or("Runtime tool bindings unavailable")?.toolHandler.clone();
         let transport = self.chatTurnTransport.clone();
         let schedule = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeAsyncTask("native-chat-send", Box::new(move || Box::pin(async move {
                 // Keep native lease cleanup armed even when finalization returns an actual error.
                 let _executionGuard = admitted.lease.requestGuard();
-                let result = runAdmittedChatTurn(holder.clone(), &admitted).await;
+                let configured = match budget {
+                    Some(budget) => operit_tools::ConversationWork::configureBudget(workHandler.workSpaceKey(), &admitted.handle.chatId, &taskOwner, &budget.key, budget.maxTokens, budget.deadlineAt, workHandler.getContext().runtimeSqliteHost.clone()),
+                    None => Ok(()),
+                };
+                let result = match configured { Ok(()) => runAdmittedChatTurn(holder.clone(), &admitted).await, Err(error) => Err(error) };
+                operit_tools::ConversationWork::clearBudget(workHandler.workSpaceKey(), &admitted.handle.chatId);
+                // A delegated send never leaves unobserved commands running after its terminal receipt.
+                let cleanup = workHandler.cancelConversationWork(&admitted.handle.chatId);
+                let result = match (result, cleanup) {
+                    (Ok(receipt), Ok(())) => Ok(receipt), (Err(error), _) => Err(error), (_, Err(error)) => Err(error),
+                };
                 let captured = {
                     let mut runtime = holder.lock().await;
                     runtime.getCore(admitted.slot.clone()).messageProcessingDelegate
@@ -1001,7 +1017,32 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
             }
         };
         let Some((executionId, capturedChatId, slot)) = captured else {
-            return Ok(ChatCancelResult { chatId: chatId.to_string(), cancelRequested: false });
+            // The user can interrupt and resume a delegated child with another model. Its new
+            // turn has no old transport handle, but its host-owned delegation is unchanged.
+            if !ChatTurnTransport::ownsDelegatedChat(self.runtimeChatHistoryManager()?, owner, chatId)? {
+                return Ok(ChatCancelResult { chatId: chatId.to_string(), cancelRequested: false });
+            }
+            let mut runtime = self.chatRuntimeHolder.try_lock()
+                .map_err(|_| "Chat runtime is busy; retry delegated cancellation".to_string())?;
+            let slot = [ChatRuntimeSlot::MAIN, ChatRuntimeSlot::FLOATING].into_iter().find(|slot| {
+                runtime.getCore(slot.clone()).messageProcessingDelegate.isChatProcessing(chatId)
+            });
+            let pending = slot.map(|slot| runtime.getCore(slot).cancelMessage(chatId.to_string()));
+            let handler = self.runtimeBindings()?.toolHandler.clone();
+            let hadWork = handler.hasConversationWork(chatId);
+            // Cancel registered background work even if the old model already returned its receipt.
+            handler.cancelConversationWork(chatId)?;
+            let cancelRequested = pending.is_some() || hadWork;
+            drop(runtime);
+            if let Some(pending) = pending {
+                operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
+                    .scheduleHostRuntimeAsyncTask("delegated-chat-cancel", Box::new(move || Box::pin(async move {
+                        if let Err(error) = pending.await {
+                            operit_util::AppLogger::AppLogger::e("DelegatedChatCancel", &error);
+                        }
+                    }))).map_err(|error| format!("Delegated chat cancellation scheduling failed: {error}"))?;
+            }
+            return Ok(ChatCancelResult { chatId: chatId.to_string(), cancelRequested });
         };
         let holder = self.chatRuntimeHolder.clone();
         operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
@@ -1093,9 +1134,16 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
         Box::pin(async move {
             let chatId = operit_tools::ToolExecutionManager::ToolExecutionManager::currentToolRuntimeContext()
                 .and_then(|context| context.callerChatId);
-            let modelErrors = self.chatRuntimeHolder.lock().await
-                .getCore(ChatRuntimeSlot::MAIN).messageProcessingDelegate.toastEventFlow.clone();
+            let (modelErrors, errorPrefix) = {
+                let mut holder = self.chatRuntimeHolder.lock().await;
+                let core = holder.getCore(ChatRuntimeSlot::MAIN);
+                let prefix = chatId.as_deref().map(|id|
+                    crate::services::core::MessageProcessingDelegate::formatChatError(&core.chatHistoryDelegate, id, ""))
+                    .unwrap_or_default();
+                (core.messageProcessingDelegate.toastEventFlow.clone(), prefix)
+            };
             let providerErrors = modelErrors.clone();
+            let providerErrorPrefix = errorPrefix.clone();
             let bindings = self.runtimeBindings()?.clone();
             let mut service =
                 EnhancedAIService::new(bindings.toolHandler, bindings.providerRuntimeContext);
@@ -1125,14 +1173,14 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
                         preserve_think_in_history: true,
                         enable_retry: false,
                         on_non_fatal_error: Some(Arc::new(move |error| {
-                            providerErrors.set_value(Some(error));
+                            providerErrors.set_value(Some(format!("{providerErrorPrefix}{error}")));
                         })),
                         on_tool_invocation: None,
                     })
                     .await
                     .map_err(|error| {
                         let message = error.to_string();
-                        modelErrors.set_value(Some(message.clone()));
+                        modelErrors.set_value(Some(format!("{errorPrefix}{message}")));
                         message
                     })?
             };
@@ -1146,7 +1194,7 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
             let output = operit_model::MessagePartCodec::MessagePartCodec::assistantMarkup(state.parts());
             ensure_response_completed(response.as_ref()).map_err(|error| {
                 let message = error.to_string();
-                modelErrors.set_value(Some(message.clone()));
+                modelErrors.set_value(Some(format!("{errorPrefix}{message}")));
                 message
             })?;
             let completedAtMs = operit_host_api::TimeUtils::currentTimeMillis();
@@ -1177,7 +1225,10 @@ impl ToolRuntimeSupport for RuntimeToolSupport {
                 let outputDurationMs = firstOutputAtMs
                     .map(|first| (completedAtMs - first).max(0))
                     .unwrap_or(0);
-                let (estimatedCost, currency) = match modelConfig.pricing.as_ref().and_then(|pricing| {
+                let effectivePricing = operit_model::ProviderQuota::resolve_effective_model_pricing_now(
+                    &modelConfig,
+                );
+                let (estimatedCost, currency) = match effectivePricing.as_ref().and_then(|pricing| {
                     reportedUsage.as_ref().and_then(|usage| usage.estimated_cost(pricing))
                         .map(|cost| (cost, operit_model::ProviderQuota::pricing_currency_code(&pricing.currency).to_string()))
                 }) {

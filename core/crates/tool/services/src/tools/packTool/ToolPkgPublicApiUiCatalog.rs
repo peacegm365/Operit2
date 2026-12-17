@@ -117,6 +117,7 @@ mod tests {
                 id: api.to_string(),
                 function: "publishedCallback".to_string(),
                 functionSource: None,
+                includeToolRounds: false,
             }],
             ..Default::default()
         }

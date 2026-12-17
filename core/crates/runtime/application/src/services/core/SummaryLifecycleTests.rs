@@ -84,7 +84,7 @@ fn generated_summary_follows_source_chat_and_rejects_edited_history() {
                 let selection = coordinator.chatHistoryDelegate.currentChatIdFlow.clone();
                 let input = coordinator.chatHistoryDelegate.getRuntimeChatHistory(source.clone());
                 let request = ConversationSummaryRequest {
-                    chatId: source.clone(), configuration: configuration.clone(),
+                    chatId: source.clone(), configuration: Some(configuration.clone()), executionLease: None,
                     participantId: Some("model:chat".into()), promptFunctionType: PromptFunctionType::CHAT,
                     chatProviderIdOverride: Some("fixture".into()), chatModelIdOverride: Some("fixture-model".into()),
                     autoContinue: false, trigger: None,
@@ -114,6 +114,45 @@ fn generated_summary_follows_source_chat_and_rejects_edited_history() {
                 if scenario == "navigation" { assert_eq!(selection.value(), Some(other)); }
             }
             assert!(failures.is_empty(), "{}", failures.join("; "));
+
+            // Use the real host-owned worker and paused HTTP provider. Keep both
+            // the compact observer and an old lease clone alive through stop.
+            for started in [true, false] {
+                let source = format!("stop-summary-{started}");
+                database.chatDao().insertChat(ChatEntity::new(source.clone(), source.clone(), 1)).unwrap();
+                for (sender, timestamp) in [("user", 10), ("ai", 20)] {
+                    manager.addMessage(source.clone(), ChatMessage::new_with_markdown_timestamp(sender.into(), sender.into(), timestamp)).unwrap();
+                }
+                let oldLease = database.store().beginChatExecution(&source).unwrap();
+                let completion = coordinator.launchSummary(&service,
+                    coordinator.chatHistoryDelegate.getRuntimeChatHistory(source.clone()),
+                    ConversationSummaryRequest {
+                        chatId: source.clone(), configuration: Some(configuration.clone()),
+                        executionLease: Some(oldLease.clone()), participantId: Some("model:chat".into()),
+                        promptFunctionType: PromptFunctionType::CHAT,
+                        chatProviderIdOverride: Some("fixture".into()), chatModelIdOverride: Some("fixture-model".into()),
+                        autoContinue: false, trigger: None,
+                    }).unwrap();
+                assert!(coordinator.messageProcessingDelegate.summaryTaskForChat(&source).is_some(),
+                    "manual compaction must be cancellable before its observer is polled");
+                assert!(database.store().beginChatExecution(&source).unwrap_err().to_string()
+                    .contains("Conversation is executing"));
+                if started {
+                    tokio::time::timeout(std::time::Duration::from_secs(2), http.1.notified()).await.unwrap();
+                    assert!(http.0.lock().unwrap().take().is_some(), "the real provider must be pending at stop");
+                }
+                tokio::time::timeout(std::time::Duration::from_secs(2),
+                    coordinator.messageProcessingDelegate.cancelMessageInternal(source.clone(), true)).await.unwrap().unwrap();
+                assert!(coordinator.messageProcessingDelegate.summaryTaskForChat(&source).is_none());
+                assert!(!coordinator.messageProcessingDelegate.isChatProcessing(&source));
+                let next = database.store().beginChatExecution(&source).expect("a completed stop must allow the next send");
+                assert!(completion.await.is_err(), "the original compact observer must receive cancellation");
+                oldLease.release().unwrap();
+                assert!(database.store().beginChatExecution(&source).is_err(), "old callbacks must preserve the next generation");
+                next.release().unwrap();
+                // A worker may have entered HTTP immediately before an early stop.
+                http.0.lock().unwrap().take();
+            }
         });
     }).unwrap().join().unwrap();
 }

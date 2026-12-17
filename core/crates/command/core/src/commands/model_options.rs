@@ -1,5 +1,5 @@
 use operit_host_api::HostManager::HostManager;
-use operit_model::ModelConfigData::{ModelProfile, ProviderProfile};
+use operit_model::ModelConfigData::{ApiProviderType, CliProviderConfig, ModelProfile, ProviderProfile};
 use operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
 use serde_json::{json, Value};
 
@@ -152,7 +152,7 @@ fn set_model_switch(
             model.requestOverride.supportsStructuredTools = value
         }
         ("request-set", "claude-1h-prompt-cache") => {
-            model.requestOverride.enableClaude1hPromptCache = value
+            model.requestOverride.anthropicPromptCachePolicy = value.map(operit_model::ModelConfigData::AnthropicPromptCachePolicy::from_legacy);
         }
         _ => return Err(format!("unknown field for {command}: {field}")),
     }
@@ -193,6 +193,16 @@ fn set_provider_field(
     match field {
         "name" if !value.trim().is_empty() => provider.name = argument,
         "endpoint" => provider.endpoint = argument,
+        "cli" => {
+            if !ApiProviderType::isCliProviderTypeId(&provider.providerTypeId) {
+                return Err("CLI settings require a CLI provider".into());
+            }
+            let cli: CliProviderConfig = serde_json::from_str(value).map_err(|error| error.to_string())?;
+            if cli.executable.contains('\0') || cli.executable.contains('\r') || cli.executable.contains('\n') {
+                return Err("CLI executable must not contain NUL or newline characters".into());
+            }
+            provider.cli = Some(cli);
+        }
         "api-key" => provider.apiKey = argument,
         "multiple-api-keys" => {
             provider.useMultipleApiKeys = parse_bool_arg(Some(&argument), "expected true | false")?

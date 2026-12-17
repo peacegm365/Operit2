@@ -914,6 +914,9 @@ pub enum ToolPkgPromptFinalizeEventName {
     BeforeFinalizePrompt,
     #[serde(rename = "before_send_to_model")]
     BeforeSendToModel,
+    /// Refreshes request-local context after tool results, before token calculation.
+    #[serde(rename = "before_model_request")]
+    BeforeModelRequest,
 }
 /// Names the stages used to prepare and generate a conversation summary.
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
@@ -981,6 +984,8 @@ pub struct ToolPkgToolExecutionContext {
     pub participantId: super::JsNullable<String>,
     /// Identifies the authenticated registered package receiving this projection.
     pub extensionOwner: String,
+    /// Identifies the immutable native package invoking this nested tool; absent for direct model tools.
+    pub invokingPackage: super::JsOptional<String>,
     /// Carries only this owner's current in-memory execution data; null explicitly means no contribution.
     pub executionData: super::JsNullable<ToolPkgJsonObject>,
 }
@@ -3251,6 +3256,8 @@ pub struct ToolPkgPromptFinalizeHookRegistration {
     pub id: String,
     /// Provides the callback invoked for this prompt finalize hook registration.
     pub function: ToolPkgPromptFinalizeHookHandler,
+    /// Receives before_model_request after tool results when true; default false.
+    pub includeToolRounds: Option<bool>,
 }
 /// Configures and identifies a prompt estimate finalize hook registration.
 pub struct ToolPkgPromptEstimateFinalizeHookRegistration {

@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "maxEntities": 1,
   "maxReferences": 48,
   "entities": [
@@ -31,7 +31,14 @@
         "links",
         "chunks",
         "candidates",
-        "embeddings"
+        "embeddings",
+        "acb_history_memories",
+        "acb_deleted_memories",
+        "acb_history_chunks",
+        "acb_deleted_chunks",
+        "acb_history_links",
+        "acb_deleted_links",
+        "acb_events"
       ],
       "references": [
         {
@@ -168,6 +175,160 @@
         },
         {
           "collection": "embeddings",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+          },
+          "keyPrefix": "shared:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_history_memories",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+          },
+          "keyPrefix": "character:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_history_memories",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+          },
+          "keyPrefix": "shared:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_deleted_memories",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+          },
+          "keyPrefix": "character:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_deleted_memories",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+          },
+          "keyPrefix": "shared:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_history_chunks",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+          },
+          "keyPrefix": "character:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_history_chunks",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+          },
+          "keyPrefix": "shared:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_deleted_chunks",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+          },
+          "keyPrefix": "character:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_deleted_chunks",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+          },
+          "keyPrefix": "shared:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_history_links",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+          },
+          "keyPrefix": "character:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_history_links",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+          },
+          "keyPrefix": "shared:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_deleted_links",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+          },
+          "keyPrefix": "character:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_deleted_links",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/stores.preferences.json"
+          },
+          "keyPrefix": "shared:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_events",
+          "column": "ownerKey",
+          "target": {
+            "kind": "preference",
+            "path": "runtime/plugin_data/space/com.operit.character_cards/cards.preferences.json"
+          },
+          "keyPrefix": "character:",
+          "keySuffix": "",
+          "valueEncoding": "direct"
+        },
+        {
+          "collection": "acb_events",
           "column": "ownerKey",
           "target": {
             "kind": "preference",

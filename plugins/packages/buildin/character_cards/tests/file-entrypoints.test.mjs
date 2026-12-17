@@ -107,11 +107,13 @@ test("registered management Web IPC preserves a full file-backed snapshot with e
   assert.equal(settings.calls.length, 0, "Registration must not read configured directories");
   assert.equal(disk.calls.length, 0, "Registration must not open plugin files");
   const managementRoute = "toolpkg:com.operit.character_cards:ui:main", attachmentRoute = "toolpkg:com.operit.character_cards:ui:memory-attachment";
-  assert.equal(plugin.routes.length, 9);
+  assert.equal(plugin.routes.length, 11);
   assert.deepEqual(plain(plugin.routes.map(
     /** Inspects the actual route identities and lifetimes without rendering either screen or synthesizing a host. */
     route => ({ id: route.id, route: route.route, runtime: route.runtime, keepAlive: route.keepAlive }),
   )), [
+    { id: "acb-collaboration", route: "toolpkg:com.operit.character_cards:ui:acb-collaboration", runtime: "compose_dsl" },
+    { id: "acb-context", route: "toolpkg:com.operit.character_cards:ui:acb-context", runtime: "compose_dsl" },
     { id: "main", route: managementRoute, runtime: "compose_dsl", keepAlive: true },
     { id: "memory-attachment", route: attachmentRoute, runtime: "compose_dsl", keepAlive: false },
     { id: "chat-sidebar", route: "toolpkg:com.operit.character_cards:ui:chat-sidebar", runtime: "compose_dsl", keepAlive: true },
@@ -128,7 +130,7 @@ test("registered management Web IPC preserves a full file-backed snapshot with e
   assert.equal(new Set(plugin.routes.map(
     /** Requires actual independent screen identity rather than accepting a reused editor callback. */
     entry => entry.screen,
-   )).size, 9);
+   )).size, 11);
   assert.equal(plugin.navigation.length, 7);
   const sidebar = plugin.navigation.filter(
     /** Requires one actual sidebar entry rather than accepting any route that happens to match it. */

@@ -17,18 +17,49 @@ fn paused_responses_reads_active_parent_usage() {
         test_runtime_context(),
     );
     let parent = provider.parentProvider();
-    parent.apply_token_counts(TokenCounts { input: 100, cached_input: 20, output: 17 });
+    parent.apply_token_counts(TokenCounts { input: 120, cached_input: 20, output: 17 });
     let generation = provider.setActiveParent(parent);
     provider.cancel_streaming();
     assert_eq!((provider.input_token_count(), provider.cached_input_token_count(), provider.output_token_count()), (120, 20, 17));
     provider.reset_token_counts();
     let newer = provider.parentProvider();
-    newer.apply_token_counts(TokenCounts { input: 200, cached_input: 40, output: 25 });
+    newer.apply_token_counts(TokenCounts { input: 240, cached_input: 40, output: 25 });
     provider.setActiveParent(newer);
     provider.finishActiveParent(generation, &UsageCounts {
-        totalInputTokens: 120, actualInputTokens: 100, cachedInputTokens: 20, outputTokens: 17,
+        totalInputTokens: 120, cachedInputTokens: 20, outputTokens: 17,
     });
     assert_eq!((provider.input_token_count(), provider.cached_input_token_count(), provider.output_token_count()), (240, 40, 25));
+}
+
+/// Reports total input tokens (including cached input) consistently across non-streaming and finished streaming paths.
+#[test]
+fn responses_usage_reports_total_input_tokens_including_cache() {
+    use super::OpenAIResponsesProvider;
+    use crate::chat::llmprovider::AIService::AIService;
+    use crate::chat::llmprovider::ProviderMediaTestSupport::test_runtime_context;
+
+    let provider = OpenAIResponsesProvider::new(
+        "https://fixture.invalid/responses".into(), String::new().into(), "test".into(),
+        "OPENAI_RESPONSES".into(), Vec::new(), false, false, false, Vec::new(), true,
+        test_runtime_context(),
+    );
+    let usage = OpenAIResponsesPayloadAdapter::parse_usage_counts(Some(&json!({
+        "input_tokens": 500,
+        "input_tokens_details": { "cached_tokens": 400 },
+        "output_tokens": 25
+    }))).unwrap();
+    provider.apply_usage_counts(&usage);
+    assert_eq!(
+        (provider.input_token_count(), provider.cached_input_token_count(), provider.output_token_count()),
+        (500, 400, 25)
+    );
+    let parent = provider.parentProvider();
+    let generation = provider.setActiveParent(parent);
+    provider.finishActiveParent(generation, &usage);
+    assert_eq!(
+        (provider.input_token_count(), provider.cached_input_token_count(), provider.output_token_count()),
+        (500, 400, 25)
+    );
 }
 
 /// Renders search queries, citations, and replay metadata together.
@@ -76,7 +107,6 @@ fn parses_zero_usage_payload() {
         }))),
         Some(UsageCounts {
             totalInputTokens: 0,
-            actualInputTokens: 0,
             cachedInputTokens: 0,
             outputTokens: 0,
         })
@@ -109,6 +139,56 @@ fn codex_standard_model_removes_service_tier() {
     normalize_codex_responses_body(&mut request);
     assert_eq!(request["model"], "gpt-5.5");
     assert!(request.get("service_tier").is_none());
+}
+
+#[test]
+fn codex_request_keeps_prompt_cache_key_and_attaches_session_id_header() {
+    use super::{attach_codex_session_header, OpenAIResponsesProvider};
+    use crate::chat::llmprovider::ProviderMediaTestSupport::{send_request, test_runtime_context};
+    use operit_model::PromptTurn::{PromptTurn, PromptTurnKind};
+
+    let provider = OpenAIResponsesProvider::new(
+        "https://chatgpt.com/backend-api/codex/responses".into(),
+        String::new().into(),
+        "gpt-5.5".into(),
+        "OPENAI_CODEX".into(),
+        Vec::new(),
+        false,
+        false,
+        false,
+        Vec::new(),
+        true,
+        test_runtime_context(),
+    );
+    let first = provider
+        .create_request_body(&send_request(vec![PromptTurn::new(
+            PromptTurnKind::USER,
+            "hello codex",
+        )]))
+        .unwrap();
+    let second = provider
+        .create_request_body(&send_request(vec![
+            PromptTurn::new(PromptTurnKind::USER, "hello codex"),
+            PromptTurn::new(PromptTurnKind::ASSISTANT, "hi"),
+            PromptTurn::new(PromptTurnKind::USER, "follow up"),
+        ]))
+        .unwrap();
+    let first_key = first["prompt_cache_key"].as_str().unwrap();
+    assert!(first_key.starts_with("operit_resp_"));
+    assert_eq!(second["prompt_cache_key"].as_str(), Some(first_key));
+    let dynamic_system = provider.create_request_body(&send_request(vec![
+        PromptTurn::new(PromptTurnKind::SYSTEM, "current time changed"),
+        PromptTurn::new(PromptTurnKind::USER, "hello codex"),
+    ])).unwrap();
+    assert_eq!(dynamic_system["prompt_cache_key"].as_str(), Some(first_key));
+
+    let mut headers = Vec::new();
+    attach_codex_session_header(&mut headers, &first);
+    assert_eq!(headers, vec![("session-id".to_string(), first_key.to_string())]);
+
+    let mut custom = vec![("Session-Id".to_string(), "explicit-session".to_string())];
+    attach_codex_session_header(&mut custom, &first);
+    assert_eq!(custom, vec![("Session-Id".to_string(), "explicit-session".to_string())]);
 }
 
 /// Buffered output retains interleaved prose, native calls and prose without regrouping by kind.

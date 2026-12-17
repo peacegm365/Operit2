@@ -162,6 +162,7 @@ impl ChatConfigurationApi {
         request: ChatConfigurationRequest,
     ) -> Result<ChatConfigurationDisplayResult, String> {
         request.requirePurpose(ChatConfigurationPurpose::Display)?;
+        let request = self.withNativeChildRequestModelBinding(request)?;
         if let Some(configuration) = self
             .pluginConfiguration("chat.configuration.resolve", &request, decodeDisplayConfigurationResult)
             .await
@@ -174,6 +175,7 @@ impl ChatConfigurationApi {
     /// Resolves a send with the plugin, or uses the exact native path without plugin-owned selection data.
     pub async fn resolve(&mut self, request: ChatConfigurationRequest) -> Result<ChatConfigurationResult, String> {
         request.requirePurpose(ChatConfigurationPurpose::Execution)?;
+        let request = self.withNativeChildRequestModelBinding(request)?;
         if request.participantId.as_deref() != Some("model:chat") {
             if let Some(configuration) = self
                 .pluginConfiguration("chat.configuration.resolve", &request, decodeConfigurationResult)
@@ -272,6 +274,37 @@ impl ChatConfigurationApi {
             return Err(format!("Plugin {} did not acknowledge {method}", plugin.owner));
         }
         Ok(())
+    }
+
+    /// Reads a saved native child-chat selection without inheriting any caller-supplied parent.
+    /// The override is carried only for a real native child conversation with an explicit binding.
+    fn withNativeChildRequestModelBinding(
+        &self,
+        mut request: ChatConfigurationRequest,
+    ) -> Result<ChatConfigurationRequest, String> {
+        // Always derive the override from the canonical child record, not a caller field.
+        request.requestModelBinding = None;
+        let Some(chatId) = request.chatId.as_deref() else {
+            return Ok(request);
+        };
+        requireChatId(chatId)?;
+        let history = ChatHistoryManager::getInstanceWithStorage(
+            self.storageHost.clone(),
+            self.toolHandler.getContext().runtimeSqliteHost.clone().ok_or("Chat configuration requires runtime SQLite storage")?,
+            RuntimeStorePaths::default(),
+        )
+        .map_err(|error| error.to_string())?;
+        let chat = history
+            .loadChatHistory(chatId.to_string())
+            .map_err(|error| error.to_string())?
+            .ok_or_else(|| format!("chat not found: {chatId}"))?;
+        if chat.parentChatId.is_none() {
+            return Ok(request);
+        }
+        request.requestModelBinding = ChatModelBindingService::readRaw(&history, chatId)?.map(|binding| ProviderFunctionModelBinding {
+            providerId: binding.providerId, modelId: binding.modelId,
+        });
+        Ok(request)
     }
 
     /// Reads the exact configured model through the runtime's platform-neutral host-backed manager.
@@ -536,6 +569,15 @@ impl RuntimeProviderSupport {
 }
 
 impl ProviderRuntimeSupport for RuntimeProviderSupport {
+    /// Returns the terminal host registered on this support service's own runtime context.
+    fn cliTerminalHost(&self) -> Result<Arc<dyn operit_host_api::TerminalHost>, String> {
+        self.tool_handler
+            .getContext()
+            .terminalHost
+            .clone()
+            .ok_or_else(|| "CLI provider requires a terminal host on this runtime".to_string())
+    }
+
     /// Records request usage in this provider runtime's own ledger.
     fn recordProviderModelRequest(&self, capture: operit_store::repository::UsageStatisticsStore::UsageRequestCapture) -> Result<operit_store::repository::UsageStatisticsStore::UsageRequestRecord, String> {
         operit_store::repository::UsageStatisticsStore::UsageStatisticsStore::new(self.chatStorageHost(), self.chatSqliteHost()).recordProviderModelRequestDetailed(capture)

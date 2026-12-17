@@ -5886,6 +5886,7 @@ mod public_api_selection_tests {
             id: name.to_string(),
             function: function.to_string(),
             functionSource: None,
+            includeToolRounds: false,
         }
     }
 

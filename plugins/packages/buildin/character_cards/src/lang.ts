@@ -1,5 +1,18 @@
 /** User-facing strings per locale. Chinese is authoritative; unknown locales fall back to English. */
 const zh = {
+  memoryRecycleBin: "记忆回收站",
+  memoryRevisionHistory: "历史版本",
+  noArchivedMemories: "没有归档记录",
+  restoreMemory: "恢复记忆",
+  confirmRestoreMemory: "确认恢复记忆",
+
+  liveMemoryUpdates: "实时 MEMORY 更新：待处理 {0} · 处理中 {1} · 失败 {2} · 对话 {3}",
+  memoryUpdateFailed: "记忆更新失败：{0}",
+  retryLiveMemoryUpdates: "重试失败的实时记忆更新",
+  retriedLiveMemoryUpdates: "已重新排队 {0} 项记忆更新",
+  memoryDirectoryPolicy: "每次模型请求都会附带当前角色及可读共享库的记忆目录；正文按需读取。",
+  liveMemoryPolicy: "对话及工具执行期间，独立 MEMORY 模型在后台维护记忆；目录始终注入。下方候选队列和检查间隔用于旧任务与手动提取。",
+
   aboutMemoryStatus: "记忆状态说明",
   add: "添加",
   addedUpdatedSkippedLinks: "新增 {0} · 更新 {1} · 跳过 {2} · 关系 {3}",
@@ -10,7 +23,7 @@ const zh = {
   allConversations: "全部对话",
   allFolders: "全部文件夹",
   allowRepeatedHits: "允许重复命中",
-  allowsAutomaticCandidateQueuingAndScheduledExtractionTurningThis: "允许自动候选入队和定时提取；关闭不会取消手动历史重建。",
+  allowsAutomaticCandidateQueuingAndScheduledExtractionTurningThis: "允许独立 MEMORY 模型实时更新记忆并处理旧候选；关闭不会取消手动历史重建。",
   anInitializationPlanForAlreadyExistsThisPlanWillContinueKeepingT: "已有“{0}”的初始化计划。将继续这份计划，保留原 ID 和已有文件，不重新安装。",
   anInterruptedFirstInstallationFromAnOlderVersionWasDetectedThisC: "检测到旧版首次安装中断。将保留此角色的 ID 和全部内容，并将其设为当前角色：",
   assignACharacterCardOrGroupToExistingConversations: "为已有对话指定角色卡或群组",
@@ -432,6 +445,19 @@ const zh = {
 type Messages = { [K in keyof typeof zh]: string };
 
 const en: Messages = {
+  memoryRecycleBin: "Memory recycle bin",
+  memoryRevisionHistory: "Revision history",
+  noArchivedMemories: "No archived records",
+  restoreMemory: "Restore memory",
+  confirmRestoreMemory: "Confirm restore",
+
+  liveMemoryUpdates: "Live MEMORY updates: pending {0} · processing {1} · failed {2} · chats {3}",
+  memoryUpdateFailed: "Memory update failed: {0}",
+  retryLiveMemoryUpdates: "Retry failed live memory updates",
+  retriedLiveMemoryUpdates: "Requeued {0} memory updates",
+  memoryDirectoryPolicy: "Every model request includes the role and readable shared-memory directories; bodies are read on demand.",
+  liveMemoryPolicy: "During conversation and tool execution, the independent MEMORY model maintains memory in the background. The directory is always included. The candidate queue and check interval below apply to legacy jobs and manual extraction.",
+
   aboutMemoryStatus: "About memory status",
   add: "Add",
   addedUpdatedSkippedLinks: "Added {0} · Updated {1} · Skipped {2} · Links {3}",
@@ -442,7 +468,7 @@ const en: Messages = {
   allConversations: "All conversations",
   allFolders: "All folders",
   allowRepeatedHits: "Allow repeated hits",
-  allowsAutomaticCandidateQueuingAndScheduledExtractionTurningThis: "Allows automatic candidate queuing and scheduled extraction. Turning this off does not cancel manual history rebuilds.",
+  allowsAutomaticCandidateQueuingAndScheduledExtractionTurningThis: "Allows live MEMORY updates and legacy candidate extraction. Turning this off does not cancel manual history rebuilds.",
   anInitializationPlanForAlreadyExistsThisPlanWillContinueKeepingT: "An initialization plan for “{0}” already exists. This plan will continue, keeping the original ID and existing files without reinstalling.",
   anInterruptedFirstInstallationFromAnOlderVersionWasDetectedThisC: "An interrupted first installation from an older version was detected. This character's ID and all content will be kept, and it will be set as the current character:",
   assignACharacterCardOrGroupToExistingConversations: "Assign a character card or group to existing conversations",
@@ -862,6 +888,19 @@ const en: Messages = {
 };
 
 const ru: Messages = {
+  memoryRecycleBin: "Корзина памяти",
+  memoryRevisionHistory: "История версий",
+  noArchivedMemories: "Архивных записей нет",
+  restoreMemory: "Восстановить память",
+  confirmRestoreMemory: "Подтвердить восстановление",
+
+  liveMemoryUpdates: "Обновления MEMORY: ожидают {0} · выполняются {1} · ошибок {2} · чатов {3}",
+  memoryUpdateFailed: "Ошибка обновления памяти: {0}",
+  retryLiveMemoryUpdates: "Повторить обновления памяти с ошибками",
+  retriedLiveMemoryUpdates: "Поставлено в очередь обновлений: {0}",
+  memoryDirectoryPolicy: "Каждый запрос модели содержит каталог памяти персонажа и доступных общих библиотек. Содержимое читается по необходимости.",
+  liveMemoryPolicy: "Во время диалога и работы инструментов независимая модель MEMORY обновляет память в фоне. Каталог добавляется всегда. Очередь кандидатов и интервал ниже относятся к старым задачам и ручному извлечению.",
+
   aboutMemoryStatus: "Состояние памяти",
   add: "Добавить",
   addedUpdatedSkippedLinks: "Добавлено: {0} · Обновлено: {1} · Пропущено: {2} · Связей: {3}",
@@ -872,7 +911,7 @@ const ru: Messages = {
   allConversations: "Все чаты",
   allFolders: "Все папки",
   allowRepeatedHits: "Разрешить повторные совпадения",
-  allowsAutomaticCandidateQueuingAndScheduledExtractionTurningThis: "Добавляет записи в очередь и периодически извлекает воспоминания. Ручное восстановление памяти из истории останется доступным.",
+  allowsAutomaticCandidateQueuingAndScheduledExtractionTurningThis: "Разрешает обновления MEMORY и обработку старой очереди. Ручное восстановление памяти из истории останется доступным.",
   anInitializationPlanForAlreadyExistsThisPlanWillContinueKeepingT: "План настройки «{0}» уже существует. Мы продолжим его без переустановки, сохранив прежний ID и имеющиеся файлы.",
   anInterruptedFirstInstallationFromAnOlderVersionWasDetectedThisC: "Первоначальная установка прервалась. Идентификатор и данные персонажа сохранятся, а сам он станет активным: ",
   assignACharacterCardOrGroupToExistingConversations: "Назначить персонажа или группу существующим чатам",

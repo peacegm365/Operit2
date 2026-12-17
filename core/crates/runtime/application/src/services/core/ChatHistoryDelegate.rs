@@ -326,8 +326,9 @@ impl ChatHistoryDelegate {
         {
             return flow.asStateFlow();
         }
-        let messages =
-            self.collectNewestDisplayPages(chatId.clone(), None).expect("Chat history must load");
+        // Reuse the message flow populated by selection or the message watch.
+        // A state watch must not decode the same persisted window a second time.
+        let messages = self.mutableChatMessageFlowForChat(chatId.clone()).value();
         let hasOlder = messages
             .first()
             .map(|message| {
@@ -669,7 +670,12 @@ impl ChatHistoryDelegate {
         hasNewerPersistedHistory: Option<bool>,
     ) {
         if let Some(chatId) = self.currentChatIdFlow.value() {
-            let flow = self.mutableChatMessageFlowForChat(chatId.clone());
+            let flow = {
+                let mut flows = self.chatMessageFlowsByChatId.lock()
+                    .expect("chat message flow registry mutex must not be poisoned");
+                // The caller already loaded this window; initialize without another query.
+                flows.entry(chatId.clone()).or_insert_with(|| mutableStateFlow(Vec::new())).clone()
+            };
             let beforeMessages = flow.value();
             let beforeSummary = chat_flow_trace_summary(&beforeMessages);
             let incomingSummary = chat_flow_trace_summary(&messages);
@@ -1434,6 +1440,7 @@ impl ChatHistoryDelegate {
             promptFunctionType: PromptFunctionType::CHAT,
             defaultModelBinding: support
                 .modelBindingForFunction(FunctionType::CHAT)?,
+            requestModelBinding: None,
             defaultTtsConfigId: support.defaultTtsConfigId()?,
         };
         let ownerExtension = draft
@@ -1613,6 +1620,8 @@ impl ChatHistoryDelegate {
             return Err(format!("Chat is locked or does not exist: {chatId}"));
         }
         let api = ChatConfigurationApi::ready(&service.tool_handler).await;
+        crate::plugins::toolpkg::ToolPkgChatLifecycleHookBridge::ToolPkgChatLifecycleHookBridge::dispatchBeforeHistoryTruncate(&service.tool_handler, &chatId, 1).await?;
+        service.tool_handler.cancelConversationWork(&chatId)?;
         self.prepareChatForDestructiveMutation(chatId.clone());
         api.deleteConfiguration(&chatId).await?;
         let deleted = self

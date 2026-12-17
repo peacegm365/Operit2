@@ -1267,12 +1267,7 @@ fn session_mode_state(current: &str) -> acp::SessionModeState {
     acp::SessionModeState::new(current.to_string(), modes)
 }
 
-/// Watches one chat's permission requests and forwards them to the client.
-///
-/// This mirrors the TUI's main chat state watch: subscribe to
-/// `chatStateFlow` through the generated target and diff the pending
-/// permission list. Requests disappear from the snapshot once answered,
-/// which also clears the deduplication set.
+/// Forwards pending approvals from one chat's incremental StateFlow, deduplicated until answered.
 async fn permission_watcher(
     core: Arc<Mutex<CliCore>>,
     chatId: String,
@@ -1316,26 +1311,22 @@ async fn permission_watcher(
             }
         }
     };
+    let mut decoder = crate::state_flow::StateFlowValues::default();
     let mut offered: HashSet<String> = HashSet::new();
     while let Some(event) = stream.recv().await {
-        let Ok(state) = fromCoreValue::<ChatState>(event.value) else {
-            continue;
+        let state = match decoder.decode::<ChatState>(&event) {
+            Ok(Some(state)) => state,
+            Ok(None) => return,
+            Err(error) => {
+                AppLogger::e("AcpAgent", &format!("permission watch state decode failed: {error}"));
+                continue;
+            }
         };
-        let live: HashSet<String> = state
-            .toolPermissionRequests
-            .iter()
-            .map(|request| request.requestId.clone())
-            .collect();
-        offered.retain(|requestId| live.contains(requestId));
-        for request in &state.toolPermissionRequests {
+        offered.retain(|id| state.toolPermissionRequests.iter().any(|request| &request.requestId == id));
+        for request in state.toolPermissionRequests {
             if offered.insert(request.requestId.clone()) {
-                let offering = PermissionOffering {
-                    chatId: chatId.clone(),
-                    request: request.clone(),
-                };
-                if offers.send(offering).await.is_err() {
-                    return;
-                }
+                let offering = PermissionOffering { chatId: chatId.clone(), request };
+                if offers.send(offering).await.is_err() { return; }
             }
         }
     }

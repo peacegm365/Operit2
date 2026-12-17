@@ -75,6 +75,11 @@ impl ChatDao {
             .transpose()
     }
 
+    /// Reads the persisted source epoch, requiring that this chat still exists.
+    pub fn contextSourceRevision(&self, chatId: &str) -> Result<String, SqliteStoreError> {
+        self.store.queryScalar("SELECT r.revision FROM context_source_revisions r JOIN chats c ON c.id=r.chatId WHERE c.id=?1", sqliteParams![chatId])
+    }
+
     /// Selects the latest active history by activity, using sidebar order to break ties.
     pub fn getMostRecentChatId(&self) -> Result<Option<String>, SqliteStoreError> {
         self.store

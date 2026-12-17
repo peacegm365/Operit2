@@ -20,12 +20,12 @@ test("generic routing source contracts include explicit unknown disabled and pro
 
 
 /** Executes real main registration and SDK export serialization without running the background callbacks or synthesizing persistence. */
-test("actual main uniquely registers lazy memory enqueue and 60000ms interval hooks with resolvable exported callbacks", async t => {
+test("actual main lazily registers live and legacy memory clocks with resolvable exported callbacks", async t => {
   const disk = await createDiskHarness(t), plugin = openPlugin(disk);
   assert.equal(importedCallCount("../src/main.ts", "./memory-jobs/hooks", "registerMemoryJobHooks"), 1);
   assert.equal(plugin.chatMessageHooks.length, 1);
-  assert.equal(plugin.hostEventHooks.length, 1);
-  const message = plugin.chatMessageHooks[0], interval = plugin.hostEventHooks[0];
+  assert.ok(plugin.hostEventHooks.some(hook => hook.id === "acb-context-cleanup"));
+  const message = plugin.chatMessageHooks[0], interval = plugin.hostEventHooks.find(hook => hook.id === "memory-jobs-interval");
   assert.deepEqual(Object.keys(message).sort(), ["function", "id"]);
   assert.equal(message.id, "memory-candidate-enqueue");
   assert.equal(typeof message.function, "function");
@@ -50,9 +50,12 @@ test("actual main uniquely registers lazy memory enqueue and 60000ms interval ho
   ), ["onMemoryInterval"]);
   const captured = captureMainHookExports(plugin.main, plugin.chatMessageHooks, plugin.hostEventHooks);
   assert.deepEqual(captured.chatMessageHooks, [{ id: "memory-candidate-enqueue", function: "onMemoryMessagePersisted" }]);
-  assert.deepEqual(captured.hostEventHooks, [{ id: "memory-jobs-interval", source: "interval", trigger: { kind: "interval", intervalMs: 60000 }, function: "onMemoryInterval" }]);
+  assert.deepEqual(captured.hostEventHooks.filter(hook => ["memory-jobs-interval", "character-memory-live"].includes(hook.id)), [{ id: "memory-jobs-interval", source: "interval", trigger: { kind: "interval", intervalMs: 60000 }, function: "onMemoryInterval" }, { id: "character-memory-live", source: "interval", trigger: { kind: "interval", intervalMs: 1000 }, function: "onLiveMemoryInterval" }]);
+  assert.equal(plugin.promptInputHooks.length, 0);
+  assert.equal(plugin.promptEstimateFinalizeHooks.length, 1);
+  assert.ok(plugin.promptFinalizeHooks.filter(hook => hook.includeToolRounds).length >= 2);
   assert.equal(plugin.main[captured.chatMessageHooks[0].function], message.function);
-  assert.equal(plugin.main[captured.hostEventHooks[0].function], interval.function);
+  assert.equal(plugin.main[captured.hostEventHooks.find(hook => hook.id === "memory-jobs-interval").function], interval.function);
   assert.equal(disk.calls.length, 0, "Registering and resolving callback exports must not initialize storage or execute memory jobs");
   assert.deepEqual(await disk.entries(), ["local"], "Real plugin registration must leave the new plugin directory empty");
   assert.deepEqual((await disk.files.list(disk.directory + "/local")).entries, []);

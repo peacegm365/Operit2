@@ -348,6 +348,7 @@ impl AIMessageManager {
         if cancellationToken.isCancelled() {
             return Err(AiServiceError::RequestCancelled);
         }
+        request.enhancedAiService.tool_handler.beginConversationWork(&chatKey).map_err(AiServiceError::RequestFailed)?;
         let managerState = chatManagerState(&request.enhancedAiService.tool_handler);
         let operationId = managerState
             .operations
@@ -714,6 +715,7 @@ impl AIMessageManager {
         let relevantMessages = match lastSummaryIndex { Some(index) => &messages[index..], None => messages.as_slice() };
         let mut turns = Vec::new();
         for message in relevantMessages {
+            let first = turns.len();
             match message.sender.as_str() {
                 "ai" if configuration.historyPolicy.isolateParticipants => {
                     let author = message.pluginExtensions.get(&configuration.extensionOwner)
@@ -750,6 +752,12 @@ impl AIMessageManager {
                 }
                 "summary" => turns.push(PromptTurn::new(PromptTurnKind::SUMMARY, message.displayText())),
                 _ => {}
+            }
+            // Native message identity survives sliding windows and identical repeated text.
+            for (part, turn) in turns[first..].iter_mut().enumerate() {
+                turn.metadata.insert("acbSourceEvent".into(), serde_json::json!([
+                    message.timestamp, message.selectedVariantIndex, message.sender, part,
+                ]));
             }
         }
         Ok(turns)
@@ -1063,14 +1071,18 @@ impl AIMessageManager {
     pub async fn cancelCurrentOperation(handler: &operit_tools::tools::AIToolHandler::AIToolHandler) -> Result<(), AiServiceError> {
         let state = chatManagerState(handler);
         let key = state.lastActiveChatKey.lock().expect("last active chat key mutex poisoned").clone();
-        Self::cancelOperationForId(&state, &key, None).await
+        let work = handler.cancelConversationWork(&key).map_err(AiServiceError::RequestFailed);
+        let operation = Self::cancelOperationForId(&state, &key, None).await;
+        operation.and(work)
     }
 
     /// Cancels a chat only within its owning application runtime.
     #[allow(non_snake_case)]
     pub async fn cancelOperation(handler: &operit_tools::tools::AIToolHandler::AIToolHandler, chatId: String) -> Result<(), AiServiceError> {
         let key = if chatId.trim().is_empty() { DEFAULT_CHAT_KEY } else { &chatId };
-        Self::cancelOperationForId(&chatManagerState(handler), key, None).await
+        let work = handler.cancelConversationWork(key).map_err(AiServiceError::RequestFailed);
+        let operation = Self::cancelOperationForId(&chatManagerState(handler), key, None).await;
+        operation.and(work)
     }
 
     /// Takes a send from its exact owner before stopping response delivery.
@@ -1088,6 +1100,7 @@ impl AIMessageManager {
         // Close the per-send gate immediately, including a send that has not yet
         // entered the provider or registered its execution context.
         operation.cancellationToken.cancel();
+        let workResult = operation.enhancedAiService.tool_handler.cancelConversationWork(chatKey).map_err(AiServiceError::RequestFailed);
         ChainLogger::verbose_with_level(
             SEND_CHAIN,
             "send.cancel.start",
@@ -1112,7 +1125,7 @@ impl AIMessageManager {
                 ("operationId", operationId.to_string()),
             ],
         );
-        usageResult
+        usageResult.and(workResult)
     }
 
     /// Cancels every send owned by one application without touching sibling runtimes.

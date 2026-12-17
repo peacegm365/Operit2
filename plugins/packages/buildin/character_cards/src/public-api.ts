@@ -1,6 +1,6 @@
+import { memoryToolRequest, memoryQueryTools } from "./memory-access";
 import type { MemoryQueryRequest, MemoryQueryResult, ChatConfigurationRequest, ChatConfigurationResult, ChatIdentityRequest, ChatDisplayIdentity, ChatPresentation, DomainInput, DomainOutput, EmptyParams } from "./api";
 import { parseDomainPayload, parseMemoryQueryRequest } from "./domain";
-import { MemoryTools } from "./runtime-tools/memory";
 import { dispatchDomain, getService } from "./service-runtime";
 import { findChatBinding, chatSelection, readDraftBinding, commitDraftBinding, abortDraftBinding } from "./chat-storage";
 import { parseChatSelection, selectionForActive } from "./chat-bindings";
@@ -10,8 +10,6 @@ export { onMemoryMessagePersisted, onMemoryInterval, registerMemoryJobHooks } fr
 
 import { groupTurnApi } from "./group-execution/public-turn";
 export { groupTurnApi } from "./group-execution/public-turn";
-
-const memoryQueries = new MemoryTools(dispatchDomain);
 
 /** Reads role presentation through the same selection and display rules used by chat creation. */
 async function readChatPresentation(input: ChatIdentityRequest, method: string): Promise<ChatPresentation> {
@@ -130,21 +128,28 @@ export function registerChatConfigurationApis(): void {
 
 /** Executes participant-bound memory queries through the provider's shared repository and query state. */
 export async function memoryQueryApi(event: ToolPkg.PublicApiEvent<MemoryQueryRequest>): Promise<MemoryQueryResult> {
+  if (typeof event.callerPackage !== "string" || event.callerPackage.trim() === "") throw new Error("FORBIDDEN: authenticated memory query caller is required");
   const input = parseMemoryQueryRequest(event.payload);
-  return memoryQueries.execute("query_memory", {
+  const chatId = getChatId(), participantId = getCallerParticipantId();
+  if (!chatId || participantId !== input.participantId) throw new Error("MEMORY_SCOPE_REQUIRED: participant-bound native chat is required");
+  const tools = await memoryQueryTools(chatId, input.participantId);
+  return tools.execute("query_memory", {
     query: input.query,
     limit: input.limit,
     ...(input.snapshotId === null ? {} : { snapshot_id: input.snapshotId }),
-  }, { chatId: null, participantId: input.participantId, callerName: event.callerPackage });
+  }, { chatId, participantId: input.participantId, callerName: event.callerPackage });
 }
 
 /** Executes one built-in recall query through the same participant-bound snapshot state. */
 export async function memoryRecallQuery(participantId: string, query: string, limit: number, snapshotId: string | null): Promise<MemoryQueryResult> {
-  return memoryQueries.execute("query_memory", {
+  const chatId = getChatId();
+  if (!chatId || getCallerParticipantId() !== participantId) throw new Error("MEMORY_SCOPE_REQUIRED: participant-bound native chat is required");
+  const tools = await memoryQueryTools(chatId, participantId);
+  return tools.execute("query_memory", {
     query,
     limit,
     ...(snapshotId === null ? {} : { snapshot_id: snapshotId }),
-  }, { chatId: null, participantId, callerName: null });
+  }, { chatId, participantId, callerName: null });
 }
 
 /** Executes memory.chat.list through the sole private database-backed service. */
@@ -204,12 +209,18 @@ export async function memoryCandidateEnqueueApi(event: ToolPkg.PublicApiEvent<Do
 
 /** Queries document chunks through the same persisted repository and scoring implementation. */
 export async function memoryChunksApi(event: ToolPkg.PublicApiEvent<DomainInput<"memory.chunks">>): Promise<DomainOutput<"memory.chunks">> {
-  return dispatchDomain("memory.chunks", parseDomainPayload("memory.chunks", event.payload));
+  if (event.callerPackage !== "host") throw new Error("FORBIDDEN: memory data APIs require the host");
+  const input = parseDomainPayload("memory.chunks", event.payload), chatId = getChatId(), participantId = getCallerParticipantId();
+  if (!chatId || !participantId) throw new Error("MEMORY_SCOPE_REQUIRED: participant-bound native chat is required");
+  return memoryToolRequest({ chatId, participantId, operation: "memory.chunks", input }) as Promise<DomainOutput<"memory.chunks">>;
 }
 
 /** Executes full-filter search through the sole file service and its real embedding cache. */
 export async function memorySearchWithOptionsApi(event: ToolPkg.PublicApiEvent<DomainInput<"memory.searchWithOptions">>): Promise<DomainOutput<"memory.searchWithOptions">> {
-  return dispatchDomain("memory.searchWithOptions", parseDomainPayload("memory.searchWithOptions", event.payload));
+  if (event.callerPackage !== "host") throw new Error("FORBIDDEN: memory data APIs require the host");
+  const input = parseDomainPayload("memory.searchWithOptions", event.payload), chatId = getChatId(), participantId = getCallerParticipantId();
+  if (!chatId || !participantId) throw new Error("MEMORY_SCOPE_REQUIRED: participant-bound native chat is required");
+  return memoryToolRequest({ chatId, participantId, operation: "memory.searchWithOptions", input }) as Promise<DomainOutput<"memory.searchWithOptions">>;
 }
 
 /** Validates and executes the snapshot public domain method. */
@@ -467,6 +478,11 @@ export async function memoryLinksApi(event: ToolPkg.PublicApiEvent<DomainInput<"
   return dispatchDomain("memory.links", parseDomainPayload("memory.links", event.payload));
 }
 
+/** Lists owner-scoped directory data through the same validated domain service. */
+export async function memoryIndexApi(event: ToolPkg.PublicApiEvent<DomainInput<"memory.index">>): Promise<DomainOutput<"memory.index">> {
+  return dispatchDomain("memory.index", parseDomainPayload("memory.index", event.payload));
+}
+
 /** Validates and executes the memory.list public domain method. */
 export async function memoryListApi(event: ToolPkg.PublicApiEvent<DomainInput<"memory.list">>): Promise<DomainOutput<"memory.list">> {
   return dispatchDomain("memory.list", parseDomainPayload("memory.list", event.payload));
@@ -599,6 +615,7 @@ export function registerDomainApis(): void {
   ToolPkg.registerApi<DomainInput<"memory.searchConfig.write">, DomainOutput<"memory.searchConfig.write">>({ name: "memory.searchConfig.write", function: memorySearchConfigWriteApi });
   ToolPkg.registerApi<DomainInput<"memory.graph">, DomainOutput<"memory.graph">>({ name: "memory.graph", function: memoryGraphApi });
   ToolPkg.registerApi<DomainInput<"memory.links">, DomainOutput<"memory.links">>({ name: "memory.links", function: memoryLinksApi });
+  ToolPkg.registerApi<DomainInput<"memory.index">, DomainOutput<"memory.index">>({ name: "memory.index", function: memoryIndexApi });
   ToolPkg.registerApi<DomainInput<"memory.list">, DomainOutput<"memory.list">>({ name: "memory.list", function: memoryListApi });
   ToolPkg.registerApi<DomainInput<"memory.search">, DomainOutput<"memory.search">>({ name: "memory.search", function: memorySearchApi });
   ToolPkg.registerApi<DomainInput<"memory.get">, DomainOutput<"memory.get">>({ name: "memory.get", function: memoryGetApi });

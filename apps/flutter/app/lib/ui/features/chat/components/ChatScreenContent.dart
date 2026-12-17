@@ -270,7 +270,7 @@ class ChatScreenContent extends StatelessWidget {
                       IgnorePointer(
                         ignoring: isPreparingChatSwitch,
                         child: Opacity(
-                          opacity: isPreparingChatSwitch ? 0 : 1,
+                          opacity: 1,
                           child: _buildChatArea(
                             context,
                             bottomContentInset: statusLaneInset,
@@ -305,7 +305,7 @@ class ChatScreenContent extends StatelessWidget {
                             ),
                           ),
                         ),
-                      if (isPreparingChatSwitch) const M3LoadingPane(size: 42),
+                      if (isPreparingChatSwitch) const M3LoadingOverlay(),
                     ],
                   ),
                 ),
@@ -340,7 +340,7 @@ class ChatScreenContent extends StatelessWidget {
                   IgnorePointer(
                     ignoring: isPreparingChatSwitch,
                     child: Opacity(
-                      opacity: isPreparingChatSwitch ? 0 : 1,
+                      opacity: 1,
                       child: isMultiSelectMode
                           ? ChatMultiSelectBar(
                               selectedCount: selectedMessageTimestamps.length,

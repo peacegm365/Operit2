@@ -120,6 +120,8 @@ export async function beforeChatCreate(event: ToolPkgTypes.ChatLifecycleHookEven
     const payload = event.eventPayload;
     if (!("chatId" in payload) || payload.eventName !== "before_history_truncate") throw new Error("Invalid history truncation lifecycle payload");
     if (!Number.isSafeInteger(payload.firstDeletedMessageTimestamp) || payload.firstDeletedMessageTimestamp < 1) throw new Error("History truncation requires a positive message timestamp");
+    await ToolPkg.ipc.call("character.acb.memory.invalidate", { chatId: payload.chatId }, { targetRuntime: "main" });
+    await ToolPkg.ipc.call("acb.private.context.invalidate", { chatId: payload.chatId }, { targetRuntime: "main" });
     await stopGroupForHistoryTruncate(identity(payload.chatId, "history truncation chatId"));
     return { extension: null };
   }

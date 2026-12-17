@@ -2662,8 +2662,7 @@ mod tests {
     use operit_runtime::services::ChatServiceCore::ChatState;
     use operit_store::CoreNodeIdentityStore::CoreNodeIdentityStore;
     use operit_store::PreferencesDataStore::{mutableStateFlow, MutableStateFlow, StateFlow};
-    use operit_util::stream::HotStream::mutable_shared_stream;
-    use operit_util::stream::RevisableTextStream::DelegatingRevisableSharedTextStream;
+    use operit_model::AiResponseStream::{AiResponseEvent, SharedAiResponseStream};
     use operit_util::MarkdownRenderStream::MarkdownStreamEvent;
     use serde::{Deserialize, Serialize};
     use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
@@ -3648,13 +3647,18 @@ mod tests {
                 unreachable!()
             }
         }
-        struct FileReadinessClient(std::sync::atomic::AtomicBool);
+        #[derive(Default)]
+        struct FileReadinessClient {
+            subscribed: std::sync::atomic::AtomicBool,
+            complete: std::sync::atomic::AtomicBool,
+        }
         #[async_trait(?Send)]
         impl CoreLinkSharedClient for FileReadinessClient {
             async fn call(&self, request: CoreCallRequest) -> CoreCallResponse {
                 let value = match request.methodName.as_str() {
-                    "syncClock" | "syncChatFileBoundary" => serde_json::json!({"ranges":{}, "errors":[]}),
-                    "syncPrepareChatFiles" if self.0.load(Ordering::SeqCst) => serde_json::json!(0),
+                    "syncClock" if !self.complete.load(Ordering::SeqCst) => serde_json::json!({"ranges":{"third":[[1,8],[10,18]]}}),
+                    "syncClock" | "syncChatFileBoundary" => serde_json::json!({"ranges":{"third":[[1,18]]}}),
+                    "syncPrepareChatFiles" if self.subscribed.load(Ordering::SeqCst) => serde_json::json!(18),
                     "syncPrepareChatFiles" => return CoreCallResponse::err(request.requestId,
                         CoreLinkError::internal("target file write failed")),
                     other => panic!("unexpected readiness method: {other}"),
@@ -3681,7 +3685,7 @@ mod tests {
         );
         Arc::make_mut(&mut owner.localCore).spaceRuntime = lifecycle.clone();
         let peer = installTestPeer(&router, "select-peer".into(), TestCoreNodeRouterEndpoint::new(owner)).unwrap();
-        let readiness = Arc::new(FileReadinessClient(std::sync::atomic::AtomicBool::new(false)));
+        let readiness = Arc::new(FileReadinessClient::default());
         router.installTestApplicationClient(readiness.clone());
         let service = RuntimeRemoteLinkService::newWithRouter((*router.localCore).clone(), router);
         let before = store.binding("select-chat").unwrap();
@@ -3694,13 +3698,17 @@ mod tests {
             .await.unwrap_err();
         assert!(error.contains("target file write failed"), "{error}");
         assert_eq!(store.binding("select-chat").unwrap(), before, "file failure must preserve execution ownership");
-        readiness.0.store(true, Ordering::SeqCst);
+        readiness.subscribed.store(true, Ordering::SeqCst);
+        let error = service.changeChatExecutionDevice("select-chat".into(), "select-local".into()).await.unwrap_err();
+        assert!(error.contains("missing chat file metadata"), "{error}");
+        assert_eq!(store.binding("select-chat").unwrap(), before);
+        readiness.complete.store(true, Ordering::SeqCst);
         let status = service.changeChatExecutionDevice("select-chat".into(), "select-local".into())
             .await.unwrap();
         assert_eq!(store.binding("select-chat").unwrap().nodeId, "select-local");
         assert_eq!(status.ownerNodeId, "select-local");
         assert!(status.ownerIsLocal);
-        assert_eq!(*lifecycle.calls.lock().unwrap(), vec!["beforeChangeRoute", "beforeChangeRoute", "beforeChangeRoute"]);
+        assert_eq!(*lifecycle.calls.lock().unwrap(), vec!["beforeChangeRoute"; 4]);
         peer.close();
     }
 
@@ -4511,11 +4519,8 @@ mod tests {
             &self,
             chatId: &str,
             streamId: &str,
-        ) -> DelegatingRevisableSharedTextStream {
-            let responseStream = DelegatingRevisableSharedTextStream::new_ordered(
-                mutable_shared_stream(usize::MAX),
-                mutable_shared_stream(usize::MAX),
-            );
+        ) -> SharedAiResponseStream {
+            let responseStream = SharedAiResponseStream::new();
             let source = coreResponseStreamSource(responseStream.clone(), streamId.to_string(), None);
             let mut message = ChatMessage::new("ai".to_string());
             message.contentStream =
@@ -5787,7 +5792,8 @@ mod tests {
         let liveStream = source
             .publishLiveChatMessageStream(&chatId, "chat-message-stream:real-chat-live-route-test")
             .await;
-        liveStream.emit_chunk("already streaming before joining".to_string());
+        liveStream.emit(AiResponseEvent::Text { kind: operit_model::MessagePart::MessagePartKind::Markdown,
+            text: "already streaming before joining".to_string() });
         let messages = waitForRoutedChatMessages(&routedFlow).await;
         let stream = messages
             .iter()
@@ -5806,27 +5812,25 @@ mod tests {
                 stream.descriptor.args.clone(),
             ))
             .expect("real live embedded ChatMessage stream must reopen through CoreNodeRouter");
-        // Each observer starts with a reset for its own renderer, then replays
-        // ordered chunks before receiving live updates.
-        let reset = receiveEvent(&mut openedStream).await;
-        let reset: MarkdownStreamEvent = operit_link::fromCoreValue(reset.value).unwrap();
-        assert_eq!(reset.eventType, "reset");
+        // Late observers receive the semantic snapshot before live deltas.
         let replay = receiveEvent(&mut openedStream).await;
         assert_eq!(replay.kind, CoreEventKind::Changed);
         let replayEvent: MarkdownStreamEvent = operit_link::fromCoreValue(replay.value).unwrap();
         assert_eq!(replayEvent.chatId, "chat-message-stream:real-chat-live-route-test");
-        assert_eq!(replayEvent.eventType, "chunk");
-        assert_eq!(replayEvent.value.as_deref(), Some("already streaming before joining"));
+        assert_eq!(replayEvent.eventType, "messageEvent");
+        let replay: AiResponseEvent = serde_json::from_str(replayEvent.value.as_deref().unwrap()).unwrap();
+        assert!(matches!(replay, AiResponseEvent::Part(part) if part.partId == "part-0" && part.content == "already streaming before joining"));
         // Emit only after replay arrived, so this verifies a live subscription,
         // not just buffered chunks collected after an already-completed turn.
-        liveStream.emit_chunk("hello after live open".to_string());
+        liveStream.emit(AiResponseEvent::Text { kind: operit_model::MessagePart::MessagePartKind::Markdown,
+            text: "hello after live open".to_string() });
         liveStream.close();
         let event: MarkdownStreamEvent = loop {
             let chunk = tokio::time::timeout(Duration::from_secs(5), openedStream.recv())
                 .await.unwrap().unwrap();
             assert_eq!(chunk.kind, CoreEventKind::Changed);
             let event: MarkdownStreamEvent = operit_link::fromCoreValue(chunk.value).unwrap();
-            if event.eventType == "chunk" {
+            if event.eventType == "messageEvent" {
                 break event;
             }
         };
@@ -5834,8 +5838,9 @@ mod tests {
             event.chatId,
             "chat-message-stream:real-chat-live-route-test"
         );
-        assert_eq!(event.eventType, "chunk");
-        assert_eq!(event.value, Some("hello after live open".to_string()));
+        assert_eq!(serde_json::from_str::<AiResponseEvent>(event.value.as_deref().unwrap()).unwrap(),
+            AiResponseEvent::TextDelta { partId: "part-0".into(), kind: operit_model::MessagePart::MessagePartKind::Markdown,
+                text: "hello after live open".into() });
         loop {
             let event = receiveEvent(&mut openedStream).await;
             if event.kind == CoreEventKind::Completed {

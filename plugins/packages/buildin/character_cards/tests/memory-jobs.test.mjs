@@ -3,9 +3,29 @@ import test from "node:test";
 import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { loadModule, plain } from "./runtime.mjs";
+import { createDiskHarness } from "./disk-files.mjs";
 import { CONTROLLED_CHAT_ID, CONTROLLED_OWNER, createMemoryJobsHarness } from "./memory-jobs-runtime.mjs";
 
 const owner = { ownerKey: CONTROLLED_OWNER };
+
+/** Supplies real SQLite and an explicit native source identity to guarded extraction tests. */
+async function extractionRuntime(t, call = async () => { throw new Error("Unexpected MEMORY call"); }) {
+  const disk = await createDiskHarness(t);
+  const space = loadModule("src/storage/state.ts").createMemorySpace(CONTROLLED_OWNER);
+  space.settings.profileAutoUpdateEnabled = false;
+  const database = await disk.storage.objects.open({ path: disk.directory + "/memory.sqlite" });
+  await database.commit([{ op: "put", collection: "owners", key: CONTROLLED_OWNER, value: space, expectedVersion: null }]);
+  await database.close();
+  const native = { id: CONTROLLED_CHAT_ID, sourceRevision: "controlled-source-1", workspaceId: "controlled-project", group: null };
+  const Chat = {
+    async listChats(options) {
+      assert.deepEqual(plain(options), { chat_ids: [CONTROLLED_CHAT_ID], limit: 1 });
+      return { chats: [plain(native)] };
+    },
+    call,
+  };
+  return loadModule("src/memory-jobs/analysis.ts", { ...disk.globals, Tools: { Files: disk.files, Storage: disk.storage, Chat } });
+}
 
 /** Keeps candidate retrieval aligned with the Kotlin question, answer, and recent-context budgets. */
 test("candidate search query focuses recent question and answer within explicit bounds", () => {
@@ -33,12 +53,11 @@ test("candidate search query focuses recent question and answer within explicit 
 });
 
 /** Excludes recalled memories and large file bodies before retrieval budgets and the actual MEMORY call. */
-test("memory extraction sends authored text without attachments or recalled memory", async () => {
-  const calls = [], queries = [];
-  const { extractMessages, buildCandidateSearchQuery } = loadModule("src/memory-jobs/analysis.ts", { Tools: { Chat: {
-    /** Captures the production functional request without invoking a remote model. */
-    async call(options) { calls.push(plain(options)); return { text: "{}" }; },
-  } } });
+test("memory extraction sends authored text without attachments or recalled memory", async t => {
+  const calls = [];
+  const { extractMessages, buildCandidateSearchQuery } = await extractionRuntime(t, async options => {
+    calls.push(plain(options)); return { text: "{}" };
+  });
   const largeFile = "ATTACHED_FILE_ONLY ".repeat(12000);
   const messages = [
     { sender: "user", content: 'Before<attachment id="empty" content="SELF_CLOSING_ONLY"/>'
@@ -55,18 +74,10 @@ test("memory extraction sends authored text without attachments or recalled memo
       + '<tool_result>TOOL_OUTPUT_ONLY</tool_result>Done' },
   ];
   const original = plain(messages);
-  const repository = {
-    /** Disables unrelated profile updates for this source-boundary regression. */
-    async readMemorySettings() { return { profileAutoUpdateEnabled: false, profileAutoUpdateLocked: false, memoryExtractionCustomRules: "" }; },
-    /** Captures the production retrieval query before returning no matching records. */
-    async searchMemories(options) { queries.push(options.query); return []; },
-    /** Supplies no folders so only the actual source projection is under test. */
-    async listMemoryFolders() { return []; },
-  };
-  await extractMessages(CONTROLLED_OWNER, messages, repository);
-  assert.equal(calls.length, 1); assert.equal(queries.length, 1);
+  await extractMessages(CONTROLLED_OWNER, messages, { async readMemorySettings() { return { profileAutoUpdateEnabled: false, profileAutoUpdateLocked: false, memoryExtractionCustomRules: "" }; } }, CONTROLLED_CHAT_ID);
+  assert.equal(calls.length, 1);
   const source = calls[0].turns[1].content;
-  for (const text of [source, queries[0], buildCandidateSearchQuery(messages)]) {
+  for (const text of [source, buildCandidateSearchQuery(messages)]) {
     assert.match(text, /Before/u); assert.match(text, /After/u); assert.match(text, /Answer/u); assert.match(text, /Done/u);
     assert.doesNotMatch(text, /[A-Z_]+_ONLY|<attachment|<workspace_attachment|<memory|<meta|<think|<(?:image|audio|video|media)_link/iu);
   }
@@ -93,16 +104,16 @@ test("memory retrieval excludes nested and unfinished internal blocks without ma
 });
 
 /** Treats attachment-only user context as completed empty work without retrieval, AI, or profile writes. */
-test("attachment-only memory sources skip model work while orphan assistant input still fails", async () => {
-  const { extractMessages } = loadModule("src/memory-jobs/analysis.ts");
+test("attachment-only memory sources skip model work while orphan assistant input still fails", async t => {
+  const { extractMessages } = await extractionRuntime(t);
   const result = await extractMessages(CONTROLLED_OWNER, [
     { sender: "user", content: '<attachment id="character_memory_recall">Old facts</attachment><attachment id="file">File body</attachment>' },
     { sender: "assistant", content: "This reply cannot supply authored user context." },
-  ], {});
+  ], {}, CONTROLLED_CHAT_ID);
   assert.deepEqual(plain(result), { ownerKey: CONTROLLED_OWNER, created: 0, updated: 0, merged: 0, links: 0, profileUpdated: false, skipped: 0 });
-  const internalOnly = await extractMessages(CONTROLLED_OWNER, [{ sender: "user", content: '<meta>Internal metadata</meta><think>Private reasoning</think><thinking>Unfinished reasoning' }], {});
+  const internalOnly = await extractMessages(CONTROLLED_OWNER, [{ sender: "user", content: '<meta>Internal metadata</meta><think>Private reasoning</think><thinking>Unfinished reasoning' }], {}, CONTROLLED_CHAT_ID);
   assert.deepEqual(plain(internalOnly), plain(result));
-  await assert.rejects(extractMessages(CONTROLLED_OWNER, [{ sender: "assistant", content: "Orphan reply" }], {}), /requires user context/u);
+  await assert.rejects(extractMessages(CONTROLLED_OWNER, [{ sender: "assistant", content: "Orphan reply" }], {}, CONTROLLED_CHAT_ID), /requires user context/u);
 });
 
 /** Reads one genuine owner from native bytes and rejects absent or duplicated persisted spaces. */
@@ -120,12 +131,12 @@ function mutations(disk) {
 }
 
 /** Exercises main registration, lifecycle, real candidates across restart, and extraction through the registered interval. */
-test("controlled Chat/AI: registered main lifecycle and message hooks persist candidates across restart and interval commits graph plus real USER.md", async t => {
+test("controlled Chat/AI: legacy candidates survive restart and the retained interval commits graph plus real USER.md", async t => {
   const harness = await createMemoryJobsHarness(t), beforeRegistration = await harness.readStateText(), first = harness.openRuntime();
-  assert.equal(first.chatMessageHooks.length, 1); assert.equal(first.hostEventHooks.length, 1); assert.equal(first.lifecycle.length, 1);
+  assert.equal(first.chatMessageHooks.length, 1); assert.ok(first.hostEventHooks.some(hook => hook.id === "acb-context-cleanup")); assert.equal(first.lifecycle.length, 1);
   assert.equal(first.chatMessageHooks[0].id, "memory-candidate-enqueue"); assert.equal(first.chatMessageHooks[0].function, first.main.onMemoryMessagePersisted);
-  assert.equal(first.hostEventHooks[0].id, "memory-jobs-interval"); assert.equal(first.hostEventHooks[0].function, first.main.onMemoryInterval);
-  assert.deepEqual(plain(first.hostEventHooks[0].trigger), { kind: "interval", intervalMs: 60000 });
+  const interval = first.hostEventHooks.find(hook => hook.id === "memory-jobs-interval"); assert.equal(interval.function, first.main.onMemoryInterval);
+  assert.deepEqual(plain(interval.trigger), { kind: "interval", intervalMs: 60000 });
   assert.equal(harness.disk.calls.length, 0); assert.equal(await harness.readStateText(), beforeRegistration);
   assert.throws(
     /** Probes an intentionally unprovided SDK directory capability. */
@@ -138,7 +149,7 @@ test("controlled Chat/AI: registered main lifecycle and message hooks persist ca
     /does not provide Tools\.Chat\.listAll/u,
   );
   await first.initialize(); await first.bind(); const sources = await first.enqueueReplies();
-  await first.persistMessage(sources[0]);
+  await first.enqueueLegacyReply(sources[0]);
   const before = await readOwner(harness); assert.equal(before.candidates.length, 5); assert.equal(harness.modelCalls.length, 0);
   for (const candidate of before.candidates) { assert.equal(candidate.status, "pending"); assert.equal(candidate.sourceType, "reply_finalized_auto"); assert.equal(typeof candidate.id, "string"); }
   harness.disk.clearCalls(); const restarted = harness.openRuntime(); assert.equal(harness.disk.calls.length, 0);
@@ -270,7 +281,7 @@ test("controlled Chat/AI: source and model errors remain distinct within a faile
 test("controlled Chat/AI: concurrent source count or updated-at changes reject message enqueue and rebuild planning without any disk publication", async t => {
   const harness = await createMemoryJobsHarness(t), runtime = harness.openRuntime(); await runtime.initialize(); await runtime.bind();
   const reply = harness.message(31), before = await harness.readStateText(); harness.disk.clearCalls(); harness.appendMessageDuringNextRange();
-  await assert.rejects(runtime.persistMessage(reply), /history changed while reading the planned source range/u);
+  await assert.rejects(runtime.enqueueLegacyReply(reply), /history changed while reading the planned source range/u);
   assert.equal(await harness.readStateText(), before); assert.equal(mutations(harness.disk).length, 0); assert.equal(harness.modelCalls.length, 0);
   assert.equal(harness.rangeCalls.length, 1); assert.equal(harness.rangeCalls[0].end, 31);
   harness.disk.clearCalls(); harness.editMessageDuringNextRange(reply.timestamp);
@@ -387,8 +398,8 @@ test("controlled Chat/AI: rebuild and candidate execution plus state-publication
     }
   }
 });
-/** Verifies a genuine nonzero selected fixture revision through main's registered persistence hook and interval. */
-test("controlled Chat/AI: persistence hook maps Core selectedVariantIndex to the saved nonzero candidate revision", async t => {
+/** Preserves nonzero revisions in retained legacy work through the real provider and interval. */
+test("controlled Chat/AI: legacy candidate provider preserves the selected nonzero source revision", async t => {
   const harness = await createMemoryJobsHarness(t), runtime = harness.openRuntime(); await runtime.initialize(); await runtime.bind();
   const timestamp = harness.message(31).timestamp; await harness.selectNewVariant(timestamp); await harness.selectNewVariant(timestamp);
   const selected = harness.message(31); assert.equal(selected.variantIndex, 2);
@@ -403,7 +414,7 @@ test("controlled Chat/AI: persistence hook maps Core selectedVariantIndex to the
     call => call.method === "readExtension" && call.target.kind === "message" && call.target.messageTimestamp === timestamp,
   );
   assert.ok(revisionReads.length > 0); for (const call of revisionReads) assert.equal(call.target.variantIndex, 2);
-  const before = await harness.readStateText(); harness.disk.clearCalls(); await runtime.persistMessage(selected);
+  const before = await harness.readStateText(); harness.disk.clearCalls(); await runtime.enqueueLegacyReply(selected);
   assert.equal(await harness.readStateText(), before); assert.equal(mutations(harness.disk).length, 0);
   assert.equal(sources[sources.length - 1].variantIndex, 2); await runtime.makeDue(); harness.queueAnalysis({});
   await runtime.interval(); harness.assertOutputsConsumed(); assert.equal((await readOwner(harness)).candidates.length, 0);
@@ -421,7 +432,7 @@ test("controlled Chat/AI: persistence hook rejects missing selectedVariantIndex 
   }
   await assert.rejects(() => invoke(payload), /persisted message selected variant index/);
   for (const selectedVariantIndex of [null, "0", -1, 1.25, 2147483648]) await assert.rejects(() => invoke({ ...payload, selectedVariantIndex }), /persisted message selected variant index|Persisted message variant exceeds/);
-  await assert.rejects(() => invoke({ ...payload, selectedVariantIndex: 2 }), /Candidate does not identify exactly one source message/);
+  await assert.rejects(() => invoke({ ...payload, selectedVariantIndex: 2 }), /Controlled message revision must really exist/);
   assert.equal(await harness.readStateText(), before); assert.equal(mutations(harness.disk).length, 0); assert.equal(harness.modelCalls.length, 0);
 });
 
@@ -554,7 +565,7 @@ test("controlled Chat/AI: alphabetically reordered plan snapshot keys still exec
 test("controlled Chat/AI: interval preserves unresolved memory owners until their configuration arrives", async t => {
   const harness = await createMemoryJobsHarness(t), runtime = harness.openRuntime();
   await runtime.initialize(); await runtime.bind();
-  const sources = await runtime.enqueueReplies(); await runtime.persistMessage(sources[0]);
+  const sources = await runtime.enqueueReplies(); await runtime.enqueueLegacyReply(sources[0]);
   /** Delivers memory records before the corresponding remote character configuration. */
   const state = await harness.readState(), orphan = plain(loadModule("src/storage/state.ts").createMemorySpace("character:90a3122d-b374-4422-9589-44a9d7fc18a9"));
   orphan.settings.nextAutoSaveRunAtMs = 0; orphan.candidates.push({ id: "orphan-candidate", chatId: CONTROLLED_CHAT_ID, triggerMessageTimestamp: harness.message(1).timestamp, triggerVariantIndex: 0, createdAt: 1, updatedAt: 1, status: "pending", attemptCount: 0, lastError: "", sourceType: "reply_finalized_auto" });
@@ -640,7 +651,7 @@ test("producer ownership: independent devices process only the replies they prod
   const before = b.disk.stateBytes(); await second.interval();
   assert.deepEqual(b.disk.stateBytes(), before); assert.equal(b.modelCalls.length, 0);
 
-  for (const index of [1, 3, 5, 7, 9]) await second.persistMessage(b.message(index));
+  for (const index of [1, 3, 5, 7, 9]) await second.enqueueLegacyReply(b.message(index));
   await second.makeDue(); b.queueAnalysis({}); await second.interval(); b.assertOutputsConsumed();
   const remaining = (await readOwner(b)).candidates;
   assert.equal(b.modelCalls.length, 1); assert.deepEqual(remaining, source.candidates);

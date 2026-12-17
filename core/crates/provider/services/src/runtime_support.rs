@@ -75,6 +75,10 @@ pub struct ChatConfigurationRequest {
     pub participantId: Option<String>,
     pub promptFunctionType: PromptFunctionType,
     pub defaultModelBinding: ProviderFunctionModelBinding,
+    /// Explicit model selected for this request by the host per-chat binding.
+    /// Only a genuine saved native child-chat selection may override a role's fixed model.
+    #[serde(default)]
+    pub requestModelBinding: Option<ProviderFunctionModelBinding>,
     pub defaultTtsConfigId: String,
 }
 
@@ -289,6 +293,11 @@ impl ChatConfigurationResult {
 
 /// Supplies runtime-owned data and plugin operations to provider code.
 pub trait ProviderRuntimeSupport: Send + Sync {
+    /// Returns the terminal host owned by this runtime for profile-selected CLI providers.
+    fn cliTerminalHost(&self) -> Result<Arc<dyn operit_host_api::TerminalHost>, String> {
+        Err("CLI terminal runtime support is unavailable".into())
+    }
+
     /// Persists request accounting through the runtime that owns the request.
     fn recordProviderModelRequest(&self, _capture: operit_store::repository::UsageStatisticsStore::UsageRequestCapture) -> Result<operit_store::repository::UsageStatisticsStore::UsageRequestRecord, String> {
         Err("Usage accounting is unavailable in this runtime".into())
@@ -595,6 +604,18 @@ mod chat_configuration_descriptor_tests {
         assert!(authenticated_descriptor(raw).validate().is_err());
     }
 
+    /// A serialized request without the override must decode with None via serde(default).
+    #[test]
+    fn legacy_configuration_request_defaults_to_no_override() {
+        let raw = serde_json::json!({
+            "purpose": "display", "chatId": null, "chatExtension": null, "participantId": null,
+            "promptFunctionType": "CHAT",
+            "defaultModelBinding": {"providerId":"p","modelId":"m"}, "defaultTtsConfigId":"v"
+        });
+        let decoded: ChatConfigurationRequest = serde_json::from_value(raw).unwrap();
+        assert_eq!(decoded.requestModelBinding, None);
+    }
+
     /// Serializes owner-scoped current configuration requests without a second association token.
     #[test]
     fn configuration_request_rejects_legacy_selection() {
@@ -612,9 +633,11 @@ mod chat_configuration_descriptor_tests {
                 providerId: "provider".to_string(),
                 modelId: "model".to_string(),
             },
+            requestModelBinding: None,
             defaultTtsConfigId: "voice".to_string(),
         };
         let mut raw = serde_json::to_value(request).unwrap();
+        assert!(raw.get("requestModelBinding").is_some_and(Value::is_null));
         let decoded: ChatConfigurationRequest = serde_json::from_value(raw.clone()).unwrap();
         assert_eq!(decoded.chatExtension, Some(chatExtension));
         assert!(raw.get("executionData").is_none());

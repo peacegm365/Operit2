@@ -155,6 +155,9 @@ pub trait PromptFinalizeHook: Send + Sync {
     /// Returns the unique hook identifier.
     fn id(&self) -> &str;
 
+    /// Explicitly opts into request refreshes after tool results.
+    fn include_tool_rounds(&self) -> bool { false }
+
     /// Handles the current prompt context and optionally returns a mutation.
     fn on_event(&self, _context: &PromptHookContext) -> Option<PromptHookMutation> {
         None
@@ -390,12 +393,15 @@ impl PromptHookRegistry {
         &self,
         initial_context: PromptHookContext,
     ) -> Result<PromptHookContext, String> {
-        dispatch(
-            initial_context,
-            &self.prompt_finalize_hooks,
-            |hook, context| hook.on_event_async(context),
-        )
-        .await
+        let snapshot = self.prompt_finalize_hooks.lock().unwrap().clone();
+        let mut current = initial_context;
+        for hook in snapshot {
+            if current.stage == "before_model_request" && !hook.include_tool_rounds() { continue; }
+            if let Some(mutation) = hook.on_event_async(&current).await? {
+                current = apply_mutation(current, mutation);
+            }
+        }
+        Ok(current)
     }
 
     #[allow(non_snake_case)]
@@ -469,8 +475,12 @@ fn apply_mutation(
     if let Some(model_parameters) = mutation.model_parameters {
         current.model_parameters = model_parameters;
     }
-    if !mutation.metadata.is_empty() {
-        current.metadata.extend(mutation.metadata);
+    for (key, value) in mutation.metadata {
+        // Request policy is supplied by the host, not by another prompt mutation.
+        if matches!(key.as_str(), "acbContextMode" | "acbContextEstimate" | "acbContextMaintenance") {
+            continue;
+        }
+        current.metadata.insert(key, value);
     }
     current
 }
@@ -525,5 +535,62 @@ mod execution_failure_tests {
             Some("TOOLPKG_BEFORE_HOOK_TIMEOUT: before-send")
         );
         assert!(!continued.load(Ordering::SeqCst));
+    }
+
+    struct RoundFinalizeHook { opted_in: bool, called: Arc<AtomicBool> }
+    impl PromptFinalizeHook for RoundFinalizeHook {
+        fn id(&self) -> &str { if self.opted_in { "round-refresh" } else { "ordinary-finalize" } }
+        fn include_tool_rounds(&self) -> bool { self.opted_in }
+        fn on_event(&self, _: &PromptHookContext) -> Option<PromptHookMutation> {
+            self.called.store(true, Ordering::SeqCst);
+            None
+        }
+    }
+
+    /// A new tool-round stage must not repeat existing finalizer side effects.
+    #[tokio::test]
+    async fn tool_rounds_require_explicit_subscription() {
+        let registry = PromptHookRegistry::new();
+        let ordinary = Arc::new(AtomicBool::new(false));
+        let refresh = Arc::new(AtomicBool::new(false));
+        registry.registerPromptFinalizeHook(Arc::new(RoundFinalizeHook { opted_in: false, called: ordinary.clone() }));
+        registry.registerPromptFinalizeHook(Arc::new(RoundFinalizeHook { opted_in: true, called: refresh.clone() }));
+        registry.dispatchPromptFinalizeHooks(PromptHookContext { stage: "before_model_request".into(), ..PromptHookContext::default() }).await.unwrap();
+        assert!(!ordinary.load(Ordering::SeqCst));
+        assert!(refresh.load(Ordering::SeqCst));
+        registry.dispatchPromptFinalizeHooks(PromptHookContext { stage: "before_send_to_model".into(), ..PromptHookContext::default() }).await.unwrap();
+        assert!(ordinary.load(Ordering::SeqCst));
+    }
+
+}
+
+#[cfg(test)]
+mod context_policy_tests {
+    use super::*;
+    use serde_json::json;
+
+    /// Plugins can acknowledge maintenance but cannot select a mode or turn an estimate into a send.
+    #[test]
+    fn context_policy_metadata_is_owned_by_the_host() {
+        let mut context = PromptHookContext::default();
+        context.metadata = HashMap::from([
+            ("acbContextMode".into(), json!("compact")),
+            ("acbContextEstimate".into(), json!(true)),
+            ("acbContextMaintenance".into(), json!(false)),
+        ]);
+        let mutation = PromptHookMutation {
+            metadata: HashMap::from([
+                ("acbContextMode".into(), json!("dynamic")),
+                ("acbContextEstimate".into(), json!(false)),
+                ("acbContextMaintenance".into(), json!(true)),
+                ("acbContextMaintenanceApplied".into(), json!(true)),
+            ]),
+            ..Default::default()
+        };
+        let result = apply_mutation(context, mutation);
+        assert_eq!(result.metadata["acbContextMode"], json!("compact"));
+        assert_eq!(result.metadata["acbContextEstimate"], json!(true));
+        assert_eq!(result.metadata["acbContextMaintenance"], json!(false));
+        assert_eq!(result.metadata["acbContextMaintenanceApplied"], json!(true));
     }
 }

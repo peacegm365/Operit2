@@ -131,6 +131,8 @@ pub struct ChatInputMenuSettings {
 /// Context and accounting for an explicit chat on its execution Core.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct ChatInputMenuSummary {
+    #[serde(default)]
+    pub contextCompactionMode: operit_model::ContextCompactionMode::ContextCompactionMode,
     pub currentWindowSize: i64,
     pub inputTokenCount: i64,
     pub outputTokenCount: i64,
@@ -975,6 +977,7 @@ impl ChatServiceCore {
                 promptFunctionType: resumeContext.promptFunctionType.clone(),
                 defaultModelBinding: support
                     .modelBindingForChat(Some(&chatId), FunctionType::CHAT)?,
+                requestModelBinding: None,
                 defaultTtsConfigId: support.defaultTtsConfigId()?,
             })
             .await?;
@@ -1333,9 +1336,11 @@ impl ChatServiceCore {
         let global = self.functionalConfigManager()
             .getModelBindingForFunction(FunctionType::CHAT)
             .map_err(|error| error.to_string())?;
-        let binding = binding.filter(|binding| {
-            binding.providerId != global.providerId || binding.modelId != global.modelId
-        });
+        let child = self.chatHistoryDelegate.chatHistoryManager.loadChatHistory(chatId.clone())
+            .map_err(|error| error.to_string())?.is_some_and(|chat| chat.parentChatId.is_some());
+        let binding = binding.filter(|binding| child ||
+            binding.providerId != global.providerId || binding.modelId != global.modelId);
+
         ChatModelBindingService::write(
             &self.chatHistoryDelegate.chatHistoryManager,
             &self.modelConfigManager(),
@@ -1366,6 +1371,7 @@ impl ChatServiceCore {
                 participantId: None,
                 promptFunctionType: PromptFunctionType::CHAT,
                 defaultModelBinding: support.modelBindingForChat(Some(&chatId), FunctionType::CHAT)?,
+                requestModelBinding: None,
                 defaultTtsConfigId: support.defaultTtsConfigId()?,
             }).await?;
             history
@@ -1408,6 +1414,7 @@ impl ChatServiceCore {
             promptFunctionType: PromptFunctionType::CHAT,
             defaultModelBinding: support
                 .modelBindingForChat(Some(&chatId), FunctionType::CHAT)?,
+            requestModelBinding: None,
             defaultTtsConfigId: support.defaultTtsConfigId()?,
         })
         .await
@@ -1801,7 +1808,25 @@ impl ChatServiceCore {
         self.chatHistoryDelegate.getBranches(parentChatId)
     }
 
-    /// Captures manual compaction before releasing Holder for configuration, model and storage work.
+    /// Saves the per-chat compression mode for subsequent model requests on its execution Core.
+    #[operit_route_macros::operit_core_route(binding = chatId)]
+    pub async fn saveChatContextCompactionMode(
+        &self,
+        chatId: String,
+        mode: operit_model::ContextCompactionMode::ContextCompactionMode,
+    ) -> Result<(), String> {
+        if self.messageProcessingDelegate.summaryTaskForChat(&chatId).is_some() {
+            return Err("Wait for context maintenance to finish before changing compression mode".into());
+        }
+        self.chatHistoryDelegate.chatHistoryManager.saveContextCompactionMode(&chatId, mode)
+            .map_err(|error| error.to_string())?;
+        if let Some(statistics) = self.getTokenStatisticsDelegate() {
+            statistics.clearContextBreakdown(Some(chatId));
+        }
+        Ok(())
+    }
+
+    /// Registers manual compaction under Holder before releasing it for asynchronous work.
     #[allow(non_snake_case)]
     #[operit_route_macros::operit_core_route(binding = chatId)]
     pub fn compactChat(&mut self, chatId: Option<String>)
@@ -1814,24 +1839,15 @@ impl ChatServiceCore {
             let executionLease = ChatModelBindingService::beginExecution(
                 &self.chatHistoryDelegate.chatHistoryManager, &targetChatId,
             )?;
-            let service = self.newEnhancedAiServiceForChat(&targetChatId);
-            let coordinator = self.messageCoordinationDelegate.as_ref()
-                .map(MessageCoordinationDelegate::clone_for_core);
-            Ok::<_, String>((targetChatId, executionLease, service, coordinator))
+            let Some(service) = self.newEnhancedAiServiceForChat(&targetChatId) else { return Ok(None); };
+            let Some(coordinator) = self.messageCoordinationDelegate.as_ref() else { return Ok(None); };
+            coordinator.manuallySummarizeConversationForChat(&service, targetChatId, executionLease).map(Some)
         })();
         async move {
-            let (targetChatId, executionLease, service, coordinator) = captured?;
-            let compacted = match (service, coordinator) {
-                (Some(mut enhancedAiService), Some(mut delegate)) => delegate
-                    .manuallySummarizeConversationForChat(
-                        &mut enhancedAiService,
-                        targetChatId,
-                    )
-                    .await,
-                _ => false,
-            };
-            executionLease.release().map_err(|error| error.to_string())?;
-            Ok(compacted)
+            match captured? {
+                Some(completion) => completion.await.map(|()| true),
+                None => Ok(false),
+            }
         }
     }
 
@@ -3389,7 +3405,11 @@ impl ChatServiceCore {
             } else {
                 None
             };
-            let summaryThresholdRatio = if config.summary.enableSummary {
+            let contextCompactionMode = chat.as_ref().map(|chat|
+                operit_model::ContextCompactionMode::ContextCompactionMode::fromExtensions(&chat.pluginExtensions)
+            ).unwrap_or_default();
+            let summaryThresholdRatio = if config.summary.enableSummary
+                && contextCompactionMode == operit_model::ContextCompactionMode::ContextCompactionMode::COMPACT {
                 let ratio = config.summary.tokenThresholdRatio();
                 (ratio.is_finite() && ratio > 0.0).then_some(ratio)
             } else {
@@ -3411,6 +3431,7 @@ impl ChatServiceCore {
                 (None, None)
             };
             Ok(ChatInputMenuSummary {
+                contextCompactionMode,
                 currentWindowSize: if liveWindowSize > 0 { liveWindowSize } else { persistedWindowSize },
                 inputTokenCount: chat.as_ref().map(|c| c.inputTokens).unwrap_or(0),
                 outputTokenCount: chat.as_ref().map(|c| c.outputTokens).unwrap_or(0),
@@ -4264,6 +4285,20 @@ mod chat_deletion_tests {
         let next = database.store().beginChatExecution("route-chat").unwrap();
         next.release().unwrap();
 
+        // Summary cleanup may already have projected idle while a retained
+        // streaming runtime still owns its exact execution lease.
+        let lease = database.store().beginChatExecution("route-chat").unwrap();
+        let mut turn = ChatRuntime::new();
+        turn.activeTurnId = 40;
+        turn.executionLease = Some(lease.clone());
+        core.messageProcessingDelegate.chatRuntimes.lock().unwrap().insert("route-chat".into(), turn);
+        core.messageProcessingDelegate.setChatExecutionStateForTest("route-chat".into(), ChatExecutionState::idle());
+        core.cancelMessage("route-chat".into()).await.unwrap();
+        let next = database.store().beginChatExecution("route-chat").expect("stop must release a retained lease even after summary UI becomes idle");
+        lease.release().unwrap();
+        assert!(database.store().beginChatExecution("route-chat").is_err());
+        next.release().unwrap();
+
         // Independent chat updates must not replace another chat's accounting snapshot.
         let mut first = core.messageProcessingDelegate.clone_for_core();
         let mut second = core.messageProcessingDelegate.clone_for_core();
@@ -4345,6 +4380,7 @@ mod chat_input_menu_summary_tests {
         // Cold delegate cache (e.g. after restart): the persisted row is the only source.
         let summary = core.chatInputMenuSummary(Some("summary-stale".into())).await.unwrap();
         assert_eq!(summary.currentWindowSize, 1000);
+        assert_eq!(summary.contextCompactionMode, operit_model::ContextCompactionMode::ContextCompactionMode::COMPACT);
         assert_eq!((summary.inputTokenCount, summary.outputTokenCount), (111, 22));
         assert!((summary.summaryThresholdRatio.unwrap() - 0.85).abs() < 1e-6);
 
@@ -4405,6 +4441,16 @@ mod chat_input_menu_summary_tests {
         let summary = core.chatInputMenuSummary(Some("summary-stale".into())).await.unwrap();
         assert_eq!(summary.cachedInputTokenCount, Some(1600));
         assert!((summary.cacheHitRate.unwrap() - 0.8).abs() < 1e-6);
+
+        // Mode changes persist per chat and invalidate the previous request's estimate.
+        use operit_model::ContextCompactionMode::ContextCompactionMode;
+        core.saveChatContextCompactionMode("summary-other".into(), ContextCompactionMode::DYNAMIC).await.unwrap();
+        let summary = core.chatInputMenuSummary(Some("summary-other".into())).await.unwrap();
+        assert_eq!(summary.contextCompactionMode, ContextCompactionMode::DYNAMIC);
+        assert_eq!(summary.summaryThresholdRatio, None);
+        assert_eq!(core.chatHistoryDelegate.chatHistoryManager.contextCompactionMode("summary-stale").unwrap(), ContextCompactionMode::COMPACT);
+        core.saveChatContextCompactionMode("summary-other".into(), ContextCompactionMode::COMPACT).await.unwrap();
+        assert!(core.chatInputMenuSummary(Some("summary-other".into())).await.unwrap().summaryThresholdRatio.is_some());
 
         // No selected conversation keeps returning zeros instead of the active chat's estimate.
         let summary = core.chatInputMenuSummary(None).await.unwrap();

@@ -317,6 +317,8 @@ impl OperitApplication {
     /// Initializes persistent stores, prompt managers, tool handlers, plugins, and runtime events.
     #[allow(non_snake_case)]
     pub fn onCreate(&mut self) -> Result<(), String> {
+        super::NodeIdentityReplacement::complete(self.hostManager.runtimeStorageHost.clone()
+            .ok_or("Runtime storage is required for node identity initialization")?)?;
         self.appStartupTimeMs = currentTimeMillis();
         AppLogger::v("OperitApplication", "runtime initialization start");
         if let Some(storage) = self.hostManager.runtimeStorageHost.clone() {
@@ -1126,6 +1128,12 @@ impl OperitApplication {
         Ok(serde_json::json!({"owners":owners,"files":files}))
     }
 
+    /// Stages a fresh local node identity for activation by the next application startup.
+    pub fn prepareNodeIdentityReplacement(&self) -> Result<String, String> {
+        super::NodeIdentityReplacement::prepare(self.hostManager.runtimeStorageHost.clone()
+            .ok_or("Runtime storage is required for node identity replacement")?)
+    }
+
     /// Compares the materialized datasets after their ordinary transaction exchange.
     pub fn syncConsistency(&self) -> Result<serde_json::Value, String> {
         self.consistencyManifest()
@@ -1152,7 +1160,7 @@ impl OperitApplication {
     }
 
     /// Explicit execution-device selection authorizes this chat's downloads.
-    /// The caller must keep the old Binding until the target reports no pending paths.
+    /// The pending count is diagnostic; the subscription outlives the handoff.
     #[allow(non_snake_case)]
     pub fn syncPrepareChatFiles(&self, chatId: String) -> Result<usize, String> {
         self.workspaceService().prepareChatFileSync(chatId)

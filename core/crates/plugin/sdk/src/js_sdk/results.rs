@@ -1384,6 +1384,19 @@ pub struct ChatCreationResultData {
 #[derive(Clone, Serialize, Deserialize)]
 /// Summarizes a workspace conversation's activity, token use, and current status.
 pub struct ChatInfo {
+    /// Changes after source deletion/editing or native scope changes; this is not a content cache key.
+    #[serde(default)]
+    pub sourceRevision: String,
+    /// Native workspace identity, independent of plugin-owned membership.
+    #[serde(default)]
+    pub workspaceId: Option<String>,
+    /// Native conversation folder used by default sharing isolation.
+    #[serde(default)]
+    pub group: Option<String>,
+    /// Native parent identity; no private parent history is included.
+    #[serde(default)]
+    pub parentChatId: Option<String>,
+
     ///Chat ID
     #[serde(rename = "id")]
     pub id: String,

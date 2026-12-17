@@ -1588,14 +1588,24 @@ impl AsyncToolExecutor for FileSystemToolExecutor {
         let operation = self.operation.clone();
         let request = tool.clone();
         let context = context.clone();
+        let access = self.accessSpec(tool);
         let (sender, receiver) = tokio::sync::oneshot::channel();
         let scheduled = operit_host_api::HostManager::defaultHostRuntimeTaskSchedulerHost()
             .scheduleHostRuntimeBlockingAsyncTask(
                 "file-tool-invocation",
                 Box::new(move || {
                     Box::pin(async move {
+                        let workerContext = context.clone();
                         let invocation = async move {
                             let tool = &request;
+                            let _resourceLease = match access.and_then(|spec| workerContext.acquireAccessResource(spec.effect)) {
+                                Ok(lease) => lease,
+                                Err(error) => return vec![toolError(tool, String::new(), error)],
+                            };
+                            let _workRegistration = match workerContext.conversationWork().filter(|_| workerContext.isAiCall()).map(|work| work.register(std::sync::Arc::new(|| Ok(())))).transpose() {
+                                Ok(registration) => registration,
+                                Err(error) => return vec![toolError(tool, String::new(), error)],
+                            };
                             let result = match operation {
                                 FileSystemToolOperation::ListFiles => tools.listFiles(tool).await,
                                 FileSystemToolOperation::ReadFile => tools.readFile(tool).await,
@@ -1629,6 +1639,7 @@ impl AsyncToolExecutor for FileSystemToolExecutor {
                                 FileSystemToolOperation::OpenFile => tools.openFile(tool).await,
                                 FileSystemToolOperation::ShareFile => tools.shareFile(tool).await,
                             };
+                            if result.success { ToolExecutionManager::captureResource(&workerContext, &result); }
                             vec![result]
                         };
                         let results = context.scope(invocation).await;

@@ -80,6 +80,13 @@ export interface StorageMutation {
 /**
  * Guards a related record without rewriting it or publishing an extra change.
  */
+export interface StorageSourceGuard {
+  chatId: string;
+  revision: string;
+  projectId: string;
+  groupId: string | null;
+}
+
 export interface StorageRecordGuard {
   collection: string;
   key: string;
@@ -96,7 +103,7 @@ export interface StorageRecordWatchState {
 /**
  * Dispatches storage operations only through an authenticated engine-owned handle.
  */
-export type StorageRequest = { op: "open"; path: string; kind: StorageKind; merge: StorageMergeDescriptor | null; } | { op: "open_preferences"; path: string; merge: StoragePreferencesMergeDescriptor | null; } | { op: "preferences_schema"; handle: string; schema: StoragePreferencesSchema; } | { op: "preferences_data"; handle: string; } | { op: "preferences_begin_edit"; handle: string; } | { op: "preferences_finish_edit"; handle: string; token: string; edits: StoragePreferenceEdit[]; schemaVersion: number; } | { op: "preferences_cancel_edit"; handle: string; token: string; } | { op: "close"; handle: string; } | { op: "query"; handle: string; statement: StorageStatement; } | { op: "execute"; handle: string; statement: StorageStatement; } | { op: "transaction"; handle: string; statements: StorageStatement[]; whenAbsent: StorageRecordIdentity | null; } | { op: "define_table"; handle: string; table: StorageTable; } | { op: "get"; handle: string; collection: string; key: string; } | { op: "get_many"; handle: string; collection: string; keys: string[]; } | { op: "list"; handle: string; collection: string; after: string | null; limit: number; } | { op: "changes"; handle: string; after: string | null; limit: number; } | { op: "commit"; handle: string; mutations: StorageMutation[]; guards: StorageRecordGuard[]; };
+export type StorageRequest = { op: "open"; path: string; kind: StorageKind; merge: StorageMergeDescriptor | null; } | { op: "open_preferences"; path: string; merge: StoragePreferencesMergeDescriptor | null; } | { op: "preferences_schema"; handle: string; schema: StoragePreferencesSchema; } | { op: "preferences_data"; handle: string; } | { op: "preferences_begin_edit"; handle: string; } | { op: "preferences_finish_edit"; handle: string; token: string; edits: StoragePreferenceEdit[]; schemaVersion: number; } | { op: "preferences_cancel_edit"; handle: string; token: string; } | { op: "close"; handle: string; } | { op: "query"; handle: string; statement: StorageStatement; } | { op: "execute"; handle: string; statement: StorageStatement; } | { op: "transaction"; handle: string; statements: StorageStatement[]; whenAbsent: StorageRecordIdentity | null; } | { op: "define_table"; handle: string; table: StorageTable; } | { op: "get"; handle: string; collection: string; key: string; } | { op: "get_many"; handle: string; collection: string; keys: string[]; } | { op: "list"; handle: string; collection: string; after: string | null; limit: number; } | { op: "changes"; handle: string; after: string | null; limit: number; } | { op: "commit"; handle: string; mutations: StorageMutation[]; guards: StorageRecordGuard[]; sourceGuard?: StorageSourceGuard | null; eraseHistory?: boolean; };
 
 /**
  * Identifies one successfully opened database session.

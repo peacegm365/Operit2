@@ -29,7 +29,7 @@ pub struct SendMessageRequest {
     pub on_tool_invocation: Option<Arc<dyn Fn(String) + Send + Sync>>,
 }
 
-/// Token usage counters accumulated by a provider service.
+/// Provider counters: input is the total; cached input is a subset of that total.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TokenCounts {
     pub input: i64,
@@ -205,7 +205,7 @@ pub trait AIService: Send + Sync {
         None
     }
 
-    /// Returns the accumulated uncached input token count.
+    /// Returns the accumulated total input token count, including cached input.
     fn input_token_count(&self) -> i64 {
         0
     }

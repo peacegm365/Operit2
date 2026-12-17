@@ -655,6 +655,8 @@ def _script_prebuild_signature(repo_root: Path, folder: Path) -> str:
                        and not (Path(directory) / name).is_symlink()]
         inputs.extend(Path(directory) / name for name in files
                       if not name.startswith(".sync_") and not name.endswith(".toolpkg"))
+    if folder.name in {"coding_suite", "character_cards"}:
+        inputs.extend(path for path in (_plugin_packages_root() / "shared").rglob("*.ts") if path.is_file())
     types = repo_root / "plugins/types"
     inputs.extend(types.rglob("*.ts"))
     inputs.extend(repo_root / name for name in (

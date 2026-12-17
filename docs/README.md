@@ -34,6 +34,7 @@
 | --- | --- |
 | [ToolPkg 运行时](toolpkg-runtime.md) | 安装归属、自动路由、资源、超时与 XML 注册 |
 | [聊天发送 API](chat-send-api.md) | 提交、控制与响应流 |
+| [上下文维护与子代理](acb-context-and-subagents.md) | 请求间精简、摘要衔接、子任务检查点和楼层策略 |
 | [主题模板](theme-v1-contract.md) | ToolPkg 声明、校验与客户端配置 |
 | [Theme Studio 协议](theme-studio-protocol-v1.md) | 预览握手、帧回执与导出 |
 | [WebView 渲染与缩放](webview-rendering.md) | 合成、缩放、输入映射与原生视图边界 |

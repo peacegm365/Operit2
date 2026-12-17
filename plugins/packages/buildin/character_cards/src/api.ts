@@ -73,6 +73,8 @@ export interface ChatConfigurationRequest {
   participantId: string | null;
   promptFunctionType: "CHAT" | "VOICE";
   defaultModelBinding: ChatModelBinding;
+  /** Explicit native child-chat model selection; only present for a real saved override. */
+  requestModelBinding?: ChatModelBinding | null;
   defaultTtsConfigId: string;
 }
 /** Projects the plugin-owned selection stored only in one actual chat's record extension. */
@@ -326,6 +328,7 @@ export interface DomainOperations {
   "memory.searchConfig.read": { input: OwnerParams; output: MemorySearchConfigRecord };
   "memory.searchConfig.write": { input: OwnerParams & { config: MemorySearchConfigRecord }; output: MemorySearchConfigRecord };
   "memory.graph": { input: OwnerParams & MemoryPageOptions; output: { ownerKey: string; graph: MemoryGraphRecord; total: number; items: MemoryRecord[] } };
+  "memory.index": { input: OwnerParams & { query?: string; after?: string; limit?: number }; output: { ownerKey: string; items: { id: string; title: string; updatedAt: number; version: string }[]; next: string | null } };
   "memory.list": { input: OwnerParams & MemoryPageOptions; output: { ownerKey: string; items: MemoryRecord[]; total: number } };
   "memory.links": { input: OwnerParams & { linkId?: string; sourceTitle?: string; targetTitle?: string; linkType?: string; limit: number }; output: { links: MemoryLinkView[] } };
   "memory.search": { input: OwnerParams & { query: string }; output: { ownerKey: string; query: string; items: MemoryRecord[] } };
@@ -529,6 +532,8 @@ export const characterCards = {
     },
     /** Reads a memory graph. */
     graph: (payload: DomainInput<"memory.graph">): Promise<DomainOutput<"memory.graph">> => call("memory.graph", payload),
+    /** Lists memory titles and versions without reading bodies. */
+    index: (payload: DomainInput<"memory.index">): Promise<DomainOutput<"memory.index">> => call("memory.index", payload),
     /** Lists memory records. */
     list: (payload: DomainInput<"memory.list">): Promise<DomainOutput<"memory.list">> => call("memory.list", payload),
     /** Searches bounded source and document hits using one ephemeral query vector. */

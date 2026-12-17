@@ -14,7 +14,7 @@ use operit_model::MessagePartCodec::MessagePartCodec;
 use operit_model::MessagePartEntity::MessagePartEntity;
 
 /// Current SQLite schema version expected by the runtime.
-pub const DATABASE_VERSION: i32 = 34;
+pub const DATABASE_VERSION: i32 = 35;
 
 #[derive(Debug, Error)]
 /// Error surface for opening and migrating the application database.
@@ -151,6 +151,7 @@ impl AppDatabase {
             });
         }
         if currentVersion == 0 {
+            self.store.executeBatch("PRAGMA auto_vacuum=INCREMENTAL;")?;
             self.createAllTables()?;
             self.store.setUserVersion(DATABASE_VERSION)?;
             return Ok(());
@@ -190,6 +191,7 @@ impl AppDatabase {
             31 => MIGRATION_31_32(self)?,
             32 => MIGRATION_32_33(self)?,
             33 => MIGRATION_33_34(self)?,
+            34 => MIGRATION_34_35(self)?,
             version => {
                 return Err(AppDatabaseError::MissingMigration {
                     from: version,
@@ -213,6 +215,7 @@ impl AppDatabase {
             DROP TABLE IF EXISTS message_parts;
             DROP TABLE IF EXISTS messages;
             DROP TABLE IF EXISTS chats;
+            DROP TABLE IF EXISTS context_source_revisions;
             DROP TABLE IF EXISTS usage_request_records;
             DROP TABLE IF EXISTS usage_reset_watermark;
             DROP TABLE IF EXISTS token_usage_records;
@@ -1129,6 +1132,7 @@ pub fn createAllTables(store: &SqliteStore) -> Result<(), SqliteStoreError> {
             ON message_parts(chatId, messageTimestamp, variantIndex, sequence);
         "#,
     )?;
+    store.executeBatch(include_str!("context_source_revisions.sql"))?;
     createUsageRequestRecordsTable(store)?;
     createTokenStatisticsTables(store)?;
     createUsageResetTable(store)?;
@@ -1613,4 +1617,12 @@ pub(crate) fn migrateMessagePartTables(transaction: &mut crate::SqliteStore::Sql
         }
     }
     Ok(())
+}
+
+/// Installs source invalidation in the same database as all native and synchronized mutations.
+#[allow(non_snake_case)]
+fn MIGRATION_34_35(database: &AppDatabase) -> Result<(), SqliteStoreError> {
+    let result = database.store.executeBatch(concat!("BEGIN IMMEDIATE;\n", include_str!("context_source_revisions.sql"), "\nPRAGMA user_version=35; COMMIT;"));
+    if result.is_err() { let _ = database.store.executeBatch("ROLLBACK;"); }
+    result
 }

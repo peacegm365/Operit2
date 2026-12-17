@@ -1,6 +1,6 @@
 // Generated from operit-plugin-sdk Rust declarations.
 
-import type { StorageChangePage, StorageMergeDescriptor, StoragePreferencesMergeDescriptor, StoragePreferencesMigrationRule, StorageRecordGuard, StorageRequest, StorageTable } from "./storage.generated";
+import type { StorageChangePage, StorageMergeDescriptor, StoragePreferencesMergeDescriptor, StoragePreferencesMigrationRule, StorageRecordGuard, StorageSourceGuard, StorageRequest, StorageTable } from "./storage.generated";
 
 /**
  * Dispatches the exact wire contract through the authenticated host.
@@ -209,7 +209,7 @@ export namespace Storage {
     /**
      * Commits bounded mutations across collections atomically.
      */
-    commit(mutations: ObjectMutation[], guards?: StorageRecordGuard[]): Promise<Receipt>;
+    commit(mutations: ObjectMutation[], guards?: StorageRecordGuard[], sourceGuard?: StorageSourceGuard, eraseHistory?: boolean): Promise<Receipt>;
   }
 
   /**

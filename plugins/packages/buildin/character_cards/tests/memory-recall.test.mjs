@@ -1,198 +1,111 @@
-import assert from "node:assert/strict";
-import test from "node:test";
-import { createDiskHarness } from "./disk-files.mjs";
-import { loadModule, plain, runtimeConsole } from "./runtime.mjs";
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createDiskHarness } from './disk-files.mjs';
+import { createNativeChatFixture, scopeNativeMemoryOwner } from './native-chat-fixture.mjs';
+import { loadModule, plain } from './runtime.mjs';
 
-/** Connects the canonical public client to actual registered provider handlers and real SQLite storage. */
+/** Uses the public provider, native Chat capability, persisted role binding, and real SQLite. */
 async function environment(t) {
-  const disk = await createDiskHarness(t, { legacyIdentity: "default" }), registrations = new Map();
-  const provider = loadModule("src/public-api.ts", { ...disk.globals, ToolPkg: { ...disk.globals.ToolPkg,
-    /** Captures only the public registry; production callbacks implement all business behavior. */
+  const disk = await createDiskHarness(t, { legacyIdentity: 'default' });
+  const native = createNativeChatFixture({ chats: [{ id: 'chat-recall', sourceRevision: 'recall-source-1' }],
+    chatId: 'chat-recall', participantId: 'default' });
+  const globals = native.globals(disk), registrations = new Map();
+  const provider = loadModule('src/public-api.ts', { ...globals, ToolPkg: { ...globals.ToolPkg,
     registerApi(definition) { registrations.set(definition.name, definition.function); },
   } });
   provider.registerDomainApis();
-  const client = loadModule("src/api.ts", {
-    ToolPkg: {
-      /** Forwards the exact public dependency envelope without substituting provider data. */
-      async callDependency(packageId, method, payload) {
-        assert.equal(packageId, "com.operit.character_cards");
-        return registrations.get(method)({ payload: plain(payload), callerPackage: "com.operit.test_consumer" });
-      },
-    },
-  }).characterCards;
-  return { disk, client };
-}
-
-/** Captures the built-in prompt input hook from its real registration call. */
-function recallHook(disk) {
-  let registered = null;
-  const module = loadModule("src/memory-recall.ts", { ...disk.globals, ToolPkg: { ...disk.globals.ToolPkg,
-    registerPromptInputHook(definition) { registered = definition; },
+  const client = loadModule('src/api.ts', { ToolPkg: { async callDependency(packageId, method, payload) {
+    assert.equal(packageId, 'com.operit.character_cards');
+    return registrations.get(method)({ payload: plain(payload), callerPackage: 'com.operit.test_consumer' });
+  } } }).characterCards;
+  const hooks = [];
+  const recall = loadModule('src/memory-recall.ts', { ...globals, ToolPkg: { ...globals.ToolPkg,
+    registerPromptFinalizeHook(hook) { hooks.push({ family: 'send', ...hook }); },
+    registerPromptEstimateFinalizeHook(hook) { hooks.push({ family: 'estimate', ...hook }); },
   } });
-  module.registerMemoryRecallHook();
-  assert.equal(registered.id, "character-memory-recall");
-  return registered.function;
+  const access = loadModule('src/memory-access.ts', globals);
+  recall.registerMemoryRecallHook();
+  await client.chat.configuration.binding.write({ chatId: 'chat-recall', selection: 'card:default' });
+  return { disk, native, client, hooks, recall, access };
+}
+function event(stage = 'before_send_to_model', history = [{ kind: 'SYSTEM', content: 'Host prompt' }, { kind: 'USER', content: 'Hello' }]) {
+  return { eventPayload: { stage, promptFunctionType: 'CHAT', preparedHistory: history,
+    metadata: { executionContext: { chatId: 'chat-recall', participantId: 'default' } } } };
+}
+function directories(result) { return JSON.parse(result.preparedHistory.find(turn => turn.metadata?.acbMemoryIndex).content.split('\n').at(-1)); }
+const caller = { chatId: 'chat-recall', participantId: 'default' };
+
+/** Runs a real authenticated model memory request, including live owner grants and native scoping. */
+function memoryRequest(env, operation, input, context = caller) {
+  return env.access.memoryToolRequest({ ...context, operation, input });
 }
 
-/** Builds one input event with the exact generic execution context the host supplies. */
-function inputEvent(payload) {
-  return { eventName: "before_process", eventPayload: { stage: "before_process", ...payload } };
-}
-
-const RECALL_EVENT = {
-  processedInput: "What is the stable fact?",
-  metadata: { executionContext: { chatId: "chat-recall", participantId: "default" } },
-};
-
-/** Requires structural skips to stay free of any business storage or provider call. */
-test("prompt input hook skips non-character requests without touching storage", async t => {
-  const disk = await createDiskHarness(t, { legacyIdentity: "default" });
-  const hook = recallHook(disk), before = disk.stateBytes();
-  for (const stage of ["after_process", "before_finalize_prompt", "before_send_to_model"]) {
-    assert.equal(await hook(inputEvent({ ...RECALL_EVENT, stage })), null);
+test('directory hooks explicitly subscribe to tools and estimates; non-character stages do no IO', async t => {
+  const env = await environment(t), hook = env.hooks.find(hook => hook.family === 'send');
+  assert.equal(hook.includeToolRounds, true);
+  assert.ok(env.hooks.some(hook => hook.family === 'estimate'));
+  const calls = env.disk.calls.length;
+  for (const patch of [{ stage: 'before_process' }, { promptFunctionType: 'MEMORY' }, { metadata: { executionContext: { chatId: 'chat', participantId: 'model:chat' } } }]) {
+    assert.equal(await hook.function({ eventPayload: { ...event().eventPayload, ...patch } }), null);
   }
-  assert.equal(await hook(inputEvent({ processedInput: "hello", metadata: { executionContext: { chatId: "chat-1", participantId: null } } })), null);
-  assert.equal(await hook(inputEvent({ processedInput: "hello", metadata: { executionContext: { chatId: "chat-1", participantId: "model:chat" } } })), null);
-  assert.equal(await hook(inputEvent({ ...RECALL_EVENT, processedInput: "" })), null);
-  assert.equal(await hook(inputEvent({ ...RECALL_EVENT, processedInput: '<memory_context source="character-memory">kept</memory_context>' })), null);
-  assert.equal(await hook(inputEvent({ ...RECALL_EVENT, processedInput: '<attachment id="character_memory_recall" filename="相关记忆" type="text/plain">kept</attachment>' })), null);
-  assert.deepEqual(disk.stateBytes(), before);
+  assert.equal(env.disk.calls.length, calls);
 });
 
-/** Checks real retrieval, exact block composition, and the per-chat provider snapshot behavior. */
-test("recall injects matched participant memories once per chat snapshot", async t => {
-  const env = await environment(t);
-  // The lexical channel ranks titles (and document chunks), matching the Kotlin reference behavior.
-  await env.client.memory.create({ ownerKey: "character:default", values: { title: "Stable fact", content: "Known durable knowledge" } });
-  const hook = recallHook(env.disk);
-  const first = await hook(inputEvent(RECALL_EVENT));
-  assert.match(first, /<attachment id="character_memory_recall" filename="相关记忆" type="text\/plain" size="\d+">/);
-  assert.ok(first.endsWith("</attachment>"));
-  assert.doesNotMatch(first, /<memory_context/);
-  assert.match(first, /Known durable knowledge/);
-  assert.match(first, /标题: Stable fact/);
-  assert.ok(first.startsWith("What is the stable fact?"));
-  assert.equal(await hook(inputEvent(RECALL_EVENT)), null);
-  const otherChat = await hook(inputEvent({ ...RECALL_EVENT, metadata: { executionContext: { chatId: "chat-other", participantId: "default" } } }));
-  assert.match(otherChat, /Known durable knowledge/);
-  const unknownParticipant = await hook(inputEvent({ ...RECALL_EVENT, metadata: { executionContext: { chatId: "chat-recall", participantId: "missing-participant" } } }));
-  assert.equal(unknownParticipant, null);
+test('every request receives one fresh title directory without bodies or legacy recall gating', async t => {
+  const env = await environment(t), ownerKey = 'character:default';
+  env.disk.replaceState({ ...plain(env.disk.readState()), memoryRecall: { enabled: false, limit: 1, allowRepeated: false } });
+  await env.client.memory.create({ ownerKey, values: { title: 'Stable fact', content: 'PRIVATE durable body' } });
+  await scopeNativeMemoryOwner(env.disk, env.native, 'chat-recall', ownerKey);
+  const first = await env.recall.onMemoryIndex(event());
+  assert.equal(directories(first)[0].items[0].title, 'Stable fact');
+  assert.doesNotMatch(first.preparedHistory.find(turn => turn.metadata?.acbMemoryIndex).content, /PRIVATE/);
+  const [stored] = (await env.client.memory.list({ ownerKey })).items;
+  await env.client.memory.update({ ownerKey, originalTitle: stored.title, expectedId: stored.id, changes: { title: 'Updated fact' } });
+  const refreshed = await env.recall.onMemoryIndex(event('before_model_request', first.preparedHistory));
+  assert.equal(refreshed.preparedHistory.filter(turn => turn.metadata?.acbMemoryIndex).length, 1);
+  assert.equal(directories(refreshed)[0].items[0].title, 'Updated fact');
+  const estimate = await env.hooks.find(hook => hook.family === 'estimate').function(event());
+  assert.deepEqual(directories(estimate), directories(refreshed));
+  assert.equal(event().eventPayload.preparedHistory.length, 2);
 });
 
-/** Real simultaneous input hooks must not append the same recalled record to two turns. */
-test("concurrent recall hooks inject each matched memory only once per chat", async t => {
-  const env = await environment(t);
-  for (const title of ["Stable fact", "Other fact"]) await env.client.memory.create({ ownerKey: "character:default", values: { title, content: "Known durable " + title } });
-  env.disk.replaceState({ ...plain(env.disk.readState()), memoryRecall: { enabled: true, limit: 1, allowRepeated: false } });
-  const hook = recallHook(env.disk);
-  const outputs = await Promise.all([hook(inputEvent(RECALL_EVENT)), hook(inputEvent(RECALL_EVENT)), hook(inputEvent(RECALL_EVENT))]);
-  const injected = outputs.filter(output => output !== null);
-  assert.equal(injected.length, 2);
-  for (const title of ["Stable fact", "Other fact"]) {
-    assert.equal(injected.filter(output => output.includes("标题: " + title)).length, 1);
-  }
-  assert.ok(injected.every(output => output.includes('<attachment id="character_memory_recall"')));
-  assert.equal(await hook(inputEvent(RECALL_EVENT)), null);
+test('index pagination and body reads enforce primary and readable shared-mount permissions', async t => {
+  const env = await environment(t), ownerKey = 'character:default';
+  for (const title of ['First fact', 'Second fact']) await env.client.memory.create({ ownerKey, values: { title, content: 'PRIVATE ' + title } });
+  const readable = await env.client.memory.shared.create({ name: 'Readable shared' });
+  const hidden = await env.client.memory.shared.create({ name: 'Write-only shared' });
+  await env.client.memory.mount({ characterId: 'default', sharedId: readable.id, readable: true, writable: false });
+  await env.client.memory.mount({ characterId: 'default', sharedId: hidden.id, readable: false, writable: true });
+  await env.client.memory.create({ ownerKey: 'shared:' + readable.id, values: { title: 'Shared fact', content: 'PRIVATE shared body' } });
+  await env.client.memory.create({ ownerKey: 'shared:' + hidden.id, values: { title: 'Hidden fact', content: 'PRIVATE hidden body' } });
+  for (const key of [ownerKey, 'shared:' + readable.id, 'shared:' + hidden.id]) await scopeNativeMemoryOwner(env.disk, env.native, 'chat-recall', key);
+  const owners = plain(await env.access.roleMemoryOwners('chat-recall', 'default'));
+  assert.deepEqual(owners.sort(), [ownerKey, 'shared:' + readable.id].sort());
+  const first = await memoryRequest(env, 'memory.index', { ownerKey, limit: 1 });
+  const next = await memoryRequest(env, 'memory.index', { ownerKey, limit: 1, after: first.next });
+  assert.equal(first.items.length, 1); assert.equal(next.items.length, 1);
+  assert.notEqual(first.items[0].id, next.items[0].id); assert.equal(next.next, null);
+  assert.doesNotMatch(JSON.stringify(first), /PRIVATE|content/);
+  const body = await memoryRequest(env, 'memory.get', { ownerKey, title: first.items[0].title });
+  assert.match(body.item.content, /PRIVATE/);
+  await assert.rejects(memoryRequest(env, 'memory.index', { ownerKey: 'shared:' + hidden.id }), /outside this participant's grants/);
+  await assert.rejects(memoryRequest(env, 'memory.get', { ownerKey: 'shared:' + hidden.id, title: 'Hidden fact' }), /outside this participant's grants/);
 });
 
-/** Literal markup in recalled records must survive UI decoding without ending the attachment early. */
-test("recall escapes memory text inside the supplementary attachment", async t => {
-  const env = await environment(t);
-  await env.client.memory.create({ ownerKey: "character:default", values: {
-    title: "Stable fact", content: 'Use <context> & "quotes" and \'apostrophes\'; keep </attachment> literal',
-  } });
-  const injected = await recallHook(env.disk)(inputEvent(RECALL_EVENT));
-  assert.match(injected, /Use &lt;context&gt; &amp; &quot;quotes&quot; and &apos;apostrophes&apos;; keep &lt;\/attachment&gt; literal/);
-  assert.equal(injected.match(/<\/attachment>/g).length, 1);
-});
-
-/** Reuses a stored user message verbatim even when runtime deduplication was lost or repeats are allowed. */
-test("replayed user input retains its memory context across runtime restarts without querying again", async t => {
-  const env = await environment(t);
-  await env.client.memory.create({ ownerKey: "character:default", values: { title: "Stable fact", content: "Known durable knowledge" } });
-  env.disk.replaceState({ ...plain(env.disk.readState()), memoryRecall: { enabled: true, limit: 3, allowRepeated: true } });
-  const first = await recallHook(env.disk)(inputEvent(RECALL_EVENT));
-  assert.match(first, /Known durable knowledge/);
-  const restartedHook = recallHook(env.disk);
-  const before = env.disk.calls.length;
-  // A null mutation preserves the complete stored message through both input hook stages.
-  assert.equal(await restartedHook(inputEvent({ ...RECALL_EVENT, processedInput: first })), null);
-  assert.equal(await restartedHook(inputEvent({ ...RECALL_EVENT, processedInput: first, stage: "after_process" })), null);
-  assert.equal(env.disk.calls.length, before);
-  // A new user turn can still recall normally; the stored prefix is never rewritten.
-  assert.match(await restartedHook(inputEvent(RECALL_EVENT)), /Known durable knowledge/);
-});
-
-/** Requires the persisted switch to gate injection before any retrieval happens. */
-test("disabled recall settings stop injection without any memory query", async t => {
-  const env = await environment(t);
-  await env.client.memory.create({ ownerKey: "character:default", values: { title: "Stable fact", content: "Known durable knowledge" } });
-  env.disk.replaceState({ ...plain(env.disk.readState()), memoryRecall: { enabled: false } });
-  const hook = recallHook(env.disk);
-  assert.equal(await hook(inputEvent(RECALL_EVENT)), null);
-});
-
-/** Requires the configured count to bound one turn and to feed the next turn from the same snapshot. */
-test("recall limit bounds one turn and repeats deliver the remaining memories", async t => {
-  const env = await environment(t);
-  for (const title of ["Stable fact", "Other fact"]) await env.client.memory.create({ ownerKey: "character:default", values: { title, content: "Known durable " + title } });
-  env.disk.replaceState({ ...plain(env.disk.readState()), memoryRecall: { enabled: true, limit: 1 } });
-  const hook = recallHook(env.disk);
-  const first = await hook(inputEvent(RECALL_EVENT));
-  assert.match(first, /Known durable Stable fact/);
-  assert.doesNotMatch(first, /Other fact/);
-  const second = await hook(inputEvent(RECALL_EVENT));
-  assert.match(second, /Known durable Other fact/);
-  assert.equal(await hook(inputEvent(RECALL_EVENT)), null);
-});
-
-/** Requires repeated hits to bypass the per-chat snapshot exclusion. */
-test("allowRepeated recall settings deliver the same memory again", async t => {
-  const env = await environment(t);
-  await env.client.memory.create({ ownerKey: "character:default", values: { title: "Stable fact", content: "Known durable knowledge" } });
-  env.disk.replaceState({ ...plain(env.disk.readState()), memoryRecall: { enabled: true, limit: 3, allowRepeated: true } });
-  const hook = recallHook(env.disk);
-  const outputs = await Promise.all([hook(inputEvent(RECALL_EVENT)), hook(inputEvent(RECALL_EVENT))]);
-  for (const output of outputs) assert.match(output, /Known durable knowledge/);
-});
-
-/** Verifies the transactional state path persists the settings and released states default to enabled. */
-test("recall settings persist through the transactional state path and default to enabled", async t => {
-  const disk = await createDiskHarness(t);
-  const database = loadModule("src/storage/database.ts", disk.globals).DatabaseCharacterRepository;
-  const owner = await database.open();
-  assert.deepEqual(plain(await owner.readMemoryRecallSettings()), { enabled: true, limit: 3, allowRepeated: false });
-  const saved = await owner.run(session => session.writeMemoryRecallSettings({ enabled: false, limit: 5, allowRepeated: true }));
-  assert.deepEqual(plain(saved), { enabled: false, limit: 5, allowRepeated: true });
-  const reopened = await database.open();
-  assert.deepEqual(plain(await reopened.readMemoryRecallSettings()), { enabled: false, limit: 5, allowRepeated: true });
-  assert.deepEqual(plain(disk.readState()).memoryRecall, { enabled: false, limit: 5, allowRepeated: true });
-  await assert.rejects(owner.run(session => session.writeMemoryRecallSettings({ enabled: true, limit: 0, allowRepeated: false })), /memory recall limit/);
-  await assert.rejects(owner.run(session => session.writeMemoryRecallSettings({ enabled: true, limit: 51, allowRepeated: false })), /memory recall limit/);
-});
-
-/** Requires an unconfigured embedding provider to skip the semantic channel instead of failing recall. */
-test("vector weight degrades to zero when cloud embedding is unconfigured", async t => {
-  const env = await environment(t);
-  await env.client.memory.create({ ownerKey: "character:default", values: { title: "Stable fact", content: "Known durable knowledge" } });
-  const state = plain(env.disk.readState());
-  state.owners[0].searchConfig = { scoreMode: "BALANCED", keywordWeight: 10, tagWeight: 0, vectorWeight: 0.5, edgeWeight: 0.4 };
-  state.owners[0].settings.cloudEmbeddingEnabled = false;
-  env.disk.replaceState(state);
-  const hook = recallHook(env.disk);
-  const injected = await hook(inputEvent(RECALL_EVENT));
-  assert.match(injected, /Known durable knowledge/);
-});
-
-/** Punctuation and emoji are valid turns even when lexical retrieval has no usable terms. */
-test("recall without searchable tokens returns no attachment and logs no error", async t => {
-  const env = await environment(t);
-  await env.client.memory.create({ ownerKey: "character:default", values: { title: "Stable fact", content: "Known durable knowledge" } });
-  const errors = [];
-  const hook = loadModule("src/memory-recall.ts", { ...env.disk.globals, console: { ...runtimeConsole, error(...values) { errors.push(values); } } }).onMemoryRecallPromptInput;
-  for (const processedInput of ["!!!", "……", "😊", '<attachment type="image/png">image</attachment>！']) {
-    assert.equal(await hook(inputEvent({ ...RECALL_EVENT, processedInput })), null);
-  }
-  assert.deepEqual(errors, []);
-  assert.match(await hook(inputEvent(RECALL_EVENT)), /Known durable knowledge/);
+test('automatic revisions use the common archive and stale writes cannot overwrite source records', async t => {
+  const env = await environment(t), ownerKey = 'character:default';
+  const created = await env.client.memory.create({ ownerKey, values: { title: 'Versioned fact', content: 'Original text' } });
+  await scopeNativeMemoryOwner(env.disk, env.native, 'chat-recall', ownerKey);
+  const { CharacterMemoryDatabase } = loadModule('src/storage/memory.ts', env.disk.globals), db = await CharacterMemoryDatabase.open();
+  const key = ownerKey + '/' + created.item.id, original = await db.get('memories', key);
+  await env.client.memory.update({ ownerKey, originalTitle: 'Versioned fact', expectedId: created.item.id, changes: { content: 'Current text' } });
+  await assert.rejects(db.commit([{ op: 'put', collection: 'memories', key, value: original.value, expectedVersion: original.version }]), /version conflict/);
+  assert.equal((await db.get('memories', key)).value.record.content, 'Current text');
+  assert.equal((await db.all('acb_history_memories', ownerKey))[0].value.record.content, 'Original text');
+  await env.client.memory.delete({ ownerKey, id: created.item.id });
+  const deleted = await db.get('acb_deleted_memories', key);
+  const { restoreMemory } = loadModule('src/memory-history.ts', env.disk.globals);
+  await restoreMemory(ownerKey, created.item.id, deleted.version);
+  assert.equal((await db.get('memories', key)).value.record.content, 'Current text');
+  await db.close();
 });

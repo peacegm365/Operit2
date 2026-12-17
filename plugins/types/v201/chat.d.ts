@@ -210,7 +210,7 @@ export namespace Chat {
   /**
    * Sends original input once or generates a reply to an explicitly identified persisted user message.
    */
-  export type SendRequest = { kind: "submit"; chatId: string; runtime: Runtime; input: TurnInput; turn: InitialTurn; notifyReply: boolean; } | { kind: "continue"; chatId: string; runtime: Runtime; userMessageTimestamp: number; participantId: string; notifyReply: boolean; summaryPolicy: SummaryPolicy; };
+  export type SendRequest = { kind: "submit"; chatId: string; runtime: Runtime; input: TurnInput; turn: InitialTurn; notifyReply: boolean; budget?: { key: string; maxTokens: number; deadlineAt: number }; } | { kind: "continue"; chatId: string; runtime: Runtime; userMessageTimestamp: number; participantId: string; notifyReply: boolean; budget?: { key: string; maxTokens: number; deadlineAt: number }; summaryPolicy: SummaryPolicy; };
 
   /**
    * Describes one already parsed semantic message block, including its structured tool fields.

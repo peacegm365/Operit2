@@ -946,7 +946,7 @@ export namespace ToolPkg {
   /**
    * Names the final prompt stages before a model request.
    */
-  export type PromptFinalizeEventName = "before_finalize_prompt" | "before_send_to_model";
+  export type PromptFinalizeEventName = "before_finalize_prompt" | "before_send_to_model" | "before_model_request";
 
   /**
    * Names the stages used to prepare and generate a conversation summary.
@@ -1019,6 +1019,8 @@ export namespace ToolPkg {
      * Identifies the authenticated registered package receiving this projection.
      */
     extensionOwner: string;
+    /** Identifies the native package invoking a nested tool; absent for direct model tools. */
+    invokingPackage?: string;
     /**
      * Carries only this owner's current in-memory execution data; null explicitly means no contribution.
      */
@@ -4181,6 +4183,8 @@ export namespace ToolPkg {
      * Provides the callback invoked for this prompt finalize hook registration.
      */
     function: PromptFinalizeHookHandler;
+    /** Receives before_model_request after tool results when true; default false. */
+    includeToolRounds?: boolean;
   }
 
   /**

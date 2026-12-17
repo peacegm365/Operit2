@@ -165,7 +165,7 @@ async function processRebuildWindow(ownerKey: string, taskId: string, owner: Cha
           if (present.length !== 1 || !sameMessageRevision(present[0], source)) throw new Error("A planned rebuild source message revision changed or was deleted: " + window.chatId + " at " + source.timestamp + "/" + source.variantIndex);
         }
         await requireMessagesOwner(window.chatId, window.messages, ownerKey, repository);
-        await extractMessages(ownerKey, window.messages, repository);
+        await extractMessages(ownerKey, window.messages, repository, window.chatId);
         const updated = await repository.readMemoryJobState(ownerKey), savedTask = updated.rebuildTask;
         if (savedTask === null || savedTask.id !== taskId || savedTask.nextWindow !== task.nextWindow) throw new Error("Rebuild cursor changed within execution");
         advanceRebuildWindow(savedTask, updated.rebuildProgress);
@@ -240,7 +240,7 @@ async function processCandidates(ownerKey: string, candidates: MemoryCandidate[]
               message => message.timestamp <= lastTimestamp && !excludedTimestamps.has(message.timestamp),
             ).slice(-48);
           }
-          await extractMessages(ownerKey, messages, repository);
+          await extractMessages(ownerKey, messages, repository, chatId);
         }
         const space = await repository.readMemoryJobState(ownerKey);
         for (const candidate of space.candidates) {

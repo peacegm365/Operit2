@@ -1,4 +1,4 @@
-import type { StorageRecordGuard } from "../../../../../types/v201/storage.generated";
+import type { StorageRecordGuard, StorageSourceGuard } from "../../../../../types/v201/storage.generated";
 import type { Storage } from "../../../../../types/v201/storage";
 import type { DocumentChunk, Memory, MemoryAutoSaveStatus, MemoryGraph, MemoryImportResult, MemoryJobState, MemoryLink, MemoryLinkUpdate, MemoryLinkValues, MemoryRebuildProgress, MemorySearchConfig, MemorySearchDebug, MemorySearchOptions, MemorySettings, MemorySpace, MemoryValues } from "../model";
 import { uuid } from "../identity";
@@ -41,7 +41,7 @@ export class DatabaseMemoryRepository {
   private readonly snapshots = new WeakMap<object, Row[]>();
 
   /** Retains only the storage capability; network work never owns a database transaction. */
-  constructor(protected readonly memoryDatabase: CharacterMemoryDatabase) {}
+  constructor(protected readonly memoryDatabase: CharacterMemoryDatabase, private readonly extractionSource?: StorageSourceGuard, private readonly extractionGuards: StorageRecordGuard[] = []) {}
 
   /** Keeps nullable reads separate from versioned writes to an existing library. */
   private async findOwner(ownerKey: string): Promise<Storage.Entry<Owner> | null> {
@@ -103,7 +103,12 @@ export class DatabaseMemoryRepository {
   private async commit(mutations: ObjectMutation[], guards: StorageRecordGuard[] = []): Promise<void> {
     if (mutations.length === 0) return;
     if (mutations.length > 1000) throw new Error("Memory operation exceeds the 1000-record atomic transaction limit");
-    await this.memoryDatabase.commit(mutations, guards);
+    if (this.extractionSource) for (const mutation of mutations) {
+      if (mutation.collection !== "memories") continue;
+      const previous = await this.memoryDatabase.get<{ record: { userLocked?: boolean; locked?: boolean } }>("memories", mutation.key);
+      if (previous?.value.record.userLocked || previous?.value.record.locked) throw new Error("LOCKED: automatic extraction cannot modify user-locked memory");
+    }
+    await this.memoryDatabase.commit(mutations, [...guards, ...this.extractionGuards], this.extractionSource);
   }
 
   /** Builds or reuses the vector belonging to this exact source input. */
@@ -175,6 +180,11 @@ export class DatabaseMemoryRepository {
     const owner = await this.findOwner(options.ownerKey);
     if (owner === null) return { query: options.query, config, relevanceThreshold: options.relevanceThreshold ?? 0, memoriesInScopeCount: 0, candidates: [], excludedBySnapshotCount: 0 };
     return (await searchMemoryDatabase(this.memoryDatabase, owner.value.settings, options, config, includeBelowThreshold)).result;
+  }
+
+  /** Returns directory data without hydrating source text or embeddings. */
+  async readMemoryIndex(ownerKey: string, query = "", after = "", limit = 100): Promise<import("../api").DomainOutput<"memory.index">> {
+    return this.memoryDatabase.index(ownerKey, query, after, limit);
   }
 
   /** Filters and counts in SQLite; only a bounded page crosses the host bridge. */

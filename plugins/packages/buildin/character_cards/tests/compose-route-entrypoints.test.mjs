@@ -45,11 +45,11 @@ function renderRoute(modules, route, state) {
 function nodes(node) { return [node, ...node.children.flatMap(nodes)]; }
 
 /** Reproduces the native path-only registration boundary instead of directly calling main.screen in-process. */
-test("registered Compose routes retain nine independent executable module paths", async () => {
+test("registered Compose routes retain eleven independent executable module paths", async () => {
   const modules = { "dist/main.js": await buildMainScript(), ...await buildUiScreenScripts() };
   const plugin = registeredPackage(modules);
-  assert.equal(plugin.routes.length, 9);
-  assert.equal(new Set(plugin.routes.map(route => route.screen )).size, 9,
+  assert.equal(plugin.routes.length, 11);
+  assert.equal(new Set(plugin.routes.map(route => route.screen )).size, 11,
     "Path-only SDK registration must not collapse distinct named main exports to dist/main.js");
   for (const route of plugin.routes) {
     assert.equal(route.screen, `dist/ui/${route.id}/index.ui.js`);
@@ -64,6 +64,8 @@ test("the SDK Compose wrapper renders every serialized character route with its 
   const modules = { "dist/main.js": await buildMainScript(), ...await buildUiScreenScripts() };
   const plugin = registeredPackage(modules);
   const cases = {
+    "acb-context": { state: {}, type: "ScrollArea", text: "上下文管理" },
+    "acb-collaboration": { state: {}, type: "ScrollArea", text: "会话协作" },
     main: { state: {}, type: "Box", key: "management-root" },
     memory: { state: {}, type: "Box", key: "management-root" },
     "memory-attachment": { state: { presentation: { requestId: "attachment-route-test", input: { mode: "memory-attachment", ownerKey: null, folderPath: null } } }, type: "Column", key: "memory-attachment-root" },
@@ -112,7 +114,7 @@ test("installed and Core production archives contain the executable registered s
   assert.equal(plugin.apis.find(api => api.id === "chat.model.selection")?.function, "chatModelSelectionApi",
     "Model selection must register through the exported main handler in the installed archive");
   const currentScreens = await buildUiScreenScripts();
-  assert.equal(new Set(plugin.routes.map(route => route.screen )).size, 9);
+  assert.equal(new Set(plugin.routes.map(route => route.screen )).size, 11);
   for (const route of plugin.routes) {
     assert.ok(Object.hasOwn(currentScreens, route.screen), "Undeclared installed screen: " + route.screen);
     const installed = await readFile(new URL("../" + route.screen, import.meta.url));
@@ -125,8 +127,8 @@ test("installed and Core production archives contain the executable registered s
 /** Exercises the engine's real registration-only placeholders without evaluating or even supplying UI bundles. */
 test("registration-only main resolves independent UI placeholders without evaluating screens", async () => {
   const plugin = registeredPackage({ "dist/main.js": await buildMainScript() }, true);
-  assert.equal(plugin.routes.length, 9);
-  assert.equal(new Set(plugin.routes.map(route => route.screen )).size, 9);
+  assert.equal(plugin.routes.length, 11);
+  assert.equal(new Set(plugin.routes.map(route => route.screen )).size, 11);
   for (const route of plugin.routes) assert.equal(route.screen, `dist/ui/${route.id}/index.ui.js`);
 });
 

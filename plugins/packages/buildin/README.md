@@ -11,6 +11,12 @@ background append-only project timelines. It is disabled by default; while enabl
 it suspends character cards and their required dependents through the generic
 manifest `suspends` declaration. See [its README](coding_suite/README.md).
 
+`cli_models/` provides the optional CLI Models ToolPkg (`com.operit.cli_models`).
+Its package-detail UI installs Codex, Claude Code or Pi in a selected terminal
+profile, supports interactive login and installation checks, then adds the
+verified executable to the existing model settings. It is disabled by default.
+See [its README](cli_models/README.md).
+
 `automatic_ui_base/` is the UI Automation ToolPkg (`com.operit.ui_automation`).
 It is disabled by default and exposes the `Automatic_ui_base` subpackage.
 It owns the automation indicator and its lifecycle. UI actions use the system

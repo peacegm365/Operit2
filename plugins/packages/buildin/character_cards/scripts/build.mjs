@@ -48,7 +48,7 @@ export async function buildMainScript() {
 /** Ships readable CommonJS screens for user editing and runtime-owned Compose compilation. */
 export async function buildUiScreenScripts() {
   const entries = (await sourceFiles("src/ui")).filter(file => file.endsWith(".ui.ts"));
-  if (entries.length !== 9) throw new Error("Character cards must build its nine independently registered Compose screens");
+  if (entries.length !== 12) throw new Error("Character cards must build its twelve independent Compose entries");
   const scripts = {};
   for (const entry of entries) {
     const result = await build({ absWorkingDir: root, entryPoints: [path.join(root, entry)], bundle: true, format: "cjs", platform: "neutral", target: "es2020", charset: "utf8", write: false });
@@ -62,7 +62,7 @@ export async function buildUiScreenScripts() {
 /** Requires the transferred memory tools and exact metadata-to-TypeScript exports, including newly implemented tools. */
 export function validateRuntimeToolsMetadata(sourceFile, source, metadata) {
   if (metadata === null || typeof metadata !== "object" || metadata.name !== "character_memory" || !Array.isArray(metadata.tools)) throw new Error("The memory subpackage must declare its actual name and tools");
-  const required = ["get_memory_owner_key", "query_memory", "get_memory_by_title", "create_memory", "update_memory", "delete_memory", "move_memory", "update_user_preferences", "link_memories", "query_memory_links", "update_memory_link", "delete_memory_link"];
+  const required = ["get_memory_owner_key", "query_memory", "get_memory_by_title", "query_memory_links"];
   const names = new Set();
   for (const tool of metadata.tools) {
     if (tool === null || typeof tool !== "object" || typeof tool.name !== "string" || tool.name.trim() === "" || names.has(tool.name)) throw new Error("Runtime-tools metadata contains an invalid or duplicate tool name");
@@ -94,6 +94,20 @@ export async function buildRuntimeToolsScript() {
   return result.outputFiles[0].contents;
 }
 
+/** Bundles both ACB tool entries with their actual host-readable declarations. */
+export async function buildAcbToolsScripts() {
+  const scripts = {};
+  for (const name of ["context-tools", "collaboration-tools"]) {
+    const entry = "src/" + name + ".ts", source = await readFile(path.join(root, entry), "utf8");
+    const metadata = source.match(/\/\* METADATA\s*([\s\S]*?)\*\//);
+    if (!metadata) throw new Error("Missing ACB tool metadata: " + entry);
+    const result = await build({ absWorkingDir: root, entryPoints: [entry], bundle: true, format: "cjs", platform: "neutral", target: "es2020", write: false, legalComments: "none", banner: { js: metadata[0] } });
+    if (result.outputFiles.length !== 1) throw new Error("Expected one ACB tools bundle: " + entry);
+    scripts["dist/" + name + ".js"] = result.outputFiles[0].contents;
+  }
+  return scripts;
+}
+
 /** Creates the display-only graph document; native DSL owns every management control. */
 export async function createHtmlDocument() {
   const script = await buildBrowserScript();
@@ -118,6 +132,7 @@ export async function sourceFiles(directory) {
 /** Captures every package input so concurrent source changes cannot produce a mixed production archive. */
 export async function captureBuildInputs() {
   const files = ["manifest.json", "README.md", "tsconfig.json", "tsconfig.web.json", ...await sourceFiles("scripts"), ...await sourceFiles("vendor"), ...await sourceFiles("src"), ...await sourceFiles("web"), ...await staticResourcePaths()];
+  files.push(...await sourceFiles("../../shared"));
   const inputs = new Map();
   for (const file of files.sort()) inputs.set(file, createHash("sha256").update(await readFile(path.join(root, file))).digest("hex"));
   return inputs;
@@ -130,12 +145,12 @@ export async function assertBuildInputsUnchanged(inputs) {
 }
 
 /** Creates an archive from real current bundles and all host/browser source modules. */
-export async function createPackageArchive(mainScript, toolsScript, htmlDocument, uiScripts = undefined) {
+export async function createPackageArchive(mainScript, toolsScript, htmlDocument, uiScripts = undefined, acbScripts = undefined) {
   if (!(mainScript instanceof Uint8Array) || mainScript.length === 0) throw new Error("The archive requires the actual main bundle bytes");
   if (!(toolsScript instanceof Uint8Array) || toolsScript.length === 0) throw new Error("The archive requires the actual memory-tools bundle bytes");
   if (typeof htmlDocument !== "string" || !htmlDocument.startsWith("<!doctype html>")) throw new Error("The archive requires the actual offline HTML document");
   const entries = { "dist/main.js": new Uint8Array(mainScript), "dist/tools.js": new Uint8Array(toolsScript), "resources/character-memory.html": new TextEncoder().encode(htmlDocument) };
-  Object.assign(entries, uiScripts ?? await buildUiScreenScripts());
+  Object.assign(entries, uiScripts ?? await buildUiScreenScripts(), acbScripts ?? await buildAcbToolsScripts());
   const files = ["manifest.json", "README.md", "tsconfig.json", "tsconfig.web.json", ...await sourceFiles("scripts"), ...await sourceFiles("vendor"), ...await sourceFiles("src"), ...await sourceFiles("web"), ...await staticResourcePaths()];
   for (const file of files) entries[file] = new Uint8Array(await readFile(path.join(root, file)));
   const manifest = JSON.parse(new TextDecoder().decode(entries["manifest.json"]));
@@ -154,17 +169,19 @@ export async function buildPackage() {
   const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
   if (manifest.toolpkg_id !== "com.operit.character_cards") throw new Error("Unexpected plugin identity");
   if (manifest.public_api !== "src/api.ts") throw new Error("Character cards public_api must identify the real src/api.ts contract");
-  if (!Array.isArray(manifest.subpackages) || manifest.subpackages.length !== 1 || manifest.subpackages[0].id !== "character_memory" || manifest.subpackages[0].entry !== "dist/tools.js") throw new Error("Character memory must declare its actual executable subpackage");
+  const expectedTools = { character_memory: "dist/tools.js", context_management: "dist/context-tools.js", collaboration: "dist/collaboration-tools.js" };
+  if (!Array.isArray(manifest.subpackages) || manifest.subpackages.length !== Object.keys(expectedTools).length || manifest.subpackages.some(item => expectedTools[item.id] !== item.entry)) throw new Error("Character cards must declare its exact memory/context/collaboration entries");
   const mainScript = await buildMainScript();
   const uiScripts = await buildUiScreenScripts();
   const toolsScript = await buildRuntimeToolsScript();
   const htmlDocument = await createHtmlDocument();
-  const archive = await createPackageArchive(mainScript, toolsScript, htmlDocument, uiScripts);
+  const acbScripts = await buildAcbToolsScripts();
+  const archive = await createPackageArchive(mainScript, toolsScript, htmlDocument, uiScripts, acbScripts);
   await assertBuildInputsUnchanged(inputs);
   await mkdir(path.join(root, "dist"), { recursive: true });
   await writeFile(path.join(root, "dist/main.js"), mainScript);
   await writeFile(path.join(root, "dist/tools.js"), toolsScript);
-  for (const [file, bytes] of Object.entries(uiScripts)) {
+  for (const [file, bytes] of Object.entries({ ...uiScripts, ...acbScripts })) {
     await mkdir(path.dirname(path.join(root, file)), { recursive: true });
     await writeFile(path.join(root, file), bytes);
   }

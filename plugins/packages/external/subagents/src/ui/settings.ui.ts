@@ -64,7 +64,7 @@ export default function Settings(ctx: ComposeDslContext): ComposeNode {
       ctx.UI.TextButton({ text: text("refreshStatus"), enabled: !busy, onClick: refresh }),
     ]),
     card("Settings", text("taskBehavior"), [
-      toggle(text("allowNested"), text("allowNestedHint"), settings?.allowNested ?? true, value => { void update({ allowNested: value }); }),
+      toggle(text("allowNested"), text("allowNestedHint"), settings?.allowNested ?? false, value => { void update({ allowNested: value }); }),
       ctx.UI.Text({ text: text("defaultWait"), style: "titleSmall" }),
       description(text("defaultWaitHint")),
       ctx.UI.Row({ spacing: 12, verticalAlignment: "center" }, [

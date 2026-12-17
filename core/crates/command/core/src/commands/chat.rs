@@ -6,10 +6,122 @@ use operit_model::ChatTurnOptions::ChatTurnOptions;
 use operit_providers::chat::EnhancedAIService::EnhancedAIService;
 use operit_runtime::core::application::OperitApplication::OperitApplication;
 use operit_runtime::core::chat::ChatRuntimeSlot::ChatRuntimeSlot;
+use operit_runtime::data::preferences::FunctionalConfigManager::FunctionModelBinding;
+use operit_runtime::data::preferences::ModelConfigManager::ModelConfigManager;
 use operit_runtime::services::ChatServiceCore::ChatServiceCore;
 use operit_store::repository::ChatHistoryManager::ChatHistoryManager;
 use operit_tools::runtime_support::{RuntimeChatSendRequest, RuntimeChatSlot};
 use serde_json::json;
+
+/// Returns the exact per-chat model selection without changing the active conversation.
+fn show_chat_model(
+    application: &OperitApplication,
+    args: &[String],
+    output: &mut CoreCommandOutput,
+) -> Result<(), String> {
+    let chatId = match args {
+        [chatId] => chatId.clone(),
+        _ => return Err("usage: operit2 chat model-show <chat-id>".into()),
+    };
+    require_canonical_chat_id(&chatId)?;
+    let storage = application
+        .hostManager
+        .runtimeStorageHost
+        .clone()
+        .ok_or("Chat model selection requires runtime storage")?;
+    let sqlite = application
+        .hostManager
+        .runtimeSqliteHost
+        .clone()
+        .ok_or("Chat model selection requires runtime SQLite storage")?;
+    let history = ChatHistoryManager::getInstanceWithStorage(
+        storage,
+        sqlite,
+        operit_store::RuntimeStorePaths::RuntimeStorePaths::default(),
+    )
+    .map_err(|error| error.to_string())?;
+    require_chat_record(&history, &chatId)?;
+    let binding = chat_model_selection_with_history(&history, &chatId)?;
+    output.push_stdout_line(match &binding {
+        Some(binding) => format!("Chat {chatId}: {}/{}", binding.providerId, binding.modelId),
+        None => format!("Chat {chatId}: inherited"),
+    });
+    output.setJsonStdout(json!({ "chatId": chatId, "binding": binding }));
+    Ok(())
+}
+
+/// Sets or clears one native chat's model selection without changing the active conversation or global binding.
+fn set_chat_model(
+    application: &mut OperitApplication,
+    args: &[String],
+    output: &mut CoreCommandOutput,
+) -> Result<(), String> {
+    let (chatId, selection) = parse_chat_model_set_args(args)?;
+    with_main_chat_core(application, |core| core.setChatModelBinding(chatId.clone(), selection))??;
+    show_chat_model(application, &[chatId], output)
+}
+
+/// Parses an explicit provider/model pair or the inherited selection.
+fn parse_chat_model_set_args(
+    args: &[String],
+) -> Result<(String, Option<FunctionalConfigManagerBinding>), String> {
+    let usage = "usage: operit2 chat model-set <chat-id> <provider-id> <model-id> | <chat-id> --inherit";
+    let chatId = args.first().ok_or_else(|| usage.to_string())?.clone();
+    require_canonical_chat_id(&chatId)?;
+    match &args[1..] {
+        [flag] if flag == "--inherit" => Ok((chatId, None)),
+        [providerId, modelId] => {
+            require_nonblank_arg(providerId, "provider id")?;
+            require_nonblank_arg(modelId, "model id")?;
+            Ok((
+                chatId,
+                Some(FunctionalConfigManagerBinding::new(
+                    providerId.clone(),
+                    modelId.clone(),
+                )),
+            ))
+        }
+        _ => Err(usage.to_string()),
+    }
+}
+
+fn chat_model_selection_with_history(
+    history: &ChatHistoryManager,
+    chatId: &str,
+) -> Result<Option<FunctionalConfigManagerBinding>, String> {
+    let data = history
+        .readPluginExtension(
+            "host.chat.model.selection",
+            &operit_model::PluginExtensionTarget::PluginExtensionTarget::Chat {
+                chatId: chatId.to_string(),
+            },
+        )
+        .map_err(|error| error.to_string())?;
+    data.map(|value| serde_json::from_value(value).map_err(|error| error.to_string()))
+        .transpose()
+}
+
+/// Rejects non-chat identifiers before touching canonical records.
+fn require_canonical_chat_id(chatId: &str) -> Result<(), String> {
+    require_nonblank_arg(chatId, "chat id")
+}
+
+fn require_nonblank_arg(value: &str, name: &str) -> Result<(), String> {
+    if value.trim().is_empty() || value.trim() != value {
+        return Err(format!("{name} must be nonblank canonical text"));
+    }
+    Ok(())
+}
+
+fn require_chat_record(history: &ChatHistoryManager, chatId: &str) -> Result<(), String> {
+    history
+        .loadChatHistory(chatId.to_string())
+        .map_err(|error| error.to_string())?
+        .map(|_| ())
+        .ok_or_else(|| format!("chat not found: {chatId}"))
+}
+
+type FunctionalConfigManagerBinding = FunctionModelBinding;
 
 /// Runs a synchronous action against the local main chat runtime core.
 fn with_main_chat_core<R>(
@@ -49,6 +161,8 @@ pub async fn run_chat_command(
         "lock" => update_chat_locked(application, &args[1..], output),
         "pin" => update_chat_pinned(application, &args[1..], output),
         "send" => send_chat_message_command(application, &args[1..], output).await,
+        "model-show" => show_chat_model(application, &args[1..], output),
+        "model-set" => set_chat_model(application, &args[1..], output),
         "files" => chat_files(application, &args[1..], output),
         "stats" => show_chat_stats(&application.hostManager, output),
         _ => Err(format!("unknown chat command: {}", args[0])),
@@ -645,6 +759,21 @@ mod strict_send_tests {
 
     /// Attaches real snapshots to their originating chat and makes observation overflow explicit.
     #[test]
+    fn set_chat_model_uses_explicit_binding_or_inherit() {
+        let id = "chat-1".to_string();
+        let args = vec![id.clone(), "provider".to_string()];
+        assert!(parse_chat_model_set_args(&args).is_err());
+        let (chatId, binding) = parse_chat_model_set_args(&[id.clone(), "--inherit".to_string()]).unwrap();
+        assert_eq!(chatId, id);
+        assert!(binding.is_none());
+        let (chatId, binding) = parse_chat_model_set_args(&[id.clone(), "provider".to_string(), "model".to_string()]).unwrap();
+        assert_eq!(chatId, id);
+        assert_eq!(binding.unwrap().providerId, "provider");
+        assert_eq!(binding.unwrap().modelId, "model");
+    }
+
+    /// Attaches real snapshots to their originating chat and makes observation overflow explicit.
+    #[test]
     fn command_observer_preserves_replacements_and_bounds_retained_output() {
         use operit_model::ChatTurnOptions::ChatOutputObserver;
         use operit_model::MessagePart::MessagePart;
@@ -850,6 +979,8 @@ fn print_chat_usage(output: &mut CoreCommandOutput) {
         "operit2 chat pin <chat-id> <true|false>",
         "operit2 chat stats",
         "operit2 chat files <chat-id> [--download]",
+        "operit2 chat model-show <chat-id>",
+        "operit2 chat model-set <chat-id> <provider-id> <model-id> | <chat-id> --inherit",
         "operit2 chat send [--strict] [--chat <chat-id>] <message>",
     ];
     for line in lines {

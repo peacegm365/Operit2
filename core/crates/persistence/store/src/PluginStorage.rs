@@ -1029,14 +1029,24 @@ impl PluginStorageSession {
                 })).collect::<Result<Vec<_>, SqliteStoreError>>().map(StorageResponse::List)
             }
             StorageRequest::Changes {after,limit,..} => objectChanges(&database, tx, after, limit).map(StorageResponse::Changes),
-            StorageRequest::Commit {mutations,guards,..} => {
+            StorageRequest::Commit {mut mutations,guards,source_guard,erase_history,..} => {
+                if source_guard.is_some() { return Err(failure("Native source guards require the authenticated storage tool gateway")); }
                 if guards.len() > 1000 { return Err(failure("Object commit exceeds 1000 record guards")); }
                 for guard in guards {
                     validateCollection(&database, &guard.collection)?;
                     let actual = readValue(tx, &guard.collection, &guard.key)?.map(|entry| entry.version);
                     if actual != guard.expected_version { return Err(failure("Storage record guard failed")); }
                 }
-                commitValues(&database,tx,mutations).map(StorageResponse::Commit)
+                if erase_history {
+                    if database.kind != StorageKind::Objects { return Err(failure("History erasure requires an object database")); }
+                    let keys = mutations.iter().filter(|mutation| mutation.deleted).map(|mutation| (mutation.collection.clone(), mutation.key.clone())).collect::<BTreeSet<_>>();
+                    let explicit = mutations.iter().map(|mutation| (mutation.collection.clone(), mutation.key.clone())).collect::<BTreeSet<_>>();
+                    let retained = eraseObjectHistory(tx, &keys, &explicit)?;
+                    mutations.extend(retained);
+                }
+                let receipt = commitValues(&database,tx,mutations)?;
+                if erase_history { refreshErasedInitialization(&database, tx)?; }
+                Ok(StorageResponse::Commit(receipt))
             },
             StorageRequest::PreferencesSchema { .. } | StorageRequest::PreferencesData { .. }
             | StorageRequest::PreferencesBeginEdit { .. }
@@ -1275,6 +1285,60 @@ fn commitValues(
     }
     let version = database.record(tx, None, changes)?;
     Ok(StorageCommitResult { version })
+}
+
+/// Replaces imported snapshots with the already committed current rows, retaining only identity coverage.
+fn refreshErasedInitialization(database: &Database, tx: &mut SqliteTransaction<'_>) -> Result<(), SqliteStoreError> {
+    use crate::Transaction::{Backend, Data, Owner, Revision};
+    let previous = crate::Transaction::compaction::initialization(tx)?;
+    let Some(previous) = previous else { return Ok(()); };
+    let mut data = Data::empty(Owner { backend: Backend::Sql, path: database.path.clone(), format: 1, layout: 1 });
+    if let Some(row) = tx.queryOne("SELECT data FROM _operit_initialization_metadata WHERE id=1", vec![])? {
+        let metadata: Value = serde_json::from_str(&row.get::<_, String>(0)?).map_err(|error| failure(error.to_string()))?;
+        data.restoration = serde_json::from_value(metadata["restoration"].clone()).map_err(|error| failure(error.to_string()))?;
+    }
+    let mut covered = BTreeSet::new();
+    covered.insert(previous.opId);
+    for row in tx.queryRows("SELECT id FROM _operit_initialization_coverage UNION SELECT origin||':'||sequence FROM _operit_log UNION SELECT id FROM _operit_compacted", vec![])? { covered.insert(row.get::<_, String>(0)?); }
+    if let Some(row) = tx.queryOne("SELECT created_at,origin,sequence FROM _operit_log ORDER BY created_at DESC,origin DESC,sequence DESC LIMIT 1", vec![])? {
+        data.revision = Some(Revision { createdAt: row.get(0)?, originDeviceId: row.get(1)?, sequence: row.get(2)? });
+    }
+    data.sql = Some(crate::Transaction::sql_snapshot::SqlSnapshot::capture(database.store.storage.clone().ok_or_else(|| failure("Snapshot erasure requires native storage"))?, tx,
+        &["_operit_versions", "_operit_merge_map", "_operit_merge_names", "_operit_tables", "_operit_values"])?);
+    let initialization = crate::Transaction::compaction::Initialization { data, covered, definition: Some(serde_json::json!({ "manifest": database.manifest(), "tables": [] })) };
+    let operation = initialization.clone().operation(PLUGIN_STORAGE_SYNC_DOMAIN, false).map_err(failure)?;
+    crate::Transaction::compaction::save_initialization(tx, &operation, &initialization.covered, &initialization.data)
+}
+
+/// Retires old immutable transaction bodies only after republishing their remaining current effects.
+fn eraseObjectHistory(tx: &mut SqliteTransaction<'_>, erased: &BTreeSet<(String, String)>, explicit: &BTreeSet<(String, String)>) -> Result<Vec<StorageMutation>, SqliteStoreError> {
+    let mut retired = Vec::new();
+    let mut retained = BTreeSet::new();
+    for row in tx.queryRows("SELECT origin,sequence,created_at,payload FROM _operit_log", vec![])? {
+        let origin: String = row.get(0)?; let sequence: i64 = row.get(1)?; let time: i64 = row.get(2)?;
+        let payload: Value = serde_json::from_str(&row.get::<_, String>(3)?).map_err(|error| failure(error.to_string()))?;
+        let decoded = decodePayload(payload.clone())?;
+        if !decoded.changes.iter().any(|change| erased.contains(&(change.collection.clone(), change.key.clone()))) { continue; }
+        for change in decoded.changes { let identity = (change.collection, change.key); if !explicit.contains(&identity) { retained.insert(identity); } }
+        let operation = storageOperation(&origin, sequence, time, payload);
+        let fingerprint = crate::Transaction::operation_digest(&operation).map_err(failure)?;
+        retired.push((origin, sequence, time, operation.opId, fingerprint));
+    }
+    let mut effects = Vec::new();
+    for (collection, key) in retained {
+        let entry = readValue(tx, &collection, &key)?;
+        let expected_version = entry.as_ref().map(|entry| entry.version.clone());
+        let value = entry.map(|entry| entry.value);
+        effects.push(StorageMutation { collection, key, deleted: value.is_none(), value: value.unwrap_or(Value::Null), check_version: true, expected_version });
+    }
+    for (origin, sequence, time, id, fingerprint) in retired {
+        crate::Transaction::compaction::seal_identity(tx.raw(), &id, &origin, sequence, time, &fingerprint)?;
+        tx.execute("DELETE FROM _operit_log WHERE origin=?1 AND sequence=?2", vec![SqliteValue::Text(origin), SqliteValue::Integer(sequence)])?;
+    }
+    for (collection, key) in erased {
+        tx.execute("DELETE FROM _operit_merge_names WHERE collection=?1 AND key=?2", vec![SqliteValue::Text(collection.clone()), SqliteValue::Text(key.clone())])?;
+    }
+    Ok(effects)
 }
 
 /// Discovers exact registered databases, never traversing plugin data files.

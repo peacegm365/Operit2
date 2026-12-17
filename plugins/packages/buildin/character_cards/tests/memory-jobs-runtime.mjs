@@ -29,7 +29,7 @@ export async function createMemoryJobsHarness(testContext, producerNodeId = "con
       timestamp: SOURCE_TIME + index * 10, variantIndex: 0, variantCount: 1,
       provider: "controlled-fixture-provider", modelName: "controlled-fixture-model" });
   }
-  const chat = { id: CONTROLLED_CHAT_ID, title: "Explicit controlled memory conversation", messageCount: history.length,
+  const chat = { id: CONTROLLED_CHAT_ID, sourceRevision: "controlled-source-0", workspaceId: "controlled-project", group: null, parentChatId: null, title: "Explicit controlled memory conversation", messageCount: history.length,
     createdAt: String(SOURCE_TIME), updatedAt: String(SOURCE_TIME + 1000), isCurrent: true, inputTokens: 0, outputTokens: 0 };
   let nextRangeEffect = null, chatExtension = null;
   const extensionCalls = [], executionDatas = new Map();
@@ -55,12 +55,12 @@ export async function createMemoryJobsHarness(testContext, producerNodeId = "con
   }
 
   /** Advances actual fixture history metadata for a deliberate source edit. */
-  function historyChanged() { chat.messageCount = history.length; chat.updatedAt = String(Number(chat.updatedAt) + 1); }
+  function historyChanged() { chat.messageCount = history.length; chat.updatedAt = String(Number(chat.updatedAt) + 1); chat.sourceRevision = "controlled-source-" + chat.updatedAt; }
 
   const controlledChat = strictCapability("Tools.Chat", {
     /** Enumerates the sole explicit generic host conversation without a file-backed association mirror. */
     async listChats(options) {
-      assert.deepEqual(plain(options), { chat_ids: [chat.id], limit: 200 });
+      assert.deepEqual(plain(options.chat_ids), [chat.id]); assert.ok(options.limit === 1 || options.limit === 200);
       return { totalCount: 1, currentChatId: chat.id, chats: [plain(chat)],
         /** Formats only the controlled generic directory response. */
         toString() { return "Controlled chat directory"; },
@@ -146,7 +146,7 @@ export async function createMemoryJobsHarness(testContext, producerNodeId = "con
   /** Opens a fresh production main module against the same real disk after the previous runtime is retired. */
   function openRuntime(runtimeGlobals = {}) {
     const plugin = openPlugin({ ...disk, globals: { ...disk.globals, toolCall, ...runtimeGlobals, Tools: tools } });
-    assert.equal(plugin.toolLifecycleHooks.length, 1); assert.equal(plugin.toolPromptHooks.length, 1);
+    assert.ok(plugin.toolLifecycleHooks.some(hook => hook.function === plugin.main.toolCallPolicy)); assert.equal(plugin.toolPromptHooks.length, 1);
     return {
       ...plugin,
       /** Invokes the actual registered lifecycle rather than directly constructing a repository. */
@@ -167,17 +167,22 @@ export async function createMemoryJobsHarness(testContext, producerNodeId = "con
         assert.equal(Object.hasOwn(eventPayload, "variantIndex"), false);
         await plugin.chatMessageHooks[0].function({ event: "message_persisted", eventName: "message_persisted", eventPayload });
       },
-      /** Invokes the registered interval callback, not a private scheduler or a second service. */
+      /** Explicitly advances the retained legacy scheduler rather than the new live queue. */
       async interval() {
-        assert.equal(plugin.hostEventHooks.length, 1);
-        await plugin.hostEventHooks[0].function({ event: "interval", eventName: "interval", eventPayload: {} });
+        const interval = plugin.hostEventHooks.find(hook => hook.id === "memory-jobs-interval");
+        assert.ok(interval);
+        await interval.function({ event: "interval", eventName: "interval", eventPayload: {} });
       },
-      /** Enqueues five explicitly stored assistant sources using the actual registered message hook. */
+      /** Seeds genuine legacy work through its existing provider, independently of live message hooks. */
+      async enqueueLegacyReply(message) {
+        return plugin.api("memory.candidate.enqueue", { chatId: chat.id, timestamp: message.timestamp, variantIndex: message.variantIndex, sourceType: "reply_finalized_auto", ownerKey: null });
+      },
+      /** Seeds five explicit legacy candidate sources through the real provider. */
       async enqueueReplies() {
         const replies = [];
         for (const message of history) if (message.sender === "ai") replies.push(plain(message));
         const selected = replies.slice(-5); assert.equal(selected.length, 5);
-        for (const message of selected) await this.persistMessage(message);
+        for (const message of selected) await this.enqueueLegacyReply(message);
         return selected;
       },
       /** Makes scheduling due through the real settings API without a clock shim or a state-file edit. */

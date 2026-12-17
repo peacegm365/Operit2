@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -11,10 +11,107 @@ import 'package:operit2/core/proxy/generated/CoreProxyClients.g.dart';
 import 'package:operit2/core/proxy/generated/CoreProxyModels.g.dart' as core;
 import 'package:operit2/data/preferences/UserPreferencesManager.dart';
 import 'package:operit2/l10n/generated/app_localizations.dart';
+import 'package:operit2/ui/features/settings/components/SettingsSatinControls.dart';
 import 'package:operit2/ui/features/settings/model/ModelSettingsPanel.dart';
 import 'package:operit2/ui/theme/OperitTheme.dart';
 
 void main() {
+  /// Exercises the actual provider and model dialogs with catalog-supplied pricing.
+  testWidgets(
+    'official schedule and default price hints need no manual values',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1000, 1600);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+      final bridge = _ProviderLimitBridge()
+        ..providerTypeId = 'DEEPSEEK'
+        ..endpoint = 'https://api.deepseek.com/v1/chat/completions'
+        ..pricing = const core.ModelPricing(
+          billingMode: 'TOKEN',
+          inputPricePerMillion: 0.15,
+          cachedInputPricePerMillion: 0.003,
+          cacheWritePricePerMillion: null,
+          outputPricePerMillion: 0.6,
+          pricePerRequest: 0,
+          currency: core.PricingCurrency.usd,
+        )
+        ..schedule = const core.OfficialPricingSchedule(
+          endpointHost: 'api.deepseek.com',
+          utcOffsetMinutes: 480,
+          rateWindows: [
+            core.ProviderRateWindow(
+              days: [1, 2, 3, 4, 5],
+              start: '09:00',
+              end: '12:00',
+              rate: 2,
+              models: [],
+            ),
+          ],
+        );
+      await tester.pumpWidget(
+        OperitTheme(
+          initialThemePreferenceSnapshot:
+              UserPreferencesManager.defaultThemePreferenceSnapshot,
+          initialThemeIsReady: false,
+          unconfiguredChildEnabled: true,
+          hostInteractionHostsEnabled: false,
+          child: Scaffold(
+            body: ModelSettingsPanel(
+              clients: GeneratedCoreProxyClients(bridge),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Test Provider'));
+      await tester.pumpAndSettle();
+      final detail = find.byType(SatinModalShell).last;
+      final l10n = AppLocalizations.of(tester.element(detail))!;
+      await tester.tap(find.byTooltip('test-model'));
+      await tester.pumpAndSettle();
+      for (final value in ['0.15', '0.6', '0.003', '—']) {
+        expect(find.text(value), findsOneWidget);
+      }
+      expect(
+        tester
+            .widgetList<TextField>(find.byType(TextField))
+            .where((field) => field.decoration?.hintText == '0.15')
+            .single
+            .controller!
+            .text,
+        isEmpty,
+      );
+
+      await tester.tap(find.byTooltip(l10n.settingsModelEditProvider));
+      await tester.pumpAndSettle();
+      final editor = find.byType(SatinModalShell).last;
+      await tester.tap(
+        find.descendant(of: editor, matching: find.text(l10n.settingsAdvanced)),
+      );
+      await tester.pumpAndSettle();
+      final schedule = find.textContaining('09:00–12:00 · 2×');
+      expect(schedule, findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, l10n.settingsModelApiEndpoint),
+        'https://relay.example/v1',
+      );
+      await tester.pumpAndSettle();
+      expect(schedule, findsNothing);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, l10n.settingsModelApiEndpoint),
+        bridge.endpoint,
+      );
+      await tester.pumpAndSettle();
+      expect(schedule, findsOneWidget);
+      final save = find.descendant(of: editor, matching: find.text(l10n.save));
+      await tester.ensureVisible(save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(bridge.savedProvider!.rateWindows, isEmpty);
+    },
+  );
+
   testWidgets(
     'a listed free model shows the Free badge and a rated one its rate',
     (tester) async {
@@ -99,9 +196,10 @@ void main() {
       ..providerTypeId = 'toolpkg:com.operit.workbuddy:workbuddy'
       ..pluginPackageName = 'com.operit.workbuddy'
       ..logoBytes = Uint8List.fromList(
-        File(
-          'C:/Users/Administrator/Desktop/workbuddy-plugin/source/resources/logo.svg',
-        ).readAsBytesSync(),
+        utf8.encode(
+          '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16">'
+          '<rect width="16" height="16" fill="blue"/></svg>',
+        ),
       );
     await tester.pumpWidget(
       OperitTheme(
@@ -151,7 +249,7 @@ void main() {
       await tester.tap(find.byTooltip(l10n.settingsModelEditProvider));
       await tester.pumpAndSettle();
 
-      final dialog = find.byType(AlertDialog);
+      final dialog = find.byType(SatinModalShell).last;
       expect(dialog, findsOneWidget);
       await tester.tap(
         find.descendant(of: dialog, matching: find.text(l10n.settingsAdvanced)),
@@ -200,6 +298,7 @@ void main() {
         matching: find.byTooltip(l10n.settingsModelPoolTest),
       );
       await tester.ensureVisible(testButton);
+      await tester.pumpAndSettle();
       await tester.tap(testButton);
       await tester.pump();
       expect(bridge.keyTestCalls, 0);
@@ -208,7 +307,10 @@ void main() {
       // A valid draft reaches Core with integer fields and can also be saved.
       await tester.enterText(limitField, '12');
       await tester.enterText(concurrentField, '3');
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
       await tester.ensureVisible(testButton);
+      await tester.pumpAndSettle();
       await tester.tap(testButton);
       await tester.pumpAndSettle();
       expect(bridge.keyTestCalls, 1);
@@ -231,6 +333,9 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
   int keyTestCalls = 0;
   core.ModelListedSpec? listed;
   String providerTypeId = 'OPENAI';
+  String endpoint = 'https://example.com/v1';
+  core.ModelPricing? pricing;
+  core.OfficialPricingSchedule? schedule;
   String? pluginPackageName;
   final logoReads = <String>[];
   Uint8List? logoBytes;
@@ -253,7 +358,7 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
   );
   static const requestSettings = core.ModelRequestSpec(
     supportsStructuredTools: false,
-    enableClaude1HPromptCache: false,
+    anthropicPromptCachePolicy: core.AnthropicPromptCachePolicy.fiveMinutes,
   );
   static const localRuntime = core.LocalModelRuntimeSettings(
     inferenceBindingKey: '',
@@ -284,7 +389,7 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
     builtinToolsOverride: const [],
     requestOverride: core.ModelRequestOverrides(
       supportsStructuredTools: requestSettings.supportsStructuredTools,
-      enableClaude1HPromptCache: requestSettings.enableClaude1HPromptCache,
+      anthropicPromptCachePolicy: requestSettings.anthropicPromptCachePolicy,
     ),
     listed: listed,
     thinkingOverride: null,
@@ -295,6 +400,7 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
   );
 
   core.ProviderProfile get provider => core.ProviderProfile(
+    anthropicPromptCachePolicy: core.AnthropicPromptCachePolicy.fiveMinutes,
     id: binding.providerId,
     name: 'Test Provider',
     providerTypeId: providerTypeId,
@@ -302,7 +408,7 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
         ? core.ApiProviderType.openai
         : core.ApiProviderType.other,
     authMethodId: null,
-    endpoint: 'https://example.com/v1',
+    endpoint: endpoint,
     apiKey: '',
     useMultipleApiKeys: true,
     apiKeyPool: const [
@@ -322,6 +428,9 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
     customHeaders: '{}',
     requestLimitPerMinute: 0,
     maxConcurrentRequests: 1,
+
+    priceRate: null,
+    rateWindows: const [],
     models: [model],
   );
 
@@ -340,7 +449,11 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
     customHeaders: '{}',
     requestLimitPerMinute: 0,
     maxConcurrentRequests: 1,
-    pricing: null,
+
+    priceRate: null,
+    rateWindows: const [],
+    pricingFromOverride: false,
+    pricing: pricing,
     context: contextSpec,
     capabilities: capabilities,
     builtinTools: const [],
@@ -362,9 +475,8 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
     final Object? result;
     if (request.methodName == 'readToolPkgLogoBytes') {
       logoReads.add((request.args as Map)['packageName'] as String);
-      return encodeCoreLink(<Object?>[
-        0,
-        <String, Object?>{
+      return encodeCoreLink({
+        'Ok': <String, Object?>{
           'resourceKey': 'package_logo',
           'mimeType': 'image/svg+xml',
           'fileName': 'logo.svg',
@@ -376,7 +488,7 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
                     .codeUnits,
               ),
         },
-      ]);
+      });
     }
     switch (request.methodName) {
       case 'test_provider_api_key':
@@ -391,6 +503,13 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
             .toJson();
       case 'getModelBindingForFunction':
         result = binding.toJson();
+      case 'getQuotaCenterState':
+        result = const core.ProviderQuotaCenterState(
+          snapshots: [],
+          budgets: [],
+          probeConfigs: [],
+          checkins: [],
+        ).toJson();
       case 'getProviderProfiles':
         result = [provider.toJson()];
       case 'getAllModelSummaries':
@@ -404,7 +523,11 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
             modelId: binding.modelId,
             capabilities: capabilities,
             context: contextSpec,
-            pricing: null,
+            pricing: pricing,
+            inheritedPricing: pricing,
+            hasPricingOverride: false,
+            providerPriceRate: null,
+
             thinking: const core.ModelThinkingSpec(
               supported: false,
               toggle: false,
@@ -462,6 +585,7 @@ class _ProviderLimitBridge extends OperitRuntimeBridge {
             endpointOptions: [],
             operations: [],
             models: [],
+            officialPricingSchedule: schedule,
           ).toJson(),
         ];
       default:

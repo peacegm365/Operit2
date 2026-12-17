@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import vm from "node:vm";
 const require = createRequire(import.meta.url);
 const { buildSync } = require("esbuild");
@@ -33,6 +34,10 @@ export function loadModule(relative, globals = {}) {
     getChatId: () => undefined, getCallerParticipantId: () => undefined, getCallerName: () => undefined,
     /** The production execution prelude injects getLang into every plugin realm. */
     getLang: () => "zh-CN",
+    CryptoJS: {
+      SHA256(value) { const bytes = Buffer.isBuffer(value) ? value : Buffer.from(value, "utf8"); return { toString() { return createHash("sha256").update(bytes).digest("hex"); } }; },
+      enc: { Base64: { parse(value) { return Buffer.from(value, "base64"); } } },
+    },
     Tools: forbidden, ...globals }, { filename: file });
   return module.exports;
 }

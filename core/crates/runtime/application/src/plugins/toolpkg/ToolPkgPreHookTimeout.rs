@@ -32,6 +32,7 @@ impl ToolPkgPreHookTimeout {
                 | "before_prepare_history"
                 | "before_finalize_prompt"
                 | "before_send_to_model"
+                | "before_model_request"
                 | "before_prepare_summary_prompt"
                 | "before_compose_system_prompt"
                 | "compose_system_prompt_sections"
@@ -124,6 +125,7 @@ mod tests {
     /// Keeps after-event notifications and custom notification stages outside the before-hook deadline policy.
     #[test]
     fn notification_stages_do_not_create_deadlines() {
+        assert!(ToolPkgPreHookTimeout::stageCreatesDeadline("before_model_request"));
         for stage in [
             "after_process",
             "after_prepare_history",

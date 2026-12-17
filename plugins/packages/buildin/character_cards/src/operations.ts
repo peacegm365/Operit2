@@ -1067,6 +1067,8 @@ const handlers: DomainHandlers = {
   "memory.searchConfig.write": (input, host) => writeMemorySearchConfig(input.ownerKey, input.config, host),
   /** Reads the actual repository graph with canonical UUID nodes. */
   "memory.graph": async (input, host) => ({ ownerKey: input.ownerKey, ...await graph(input.ownerKey, host, input) }),
+  /** Lists only directory data for the selected owner. */
+  "memory.index": async (input, host) => { await requireOwner(input.ownerKey, host); return host.readMemoryIndex(input.ownerKey, input.query, input.after, input.limit); },
   /** Reads one bounded filtered page in the selected owner scope. */
   "memory.list": async (input, host) => { await requireOwner(input.ownerKey, host); return { ownerKey: input.ownerKey, ...await host.readMemoryPage(input.ownerKey, input) }; },
   /** Resolves exact endpoint filters before querying bounded relationships. */

@@ -223,6 +223,12 @@ pub enum ChatSummaryPolicy {
     AfterReply,
 }
 
+/// Native cap shared by all requests admitted under one authenticated package budget.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+#[allow(non_snake_case)]
+pub struct ChatExecutionBudget { pub key: String, pub maxTokens: i64, pub deadlineAt: i64 }
+
 /// Sends original input once or generates a reply to an explicitly identified persisted user message.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[allow(non_snake_case)]
@@ -235,6 +241,8 @@ pub enum ChatSendRequest {
         input: ChatTurnInput,
         turn: ChatInitialTurn,
         notifyReply: bool,
+        #[serde(default)]
+        budget: Option<ChatExecutionBudget>,
     },
     #[serde(rename = "continue")]
     Continue {
@@ -243,6 +251,8 @@ pub enum ChatSendRequest {
         userMessageTimestamp: i64,
         participantId: String,
         notifyReply: bool,
+        #[serde(default)]
+        budget: Option<ChatExecutionBudget>,
         summaryPolicy: ChatSummaryPolicy,
     },
 }

@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "toolpkg_id": "com.operit.cli_models",
+  "version": "0.1.0",
+  "api_version": "2.0.1",
+  "main": "dist/main.js",
+  "display_name": {
+    "zh": "CLI 模型",
+    "en": "CLI Models"
+  },
+  "description": {
+    "zh": "通过受支持的 CLI 安装、登录并管理模型工具。",
+    "en": "Install, sign in to, and manage supported CLI model tools."
+  },
+  "enabled_by_default": false,
+  "logo": "package_logo",
+  "subpackages": [],
+  "resources": [
+    {
+      "key": "package_logo",
+      "path": "resources/logo.svg",
+      "mime": "image/svg+xml"
+    }
+  ]
+}

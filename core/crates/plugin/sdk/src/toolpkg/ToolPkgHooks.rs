@@ -136,6 +136,7 @@ pub struct ToolPkgPromptHookRegistration {
     pub hookId: String,
     pub functionName: String,
     pub functionSource: Option<String>,
+    pub includeToolRounds: bool,
 }
 
 /// Registration for one ToolPkg-backed AI provider.

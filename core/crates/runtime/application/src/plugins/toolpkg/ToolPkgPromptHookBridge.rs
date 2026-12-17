@@ -228,6 +228,7 @@ fn registrations(
             hookId: hook.id.clone(),
             functionName: hook.function.clone(),
             functionSource: hook.functionSource.clone(),
+            includeToolRounds: hook.includeToolRounds,
         })
         .collect()
 }
@@ -282,13 +283,21 @@ prompt_bridge_family!(
     systemPromptCompose,
     TOOLPKG_EVENT_SYSTEM_PROMPT_COMPOSE
 );
-prompt_bridge_family!(
-    BridgeFinalize,
-    PromptFinalizeHook,
-    "builtin.toolpkg.prompt-finalize-bridge",
-    promptFinalize,
-    TOOLPKG_EVENT_PROMPT_FINALIZE
-);
+struct BridgeFinalize(PromptHookBridge);
+
+impl PromptFinalizeHook for BridgeFinalize {
+    fn id(&self) -> &str { "builtin.toolpkg.prompt-finalize-bridge" }
+
+    // The bridge filters its individual package registrations below.
+    fn include_tool_rounds(&self) -> bool { true }
+
+    fn on_event_async<'a>(&'a self, context: &'a PromptHookContext) -> operit_providers::chat::hooks::PromptHookRegistry::PromptHookFuture<'a> {
+        Box::pin(async move { dispatch_prompt_hooks(
+            &self.0.runtime, &self.0.lists.promptFinalize,
+            TOOLPKG_EVENT_PROMPT_FINALIZE, context,
+        ).await })
+    }
+}
 prompt_bridge_family!(
     BridgeEstimateFinalize,
     PromptEstimateFinalizeHook,
@@ -413,6 +422,7 @@ async fn dispatch_prompt_hooks(
     let package_manager = runtime.package_manager();
     let budget = ToolPkgPreHookTimeout::forStage(&context.stage, &package_manager)?;
     for hook in snapshot {
+        if context.stage == "before_model_request" && !hook.includeToolRounds { continue; }
         ChainLogger::verbose_with_level(
             PLUGIN_CHAIN,
             "plugin.toolpkg.prompt.run.start",
@@ -829,7 +839,7 @@ mod tool_policy_result_tests {
         super::replace_hooks(&target, owners.iter().map(|owner| {
             operit_plugin_sdk::toolpkg::ToolPkgHooks::ToolPkgPromptHookRegistration {
                 containerPackageName: (*owner).into(), hookId: "compose".into(),
-                functionName: "compose".into(), functionSource: None,
+                functionName: "compose".into(), functionSource: None, includeToolRounds: false,
             }
         }).collect());
         let hooks = target.lock().unwrap();

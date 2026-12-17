@@ -133,6 +133,8 @@ export interface CharacterRepository {
     space: MemorySpace,
     strategy: "SKIP" | "UPDATE" | "CREATE_NEW",
   ): Promise<import("./model").MemoryImportResult>;
+  /** Lists only owner-scoped titles and versions for on-demand recall. */
+  readMemoryIndex(ownerKey: string, query?: string, after?: string, limit?: number): Promise<import("./api").DomainOutput<"memory.index">>;
   /** Reads a bounded database page with filters applied before hydration. */
   readMemoryPage(ownerKey: string, options: import("./model").MemoryPageOptions): Promise<import("./model").MemoryPage>;
   /** Reads exact titles in the selected owner without scanning the corpus in TypeScript. */

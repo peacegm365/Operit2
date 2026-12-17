@@ -54,6 +54,7 @@ test("spawn returns immediately and preserves the source, original task and actu
   assert.deepEqual(h.chat.created, [{ chatId: "child-1", parentChatId: "parent" }, { chatId: "child-2", parentChatId: "parent" }]);
   assert.deepEqual(h.chat.sends[0].request, {
     kind: "submit", chatId: "child-1", runtime: "main", notifyReply: false,
+    budget: {key:"fork:parent:child-1:1", maxTokens:65536, deadlineAt:h.repository.records.get(agents[0].id).deadlineAt},
     input: { text: " original task ", attachments: [], replyToMessageTimestamp: null },
     turn: { kind: "execute", participantId: "participant-a" },
   });
@@ -120,10 +121,10 @@ test("30-second timeout only ends the wait, and the same agent can be waited aga
   const h = harness(); const agent = await h.spawn();
   const first = h.request("wait", { agentIds: [agent.id], timeoutMs: 30_000 });
   await flush();
-  assert.equal(h.clock.timers.size, 1);
+  assert.equal(h.clock.timers.size, 2); // wait deadline plus the owned execution deadline
   h.clock.advance(30_000);
   assert.equal((await first).timed_out, true);
-  assert.equal(h.clock.timers.size, 0);
+  assert.equal(h.clock.timers.size, 1); // only the wait deadline is disposed
   assert.equal(h.chat.cancellations.length, 0);
   const second = h.request("wait", { agentIds: [agent.id], timeoutMs: 30_000 });
   await flush();
@@ -132,6 +133,7 @@ test("30-second timeout only ends the wait, and the same agent can be waited aga
   assert.equal(finished.timed_out, false);
   assert.equal(finished.agents[0].result.response, "actual response");
   assert.equal(finished.agents[0].result.outcome.assistant.messageTimestamp, 20);
+  await flush();
   assert.equal(h.clock.timers.size, 0);
   assert.equal(h.chat.sends.length, 1);
   assert.equal(h.chat.cancellations.length, 0);
@@ -143,7 +145,7 @@ test("wait wakes on any selected completion and validates the entire selection f
   await assert.rejects(h.request("wait", { agentIds: [one.id, "foreign"], timeoutMs: 30000 }), /does not belong/);
   await assert.rejects(h.request("wait", { agentIds: [one.id, one.id], timeoutMs: 30000 }), /unique/);
   await assert.rejects(h.request("wait", { agentIds: [one.id], timeoutMs: 30001 }), /30000/);
-  assert.equal(h.clock.timers.size, 0);
+  assert.equal(h.clock.timers.size, 2);
   const waiting = h.request("wait", { agentIds: [one.id, two.id], timeoutMs: 30000 });
   await flush(); h.chat.complete(two.id);
   const result = await waiting;
@@ -182,7 +184,7 @@ test("a pending wait returns its captured turn rather than a later replacement",
   assert.equal(observed.agents[0].runNumber, 1);
   assert.equal(observed.agents[0].status, "cancelled");
   assert.equal(next.runNumber, 2);
-  assert.equal(h.clock.timers.size, 0);
+  assert.equal(h.clock.timers.size, 1);
 });
 
 /** Covers creation followed immediately by cancellation before the native send is admitted. */
@@ -415,4 +417,155 @@ test('recovery fence persists across a manager restart', async () => {
   const restarted=harness([...original.repository.records.values()]);
   await assert.rejects(restarted.spawn({},agent.id),/parent subagent/);
   await assert.rejects(restarted.request('send',{agentId:agent.id,message:'new work',interrupt:false}),/closed/);
+});
+
+/** Fresh settings allow one delegation level; an explicitly saved preference still enables nesting. */
+test("default nesting policy is enforced before child creation and respects explicit settings", async () => {
+  const h = harness();
+  h.repository.settings = copy(h.load("./model").DEFAULT_SETTINGS);
+  assert.equal(h.repository.settings.allowNested, false);
+  const parent = await h.spawn();
+  await assert.rejects(h.spawn({}, parent.id), /Nested subagents are disabled/);
+  assert.equal(h.chat.created.length, 1);
+  assert.equal((await h.manager.capacity()).active, 1);
+  await h.manager.setSettings({...h.repository.settings, allowNested:true});
+  const child = await h.spawn({}, parent.id);
+  assert.equal(child.parentChatId, parent.id);
+  const restarted = harness([...h.repository.records.values()]);
+  restarted.repository.settings = copy(h.repository.settings);
+  assert.equal((await restarted.manager.getSettings()).allowNested, true);
+});
+
+/** Pending children remain visible after completion, summary replacement and runtime restart. */
+test("delegation state is scoped to its parent and retained until explicit closure", async () => {
+  const h = harness();
+  h.repository.settings = copy(h.load("./model").DEFAULT_SETTINGS);
+  const agent = await h.spawn({task:"Keep exact task constraints"});
+  const foreign = await h.spawn({}, "other-parent");
+  const parent = await h.manager.context("parent");
+  assert.equal(parent.current, null);
+  assert.deepEqual(copy(parent.children.map(child => child.id)), [agent.id]);
+  assert.equal(JSON.stringify(parent).includes(foreign.id), false);
+  const child = await h.manager.context(agent.id);
+  assert.equal(child.current.task, "Keep exact task constraints");
+  assert.equal(child.current.parentChatId, "parent");
+  assert.equal(child.nestingAllowed, false);
+  assert.deepEqual(copy(child.children), []);
+  h.chat.complete(agent.id);
+  await h.request("wait", {agentIds:[agent.id], timeoutMs:1000});
+  assert.equal((await h.manager.context("parent")).children[0].status, "completed");
+  const restarted = harness([...h.repository.records.values()]);
+  assert.equal((await restarted.manager.context("parent")).children[0].status, "completed");
+  await h.request("close", {agentId:agent.id});
+  assert.deepEqual(copy((await h.manager.context("parent")).children), []);
+  assert.equal((await h.manager.context(agent.id)).current, null);
+});
+
+/** A stream snapshot and an admitted tool update must merge on the latest durable agent. */
+test("stream persistence cannot erase a simultaneous tool-call budget update", async () => {
+  const h = harness(); await h.manager.captureGrants("parent", ["read_file"], "participant-a");
+  const child = await h.spawn();
+  const save = h.repository.save.bind(h.repository);
+  let release; const gate = new Promise(resolve => { release = resolve; }); let blocked = false;
+  h.repository.save = async agent => { if (!blocked && agent.messages.length) { blocked = true; await gate; } await save(agent); };
+  h.chat.latest(child.id).observation.emit({type:"part", chatId:child.id, messageTimestamp:20, revision:1, parts:[part("reply", "markdown", "evidence")]});
+  await flush(); assert.equal(blocked, true);
+  const admission = h.manager.toolPolicy(child.id, "read_file", {path:"source.ts"}, "participant-a");
+  await flush(); release();
+  assert.equal((await admission).action, "allow"); await flush();
+  const saved = h.repository.records.get(child.id);
+  assert.equal(saved.toolCalls, 1); assert.equal(saved.messages[0].parts[0].content, "evidence");
+  h.chat.complete(child.id); await flush();
+  assert.equal(h.repository.records.get(child.id).toolCalls, 1);
+});
+
+/** A fork has a fixed parent-participant grant even if a sibling profile requests more tools later. */
+test("analysis is read-only and keeps the spawning participant's fixed grant", async () => {
+  const h = harness(); await h.manager.captureGrants("parent", ["read_file"], "participant-a");
+  const child = await h.spawn();
+  await h.manager.captureGrants("parent", ["read_file", "write_file"], "participant-b");
+  assert.equal((await h.manager.toolPolicy(child.id, "write_file", {}, "participant-a")).action, "block");
+  assert.equal((await h.manager.toolPolicy(child.id, "character_memory:query_memory", {}, "participant-a")).action, "block");
+  assert.equal((await h.manager.toolPolicy(child.id, "read_file", {}, "participant-b")).action, "block");
+  assert.equal((await h.manager.toolPolicy(child.id, "read_file", {}, "participant-a")).action, "allow");
+  assert.equal((await h.manager.toolPolicy(child.id, "subagents:report_handoff", {}, "participant-a")).action, "allow");
+});
+
+/** Expiry cancels the native owner rather than manufacturing a terminal status. */
+test("execution deadline cancels and waits for the native receipt", async () => {
+  const h = harness(); const child = await h.spawn();
+  h.clock.advance(180000); await flush();
+  assert.equal(h.chat.cancellations.includes(child.id), true);
+  assert.equal(h.repository.records.get(child.id).status, "starting");
+  h.chat.complete(child.id, "cancelled"); await flush();
+  assert.equal(h.repository.records.get(child.id).status, "cancelled");
+  assert.equal(h.clock.timers.size, 0);
+});
+
+/** Managed-task closure must not permanently deny manual use of the retained native chat. */
+test("closed task policy releases the retained chat after its native receipt and hides old fork identity", async () => {
+  const h = harness(); const child = await h.spawn();
+  h.chat.complete(child.id); await h.request("wait", {agentIds:[child.id],timeoutMs:1000}); await flush();
+  await h.request("close", {agentId:child.id});
+  assert.equal((await h.manager.toolPolicy(child.id, "write_file", {path:"manual.txt"}, "manual-participant")).action, "allow");
+  const context = await h.manager.context(child.id);
+  assert.equal(context.current, null); assert.equal(context.inheritedContext, undefined); assert.equal(context.collaboration, undefined);
+});
+
+/** A cancelled receipt must not prevent the parent from taking over a later manually resumed native turn. */
+test("interrupt takes over a manual resume after the original receipt settled", async () => {
+  const h = harness(), agent = await h.spawn();
+  h.chat.complete(agent.id, "cancelled"); await flush();
+  h.chat.processing.add(agent.id);
+  await assert.rejects(h.request("send", { agentId: agent.id, message: "continue", interrupt: false }), /active execution/);
+  const before = h.chat.sends.length;
+  const resumed = h.request("send", { agentId: agent.id, message: "continue", interrupt: true });
+  await flush();
+  assert.equal(h.chat.sends.length, before, "wait for actual native cleanup before a new send");
+  assert.deepEqual(h.chat.cancellations, [agent.id]);
+  h.chat.processing.delete(agent.id); h.clock.advance(100); await flush();
+  const next = await resumed;
+  assert.equal(next.id, agent.id);
+  assert.equal(next.runNumber, agent.runNumber + 1);
+  assert.equal(h.chat.sends.length, before + 1);
+  assert.equal(h.chat.latest(agent.id).request.input.text, "continue");
+});
+
+/** Lost observation after a model change still permits an explicit interrupt on the same native child. */
+test("a restarted manager takes over an unobserved native child only after cancellation", async () => {
+  const original = harness(), agent = await original.spawn();
+  const h = harness([copy(original.repository.records.get(agent.id))]);
+  h.chat.processing.add(agent.id);
+  const resumed = h.request("send", { agentId: agent.id, message: "resume after model change", interrupt: true });
+  await flush();
+  assert.equal(h.chat.sends.length, 0);
+  assert.deepEqual(h.chat.cancellations, [agent.id]);
+  h.chat.processing.delete(agent.id); h.clock.advance(100); await flush();
+  assert.equal((await resumed).chatId, agent.chatId);
+  assert.equal(h.chat.sends.length, 1);
+});
+
+/** Cancellation timeout retains the real running turn and never submits a replacement. */
+test("interrupt timeout keeps the native turn pending and allows retry after its receipt", async () => {
+  const h = harness(), agent = await h.spawn();
+  const resumed = h.request("send", {agentId:agent.id, message:"later", interrupt:true});
+  const rejected = assert.rejects(resumed, /CANCELLATION_PENDING/);
+  await flush(); h.clock.advance(30000); await flush(); await rejected;
+  assert.equal(h.chat.sends.length, 1);
+  assert.equal(h.chat.processing.has(agent.id), true);
+  h.chat.complete(agent.id, "cancelled"); await flush();
+  const next = await h.request("send", {agentId:agent.id, message:"later", interrupt:true});
+  assert.equal(next.id, agent.id); assert.equal(next.runNumber, 2);
+});
+
+/** A retained closed record never substitutes for a real native idle check. */
+test("closing a retained closed record stops a manually resumed native turn", async () => {
+  const h = harness(), agent = await h.spawn();
+  h.chat.automaticCancellation = true;
+  await h.request("close", {agentId:agent.id});
+  h.chat.processing.add(agent.id);
+  const closed = await h.request("close", {agentId:agent.id});
+  assert.equal(closed.status, "closed");
+  assert.equal(h.chat.processing.has(agent.id), false);
+  assert.equal(h.chat.cancellations.length, 2);
 });

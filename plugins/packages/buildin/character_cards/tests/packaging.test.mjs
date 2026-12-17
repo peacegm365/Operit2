@@ -120,7 +120,7 @@ test("archive includes all current nested source modules with their exact bytes"
 /** Verifies actual subpackage bytes, host-readable metadata and every implemented current tool export. */
 test("manifest memory subpackage is the current executable bundle with complete real metadata exports", async () => {
   const manifest = JSON.parse(await readFile(path.join(root, "manifest.json"), "utf8"));
-  assert.deepEqual(manifest.subpackages, [{ id: "character_memory", entry: "dist/tools.js" }]);
+  assert.deepEqual(manifest.subpackages.map(({id, entry}) => ({id, entry})), [{ id: "character_memory", entry: "dist/tools.js" }, { id: "context_management", entry: "dist/context-tools.js" }, { id: "collaboration", entry: "dist/collaboration-tools.js" }]);
   const installed = await readFile(path.join(root, manifest.subpackages[0].entry)), current = await buildRuntimeToolsScript();
   assert.equal(digest(installed), digest(current), "Installed memory-tools subpackage is stale");
   const blocks = [...installed.toString("utf8").matchAll(/\/\* METADATA\s*([\s\S]*?)\*\//g)];
@@ -159,7 +159,7 @@ test("single Core production archive exactly matches the packaged plugin and its
   assert.equal(digest(entries["manifest.json"]), digest(await readFile(path.join(root, "manifest.json"))));
   const manifest = JSON.parse(Buffer.from(entries["manifest.json"]).toString("utf8"));
   assert.equal(manifest.public_api, "src/api.ts"); assert.ok(Object.hasOwn(entries, manifest.public_api));
-  assert.deepEqual(manifest.subpackages, [{ id: "character_memory", entry: "dist/tools.js" }]);
+  assert.deepEqual(manifest.subpackages.map(({id, entry}) => ({id, entry})), [{ id: "character_memory", entry: "dist/tools.js" }, { id: "context_management", entry: "dist/context-tools.js" }, { id: "collaboration", entry: "dist/collaboration-tools.js" }]);
   assert.equal(manifest.wasm_modules.length, 1);
   assert.equal(manifest.wasm_modules[0].id, "usearch");
   assert.equal(digest(entries[manifest.wasm_modules[0].path]), digest(await readFile(path.join(root, manifest.wasm_modules[0].path))));

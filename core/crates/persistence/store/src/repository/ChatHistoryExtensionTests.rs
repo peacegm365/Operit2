@@ -474,6 +474,55 @@ fn clone_archive_and_sync_preserve_complete_record_extensions() {
     );
 }
 
+/// Legacy extension text and sorted wire objects must agree without weakening raw snapshot checks.
+#[test]
+fn legacy_extension_key_order_survives_incremental_chat_sync() {
+    use crate::RuntimeFileSyncStore::RuntimeFileSyncStore;
+    use crate::Transaction::{compare_manifests, Source};
+
+    let _guard = DATABASE_MUTEX.lock().unwrap();
+    let (manager, database) = fixture("extensions-legacy-order");
+    let legacy = r#"{"host.chat.identity":{"title":"Operit","avatarUri":null,"items":[{"z":1,"a":2},3]}}"#;
+    let sorted = r#"{"host.chat.identity":{"avatarUri":null,"items":[{"a":2,"z":1},3],"title":"Operit"}}"#;
+    let tables = ["chats", "messages", "message_variants"];
+    for table in tables {
+        database.store().execute(&format!("UPDATE {table} SET pluginExtensions=?1"), sqliteParams![legacy]).unwrap();
+    }
+    let source = &manager.syncStore;
+    source.recordMessageSnapshot("extensions-chat", 42).unwrap();
+    let before = source.syncManifest().unwrap();
+    let files = RuntimeFileSyncStore::new(manager.storageHost(), "runtime/sync");
+    let (_, replica, target) = openTestStore("extensions-sorted-wire");
+    let operations = source.operationsSince(&target.receipt().unwrap(), &[], 100).unwrap();
+    for operation in operations {
+        target.applyOperation(&files.prepareTransactionForTransport(operation).unwrap()).unwrap();
+    }
+    let remote = target.syncManifest().unwrap();
+    assert_eq!(before.revision, remote.revision);
+    assert_eq!(before.contentBytes, remote.contentBytes);
+    assert_eq!(compare_manifests(&before, &remote).unwrap(), Source::Equal);
+    let staged = source.syncSnapshot().unwrap();
+    let decoded = serde_json::from_slice(&serde_json::to_vec(&staged).unwrap()).unwrap();
+    for snapshot in [staged, decoded] {
+        let summary = SqlChatSyncStore::snapshotContentSummary(&snapshot).unwrap();
+        assert_eq!(snapshot.manifest_with_content(summary).unwrap(), before);
+    }
+    for table in tables {
+        let query = format!("SELECT pluginExtensions FROM {table} LIMIT 1");
+        assert_eq!(database.store().queryScalar::<String>(&query, vec![]).unwrap(), legacy);
+        assert_eq!(replica.store().queryScalar::<String>(&query, vec![]).unwrap(), sorted);
+        database.store().execute(&format!("UPDATE {table} SET pluginExtensions=?1"), sqliteParams![sorted]).unwrap();
+    }
+    let reordered = source.syncManifest().unwrap();
+    assert_ne!(before.token, reordered.token);
+    assert_eq!(before.digest, reordered.digest);
+    let edited = sorted.replace("Operit", "Edited");
+    database.store().execute("UPDATE messages SET pluginExtensions=?1", sqliteParams![edited]).unwrap();
+    let changed = source.syncManifest().unwrap();
+    assert_eq!(before.contentBytes, changed.contentBytes);
+    assert_ne!(before.digest, changed.digest);
+}
+
 /// Rejects duplicate draft identity and invalid clone points without persisting opening rows or partial chats.
 #[test]
 fn draft_transaction_failure_leaves_no_chat_or_opening_record() {
@@ -854,4 +903,24 @@ fn locator_previews_preserve_saved_participant_names() {
             .map(|preview| preview.displayName.as_str()).collect();
         assert_eq!(names, ["", "", "", "", ""]);
     }
+}
+
+/// The host preference is durable, isolated from plugin data, and never replaces source messages.
+#[test]
+fn context_compaction_mode_defaults_to_compact_and_preserves_other_records() {
+    use operit_model::ContextCompactionMode::{ContextCompactionMode, CONTEXT_COMPACTION_EXTENSION};
+    let _guard = DATABASE_MUTEX.lock().unwrap();
+    let (manager, database) = fixture("context-compaction-mode");
+    assert_eq!(manager.contextCompactionMode("extensions-chat").unwrap(), ContextCompactionMode::COMPACT);
+    manager.writePluginExtension("com.example.role", &chatTarget(), json!({"role": "keep"})).unwrap();
+    let source = manager.loadChatMessageVariant("extensions-chat", 42, 0).unwrap();
+    manager.saveContextCompactionMode("extensions-chat", ContextCompactionMode::DYNAMIC).unwrap();
+    let persisted = database.chatDao().getChatById("extensions-chat").unwrap().unwrap();
+    assert_eq!(persisted.pluginExtensions[CONTEXT_COMPACTION_EXTENSION], json!({"mode": "dynamic"}));
+    assert_eq!(persisted.pluginExtensions["com.example.role"], json!({"role": "keep"}));
+    assert_eq!(manager.loadChatMessageVariant("extensions-chat", 42, 0).unwrap(), source);
+    assert_eq!(manager.contextCompactionMode("extensions-chat").unwrap(), ContextCompactionMode::DYNAMIC);
+    manager.saveContextCompactionMode("extensions-chat", ContextCompactionMode::COMPACT).unwrap();
+    assert_eq!(manager.contextCompactionMode("extensions-chat").unwrap(), ContextCompactionMode::COMPACT);
+    assert!(manager.saveContextCompactionMode("missing-chat", ContextCompactionMode::DYNAMIC).is_err());
 }

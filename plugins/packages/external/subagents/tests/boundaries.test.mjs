@@ -11,6 +11,8 @@ function objectDatabase() {
   const collections = new Map();
   const commits = [];
   const observers = new Map();
+  const versions = new Map();
+  const version = (name, key) => records(name).has(key) ? versions.get(name + "\0" + key) ?? "1" : null;
   /** Addresses exact collection identities without any alternate storage path. */
   function records(name) {
     if (!collections.has(name)) collections.set(name, new Map());
@@ -20,12 +22,12 @@ function objectDatabase() {
     /** Reads ordered pages and exact-key subscriptions through the declared SDK surface. */
     collection(name) {
       return {
-        async get(key) { const value = records(name).get(key); return value === undefined ? null : { value: copy(value), version: "1" }; },
+        async get(key) { const value = records(name).get(key); return value === undefined ? null : { value: copy(value), version: version(name, key) }; },
         /** Returns a primary-key-ordered bounded storage page. */
         async list(after, limit) {
           return [...records(name)].sort(([left], [right]) => left.localeCompare(right))
             .filter(([key]) => after === null || key > after).slice(0, limit)
-            .map(([key, value]) => ({ key, value: copy(value), version: "1" }));
+            .map(([key, value]) => ({ key, value: copy(value), version: version(name, key) }));
         },
         /** Emits the initial exact record and subsequent committed updates. */
         async *watch(key, { signal }) {
@@ -39,7 +41,7 @@ function objectDatabase() {
           try {
             while (!signal.aborted) {
               const value = records(name).get(key);
-              yield value === undefined ? null : { value: copy(value), version: "1" };
+              yield value === undefined ? null : { value: copy(value), version: version(name, key) };
               if (!signal.aborted && !observer.changed) await new Promise(resolve => { observer.wake = resolve; });
               observer.wake = null;
               observer.changed = false;
@@ -53,10 +55,12 @@ function objectDatabase() {
     },
     /** Makes all mutations visible before waking any exact-key observer. */
     async commit(mutations) {
+      for (const mutation of mutations) if (mutation.expectedVersion !== undefined && mutation.expectedVersion !== version(mutation.collection, mutation.key)) throw new Error("Storage version conflict: " + mutation.key);
       commits.push(copy(mutations));
       for (const mutation of mutations) {
         assert.equal(mutation.op, "put");
         records(mutation.collection).set(mutation.key, copy(mutation.value));
+        versions.set(mutation.collection + "\0" + mutation.key, String(commits.length));
       }
       for (const mutation of mutations) for (const observer of observers.get(mutation.collection + ":" + mutation.key) ?? []) {
         observer.changed = true;
@@ -110,6 +114,7 @@ test("concurrency settings survive repository recreation", async () => {
   const { Repository } = runtime.load("./storage");
   const first = new Repository();
   assert.equal(await first.loadLimit(), 8);
+  assert.equal((await first.loadSettings()).allowNested, false);
   await first.saveLimit(3);
   assert.equal(await new Repository().loadLimit(), 3);
   await first.saveSettings({defaultWaitMs: 10000, allowNested: false, expandPanel: true});
@@ -147,16 +152,22 @@ test("tool entry captures host origin before IPC and uses the current participan
 /** Exercises real main registration while denying accidental storage reads and model sends. */
 test("main evaluation registers IPC and the composer slot without opening a business store", () => {
   const handlers = [];
-  const slots = [], routes = [], entries = [], settings = [];
+  const slots = [], routes = [], entries = [], settings = [], finalize = [], estimate = [];
   const runtime = modules({
-    ToolPkg: { ipc: { on(channel, handler) { handlers.push({ channel, handler }); } }, registerChatComposerSlot(slot) { slots.push(slot); }, registerUiRoute(route) { routes.push(route); }, registerNavigationEntry(entry) { entries.push(entry); }, registerToolboxUiModule(entry) { settings.push(entry); }, registerApi() {} },
+    ToolPkg: { ipc: { on(channel, handler) { handlers.push({ channel, handler }); } }, registerChatComposerSlot(slot) { slots.push(slot); }, registerUiRoute(route) { routes.push(route); }, registerNavigationEntry(entry) { entries.push(entry); }, registerToolboxUiModule(entry) { settings.push(entry); }, registerApi() {}, registerToolLifecycleHook() {}, registerPromptFinalizeHook(hook) { finalize.push(hook); }, registerPromptEstimateFinalizeHook(hook) { estimate.push(hook); } },
     Tools: new Proxy({}, { get() { throw new Error("registration must not call host tools"); } }),
   });
   const main = runtime.load("./main");
-  assert.equal(handlers.length, 2);
+  assert.equal(handlers.length, 3);
   assert.equal(handlers[0].channel, "subagents.control");
   assert.equal(handlers[1].channel, "subagents.capacity");
+  assert.equal(handlers[2].channel, "subagents.context");
   assert.equal(main.registerToolPkg(), true);
+  assert.equal(finalize.length, 1);
+  assert.equal(finalize[0].includeToolRounds, true);
+  assert.equal(finalize[0].function, main.onAgentContext);
+  assert.equal(estimate.length, 1);
+  assert.equal(estimate[0].function, main.onAgentContext);
   assert.equal(slots.length, 1);
   assert.equal(slots[0].slot, "above_input");
   assert.equal(slots[0].keepAlive, true);
@@ -326,10 +337,10 @@ test("workspace embeds the native child chat and disposes observers without canc
   const runtime = modules({
     ToolPkg: { getSpaceDataDir: () => "/space/subagents", ipc: { async call(_channel, request) {
       requests.push(copy(request));
-      if (request.action === "send") return copy(h.repository.records.get(child.id));
+      if (request.action === "send_user") return copy(h.repository.records.get(child.id));
       return h.manager.request(request);
     } } },
-    Tools: { Storage: { objects: { async open() { return storage.database; } } } },
+    Tools: { Storage: { objects: { async open() { return storage.database; } } }, Chat: { async agentStatus(chatId) { return {chatId, isProcessing:h.chat.processing.has(chatId)}; } } },
   });
   const { Repository } = runtime.load("./storage"); const repository = new Repository(); await repository.load();
   await repository.save(h.repository.records.get(child.id));
@@ -350,15 +361,16 @@ test("workspace embeds the native child chat and disposes observers without canc
   assert.equal(ui.find(tree, "subagents.interrupt").props.enabled, true);
   assert.equal(ui.find(tree, "subagents.wait").props.enabled, true);
   await ui.find(tree, "subagents.interrupt").props.onClick();
-  assert.deepEqual(requests.at(-1), { action: "send", parentChatId: "parent", agentId: child.id, message: "Follow up", interrupt: true });
+  assert.deepEqual(requests.filter(request => request.action === "send_user").at(-1), { action: "send_user", parentChatId: "parent", agentId: child.id, message: "Follow up", interrupt: true });
   const completed = copy(h.repository.records.get(child.id)); completed.status = "completed";
+  h.chat.processing.delete(child.id);
   await repository.save(completed); await flush();
   ui.state.set("subagents.message", "Next turn"); tree = ui.render();
   assert.equal(ui.find(tree, "subagents.execution").props.chatId, child.chatId);
   assert.equal(ui.find(tree, "subagents.send").props.enabled, true);
   assert.equal(ui.find(tree, "subagents.interrupt"), null);
   await ui.find(tree, "subagents.send").props.onClick();
-  assert.deepEqual(requests.at(-1), { action: "send", parentChatId: "parent", agentId: child.id, message: "Next turn", interrupt: false });
+  assert.deepEqual(requests.filter(request => request.action === "send_user").at(-1), { action: "send_user", parentChatId: "parent", agentId: child.id, message: "Next turn", interrupt: false });
   const closed = { ...completed, status: "closed" };
   await repository.save(closed); await flush();
   ui.state.set("subagents.message", "Cannot send"); tree = ui.render();
@@ -541,4 +553,60 @@ test("real Compose workspace preserves the child transcript after parent switchi
   assert.equal([...storage.observers.values()].reduce((count, values) => count + values.size, 0), 0);
   assert.equal(h.chat.cancellations.length, 0);
   assert.equal(fixture.errors.length, 0);
+});
+
+/** Rebuilt request checkpoints survive summary replacement and never contain other parents' results. */
+test("delegation checkpoint refreshes send, tool rounds and estimates through the main owner", async () => {
+  const calls = [];
+  let context = { current: null, children: [{id:"child", chatId:"child", name:"Inspect", status:"running", runNumber:1}], nestingAllowed:true };
+  const runtime = modules({ ToolPkg: { ipc: { async call(channel, payload, options) {
+    calls.push(copy({channel, payload, options}));
+    return copy(context);
+  } } } });
+  const { onAgentContext, withAgentContext } = runtime.load("./context");
+  const source = [
+    {kind:"SYSTEM", content:"memory index", metadata:{acbMemoryIndex:true}},
+    {kind:"SUMMARY", content:"task summary"},
+    {kind:"USER", content:"current task"},
+  ];
+  const original = copy(source);
+  const event = stage => ({eventPayload:{stage, promptFunctionType:"CHAT", chatId:"parent", preparedHistory:source}});
+  for (const stage of ["before_send_to_model", "before_model_request"]) {
+    const result = await onAgentContext(event(stage));
+    assert.equal(result.preparedHistory.filter(turn => turn.metadata?.acbSubagents === true).length, 1);
+    assert.equal(result.preparedHistory[0].content, "memory index");
+    const checkpoint = result.preparedHistory[1];
+    assert.match(checkpoint.content, /"id":"child"/);
+    assert.match(checkpoint.content, /"status":"running"/);
+    context.children[0].status = "completed";
+    const refreshed = withAgentContext(result.preparedHistory, context);
+    assert.equal(refreshed.filter(turn => turn.metadata?.acbSubagents === true).length, 1);
+    assert.match(refreshed[1].content, /"status":"completed"/);
+    context = {...context, children:[]};
+    assert.deepEqual(copy(withAgentContext(refreshed, context)), original);
+    context = {...context, children:[{id:"child", chatId:"child", name:"Inspect", status:"running", runNumber:1}]};
+  }
+  assert.deepEqual(copy(source), original);
+  assert.deepEqual(calls, ["before_send_to_model", "before_model_request"].map(() => ({
+    channel:"subagents.context", payload:{chatId:"parent", participantId:null}, options:{targetRuntime:"main"},
+  })));
+  assert.equal(await onAgentContext({...event("before_finalize_prompt")}), null);
+  assert.equal(await onAgentContext({eventPayload:{...event("before_send_to_model").eventPayload, promptFunctionType:"TRANSLATION"}}), null);
+});
+
+/** Two native owners cannot silently replace a detail record read at an earlier version. */
+test("Repository refuses a stale second owner without publishing a partial parent list", async () => {
+  const source = harness(); const child = await source.spawn();
+  const storage = objectDatabase();
+  const runtime = modules({ ToolPkg: { getSpaceDataDir: () => "/space/subagents" }, Tools: { Storage: { objects: { async open() { return storage.database; } } } } });
+  const { Repository } = runtime.load("./storage");
+  const first = new Repository(); await first.load();
+  await first.save(source.repository.records.get(child.id));
+  const stale = new Repository(); const old = (await stale.load())[0];
+  await first.save({ ...old, name: "New version" });
+  const commits = storage.commits.length;
+  await assert.rejects(stale.save({ ...old, name: "Stale writer" }), /version conflict/);
+  assert.equal(storage.commits.length, commits);
+  assert.equal(storage.collections.get("agents").get(child.id).name, "New version");
+  assert.equal(storage.collections.get("parents").get("parent").agents[0].name, "New version");
 });

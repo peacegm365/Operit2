@@ -2,7 +2,9 @@ use std::collections::BTreeMap;
 
 use crate::chat::llmprovider::AIService::AiServiceError;
 use crate::chat::llmprovider::EndpointCompleter::EndpointCompleter;
-use operit_model::ModelConfigData::{ApiProviderType, ModelBuiltinTool, ResolvedModelConfig};
+use operit_model::ModelConfigData::{
+    AnthropicPromptCachePolicy, ApiProviderType, ModelBuiltinTool, ResolvedModelConfig,
+};
 
 /// Trace metadata attached to one outbound LLM request attempt.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -18,6 +20,7 @@ pub struct LlmRequestTraceContext {
 /// Concrete provider implementation selected for a resolved model config.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ProviderServiceKind {
+    CliProvider,
     LocalGatewayProvider,
     LocalModelProvider,
     OpenAIProvider,
@@ -51,6 +54,7 @@ pub enum ApiKeyProviderSpec {
 /// Provider-specific constructor parameters emitted by the service factory.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ProviderCreateParams {
+    CliProvider { config: ResolvedModelConfig },
     LocalGatewayProvider { config: ResolvedModelConfig },
     LocalModelProvider { model_binding: String, settings: operit_model::ModelConfigData::LocalModelRuntimeSettings, enable_tool_call: bool },
     OpenAIProvider {
@@ -96,7 +100,7 @@ pub enum ProviderCreateParams {
         custom_headers: BTreeMap<String, String>,
         provider_type: ApiProviderType,
         enable_tool_call: bool,
-        enable_claude_1h_prompt_cache: bool,
+        anthropic_prompt_cache_policy: AnthropicPromptCachePolicy,
     },
     GeminiProvider {
         api_endpoint: String,
@@ -291,13 +295,17 @@ impl AIServiceFactory {
             });
         }
 
+        if matches!(request.provider_type, ApiProviderType::CODEX_CLI | ApiProviderType::CLAUDE_CODE_CLI | ApiProviderType::PI_CLI) {
+            return Ok(ProviderServiceSpec { kind: ProviderServiceKind::CliProvider, params: ProviderCreateParams::CliProvider { config } });
+        }
+
         let custom_headers = Self::parse_custom_headers(&config.customHeaders)?;
         let api_key_provider = Self::api_key_provider(&config);
         let supports_vision = config.capabilities.directImage;
         let supports_audio = config.capabilities.directAudio;
         let supports_video = config.capabilities.directVideo;
         let enable_tool_call = config.capabilities.toolCall;
-        let enable_claude_1h_prompt_cache = config.request.enableClaude1hPromptCache;
+        let anthropic_prompt_cache_policy = config.request.anthropicPromptCachePolicy;
         let builtin_tools = config.builtinTools.clone();
         let model_name = config.modelId.clone();
         let provider_type = request.provider_type;
@@ -307,6 +315,7 @@ impl AIServiceFactory {
         );
 
         let spec = match provider_type {
+            ApiProviderType::CODEX_CLI | ApiProviderType::CLAUDE_CODE_CLI | ApiProviderType::PI_CLI => unreachable!("CLI provider selected before HTTP configuration"),
             ApiProviderType::LOCAL_GATEWAY => Ok(ProviderServiceSpec {
                 kind: ProviderServiceKind::LocalGatewayProvider,
                 params: ProviderCreateParams::LocalGatewayProvider { config },
@@ -359,7 +368,7 @@ impl AIServiceFactory {
                     custom_headers,
                     provider_type,
                     enable_tool_call,
-                    enable_claude_1h_prompt_cache,
+                    anthropic_prompt_cache_policy,
                 )
             }
             ApiProviderType::GOOGLE | ApiProviderType::GEMINI_GENERIC => Self::gemini_provider(
@@ -762,7 +771,7 @@ impl AIServiceFactory {
         custom_headers: BTreeMap<String, String>,
         provider_type: ApiProviderType,
         enable_tool_call: bool,
-        enable_claude_1h_prompt_cache: bool,
+        anthropic_prompt_cache_policy: AnthropicPromptCachePolicy,
     ) -> Result<ProviderServiceSpec, AiServiceError> {
         Ok(ProviderServiceSpec {
             kind: ProviderServiceKind::ClaudeProvider,
@@ -773,7 +782,7 @@ impl AIServiceFactory {
                 custom_headers,
                 provider_type,
                 enable_tool_call,
-                enable_claude_1h_prompt_cache,
+                anthropic_prompt_cache_policy,
             },
         })
     }

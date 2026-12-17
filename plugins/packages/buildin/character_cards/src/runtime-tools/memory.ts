@@ -113,12 +113,13 @@ export class MemoryTools {
   /** Executes the selected tool using the actual shared memory domain service. */
   async execute(operation: MemoryToolName, input: ToolParameters, context: CallerContext): Promise<MemoryToolResult> {
     if (operation === "get_memory_owner_key") return this.boundOwner(this.caller(input, context));
-    const write = !["query_memory", "get_memory_by_title", "query_memory_links"].some(
+    const write = !["search_memory_index", "query_memory", "get_memory_by_title", "query_memory_links"].some(
       /** Classifies only the declared read tools. */
       name => name === operation,
     );
     const ownerKey = await this.owner(input, context, write);
     switch (operation) {
+      case "search_memory_index": return this.domain("memory.index", { ownerKey, query: optionalText(input, "query") ?? "", after: optionalText(input, "after") ?? "", limit: Math.min(100, limit(input, 100)) });
       case "query_memory": return this.query(ownerKey, input);
       case "get_memory_by_title": return this.byTitle(ownerKey, input);
       case "create_memory": {

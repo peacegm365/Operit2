@@ -104,6 +104,16 @@ pub struct StorageRecordGuard {
     pub expected_version: Option<String>,
 }
 
+/// Binds a derived write to an existing native chat revision and authorization scope.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+pub struct StorageSourceGuard {
+    pub chat_id: String,
+    pub revision: String,
+    pub project_id: String,
+    pub group_id: Option<String>,
+}
+
 /// Identifies the last observed record state without exposing journal positions.
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -194,6 +204,10 @@ pub enum StorageRequest {
         mutations: Vec<StorageMutation>,
         #[serde(default)]
         guards: Vec<StorageRecordGuard>,
+        #[serde(default, rename = "sourceGuard", skip_serializing_if = "Option::is_none")]
+        source_guard: Option<StorageSourceGuard>,
+        #[serde(default, rename = "eraseHistory")]
+        erase_history: bool,
     },
 }
 

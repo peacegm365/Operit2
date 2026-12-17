@@ -22,7 +22,7 @@ async function call(environment, name, input) {
 /** Reads the authoritative plugin file for independent mutation and identity assertions. */
 async function state(environment) { return JSON.parse(await environment.disk.stateBytes().toString("utf8")); }
 
-test("twelve memory tools and the plugin character list match exact executable metadata and typed IPC", async () => {
+test("read-only model memory tools and the character list match executable metadata and typed IPC", async () => {
   const source = await readFile(new URL("../src/runtime-tools/tools.ts", import.meta.url), "utf8"), match = /\/\* METADATA\s+([\s\S]+?)\*\//.exec(source);
   assert.ok(match);
   const metadata = JSON.parse(match[1]), requests = [];
@@ -30,12 +30,13 @@ test("twelve memory tools and the plugin character list match exact executable m
     /** Captures only the transport envelope and rejects the request rather than fabricating domain data. */
     async call(channel, request, options) { requests.push({ channel, request, options }); throw new Error("transport-original"); },
   } } });
-  assert.equal(metadata.tools.length, 13);
+  assert.deepEqual(metadata.tools.map(tool => tool.name).sort(), ["get_memory_owner_key", "search_memory_index", "query_memory", "get_memory_by_title", "query_memory_links", "list_character_cards"].sort());
+  for (const name of ["create_memory", "update_memory", "delete_memory", "move_memory", "update_user_preferences", "link_memories", "update_memory_link", "delete_memory_link"]) assert.equal(tools[name], undefined);
   for (const entry of metadata.tools) assert.equal(typeof tools[entry.name], "function", entry.name);
-  await assert.rejects(tools.create_memory({ target_owner_key: "character:default", title: "IPC", content: "content" }), /transport-original/);
+  await assert.rejects(tools.search_memory_index({ target_owner_key: "character:default", query: "IPC" }), /transport-original/);
   assert.equal(requests.length, 1); assert.equal(requests[0].channel, "character-memory.domain");
   assert.deepEqual(plain(requests[0].options), { targetRuntime: "main" });
-  assert.equal(requests[0].request.operation, "memory.create"); assert.equal(requests[0].request.input.ownerKey, "character:default");
+  assert.equal(requests[0].request.operation, "memory.index"); assert.equal(requests[0].request.input.ownerKey, "character:default");
 });
 
 test("memory CRUD, folder moves and USER.md use the real production file service", async t => {

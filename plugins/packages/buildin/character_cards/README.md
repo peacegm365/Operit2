@@ -340,41 +340,55 @@ in memory only and each owner retains at most 32, evicting the least recently
 used. A runtime restart or snapshot eviction can allow previously returned
 memories to be recalled again in a later user turn.
 
-## Built-in memory recall
+## Persistent memory directory and live updates
 
-The plugin owns per-turn memory recall through its `before_process` input hook
-(`src/memory-recall.ts`). When preprocessing input with an explicit character
-participant, it strips host markup from the authored input and queries that
-participant's primary
-memory owner with a per-chat snapshot for owner-scoped deduplication, and
-appends the configured number of matches as an inline `<attachment>` with
-`id="character_memory_recall"`, `filename="相关记忆"`, and `type="text/plain"`
-before the host commits the user message. Its XML-escaped text is recognized
-by the Dart UI as supplementary information. The block persists with that user message
-and is reused in later history and regeneration requests, preserving the
-previous prompt prefix for model caching. Input that already contains the
-block skips retrieval, including after a plugin restart. Legacy
-`<memory_context source="character-memory">` blocks also skip retrieval to
-preserve stored prompts. An empty result
-injects nothing. Retrieval exceptions are logged and skip injection; host hook
-timeouts still follow the shared pre-hook timeout policy. Group `record_only`
-submissions and their empty-input continuations bypass this input hook; the
-previous finalize hook also skipped these empty-input continuation requests.
+Character and coding memory use the common ACB engine in
+`plugins/packages/shared/memory`. Character memory keeps its existing Space
+`memory.sqlite`, owner identities, document chunks, relationships, embeddings,
+manual editor and dependency APIs. Replaced versions and deleted source records
+are archived in the same guarded transaction. The merge descriptor includes those
+owner-scoped archives and update receipts. The memory editor exposes read-only
+revision history and a recycle bin with an explicit, version-checked restore action.
+Restoring also restores deleted chunks and relationships whose other endpoint is
+still live. These editor actions are not declared model tools.
 
-The memory menu's expanded section controls the persisted `memoryRecall` state
-field: the 自动检索注入记忆 switch, a numeric input for the per-turn injection
-count (1–50, committing every valid typed value), and the 允许重复命中 switch
-that bypasses the per-chat snapshot exclusion. States written by the released
-plugin or the Core migration default to enabled, count three, and repeated
-hits off. This recall replaces the memory item formerly offered by the extra
-information injection package.
+`src/memory-recall.ts` registers send and independent-estimate finalizers. Before
+each CHAT model request, including the next request after tools, it refreshes a
+request-local SYSTEM turn containing up to 100 directory entries per primary owner
+and readable shared mount. Entries contain IDs, titles, versions and update times;
+`next` provides pagination. No memory bodies are automatically attached to user
+input. The directory is always included for a character participant, independent
+of the former recall switch, count and repetition settings. Those stored legacy
+settings are retained for migration compatibility and no longer appear in the menu.
 
-Retrieval always honors the owner's persisted search weights from the memory
-settings retrieval tab. Disabling cloud embeddings explicitly selects lexical,
-tag and graph retrieval. Enabling embeddings requires a valid endpoint and model;
-provider errors and an incomplete or stale source-vector index fail the request.
-Changing providers or enabling embeddings on an existing library requires an
-explicit embedding rebuild.
+The main model uses `character_memory.search_memory_index` with `after` and
+`target_owner_key` to search or continue a directory, then `get_memory_by_title`
+or `query_memory` to read relevant bodies and document chunks. Index and body reads
+share the actual execution participant's primary-owner/readable-mount permissions.
+The declared model tools expose reads only; user edits and trusted dependency
+operations remain available through the existing domain service.
+
+Send and tool-round hooks save recent authored context and canonical tool results
+to the main runtime's device-local durable queue. Final persistence appends the real
+author's reply through that same runtime, which also owns the background worker.
+System prompts, summaries, thinking, attachments and recalled memory results are
+excluded. The independent `MEMORY` functional model runs from a one-second Host
+clock while the primary model continues. It selects at most eight existing records
+from their titles before proposing at most five creates or replacements. Both model
+calls account for token usage. Existing role metadata and source embeddings are
+retained or regenerated; the model cannot overwrite imported documents.
+
+Automatic updates target only the captured participant's current primary owner,
+including a bound shared library. The updater rechecks the global automatic-update
+flag, participant binding and owner existence before generation and before commit.
+Exact record versions and the owner version guard each atomic write. New working
+context received during generation stays pending. Failed updates are visible and
+retryable in owner settings. Disabling automatic updates pauses pending live work.
+Estimates refresh the directory without creating update jobs.
+
+Explicit search still uses the owner's persisted lexical, tag, vector and graph
+weights. Cloud embeddings use the configured provider; provider errors and stale
+source vectors remain visible and require the existing explicit rebuild operation.
 
 ## Owner memory controls
 
@@ -385,8 +399,10 @@ publishes settings plus search weights in one repository transaction; it preserv
 the scheduler's latest `nextAutoSaveRunAtMs` rather than overwriting it from a stale
 editor draft. Both character and shared-library rows open their exact owner.
 
-Memory candidates are produced on the device that actually persists a reply; receiving
-synchronized history does not create another extraction request. Each candidate records
+Live updates are local to the executing device. The former candidate scheduler remains
+for already saved work, explicit extraction and history rebuilds; new automatic replies
+use the live updater above. Receiving synchronized history does not enqueue live work.
+Each legacy candidate records
 that producing CoreNode, and each device's ordinary interval processes only its own
 requests. History rebuilds likewise remain with the device on which they were requested.
 Restarting that device resumes its persisted work; another device never takes work merely
@@ -419,8 +435,9 @@ placeholder controls:
   continue to resolve from their current records.
 - Global `memoryPreferences` live in the existing v3 metadata transaction. New live
   execution profiles omit USER.md when disabled. Historical re-execution also
-  suppresses the runtime profile text, without modifying its saved opaque marker. Disabling automatic updates stops automatic candidate enqueueing
-  and scheduler batch claims, but does not cancel explicit history rebuilds.
+  suppresses the runtime profile text, without modifying its saved opaque marker. Disabling
+  automatic updates pauses live updates and legacy scheduler batch claims, while
+  explicit history rebuilds remain available.
 - Core's migration boundary transfers the original global flags (including
   already-completed v27 migrations) and Operit1 flags once. Existing plugin metadata
   without flags upgrades to its previously active behavior; malformed stored flags

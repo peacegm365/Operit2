@@ -1,3 +1,7 @@
+import { currentMemorySource, memorySource } from "../../../../shared/host-state";
+import { memoryScope } from "../../../../shared/memory";
+import { CharacterMemoryDatabase } from "../storage/memory";
+import { DatabaseMemoryRepository } from "../storage/memory-repository";
 import type { CharacterRepository } from "../canonical";
 import type { Memory, MemoryChatMessage, MemoryExtractionResult, MemorySettings } from "../model";
 import { assertNumber, assertObject, assertString, assertStrings, requireName } from "../validation";
@@ -259,7 +263,7 @@ async function applyAnalysis(ownerKey: string, result: Analysis | null, settings
 }
 
 /** Calls the configured MEMORY model and stages its validated graph and optional profile edits. */
-export async function extractMessages(ownerKey: string, messages: MemoryChatMessage[], repository: CharacterRepository): Promise<MemoryExtractionResult> {
+async function extractScopedMessages(ownerKey: string, messages: MemoryChatMessage[], repository: CharacterRepository): Promise<MemoryExtractionResult> {
   if (!messages.some(
     /** Rejects orphan assistant input independently of attachment cleanup. */
     message => message.sender === "user",
@@ -285,6 +289,26 @@ export async function extractMessages(ownerKey: string, messages: MemoryChatMess
   return applyAnalysis(ownerKey, analysis(parseModelJson(response.text)), settings, repository);
 }
 
+/** Old explicit rebuilds and queued extraction use the same native source/erase guards as live MEMORY. */
+export async function extractMessages(ownerKey: string, messages: MemoryChatMessage[], repository: CharacterRepository, chatId: string): Promise<MemoryExtractionResult> {
+  const source = await memorySource(chatId), database = (await CharacterMemoryDatabase.open()).scoped(memoryScope(source));
+  try {
+    const epoch = await database.get<{ revokedAt: number }>("acb_epochs", ownerKey);
+    if (epoch && messages.some(message => message.timestamp <= epoch.value.revokedAt)) throw new Error("REVOKED_SOURCE: extraction includes history predating a user deletion");
+    const scoped = new DatabaseMemoryRepository(database, source, [{ collection: "acb_epochs", key: ownerKey, expectedVersion: epoch?.version ?? null }]);
+    const routed = new Proxy(repository, { get(target, property) {
+      if (property === "writeUser") return async (...args: unknown[]) => {
+        if (!await currentMemorySource(source) || (await database.get("acb_epochs", ownerKey))?.version !== epoch?.version) throw new Error("REVOKED_SOURCE: profile source changed while extracting");
+        return Reflect.apply(Reflect.get(target, property), target, args);
+      };
+      const memoryMethod = ["searchMemories", "listMemoryFolders", "readMemoriesByTitles", "readMemoryByTitle", "readMemoryPage", "createMemory", "saveMemory", "mergeMemories", "createLink"].includes(String(property));
+      const receiver = memoryMethod && property in scoped ? scoped : target, value = Reflect.get(receiver, property);
+      return typeof value === "function" ? value.bind(receiver) : value;
+    } });
+    return await extractScopedMessages(ownerKey, messages, routed);
+  } finally { await database.close(); }
+}
+
 /** Updates only a genuine persisted chat-owned resource from its actual chronological messages. */
 export async function updateChatMemory(ownerKey: string, chatId: string, repository: CharacterRepository): Promise<MemoryExtractionResult> {
   const messages = await readMessages(chatId), assistant = [...messages].reverse().find(
@@ -296,7 +320,7 @@ export async function updateChatMemory(ownerKey: string, chatId: string, reposit
   return extractMessages(ownerKey, messages.filter(
     /** Bounds the manual analysis to real messages at or before that reply. */
     message => message.timestamp <= assistant.timestamp,
-  ).slice(-10), repository);
+  ).slice(-10), repository, chatId);
 }
 
 /** Classifies uncategorized full records in real ten-record functional MEMORY calls. */

@@ -67,12 +67,18 @@ impl ToolPkgToolLifecycleBridge {
                 } else {
                     Value::Null
                 };
-                Ok(serde_json::json!({
+                let mut value = serde_json::json!({
                     "chatId": context.callerChatId,
                     "participantId": context.callerParticipantId,
                     "extensionOwner": registeredOwner,
                     "executionData": executionData,
-                }))
+                });
+                if let Some(owner) = ToolExecutionManager::currentToolInvocationContext()
+                    .and_then(|invocation| invocation.requirePluginOwner().ok())
+                {
+                    value["invokingPackage"] = Value::String(owner);
+                }
+                Ok(value)
             }
             None => Ok(Value::Null),
         }

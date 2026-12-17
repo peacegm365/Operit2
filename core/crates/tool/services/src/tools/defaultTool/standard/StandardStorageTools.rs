@@ -66,7 +66,29 @@ pub(crate) async fn executePluginStorage(
         let sqlite = hosts.runtimeSqliteHost.ok_or("RuntimeSqliteHost is not registered")?;
         let deviceId = SyncOperationStore::new(storage.clone(), RUNTIME_SYNC_DIR_PATH)
             .localDeviceId().map_err(|error| error.to_string())?;
-        session.request(sqlite, storage, request, &deviceId)
+        let source = match &mut request {
+            StorageRequest::Commit { source_guard, .. } => source_guard.take(),
+            _ => None,
+        };
+        if let Some(source) = source {
+            let native = operit_store::db::AppDatabase::AppDatabase::getDatabaseWithStorage(
+                sqlite.clone(), operit_store::RuntimeStorePaths::RuntimeStorePaths::default(),
+            ).map_err(|error| error.to_string())?;
+            native.store().transaction(|tx| {
+                use operit_store::SqliteStore::SqliteRowGet;
+                let row = tx.queryOne("SELECT r.revision,c.workspaceId,c.\"group\" AS groupId FROM context_source_revisions r JOIN chats c ON c.id=r.chatId WHERE c.id=?1", operit_store::sqliteParams![source.chat_id.clone()])?
+                    .ok_or_else(|| operit_store::SqliteStore::SqliteStoreError::Message("STALE_ARTIFACT: source chat was deleted".into()))?;
+                let revision: String = row.get("revision")?;
+                let workspace: Option<String> = row.get("workspaceId")?;
+                let group: Option<String> = row.get("groupId")?;
+                if revision != source.revision || workspace.unwrap_or_else(|| format!("session:{}", source.chat_id)) != source.project_id || group != source.group_id {
+                    return Err(operit_store::SqliteStore::SqliteStoreError::Message("STALE_ARTIFACT: source revision or scope changed".into()));
+                }
+                session.request(sqlite, storage, request, &deviceId)
+            })
+        } else {
+            session.request(sqlite, storage, request, &deviceId)
+        }
     }.map_err(|error| error.to_string())?;
     Ok(StorageRequestResultData::from(response))
 }

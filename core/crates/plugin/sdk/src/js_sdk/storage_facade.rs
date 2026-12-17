@@ -203,7 +203,7 @@ pub trait StorageObjectDatabaseMethods: Send + Sync {
     /// Selects a collection on this retained database handle.
     fn collection<T>(&self, name: String) -> StorageCollection<T>;
     /// Commits bounded mutations across collections atomically.
-    fn commit(&self, mutations: Vec<StorageObjectMutation>, guards: Option<Vec<super::storage::StorageRecordGuard>>) -> JsFuture<StorageFacadeReceipt>;
+    fn commit(&self, mutations: Vec<StorageObjectMutation>, guards: Option<Vec<super::storage::StorageRecordGuard>>, sourceGuard: Option<super::storage::StorageSourceGuard>, eraseHistory: Option<bool>) -> JsFuture<StorageFacadeReceipt>;
 }
 /// Selects one native JSON preference file.
 pub struct StorageDataStoreOpenOptions {
